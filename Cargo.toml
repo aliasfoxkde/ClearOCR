@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/clearocr-classical", "crates/clearocr-core", "crates/clearocr-model", "crates/clearocr-cli", "crates/clearocr-server", "crates/clearocr-mcp"]
+members = ["crates/clearocr-classical", "crates/clearocr-core", "crates/clearocr-model", "crates/clearocr-cli", "crates/clearocr-server", "crates/clearocr-mcp", "crates/clearocr-wasm"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
@@ -17,5 +17,6 @@ clap = { version = "4", features = ["derive"] }
 base64 = "0.22"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
 axum = "0.8"
+wasm-bindgen = "0.2"
 clearocr-classical = { path = "crates/clearocr-classical" }
 clearocr-core = { path = "crates/clearocr-core" }
