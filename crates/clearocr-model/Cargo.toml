@@ -1,0 +1,9 @@
+[package]
+name = "clearocr-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Optional neural OCR backend boundary; no weights are bundled"
+[dependencies]
+serde.workspace = true
