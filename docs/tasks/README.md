@@ -13,3 +13,4 @@ Task format: ID, status, priority, complexity, dependencies, target files, imple
 - [P6 — Interfaces](P6-interfaces.md)
 - [P7 — Web app](P7-web.md)
 - [P8 — Release](P8-release.md)
+- [P9 — Image understanding (proposed post-MVP extension)](P9-image-understanding.md)
