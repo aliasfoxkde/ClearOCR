@@ -3,7 +3,7 @@
 ## Repository state
 
 - Main branch contains the documentation/governance foundation and the initial implementation merged through PR #5.
-- Current main commit at this handoff: `9f95d59950d6c6e0c3f6cfb6f33c6a07bbf6a566`.
+- PR #5 implementation merge commit: `9f95d59950d6c6e0c3f6cfb6f33c6a07bbf6a566`.
 - PR #5, **Build ClearOCR application foundation, wiki, and project website**, was squash-merged.
 - The merged implementation includes the Rust workspace, shared `clearocr-app` service, pure reducer/job lifecycle state, CLI, loopback HTTP API, generated OpenAPI/Swagger UI, MCP stdio adapter, WASM binding, and initial tests.
 - Public site source is under `site/`; deployment workflow is `.github/workflows/pages.yml`.
