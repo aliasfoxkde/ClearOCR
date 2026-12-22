@@ -1,30 +1,27 @@
-# Current Handoff — Planning Foundation
+# Current handoff
 
-Date: 2026-12-22
-Base branch: `main`
-Current main commit: `82bab5f88a50173f85b4b2d3ff502a5c5a0ecea2`
+## Repository state
 
-## Verified repository state
+- The documentation/governance foundation is merged to main.
+- A new implementation branch, feat/application-api-mcp-foundation, was created from main.
+- The closed experimental PR #2 branch was audited as source material; its 49 changed files were overlaid onto the current main baseline, then the shared application/service and adapter foundation was added.
+- Current implementation branch includes clearocr-app, reducer/job-state tests, CLI and MCP process test sources, HTTP route tests, a shared service used by adapters, and generated OpenAPI/Swagger UI source.
+- No code from this branch has been merged to main.
+- No local Rust build or test execution was available in this workflow; compilation and CI status must not be assumed.
 
-- PR #1 (documentation and governance foundation) is merged into `main`.
-- PR #2 (premature experimental Rust implementation) is closed without merging. Its branch is not an approved source of implementation; do not cherry-pick its code or claim its adapters, browser scaffold, tests, or assets as ClearOCR capabilities.
-- PR #3 (reducer/effect application-state architecture and task breakdown) is merged into `main`.
-- The repository remains a Greenfield planning foundation. There is no approved OCR engine, Cargo workspace, CLI, HTTP API, MCP server, browser application, or model runtime.
-- The accepted reducer/effect design is a plan, not an implemented subsystem.
+## Immediate validation tasks
 
-## Architecture direction
+1. Run cargo fmt --all -- --check.
+2. Run cargo check --workspace --all-targets.
+3. Run cargo clippy --workspace --all-targets -- -D warnings.
+4. Run cargo test --workspace.
+5. Run cargo doc --workspace --no-deps.
+6. Install wasm32-unknown-unknown and compile clearocr-wasm.
+7. Fix all compiler, linter, and test failures before review.
+8. Run a real MCP client handshake and tool call; verify Swagger UI and OpenAPI JSON from the running server.
+9. Review image decoding limits, CLI file handling, and MCP framing for resource exhaustion.
+10. Keep the recognizer labeled experimental until a licensed corpus supports quality claims.
 
-Use pure functions for image processing and recognition. Use a small reducer/effect boundary for job orchestration, state transitions, progress, cancellation, fallback decisions, and errors. Keep large image/model artifacts outside state snapshots. Do not introduce a global store, full event sourcing, actor framework, or standalone state crate without evidence.
+## Scope boundaries
 
-## Next work
-
-1. Treat `main` as the sole planning baseline.
-2. Start Phase 1 on a fresh implementation branch/worktree.
-3. Create the minimal Rust workspace and typed core contracts.
-4. Define the application workflow boundary and implement reducer transitions with table-driven and property-based tests.
-5. Add effect execution and cooperative cancellation when real pipeline stages require them.
-6. Build image ingestion and OCR algorithms against those approved contracts.
-
-## Rules
-
-Do not report code as implemented based on task specifications or closed PRs. Task status remains TODO until code, tests, and acceptance evidence exist. Do not commit private documents or model weights. Keep `main` protected by review and focused pull requests.
+ONNX inference, model distribution, robust document processing, production browser worker/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented.

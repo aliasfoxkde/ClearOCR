@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/clearocr-app", "crates/clearocr-classical", "crates/clearocr-core", "crates/clearocr-model", "crates/clearocr-cli", "crates/clearocr-server", "crates/clearocr-mcp", "crates/clearocr-wasm"]
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.78"
+authors = ["ClearOCR contributors"]
+repository = "https://github.com/aliasfoxkde/ClearOCR"
+[workspace.dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+axum = "0.8"
+wasm-bindgen = "0.2"
+utoipa = { version = "5", features = ["axum_extras"] }
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
+clearocr-app = { path = "crates/clearocr-app" }
+clearocr-classical = { path = "crates/clearocr-classical" }
+clearocr-core = { path = "crates/clearocr-core" }

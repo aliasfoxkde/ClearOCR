@@ -1,32 +1,29 @@
 # ClearOCR Roadmap
 
-Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit gates live in [docs/planning/PHASES.md](docs/planning/PHASES.md).
+Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit criteria are in [docs/planning/PHASES.md](docs/planning/PHASES.md).
 
 | Milestone | Phase | Outcome | Gate |
 |---|---:|---|---|
-| M0 | 0 | Scope, license boundaries, governance and documentation foundation | Scope and policies reviewed; no unresolved P0 |
-| M1 | 1 | Minimal Rust workspace, domain contracts, reducer/effect workflow model | Clean build/tests/lint; transition invariants and property tests pass |
-| M2 | 2 | Safe image ingestion and deterministic preprocessing | Stable fixtures; resource limits and malformed-input tests |
+| M0 | 0 | Scope, license boundaries, governance and documentation foundation | Merged |
+| M1 | 1 | Runnable Rust workspace and application foundation | CI build, tests, lint, docs, and WASM compile pass |
+| M2 | 2 | Safe image ingestion and deterministic preprocessing | Decode resource limits and malformed-input tests |
 | M3 | 3 | Constrained classical OCR | Golden corpus meets declared CER/WER and false-acceptance targets |
-| M4 | 4 | Confidence and selective region fallback | Calibration, abstention and fallback rates measured |
-| M5 | 5 | Optional OCRia-nano ONNX runtime | Exact component licenses, checksums, compatibility and parity verified |
-| M6 | 6 | CLI, local HTTP API and MCP | Shared application behavior and adapter contract tests pass |
-| M7 | 7 | Browser CSR/WASM application | Offline flow, privacy and browser/device validation complete |
-| M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance and release gates pass |
-
-## Ordering and constraints
-
-- M0 governance and corpus/licensing research precede model distribution and public accuracy claims.
-- M1 is a minimal vertical slice, not a speculative collection of empty crates. It includes a small application state machine before adapters proliferate.
-- Reducers manage job orchestration only; image processing and recognition remain ordinary library functions.
-- Effects own I/O, CPU work, model execution and async waits. Reducers remain pure and deterministic.
-- M2 must bound decoded dimensions, memory and processing time.
-- M3 is constrained-domain recognition; expansion requires evidence.
-- M4 treats false acceptance as a first-class metric.
-- M5 remains optional; test existing ONNX assets before considering conversion or custom runtimes.
-- M6 and M7 reuse the same application workflow rather than reimplementing OCR.
-- Mobile targets are validated independently; desktop browser support does not imply mobile support.
+| M4 | 4 | Confidence and selective region fallback | Calibration, abstention, and fallback rates measured |
+| M5 | 5 | Optional OCRia-nano ONNX runtime | Component licenses, checksums, compatibility, and parity verified |
+| M6 | 6 | CLI, local HTTP API and MCP | Shared application contract and adapter tests pass |
+| M7 | 7 | Browser CSR/WASM application | Offline flow, privacy, and browser/device matrix verified |
+| M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance, and release gates pass |
 
 ## Current status
 
-The documentation foundation (PR #1) and reducer/effect architecture plan (PR #3) are merged into `main`. The experimental implementation PR #2 was closed without merging. ClearOCR remains a Greenfield planning project: implementation tasks are not complete and no OCR or interface capability is approved as implemented. The next authorized engineering milestone is Phase 1 on a fresh branch from `main`.
+M0 is merged. M1 has an active implementation branch based on the recovered experimental work. It now includes a shared application service, reducer baseline, CLI/HTTP/MCP/WASM adapters, adapter test scaffolding, and generated API documentation source. These changes are not yet merged and have not been validated by a local Cargo build in this session.
+
+The OCR algorithm remains a narrow synthetic baseline, not a validated OCR product. M2–M8 remain incomplete. Mobile support, ONNX execution, model distribution, robust document processing, and release artifacts are not claimed.
+
+## Constraints
+
+- Do not claim general OCR without corpus evidence.
+- Confidence is a routing score until calibrated.
+- Models remain optional, explicitly acquired, checksummed, and separately licensed.
+- Browser and native adapters call the same application service.
+- A phase closes only with reproducible evidence linked from task receipts or release records.

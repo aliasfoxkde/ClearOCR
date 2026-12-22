@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: ClearOCR Local API
+  version: 0.1.0
+  description: Local-only HTTP adapter. The running server generates its canonical OpenAPI document from Rust route and schema annotations.
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is available
+          content:
+            text/plain:
+              schema:
+                type: string
+  /v1/ocr:
+    post:
+      summary: Recognize text in an encoded image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OcrRequest"
+      responses:
+        "200":
+          description: OCR result. Similarity scores are not calibrated probabilities.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OcrResponse"
+        "400":
+          description: Invalid request, base64 payload, or recognition options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "413":
+          description: Request body exceeds the configured limit
+        "415":
+          description: Unsupported or invalid image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+components:
+  schemas:
+    OcrRequest:
+      type: object
+      additionalProperties: false
+      required: [image_base64]
+      properties:
+        image_base64:
+          type: string
+          contentEncoding: base64
+          description: Base64-encoded PNG, JPEG, BMP, TIFF, or WebP image. Decoded image limit is 12 MiB.
+        min_score:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.66
+          description: Finite template similarity threshold, not a calibrated probability.
+    OcrResponse:
+      type: object
+      required: [text, threshold, accepted, glyphs]
+      properties:
+        text:
+          type: string
+        threshold:
+          type: integer
+          minimum: 0
+          maximum: 255
+        accepted:
+          type: boolean
+          description: True only when every returned glyph passes the configured threshold.
+        glyphs:
+          type: array
+          items:
+            $ref: "#/components/schemas/GlyphResponse"
+    GlyphResponse:
+      type: object
+      required: [character, score, x, y, width, height, accepted]
+      properties:
+        character:
+          type: string
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Uncalibrated normalized template similarity.
+        x:
+          type: integer
+          minimum: 0
+        y:
+          type: integer
+          minimum: 0
+        width:
+          type: integer
+          minimum: 1
+        height:
+          type: integer
+          minimum: 1
+        accepted:
+          type: boolean
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

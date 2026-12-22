@@ -1,0 +1,216 @@
+use axum::{
+    extract::DefaultBodyLimit,
+    http::StatusCode,
+    routing::{get, post},
+    Json, Router,
+};
+use base64::{engine::general_purpose::STANDARD, Engine};
+use clearocr_app::{OcrService, OcrServiceError};
+use clearocr_core::{GlyphResult, OcrOptions, OcrResult};
+use serde::{Deserialize, Serialize};
+use utoipa::{OpenApi, ToSchema};
+use utoipa_swagger_ui::SwaggerUi;
+
+#[derive(Debug, Deserialize, ToSchema)]
+struct OcrRequest {
+    /// Base64-encoded PNG, JPEG, BMP, TIFF, or WebP image.
+    image_base64: String,
+    /// Template similarity threshold, not a calibrated probability.
+    #[serde(default = "default_score")]
+    min_score: f32,
+}
+
+fn default_score() -> f32 {
+    0.66
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+struct GlyphResponse {
+    character: String,
+    score: f32,
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+    accepted: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+struct OcrResponse {
+    text: String,
+    threshold: u8,
+    accepted: bool,
+    glyphs: Vec<GlyphResponse>,
+}
+
+impl From<OcrResult> for OcrResponse {
+    fn from(result: OcrResult) -> Self {
+        Self {
+            text: result.text,
+            threshold: result.threshold,
+            accepted: result.accepted,
+            glyphs: result
+                .glyphs
+                .into_iter()
+                .map(|glyph: GlyphResult| GlyphResponse {
+                    character: glyph.character.to_string(),
+                    score: glyph.score,
+                    x: glyph.x,
+                    y: glyph.y,
+                    width: glyph.width,
+                    height: glyph.height,
+                    accepted: glyph.accepted,
+                })
+                .collect(),
+        }
+    }
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+struct ErrorBody {
+    error: String,
+}
+
+#[derive(OpenApi)]
+#[openapi(
+    paths(health, ocr),
+    components(schemas(OcrRequest, OcrResponse, GlyphResponse, ErrorBody)),
+    tags((name = "OCR", description = "Local image-to-text operations"))
+)]
+struct ApiDoc;
+
+#[utoipa::path(
+    get,
+    path = "/health",
+    responses((status = 200, description = "Service is available", body = String))
+)]
+async fn health() -> &'static str {
+    "ok"
+}
+
+#[utoipa::path(
+    post,
+    path = "/v1/ocr",
+    tag = "OCR",
+    request_body = OcrRequest,
+    responses(
+        (status = 200, description = "OCR result; similarity scores are not calibrated probabilities", body = OcrResponse),
+        (status = 400, description = "Invalid request or options", body = ErrorBody),
+        (status = 413, description = "Request body exceeds configured limit"),
+        (status = 415, description = "Unsupported or invalid image", body = ErrorBody)
+    )
+)]
+async fn ocr(
+    Json(request): Json<OcrRequest>,
+) -> Result<Json<OcrResponse>, (StatusCode, Json<ErrorBody>)> {
+    if !request.min_score.is_finite() || !(0.0..=1.0).contains(&request.min_score) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorBody {
+                error: "min_score must be a finite number between 0 and 1".into(),
+            }),
+        ));
+    }
+
+    let bytes = STANDARD.decode(request.image_base64).map_err(|_| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorBody {
+                error: "image_base64 is not valid base64".into(),
+            }),
+        )
+    })?;
+
+    if bytes.len() > 12 * 1024 * 1024 {
+        return Err((
+            StatusCode::PAYLOAD_TOO_LARGE,
+            Json(ErrorBody {
+                error: "decoded image exceeds the 12 MiB limit".into(),
+            }),
+        ));
+    }
+
+    let service = OcrService::new(OcrOptions {
+        min_glyph_score: request.min_score,
+        ..Default::default()
+    });
+    let result = service.recognize_bytes(&bytes).map_err(|error| {
+        let status = match &error {
+            OcrServiceError::Decode(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            OcrServiceError::Recognition(_) => StatusCode::BAD_REQUEST,
+        };
+        (
+            status,
+            Json(ErrorBody {
+                error: error.to_string(),
+            }),
+        )
+    })?;
+
+    Ok(Json(result.into()))
+}
+
+fn app() -> Router {
+    Router::new()
+        .route("/health", get(health))
+        .route("/v1/ocr", post(ocr))
+        .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
+        .layer(DefaultBodyLimit::max(17 * 1024 * 1024))
+}
+
+#[tokio::main]
+async fn main() {
+    let address = std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
+    let listener = tokio::net::TcpListener::bind(&address)
+        .await
+        .expect("bind local API listener");
+    println!("ClearOCR API listening on http://{address} (interactive docs: /docs)");
+    axum::serve(listener, app()).await.expect("serve API");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{body::Body, http::Request};
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn health_route_returns_ok() {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn openapi_document_is_served() {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/api-docs/openapi.json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn invalid_base64_is_rejected() {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/v1/ocr")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"image_base64":"not base64"}"#))
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+}

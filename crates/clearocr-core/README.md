@@ -1,3 +1,3 @@
 # clearocr-core
 
-Planned home for request/result/error types, pipeline orchestration, confidence routing, and result assembly. Keep independent of CLI, HTTP, MCP, and UI frameworks.
+Shared Rust API used by all ClearOCR front ends. Recognition behavior belongs here and in the engine crates, not in adapters.

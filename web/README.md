@@ -1,3 +1,11 @@
-# Browser application
+# Browser app
 
-Build a local-first browser UI. The deterministic path should run without downloading model weights. Load the neural fallback only on demand, and expose model size, download progress, cache version, and clear-cache controls. Keep the browser runtime adapter thin and validate actual WASM operator support and memory limits.
+The browser UI runs the shared Rust OCR core through WebAssembly. From the repository root:
+
+    rustup target add wasm32-unknown-unknown
+    cargo install wasm-pack
+    wasm-pack build crates/clearocr-wasm --target web --out-dir ../../web/pkg
+
+Serve the repository root with a static HTTP server and open web/. Do not open the page from file://; ES modules and WASM require an HTTP origin. Image bytes are read locally and passed to WASM. No upload or model download is performed.
+
+The initial engine is experimental and limited to isolated, high-contrast uppercase Latin letters and digits. It is not a general OCR solution.

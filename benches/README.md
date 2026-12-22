@@ -1,3 +1,3 @@
 # Benchmarks
 
-Place reproducible benchmark harnesses here. Follow [docs/BENCHMARKS.md](../docs/BENCHMARKS.md). Do not publish speed claims without corpus version, hardware, runtime, and commit.
+Add reproducible end-to-end benchmarks after a representative corpus exists. Record CPU, OS, compiler, image dimensions, warm-up, repetitions, throughput, and memory. Do not publish speed claims from synthetic unit tests.

@@ -1,0 +1,12 @@
+[package]
+name = "clearocr-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Stable public API for the ClearOCR engine"
+[dependencies]
+clearocr-classical.workspace = true
+image.workspace = true
+serde.workspace = true
+thiserror.workspace = true

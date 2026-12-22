@@ -15,6 +15,8 @@ This is the detailed navigation layer. The root [README](../README.md) is the pu
 | Standards | Engineering, API, testing, security and docs standards | [standards/README.md](standards/README.md) |
 | History | Durable dated records and superseded plans | [history/README.md](history/README.md) |
 | Sessions | Temporary execution context and handoffs | [session/README.md](session/README.md) |
+| User guide | Public-facing usage and integration guides | [../wiki/Home.md](../wiki/Home.md) |
+| Website | Static landing page and documentation hub | [../site/index.html](../site/index.html) |
 
 ## Root quick references
 
