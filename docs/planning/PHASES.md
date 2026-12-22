@@ -12,11 +12,11 @@ Exit: no unresolved P0 scope conflict; license separation documented; templates 
 
 ## Phase 1 — Runnable Rust workspace
 
-**Outcome:** a minimal, tested, reproducible workspace with a thin vertical slice.
+**Outcome:** a minimal, tested, reproducible workspace with explicit application workflow contracts and a deterministic reducer/effect model.
 
-Work: root Cargo workspace, toolchain, crate boundaries, shared error/config/result types, image input abstraction, CI and developer commands.
+Work: root Cargo workspace, toolchain, minimal crate boundaries, shared error/config/result types, application job state, actions/events, pure reducer transitions, effect commands, typed failures, transition tests, and CI/developer commands. Keep large image/model artifacts outside reducer state. Begin with an application state module; do not create a standalone state crate by default.
 
-Exit: clean checkout builds and tests on supported CI; docs match actual commands; no placeholder crate is represented as implemented.
+Exit: clean checkout builds and tests on supported CI; all valid/invalid state transitions and invariants are tested without running OCR; effects are separate from reducers; docs match actual commands; no placeholder crate is represented as implemented.
 
 ## Phase 2 — Image ingestion and deterministic preprocessing
 
