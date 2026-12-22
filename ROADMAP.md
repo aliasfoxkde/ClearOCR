@@ -9,7 +9,7 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 | M2 | 2 | Safe image ingestion and deterministic preprocessing | Decode resource limits and malformed-input tests |
 | M3 | 3 | Constrained classical OCR | Golden corpus meets declared CER/WER and false-acceptance targets |
 | M4 | 4 | Confidence and selective region fallback | Calibration, abstention, and fallback rates measured |
-| M5 | 5 | Optional OCRia-nano ONNX runtime | Component licenses, checksums, compatibility, and parity verified |
+| M5 | 5 | Optional neural OCR runtime (PP-OCRv6 Small recommended) | Component licenses, checksums, compatibility, and parity verified |
 | M6 | 6 | CLI, local HTTP API and MCP | Shared application contract and adapter tests pass |
 | M7 | 7 | Browser CSR/WASM application | Offline flow, privacy, and browser/device matrix verified |
 | M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance, and release gates pass |
