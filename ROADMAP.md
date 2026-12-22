@@ -22,6 +22,14 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 - **User-facing wiki source is merged** under `wiki/`. The separate GitHub Wiki repository is not yet initialized/accessible, so these pages are currently maintained in the main repository rather than published in the Wiki tab.
 - The OCR algorithm remains a narrow synthetic baseline, not a validated OCR product. M2–M8 remain incomplete. Mobile support, ONNX execution, model distribution, robust document processing, and release artifacts are not claimed.
 
+## Proposed post-MVP extensions (not release gates)
+
+| Track | Outcome | Entry criteria |
+|---|---|---|
+| P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
+
+P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
+
 ## Constraints
 
 - Do not claim general OCR without corpus evidence.
