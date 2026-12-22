@@ -2,7 +2,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
 use serde_json::{json, Value};
-use std::io::{self, BufRead, Write};
+use std::io::{self, Write};
 
 const MAX_LINE_BYTES: usize = 20 * 1024 * 1024;
 const PROTOCOL_VERSION: &str = "2025-11-25";
@@ -176,10 +176,7 @@ fn handle(message: Value) -> Option<Value> {
                 )),
             }
         }
-        _ => match id {
-            Some(id) => Some(error(id, -32601, "Method not found")),
-            None => None,
-        },
+        _ => id.map(|id| error(id, -32601, "Method not found")),
     }
 }
 
