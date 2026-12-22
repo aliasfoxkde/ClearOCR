@@ -192,6 +192,22 @@ For ClearOCR, adopt the underlying workflow principles rather than copying the v
 - expose stage timings and warnings,
 - include keyboard-accessible polygon/line selection and a text-only fallback.
 
+## 4A. Hugging Face model artifacts: direct ONNX availability
+
+The PaddlePaddle Hugging Face team article and [PP-OCRv6 collection](HUGGINGFACE_PP_OCRV6.md) expose all three tiers as separate detector/recognizer ONNX repository pairs, in addition to Paddle inference and safetensors variants. This removes the need to start by exporting Paddle-format model weights for the initial ONNX proof of concept.
+
+Start with the Small ONNX pair:
+- [Small detector ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx)
+- [Small recognizer ONNX](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx)
+
+The inspected Small repositories contain inference.onnx, inference.yml and inference.json. The YAML files define important parts of the pipeline: detector BGR preprocessing, resize/normalization and DB postprocessing; recognizer input shape, preprocessing, CTC decoding and character dictionary. The ONNX files alone are not an OCR pipeline.
+
+Observed ONNX graph sizes are approximately 6.24 MB Tiny, 31.08 MB Small and 138.6 MB Medium (detector + recognizer, rounded). These are graph file sizes only; exclude config files, runtime, browser bundle, cache and peak tensors. See the linked inventory for all six model repositories, inspected file trees, the browser SDK custom TAR contract, license metadata and language-count discrepancies.
+
+The Hugging Face article documents PaddleOCR Python backends for Paddle Inference, Transformers and ONNX Runtime. Its Python ONNX Runtime route still uses the PaddleOCR pipeline and preprocessing/postprocessing. It is a useful parity baseline, not proof that a raw ONNX graph can be called as a complete OCR pipeline from Rust.
+
+The official PaddleOCR.js custom-model contract appears compatible in shape with the Hugging Face ONNX repository contents: an uncompressed ustar archive containing inference.onnx and inference.yml, with matching model_name. Treat this as a testable integration path, not an already-validated compatibility claim. Prototype it using Small before Medium.
+
 ## 5. Broader PaddleOCR ecosystem: keep capability boundaries clear
 
 | Component | Primary job | ClearOCR disposition |
@@ -289,6 +305,8 @@ Initial default recommendation for the spike: **PP-OCRv6 Small**. Benchmark Tiny
 
 ### Paper and upstream
 - PP-OCRv6 paper (arXiv): https://arxiv.org/abs/2606.13108
+- PaddlePaddle team article: https://huggingface.co/blog/PaddlePaddle/pp-ocrv6
+- PaddlePaddle model collection: https://huggingface.co/collections/PaddlePaddle/pp-ocrv6
 - PP-OCRv6 paper v1 HTML: https://arxiv.org/html/2606.13108v1
 - PaddleOCR upstream repository: https://github.com/PaddlePaddle/PaddleOCR
 - PaddleOCR v3.8.0 release: https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0
@@ -310,7 +328,7 @@ Initial default recommendation for the spike: **PP-OCRv6 Small**. Benchmark Tiny
 - License/dependency audit: https://paddleocr.dev/license
 
 ### ClearOCR internal references
-- [PP-OCRv6 model evaluation](PP_OCRV6.md)
+- [Hugging Face PP-OCRv6 artifact inventory](HUGGINGFACE_PP_OCRV6.md)
 - [ONNX Runtime Web notes](ONNX_RUNTIME_WEB.md)
 - [OCR evaluation methodology](OCR_EVALUATION.md)
 - [Image input contract](IMAGE_INPUTS.md)
@@ -322,3 +340,4 @@ Initial default recommendation for the spike: **PP-OCRv6 Small**. Benchmark Tiny
 ## Change log
 
 - 2026-12-22: Initial integration-focused research snapshot covering paper, v3.8.0, browser SDK 0.4.2, demo behavior, independent benchmark and license audit.
+- 2026-12-22: Added Hugging Face team article and collection review; inventoried all six ONNX detector/recognizer repositories and clarified custom SDK archive feasibility.
