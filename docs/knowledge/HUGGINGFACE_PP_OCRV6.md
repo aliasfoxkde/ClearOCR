@@ -144,6 +144,7 @@ Detection models localize text and do not themselves define character decoding c
 ### User-provided Hugging Face resources
 - [PaddlePaddle PP-OCRv6 team article](https://huggingface.co/blog/PaddlePaddle/pp-ocrv6)
 - [PaddlePaddle PP-OCRv6 collection](https://huggingface.co/collections/PaddlePaddle/pp-ocrv6)
+- [PaddlePaddle-hosted Hugging Face demo Space](https://huggingface.co/spaces/PaddlePaddle/PP-OCRv6_Online_Demo) (paused at review)
 
 ### Direct ONNX model repositories
 - [Tiny detector](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx) · [Tiny recognizer](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx)
