@@ -50,6 +50,8 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Documentation
 
+- [Public website](https://aliasfoxkde.github.io/ClearOCR/)
+- [User-facing wiki source](wiki/Home.md)
 - [Project plan and tasks](TASKS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [API documentation](docs/api/README.md)
