@@ -8,6 +8,7 @@ This directory contains source-backed technical research. Each document should s
 - [OCRia-nano component notes](OCRIA_NANO.md)
 - [PP-OCRv6 model evaluation](PP_OCRV6.md)
 - [PaddleOCR ecosystem and integration research](PADDLEOCR_ECOSYSTEM.md)
+- [Hugging Face PP-OCRv6 artifact inventory](HUGGINGFACE_PP_OCRV6.md)
 - [Classical OCR methods](CLASSICAL_OCR.md)
 - [Reference projects and practices](REFERENCE_PROJECTS.md)
 - [Third-party/model licensing](../THIRD_PARTY_AND_MODEL_LICENSES.md)
