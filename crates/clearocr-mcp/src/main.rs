@@ -58,7 +58,7 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<S
             if buffer.is_empty() {
                 (Vec::new(), 0, false, false, true)
             } else {
-                let newline = buffer.iter().position(|byte| *byte == b'\\n');
+                let newline = buffer.iter().position(|byte| *byte == b'\n');
                 let length = newline.unwrap_or(buffer.len());
                 let overflow = bytes.len() + length > MAX_LINE_BYTES;
                 let chunk = if overflow { Vec::new() } else { buffer[..length].to_vec() };
