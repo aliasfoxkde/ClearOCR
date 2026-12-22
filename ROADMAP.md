@@ -1,6 +1,6 @@
 # ClearOCR Roadmap
 
-Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit criteria live in [docs/planning/PHASES.md](docs/planning/PHASES.md).
+Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit gates live in [docs/planning/PHASES.md](docs/planning/PHASES.md).
 
 | Milestone | Phase | Outcome | Gate |
 |---|---:|---|---|
@@ -10,8 +10,8 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 | M3 | 3 | Constrained classical OCR | Golden corpus meets declared CER/WER and false-acceptance targets |
 | M4 | 4 | Confidence and selective region fallback | Calibration, abstention and fallback rates measured |
 | M5 | 5 | Optional OCRia-nano ONNX runtime | Exact component licenses, checksums, compatibility and parity verified |
-| M6 | 6 | CLI, local HTTP API and MCP | Shared application workflow and adapter contract tests pass |
-| M7 | 7 | Browser CSR/WASM application | Offline flow, privacy and browser/device matrix verified |
+| M6 | 6 | CLI, local HTTP API and MCP | Shared application behavior and adapter contract tests pass |
+| M7 | 7 | Browser CSR/WASM application | Offline flow, privacy and browser/device validation complete |
 | M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance and release gates pass |
 
 ## Ordering and constraints
@@ -29,4 +29,4 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 
 ## Current status
 
-The documentation foundation is merged in PR #1. The initial implementation PR #2 was closed without merging because implementation was premature. This repository remains in planning/foundation status; no OCR engine or interface is approved as implemented. The current planning update is on `planning/state-management-architecture`.
+The documentation foundation (PR #1) and reducer/effect architecture plan (PR #3) are merged into `main`. The experimental implementation PR #2 was closed without merging. ClearOCR remains a Greenfield planning project: implementation tasks are not complete and no OCR or interface capability is approved as implemented. The next authorized engineering milestone is Phase 1 on a fresh branch from `main`.

@@ -1,16 +1,16 @@
 # Current Handoff — Planning Foundation
 
 Date: 2026-12-22
-Branch: `planning/state-management-architecture`
-Base: `main`
+Base branch: `main`
+Current main commit: `82bab5f88a50173f85b4b2d3ff502a5c5a0ecea2`
 
 ## Verified repository state
 
-- PR #1 (documentation foundation) is merged into `main`.
-- PR #2 (initial Rust implementation) was closed without merging at the owner's direction.
-- The implementation branch is not an approved baseline. Do not cherry-pick its experimental code or claim its tests, adapters, browser scaffold, or assets as project capabilities.
-- `main` remains a documentation/planning foundation. No approved OCR engine, Cargo workspace, CLI, HTTP API, MCP server, browser application, or model runtime is implemented.
-- This branch updates the planned architecture to include reducer-based application state and explicit effect execution. It does not implement those components.
+- PR #1 (documentation and governance foundation) is merged into `main`.
+- PR #2 (premature experimental Rust implementation) is closed without merging. Its branch is not an approved source of implementation; do not cherry-pick its code or claim its adapters, browser scaffold, tests, or assets as ClearOCR capabilities.
+- PR #3 (reducer/effect application-state architecture and task breakdown) is merged into `main`.
+- The repository remains a Greenfield planning foundation. There is no approved OCR engine, Cargo workspace, CLI, HTTP API, MCP server, browser application, or model runtime.
+- The accepted reducer/effect design is a plan, not an implemented subsystem.
 
 ## Architecture direction
 
@@ -18,13 +18,13 @@ Use pure functions for image processing and recognition. Use a small reducer/eff
 
 ## Next work
 
-1. Review and merge this planning update.
-2. Start Phase 1 on a fresh implementation branch after planning approval.
-3. Create a minimal Rust workspace and typed core contracts.
-4. Add the application workflow boundary and implement reducer transitions with table-driven/property tests.
-5. Add effect execution and cooperative cancellation after the first real pipeline stages exist.
-6. Only then build image ingestion and OCR algorithms against the agreed contracts.
+1. Treat `main` as the sole planning baseline.
+2. Start Phase 1 on a fresh implementation branch/worktree.
+3. Create the minimal Rust workspace and typed core contracts.
+4. Define the application workflow boundary and implement reducer transitions with table-driven and property-based tests.
+5. Add effect execution and cooperative cancellation when real pipeline stages require them.
+6. Build image ingestion and OCR algorithms against those approved contracts.
 
 ## Rules
 
-Do not report code as implemented based on task specifications or closed PRs. Task status remains TODO until code, tests, and acceptance evidence exist. Do not commit private documents or model weights.
+Do not report code as implemented based on task specifications or closed PRs. Task status remains TODO until code, tests, and acceptance evidence exist. Do not commit private documents or model weights. Keep `main` protected by review and focused pull requests.
