@@ -1,13 +1,10 @@
 use clap::Parser;
-use clearocr_core::{decode_image, recognize, OcrOptions};
+use clearocr_app::OcrService;
+use clearocr_core::OcrOptions;
 use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
-#[command(
-    name = "clearocr",
-    version,
-    about = "Local deterministic OCR for clean printed Latin text"
-)]
+#[command(name = "clearocr", version, about = "Local deterministic OCR for clean printed Latin text")]
 struct Args {
     /// Input image (PNG, JPEG, BMP, TIFF, or WebP).
     input: PathBuf,
@@ -18,42 +15,26 @@ struct Args {
     #[arg(long)]
     json: bool,
 }
-
 fn main() {
     if let Err(error) = run() {
         eprintln!("clearocr: {error}");
         std::process::exit(2);
     }
 }
-
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
-    if !(0.0..=1.0).contains(&args.min_score) {
-        return Err("--min-score must be between 0 and 1".into());
+    if !args.min_score.is_finite() || !(0.0..=1.0).contains(&args.min_score) {
+        return Err("--min-score must be a finite number between 0 and 1".into());
     }
     let metadata = std::fs::metadata(&args.input)?;
-    if metadata.len() > 12 * 1024 * 1024 {
-        return Err("input file exceeds the 12 MiB limit".into());
-    }
+    if metadata.len() > 12 * 1024 * 1024 { return Err("input file exceeds the 12 MiB limit".into()); }
     let bytes = std::fs::read(&args.input)?;
-    let image = decode_image(&bytes)?;
-    let result = recognize(
-        &image,
-        &OcrOptions {
-            min_glyph_score: args.min_score,
-            ..Default::default()
-        },
-    )?;
-
-    if args.json {
-        println!("{}", serde_json::to_string_pretty(&result)?);
-    } else {
+    let service = OcrService::new(OcrOptions { min_glyph_score: args.min_score, ..Default::default() });
+    let result = service.recognize_bytes(&bytes)?;
+    if args.json { println!("{}", serde_json::to_string_pretty(&result)?); }
+    else {
         println!("{}", result.text);
-        if !result.accepted {
-            eprintln!(
-                "One or more glyphs were rejected. Review the output; do not treat it as verified text."
-            );
-        }
+        if !result.accepted { eprintln!("One or more glyphs were rejected. Review the output; do not treat it as verified text."); }
     }
     Ok(())
 }

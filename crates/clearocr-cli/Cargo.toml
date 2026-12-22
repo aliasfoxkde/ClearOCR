@@ -10,6 +10,6 @@ name = "clearocr"
 path = "src/main.rs"
 [dependencies]
 clap.workspace = true
-image.workspace = true
 serde_json.workspace = true
+clearocr-app.workspace = true
 clearocr-core.workspace = true

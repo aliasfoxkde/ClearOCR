@@ -4,11 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "WebAssembly binding for the shared ClearOCR core"
+description = "WebAssembly binding for the shared ClearOCR application service"
 [lib]
 crate-type = ["cdylib", "rlib"]
 [dependencies]
+clearocr-app.workspace = true
 clearocr-core.workspace = true
-image.workspace = true
 serde_json.workspace = true
 wasm-bindgen.workspace = true
