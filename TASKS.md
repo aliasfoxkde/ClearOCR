@@ -11,14 +11,18 @@
 - [x] MCP stdio tool and capability resource baseline.
 - [x] Runtime-generated OpenAPI document and Swagger UI route.
 - [x] Unit and initial adapter integration test sources.
-- [x] Browser UI and WASM binding source; SVG mark and favicon.
+- [x] Browser WASM binding source; complete browser OCR UI remains unimplemented.
+- [x] Responsive GitHub Pages landing page, documentation hub, favicon, and deployment workflow source.
+- [x] User-facing wiki source and sidebar under `wiki/`.
 
 ## Outstanding validation and implementation
 
-- [ ] Run formatting, compilation, Clippy, workspace tests, docs, and WASM target checks; fix all failures.
+- [ ] Confirm post-merge Linux, Windows, macOS, workspace tests, Clippy, docs, and WASM CI all pass on main.
+- [ ] Enable GitHub Pages in repository settings with GitHub Actions as the source and verify the deployed site.
+- [ ] Initialize/verify the separate GitHub Wiki repository and mirror the maintained `wiki/` pages into the Wiki tab.
 - [ ] Verify utoipa/Swagger UI dependency and generated schema against the live API.
 - [ ] Add full HTTP success/error contract tests, CLI exit-code/output tests, and MCP protocol client interoperability.
-- [ ] Bound MCP input framing before allocation and test malformed/oversized messages.
+- [ ] Add explicit MCP oversized-frame and malformed-protocol tests.
 - [ ] Harden image decoding against decompression bombs and resource exhaustion.
 - [ ] Add cancellation/effect execution only when asynchronous pipeline stages exist.
 - [ ] Improve segmentation for detached marks, punctuation, touching glyphs, and line layouts.

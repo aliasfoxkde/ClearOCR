@@ -16,9 +16,11 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 
 ## Current status
 
-M0 is merged. M1 has an active implementation branch based on the recovered experimental work. It now includes a shared application service, reducer baseline, CLI/HTTP/MCP/WASM adapters, adapter test scaffolding, and generated API documentation source. These changes are not yet merged and have not been validated by a local Cargo build in this session.
-
-The OCR algorithm remains a narrow synthetic baseline, not a validated OCR product. M2–M8 remain incomplete. Mobile support, ONNX execution, model distribution, robust document processing, and release artifacts are not claimed.
+- **M0 is complete.**
+- **M1 implementation source is merged to main** in PR #5. The workspace now contains the shared application service, reducer baseline, CLI/HTTP/MCP/WASM adapters, initial tests, and generated API documentation. The post-merge Rust CI matrix is still running; M1 does not close until formatting, Clippy, tests, docs, and WASM checks pass on main.
+- **Public website source is merged** under `site/`, with a Pages deployment workflow. GitHub Pages is not enabled in repository settings yet; select GitHub Actions as the Pages source before the first deployment.
+- **User-facing wiki source is merged** under `wiki/`. The separate GitHub Wiki repository is not yet initialized/accessible, so these pages are currently maintained in the main repository rather than published in the Wiki tab.
+- The OCR algorithm remains a narrow synthetic baseline, not a validated OCR product. M2–M8 remain incomplete. Mobile support, ONNX execution, model distribution, robust document processing, and release artifacts are not claimed.
 
 ## Constraints
 
