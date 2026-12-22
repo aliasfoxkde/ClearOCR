@@ -26,6 +26,7 @@ fn stdio_server_completes_initialize_handshake() {
         )
         .unwrap();
     }
+    drop(child.stdin.take());
 
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success());
