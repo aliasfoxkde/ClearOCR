@@ -226,9 +226,9 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<S
         }
     }
 
-    String::from_utf8(bytes).map(Some).map_err(|_| {
-        io::Error::new(ErrorKind::InvalidData, "MCP message is not valid UTF-8")
-    })
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| io::Error::new(ErrorKind::InvalidData, "MCP message is not valid UTF-8"))
 }
 
 fn main() -> io::Result<()> {

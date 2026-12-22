@@ -6,10 +6,7 @@ fn fixture_path() -> std::path::PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    std::env::temp_dir().join(format!(
-        "clearocr-cli-{}-{nonce}.png",
-        std::process::id()
-    ))
+    std::env::temp_dir().join(format!("clearocr-cli-{}-{nonce}.png", std::process::id()))
 }
 
 fn write_fixture() -> std::path::PathBuf {
