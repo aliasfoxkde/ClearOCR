@@ -1,19 +1,14 @@
 # ClearOCR History
 
-This is the short, chronological index of durable project changes. Detailed dated records belong in [docs/history/](docs/history/); active work handoffs belong in [docs/session/](docs/session/). Do not turn this file into a session transcript.
-
-## Project timeline
+This is the chronological index of durable project changes. Detailed records live in [docs/history/](docs/history/); active execution context belongs in [docs/session/](docs/session/).
 
 | Date | Event | Record |
 |---|---|---|
-| 2026-12-21 | Initial project requirements and technical direction consolidated: deterministic OCR first, optional model fallback, Rust core, browser CSR/WASM, CLI/API/MCP. | [Project origin](docs/history/2026-12-21-project-origin.md) |
-| 2026-12-22 | Initial architecture, roadmap, quantization, benchmark, licensing and scaffold documentation prepared on `docs/project-foundation`; PR #1 opened. | [Foundation record](docs/history/2026-12-22-foundation.md) |
-| 2026-12-22 | Expanded documentation taxonomy, atomic phase task ledger, community health files, MIT license and third-party notices planned/added in this documentation update. | [Documentation expansion](docs/history/2026-12-22-documentation-expansion.md) |
+| 2026-12-21 | Initial requirements and technical direction consolidated: deterministic OCR first, optional model fallback, Rust core and multiple thin interfaces. | [Project origin](docs/history/2026-12-21-project-origin.md) |
+| 2026-12-22 | Documentation, governance, planning taxonomy, roadmap and task specifications merged through PR #1. | [Foundation](docs/history/2026-12-22-foundation.md) |
+| 2026-12-22 | Experimental implementation PR #2 was closed without merging after owner clarified the repository remains Greenfield planning. | [Current handoff](docs/session/CURRENT-HANDOFF.md) |
+| 2026-12-22 | Reducer/effect application-state architecture accepted as a design direction; implementation tasks added but remain TODO. | [ADR-0004](docs/decisions/ADR-0004-reducer-based-application-state.md) |
 
 ## Recordkeeping rules
 
-- Append new entries; do not rewrite history to make old plans appear current.
-- Date records in ISO `YYYY-MM-DD` format.
-- Distinguish proposed, implemented, tested, merged, and released states.
-- Preserve superseded documents in `docs/history/archive/` with a pointer to the replacement.
-- Link exact PRs, commits, benchmark artifacts, and decisions when available.
+Append entries; do not rewrite history to make old plans appear current. Distinguish proposed, accepted, implemented, tested, merged and released states. Preserve superseded documents with pointers to replacements.
