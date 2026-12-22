@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: ClearOCR Local API
   version: 0.1.0
-  description: Local-only HTTP adapter over the shared ClearOCR Rust core.
+  description: Local-only HTTP adapter. The running server generates its canonical OpenAPI document from Rust route and schema annotations.
 servers:
   - url: http://127.0.0.1:8787
 paths:
@@ -11,7 +11,7 @@ paths:
       summary: Health check
       responses:
         "200":
-          description: Server is available
+          description: Service is available
           content:
             text/plain:
               schema:
@@ -27,32 +27,43 @@ paths:
               $ref: "#/components/schemas/OcrRequest"
       responses:
         "200":
-          description: OCR result
+          description: OCR result. Similarity scores are not calibrated probabilities.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OcrResult"
+                $ref: "#/components/schemas/OcrResponse"
         "400":
-          description: Invalid request, score, or image payload
+          description: Invalid request, base64 payload, or recognition options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "413":
+          description: Request body exceeds the configured limit
         "415":
-          description: Unsupported image format or invalid image dimensions
+          description: Unsupported or invalid image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
 components:
   schemas:
     OcrRequest:
       type: object
+      additionalProperties: false
       required: [image_base64]
       properties:
         image_base64:
           type: string
           contentEncoding: base64
-          description: Base64-encoded PNG, JPEG, BMP, TIFF, or WebP image.
+          description: Base64-encoded PNG, JPEG, BMP, TIFF, or WebP image. Decoded image limit is 12 MiB.
         min_score:
           type: number
           minimum: 0
           maximum: 1
           default: 0.66
-          description: Template similarity threshold, not a calibrated probability.
-    OcrResult:
+          description: Finite template similarity threshold, not a calibrated probability.
+    OcrResponse:
       type: object
       required: [text, threshold, accepted, glyphs]
       properties:
@@ -68,15 +79,13 @@ components:
         glyphs:
           type: array
           items:
-            $ref: "#/components/schemas/GlyphResult"
-    GlyphResult:
+            $ref: "#/components/schemas/GlyphResponse"
+    GlyphResponse:
       type: object
       required: [character, score, x, y, width, height, accepted]
       properties:
         character:
           type: string
-          minLength: 1
-          maxLength: 1
         score:
           type: number
           minimum: 0
@@ -96,3 +105,9 @@ components:
           minimum: 1
         accepted:
           type: boolean
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
