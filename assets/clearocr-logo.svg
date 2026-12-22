@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" role="img" aria-labelledby="title desc">
+<title id="title">ClearOCR</title><desc id="desc">ClearOCR document scanning and verification logo.</desc>
+<g transform="translate(0 0)">
+<rect x="4" y="4" width="120" height="120" rx="25" fill="#14263d"/>
+<path d="M34 22h41l19 19v65H34z" fill="#f4f7fb" stroke="#d8e2ee" stroke-width="3" stroke-linejoin="round"/>
+<path d="M75 22v20h19" fill="none" stroke="#9fb3c9" stroke-width="3"/>
+<path d="M47 56h34M47 69h34M47 82h24" stroke="#14263d" stroke-width="5" stroke-linecap="round"/>
+<path d="M25 48V34h14M103 48V34H89M25 78v14h14M103 78v14H89" fill="none" stroke="#36c2a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="96" r="9" fill="#36c2a0"/><path d="m80 96 3 3 6-7" fill="none" stroke="#14263d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="148" y="82" fill="#14263d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="66" font-weight="750" letter-spacing="-3">Clear<tspan fill="#36c2a0">OCR</tspan></text>
+</svg>

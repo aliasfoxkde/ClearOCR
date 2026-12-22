@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">ClearOCR — Fast, private, local OCR</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7f9fc"/><stop offset="1" stop-color="#e7eef5"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="1040" cy="100" r="260" fill="#36c2a0" opacity=".08"/>
+<circle cx="80" cy="570" r="220" fill="#14263d" opacity=".05"/>
+<g transform="translate(110 150) scale(2.1)">
+<rect x="4" y="4" width="120" height="120" rx="25" fill="#14263d"/>
+<path d="M34 22h41l19 19v65H34z" fill="#f4f7fb" stroke="#d8e2ee" stroke-width="3" stroke-linejoin="round"/>
+<path d="M75 22v20h19" fill="none" stroke="#9fb3c9" stroke-width="3"/>
+<path d="M47 56h34M47 69h34M47 82h24" stroke="#14263d" stroke-width="5" stroke-linecap="round"/>
+<path d="M25 48V34h14M103 48V34H89M25 78v14h14M103 78v14H89" fill="none" stroke="#36c2a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="96" r="9" fill="#36c2a0"/>
+</g>
+<text x="430" y="260" fill="#14263d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="104" font-weight="750" letter-spacing="-5">Clear<tspan fill="#36c2a0">OCR</tspan></text>
+<text x="438" y="330" fill="#4f6780" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="31" letter-spacing="7">SCAN  ·  EXTRACT  ·  ORGANIZE</text>
+<text x="438" y="425" fill="#14263d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="42" font-weight="650">Fast. Private. Open source.</text>
+<text x="438" y="480" fill="#5c7187" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="24">Local-first OCR with a deterministic CPU path.</text>
+<path d="M438 530h600" stroke="#36c2a0" stroke-width="5" stroke-linecap="round"/>
+</svg>

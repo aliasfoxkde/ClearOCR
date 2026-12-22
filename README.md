@@ -1,82 +1,66 @@
 # ClearOCR
 
+![ClearOCR logo](assets/clearocr-logo.svg)
+
 **Fast, local-first OCR with a deterministic path first and an optional neural fallback.**
 
-ClearOCR is a free, open-source OCR utility designed to process images on the user's device. Its primary path uses classical image processing and constrained glyph recognition. An optional model-backed path handles regions that the deterministic recognizer cannot classify safely.
+> **Implementation status:** initial Rust baseline. The deterministic recognizer uses a small 5x7 template alphabet and is suitable only for experimentation with clean, high-contrast printed Latin. It is not yet a general-purpose OCR engine. Neural inference is not implemented. Browser WASM is scaffolded and requires a wasm-pack build.
 
-This README is the entry point, not the complete specification. It is intentionally layered: start here for the project shape, then follow the links for progressively more detailed architecture, decisions, knowledge, and implementation tasks.
+## Working in this baseline
 
-## Project at a glance
+- Shared Rust API in clearocr-core.
+- Deterministic CPU path: grayscale conversion, Otsu thresholding, connected components, approximate line/space grouping, template matching, and per-glyph abstention.
+- CLI for local image files.
+- Optional loopback HTTP API accepting base64-encoded images.
+- Initial MCP stdio adapter exposing an ocr_image tool.
+- Browser interface and WASM binding using the same Rust core.
+- Explicit model-backend capability response; no model downloads or bundled weights.
+- GitHub Actions format, Clippy, test, documentation, and WASM compile gates.
 
-- **Primary path:** CPU-first image normalization, segmentation, and deterministic recognition.
-- **Fallback:** optional, separately distributed OCR model pipeline for uncertain regions.
-- **Privacy:** local processing by default; no mandatory upload, account, telemetry, or hosted OCR dependency.
-- **Interfaces:** shared Rust core, CLI, optional local HTTP API, MCP adapter, and browser CSR/WASM application.
-- **Platforms:** Linux, Windows, macOS; mobile browser support is a validation target, not an assumed guarantee.
-- **Scope:** begin with clean printed Latin text in a documented font/domain envelope. Expand only when corpus evidence supports it.
+## Quick start
 
-## Start here
+    cargo test --workspace
+    cargo run -p clearocr-cli -- path/to/image.png
+    cargo run -p clearocr-cli -- path/to/image.png --json
+    cargo run -p clearocr-server
 
-| If you need to… | Read |
-|---|---|
-| Understand the project and its current state | [Project overview](docs/README.md) |
-| See the full work breakdown | [TASKS.md](TASKS.md) |
-| Understand the planned architecture | [Architecture](docs/ARCHITECTURE.md) |
-| See the delivery sequence | [Roadmap](ROADMAP.md) |
-| Start contributing | [CONTRIBUTE.md](CONTRIBUTE.md) |
-| Understand model, runtime, and licensing constraints | [Knowledge index](docs/knowledge/README.md) |
-| See what changed and why | [HISTORY.md](HISTORY.md) |
-| Give feedback or report a vulnerability | [GitHub issue templates](.github/ISSUE_TEMPLATE/) · [Security policy](.github/SECURITY.md) |
+The HTTP server binds to 127.0.0.1:8787 by default. POST JSON to /v1/ocr with an image_base64 field.
 
-## Read progressively
+## Browser build
 
-The documentation is organized by purpose. Each layer should answer a different question and link deeper rather than duplicate the same content.
+    rustup target add wasm32-unknown-unknown
+    cargo install wasm-pack
+    wasm-pack build crates/clearocr-wasm --target web --out-dir ../../web/pkg
 
-1. **Overview — this README:** what ClearOCR is, what it is not, and where to go next.
-2. **Navigation — [docs/README.md](docs/README.md):** a map of documentation areas and their ownership.
-3. **Direction — [planning/](docs/planning/):** goals, scope, phases, milestones, constraints, and release criteria.
-4. **Execution — [tasks/](docs/tasks/) and [TASKS.md](TASKS.md):** atomic work items, priorities, dependencies, acceptance criteria, and status.
-5. **Engineering knowledge — [knowledge/](docs/knowledge/):** researched technical facts, comparisons, model/runtime notes, evaluation methods, and licensing.
-6. **System design — [architecture](docs/ARCHITECTURE.md) and [decisions/](docs/decisions/):** component boundaries and recorded trade-offs.
-7. **Operational history — [history/](docs/history/) and [session/](docs/session/):** dated audits, handoffs, session notes, and superseded plans.
+Serve the repository root over HTTP and open web/. Browser image processing is local; the UI does not upload image data.
 
-## Current delivery status
+## Workspace crates
 
-The repository is in its foundation/documentation stage. Architecture and delivery plans are being specified before implementation. No OCR engine, application, CLI, API, MCP server, or platform release should be considered implemented until code, tests, and evidence exist.
+| Crate | Purpose | Status |
+|---|---|---|
+| clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
+| clearocr-core | Shared public OCR API and bounded image decode | Implemented |
+| clearocr-model | Optional neural backend boundary | Metadata only; ONNX not implemented |
+| clearocr-cli | Command-line interface | Implemented |
+| clearocr-server | Local HTTP API | Implemented |
+| clearocr-mcp | MCP stdio adapter | Initial JSON-RPC tool surface; interoperability pending |
+| clearocr-wasm | Browser WebAssembly binding | Implemented; browser target compile verified |
 
-Track current work in [TASKS.md](TASKS.md), phase gates in [ROADMAP.md](ROADMAP.md), and dated changes in [HISTORY.md](HISTORY.md).
+## Limitations
 
-## Core design principles
+The recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as �; callers must inspect accepted.
 
-- **Reject uncertainty rather than invent text.** Confidence is a routing signal, not a calibrated probability unless calibration has been measured.
-- **Avoid neural work when deterministic recognition is sufficient.** The fallback must be optional and region-selective where practical.
-- **Measure quality and cost together.** Report character/word error, false fast-path acceptance, fallback rate, latency, memory, and artifact size.
-- **Keep interfaces thin.** OCR behavior belongs in reusable core libraries; CLI, HTTP, MCP, and browser code are adapters.
-- **Keep models optional and traceable.** Weights are not silently bundled; manifests record source, revision, hash, format, and license.
-- **Make claims evidence-backed.** Platform support, speed, accuracy, and compatibility require reproducible tests.
+No real-world accuracy or speed claim is made. A licensed representative corpus and CER/WER, exact-line accuracy, false-acceptance, abstention, latency, memory, and artifact-size measurements are required before broadening the supported domain.
 
-## Repository map
+## Documentation and assets
 
-```text
-.
-├── .github/          # Community health, templates, automation and agent guidance
-├── docs/             # Detailed project documentation by purpose
-│   ├── audits/       # Dated evidence-based repository and technical audits
-│   ├── decisions/    # Architecture Decision Records
-│   ├── history/      # Durable project history and superseded records
-│   ├── knowledge/    # Research, technical references, licensing and evaluation
-│   ├── planning/     # Phases, milestones, plans and release strategy
-│   ├── session/      # Dated agent/human session notes and handoffs
-│   ├── standards/    # Engineering, API, security and documentation standards
-│   └── tasks/        # Atomic task specifications grouped by phase
-├── crates/           # Rust workspace crates (implementation is staged)
-├── web/              # Browser CSR/WASM application
-├── models/           # Model manifests and optional external weights
-├── tests/            # Golden corpus, fixtures and integration tests
-├── benches/          # Reproducible benchmarks
-└── scripts/          # Development, validation and release helpers
-```
+- [Project plan and tasks](TASKS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Knowledge base](docs/knowledge/README.md)
+- [Contribution guide](CONTRIBUTE.md)
+- [Third-party and model licensing](THIRD_PARTY_LICENSES.md)
+- [Brand assets](assets/README.md)
 
 ## License
 
-ClearOCR application code is licensed under the [MIT License](LICENSE). Third-party code, datasets, fonts, and model weights retain their own licenses and terms; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [model licensing notes](docs/THIRD_PARTY_AND_MODEL_LICENSES.md).
+Application code is MIT licensed. Model artifacts, datasets, fonts, and third-party dependencies retain their own licenses. See THIRD_PARTY_LICENSES.md.

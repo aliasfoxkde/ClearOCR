@@ -1,3 +1,3 @@
-# Tests and fixtures
+# Tests
 
-Store only redistributable golden images and ground-truth labels. Record provenance and license for each fixture. Avoid private or confidential documents. Follow the corpus and metric requirements in [benchmark protocol](../docs/BENCHMARKS.md).
+Unit tests live beside each crate. Add deterministic generated fixtures and integration tests here. Real-world OCR accuracy claims require a versioned, licensed corpus and CER/WER reporting. Synthetic template tests do not establish general OCR quality.

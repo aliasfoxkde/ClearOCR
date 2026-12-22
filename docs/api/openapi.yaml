@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: ClearOCR Local API
+  version: 0.1.0
+  description: Local-only HTTP adapter over the shared ClearOCR Rust core.
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Server is available
+          content:
+            text/plain:
+              schema:
+                type: string
+  /v1/ocr:
+    post:
+      summary: Recognize text in an encoded image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OcrRequest"
+      responses:
+        "200":
+          description: OCR result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OcrResult"
+        "400":
+          description: Invalid request, score, or image payload
+        "415":
+          description: Unsupported image format or invalid image dimensions
+components:
+  schemas:
+    OcrRequest:
+      type: object
+      required: [image_base64]
+      properties:
+        image_base64:
+          type: string
+          contentEncoding: base64
+          description: Base64-encoded PNG, JPEG, BMP, TIFF, or WebP image.
+        min_score:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.66
+          description: Template similarity threshold, not a calibrated probability.
+    OcrResult:
+      type: object
+      required: [text, threshold, accepted, glyphs]
+      properties:
+        text:
+          type: string
+        threshold:
+          type: integer
+          minimum: 0
+          maximum: 255
+        accepted:
+          type: boolean
+          description: True only when every returned glyph passes the configured threshold.
+        glyphs:
+          type: array
+          items:
+            $ref: "#/components/schemas/GlyphResult"
+    GlyphResult:
+      type: object
+      required: [character, score, x, y, width, height, accepted]
+      properties:
+        character:
+          type: string
+          minLength: 1
+          maxLength: 1
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Uncalibrated normalized template similarity.
+        x:
+          type: integer
+          minimum: 0
+        y:
+          type: integer
+          minimum: 0
+        width:
+          type: integer
+          minimum: 1
+        height:
+          type: integer
+          minimum: 1
+        accepted:
+          type: boolean
