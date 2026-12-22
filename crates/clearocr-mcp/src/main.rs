@@ -57,10 +57,17 @@ fn handle(message: Value) -> Option<Value> {
                 None => return Some(error(id, -32602, "image_base64 is required")),
             };
             if encoded.len() > 16 * 1024 * 1024 {
-                return Some(error(id, -32602, "Image payload exceeds the 16 MiB encoded limit"));
+                return Some(error(
+                    id,
+                    -32602,
+                    "Image payload exceeds the 16 MiB encoded limit",
+                ));
             }
 
-            let score = args.get("min_score").and_then(Value::as_f64).unwrap_or(0.66) as f32;
+            let score = args
+                .get("min_score")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.66) as f32;
             if !(0.0..=1.0).contains(&score) {
                 return Some(error(id, -32602, "min_score must be between 0 and 1"));
             }

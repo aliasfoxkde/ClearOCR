@@ -80,8 +80,7 @@ async fn main() {
         .route("/health", get(health))
         .route("/v1/ocr", post(ocr))
         .layer(DefaultBodyLimit::max(12 * 1024 * 1024));
-    let address =
-        std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
+    let address = std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
     let listener = tokio::net::TcpListener::bind(&address)
         .await
         .expect("bind local API listener");
