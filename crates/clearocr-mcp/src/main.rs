@@ -8,11 +8,22 @@ const MAX_LINE_BYTES: usize = 20 * 1024 * 1024;
 const PROTOCOL_VERSION: &str = "2025-11-25";
 
 fn response(id: Value, result: Value) -> Value {
-    json!({"jsonrpc":"2.0","id":id,"result":result})
+    json!({
+        "jsonrpc": "2.0",
+        "id": id,
+        "result": result
+    })
 }
 
 fn error(id: Value, code: i64, message: &str) -> Value {
-    json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}})
+    json!({
+        "jsonrpc": "2.0",
+        "id": id,
+        "error": {
+            "code": code,
+            "message": message
+        }
+    })
 }
 
 fn handle(message: Value) -> Option<Value> {
