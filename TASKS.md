@@ -34,5 +34,8 @@
 ## Proposed post-MVP extension
 
 - [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
+## Proposed research and integration track
+
+- [ ] P10 — PaddleOCR integration feasibility: verify upstream models/artifacts/licenses, build a representative corpus, prototype native CPU ONNX and browser PaddleOCR.js, then decide whether PP-OCRv6 and browser UX patterns should be adopted. This is research/prototyping only and does not add a model dependency or block the OCR MVP. See [P10 task specification](docs/tasks/P10-paddleocr-integration-spike.md), [ecosystem research](docs/knowledge/PADDLEOCR_ECOSYSTEM.md), and [agent handoff](docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md).
 
 See [phase task files](docs/tasks/README.md). A task is complete only when its acceptance evidence exists.
