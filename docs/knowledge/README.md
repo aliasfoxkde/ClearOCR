@@ -7,7 +7,7 @@ This directory contains source-backed technical research. Each document should s
 - [ONNX Runtime and browser execution](ONNX_RUNTIME_WEB.md)
 - [OCRia-nano component notes](OCRIA_NANO.md)
 - [Classical OCR methods](CLASSICAL_OCR.md)
-- [Reference projects](REFERENCE_PROJECTS.md)
+- [Reference projects and practices](REFERENCE_PROJECTS.md)
 - [Third-party/model licensing](../THIRD_PARTY_AND_MODEL_LICENSES.md)
 
 Research is not an implementation guarantee. Revalidate fast-changing runtime support and model versions before release.
