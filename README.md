@@ -1,5 +1,7 @@
 # ClearOCR
 
+![ClearOCR logo](assets/clearocr-logo.svg)
+
 **Fast, local-first OCR with a deterministic path first and an optional neural fallback.**
 
 > **Implementation status:** initial Rust baseline. The deterministic recognizer uses a small 5x7 template alphabet and is suitable only for experimentation with clean, high-contrast printed Latin. It is not yet a general-purpose OCR engine. Neural inference is not implemented. Browser WASM is scaffolded and requires a wasm-pack build.
@@ -13,7 +15,7 @@
 - Initial MCP stdio adapter exposing an ocr_image tool.
 - Browser interface and WASM binding using the same Rust core.
 - Explicit model-backend capability response; no model downloads or bundled weights.
-- GitHub Actions workflows for formatting, Clippy, tests, and WASM compilation.
+- GitHub Actions format, Clippy, test, documentation, and WASM compile gates.
 
 ## Quick start
 
@@ -37,12 +39,12 @@ Serve the repository root over HTTP and open web/. Browser image processing is l
 | Crate | Purpose | Status |
 |---|---|---|
 | clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
-| clearocr-core | Shared public OCR API | Implemented |
+| clearocr-core | Shared public OCR API and bounded image decode | Implemented |
 | clearocr-model | Optional neural backend boundary | Metadata only; ONNX not implemented |
 | clearocr-cli | Command-line interface | Implemented |
 | clearocr-server | Local HTTP API | Implemented |
 | clearocr-mcp | MCP stdio adapter | Initial JSON-RPC tool surface; interoperability pending |
-| clearocr-wasm | Browser WebAssembly binding | Implemented; browser target CI pending |
+| clearocr-wasm | Browser WebAssembly binding | Implemented; browser target compile verified |
 
 ## Limitations
 
