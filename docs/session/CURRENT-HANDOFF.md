@@ -9,6 +9,14 @@
 - Public site source is under `site/`; deployment workflow is `.github/workflows/pages.yml`.
 - User-facing wiki source is under `wiki/`.
 
+## Dependency and workflow consolidation — 2026-12-22
+
+- PR #14 was squash-merged as `53d00158c782c0ec72468bfc38102e54fa3097c4`. It upgrades `utoipa` and `utoipa-swagger-ui` together (v6/v10), moves direct `base64` to v0.23, and declares Rust 1.88. The coordinated update avoids resolving incompatible `utoipa` 5.x and 6.x API types in the server.
+- PR #15 was squash-merged as `7f9a89b5cc3af8a38f19b486611645e6bfabe0f9`. It updates the pinned checkout action to v7.0.1 and the Pages actions to configure-pages v6, upload-pages-artifact v5, and deploy-pages v5.
+- Dependabot PRs #7–#13 were closed as superseded by the two consolidated PRs. There are no open PRs at the latest repository check.
+- The latest main-branch Rust CI run has Linux and WASM successful; Windows is still running and macOS is queued. Do not mark M1 validated until every required job completes successfully.
+- The latest Pages deployment attempt still fails in `actions/configure-pages` because the repository has no Pages site configured. An admin must set Settings → Pages → Build and deployment → Source to GitHub Actions.
+
 ## Validation status
 
 Post-merge GitHub Actions runs have been queued. Do not treat the implementation as fully validated until the main-branch Rust CI and Pages workflow complete.
