@@ -4,18 +4,19 @@
 
 **Fast, local-first OCR with a deterministic path first and an optional neural fallback.**
 
-> **Implementation status:** initial Rust baseline. The deterministic recognizer uses a small 5x7 template alphabet and is suitable only for experimentation with clean, high-contrast printed Latin. It is not yet a general-purpose OCR engine. Neural inference is not implemented. Browser WASM is scaffolded and requires a wasm-pack build.
+> **Implementation status:** initial Rust application foundation. The current deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin letters and digits. It is not a general-purpose OCR engine. Neural inference is not implemented.
 
-## Working in this baseline
+## Current foundation
 
-- Shared Rust API in clearocr-core.
-- Deterministic CPU path: grayscale conversion, Otsu thresholding, connected components, approximate line/space grouping, template matching, and per-glyph abstention.
-- CLI for local image files.
-- Optional loopback HTTP API accepting base64-encoded images.
-- Initial MCP stdio adapter exposing an ocr_image tool.
-- Browser interface and WASM binding using the same Rust core.
-- Explicit model-backend capability response; no model downloads or bundled weights.
-- GitHub Actions format, Clippy, test, documentation, and WASM compile gates.
+- Rust workspace with separate classical OCR, core contracts, shared application service, optional-model boundary, CLI, HTTP, MCP, and WASM crates.
+- Shared application service used by the CLI, HTTP, MCP, and WASM adapters; transport adapters do not own OCR policy.
+- Small pure reducer for job lifecycle transitions, with explicit invalid-transition behavior.
+- Bounded image decoding and explicit recognition abstention.
+- CLI for local image files and JSON output.
+- Optional loopback HTTP API. Generated OpenAPI 3.1 JSON and interactive Swagger UI are exposed by the server.
+- Initial MCP stdio server with an OCR tool and a capabilities resource.
+- Browser interface and WASM binding using the shared application service.
+- CI baseline for formatting, Clippy, tests, docs, and WASM compilation.
 
 ## Quick start
 
@@ -24,42 +25,38 @@
     cargo run -p clearocr-cli -- path/to/image.png --json
     cargo run -p clearocr-server
 
-The HTTP server binds to 127.0.0.1:8787 by default. POST JSON to /v1/ocr with an image_base64 field.
+The HTTP server binds to 127.0.0.1:8787 by default. POST JSON to /v1/ocr with an image_base64 field. Open /docs for interactive API documentation and /api-docs/openapi.json for the generated OpenAPI document.
 
-## Browser build
-
-    rustup target add wasm32-unknown-unknown
-    cargo install wasm-pack
-    wasm-pack build crates/clearocr-wasm --target web --out-dir ../../web/pkg
-
-Serve the repository root over HTTP and open web/. Browser image processing is local; the UI does not upload image data.
+Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio using JSON-RPC and exposes the ocr_image tool.
 
 ## Workspace crates
 
 | Crate | Purpose | Status |
 |---|---|---|
 | clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
-| clearocr-core | Shared public OCR API and bounded image decode | Implemented |
+| clearocr-core | Shared domain API and bounded image decoding | Initial implementation |
+| clearocr-app | Shared OCR service and reducer-based job state | Initial implementation |
 | clearocr-model | Optional neural backend boundary | Metadata only; ONNX not implemented |
-| clearocr-cli | Command-line interface | Implemented |
-| clearocr-server | Local HTTP API | Implemented |
-| clearocr-mcp | MCP stdio adapter | Initial JSON-RPC tool surface; interoperability pending |
-| clearocr-wasm | Browser WebAssembly binding | Implemented; browser target compile verified |
+| clearocr-cli | Command-line interface | Initial implementation |
+| clearocr-server | Local HTTP API and generated interactive docs | Initial implementation |
+| clearocr-mcp | MCP stdio adapter | Initial implementation; client interoperability pending |
+| clearocr-wasm | Browser WebAssembly binding | Initial implementation; browser QA pending |
 
 ## Limitations
 
-The recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as �; callers must inspect accepted.
+The recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as replacement characters; callers must inspect the accepted flags.
 
 No real-world accuracy or speed claim is made. A licensed representative corpus and CER/WER, exact-line accuracy, false-acceptance, abstention, latency, memory, and artifact-size measurements are required before broadening the supported domain.
 
-## Documentation and assets
+## Documentation
 
 - [Project plan and tasks](TASKS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [API documentation](docs/api/README.md)
+- [Testing strategy](tests/README.md)
 - [Knowledge base](docs/knowledge/README.md)
 - [Contribution guide](CONTRIBUTE.md)
 - [Third-party and model licensing](THIRD_PARTY_LICENSES.md)
-- [Brand assets](assets/README.md)
 
 ## License
 

@@ -13,3 +13,5 @@ clap.workspace = true
 serde_json.workspace = true
 clearocr-app.workspace = true
 clearocr-core.workspace = true
+[dev-dependencies]
+image.workspace = true
