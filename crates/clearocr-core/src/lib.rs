@@ -36,10 +36,7 @@ pub fn decode_image(bytes: &[u8]) -> Result<DynamicImage, ImageDecodeError> {
 }
 
 /// Run the deterministic CPU recognizer on an already decoded image.
-pub fn recognize(
-    image: &DynamicImage,
-    options: &OcrOptions,
-) -> Result<OcrResult, OcrError> {
+pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult, OcrError> {
     clearocr_classical::recognize(image, options)
 }
 

@@ -11,8 +11,7 @@ pub fn recognize_image(bytes: &[u8], min_score: f32) -> Result<String, JsValue> 
     if !(0.0..=1.0).contains(&min_score) {
         return Err(JsValue::from_str("min_score must be between 0 and 1"));
     }
-    let image = decode_image(bytes)
-        .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    let image = decode_image(bytes).map_err(|error| JsValue::from_str(&error.to_string()))?;
     let result = recognize(
         &image,
         &OcrOptions {
