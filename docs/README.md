@@ -7,6 +7,7 @@ This is the detailed navigation layer. The root [README](../README.md) is the pu
 | Area | Purpose | Start here |
 |---|---|---|
 | Planning | Scope, phases, milestones, release strategy | [planning/README.md](planning/README.md) |
+| Image understanding | Proposed post-MVP classification, tagging and visual metadata scope | [planning/IMAGE_UNDERSTANDING.md](planning/IMAGE_UNDERSTANDING.md) |
 | Tasks | Atomic, dependency-ordered implementation specifications | [tasks/README.md](tasks/README.md) |
 | Knowledge | Research, model/runtime notes, evaluation and input constraints | [knowledge/README.md](knowledge/README.md) |
 | Architecture | System boundaries and data flow | [ARCHITECTURE.md](ARCHITECTURE.md) |
