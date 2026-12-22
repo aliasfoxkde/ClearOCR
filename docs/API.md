@@ -1,34 +1,13 @@
-# API and integration guide
+# HTTP API
 
-All interfaces use the same Rust core. No adapter should implement OCR independently.
+The canonical API contract is generated from the Rust server route and schema annotations at build/runtime.
 
-## CLI
+- Start: cargo run -p clearocr-server
+- Interactive Swagger UI: http://127.0.0.1:8787/docs
+- Generated OpenAPI JSON: http://127.0.0.1:8787/api-docs/openapi.json
+- Health: GET /health
+- OCR: POST /v1/ocr
 
-    cargo run -p clearocr-cli -- input.png
-    cargo run -p clearocr-cli -- input.png --json
-    cargo run -p clearocr-cli -- input.png --min-score 0.72
+OCR requests contain a base64-encoded image in image_base64 and an optional min_score in the range [0, 1]. The response includes recognized text, image threshold, aggregate acceptance, and per-glyph boxes/scores. Similarity scores are not calibrated probabilities.
 
-The CLI exits non-zero on input, decode, or option errors. JSON output includes the threshold, accepted flag, and per-glyph candidate, score, bounding box, and acceptance state.
-
-## Local HTTP API
-
-Run:
-
-    cargo run -p clearocr-server
-
-The server binds to 127.0.0.1:8787. Override with CLEAROCR_LISTEN. It has no authentication; do not bind it to an untrusted interface. The body limit is 12 MiB. Decoded image dimensions are checked before pixel decoding.
-
-- GET /health returns a plain-text health response.
-- POST /v1/ocr accepts JSON containing image_base64 and optional min_score.
-
-See [OpenAPI 3.1 schema](api/openapi.yaml).
-
-## MCP stdio
-
-Run clearocr-mcp as a child process using the host's stdio transport. The initial adapter supports initialize, ping, tools/list, and tools/call for the ocr_image tool. It accepts a base64-encoded image and optional min_score.
-
-This is an initial protocol adapter. Verify compatibility with the target MCP client before relying on it in production.
-
-## WebAssembly
-
-The browser app calls clearocr-wasm directly. Build with wasm-pack as documented in [web/README.md](../web/README.md). Images remain in browser memory; the app does not upload documents or download models.
+The server binds to loopback by default. The request body limit accommodates the base64 expansion of a 12 MiB image. Do not expose the endpoint to an untrusted network without authentication, rate limits, and a security review.

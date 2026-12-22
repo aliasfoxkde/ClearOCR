@@ -2,7 +2,7 @@ use image::{DynamicImage, ImageFormat, Luma};
 use std::{io::Cursor, process::Command};
 
 fn fixture_path() -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("clearocr-cli-{}-fixture.png", std::process::id()))
+    std::env::temp_dir().join(format!("clearocr-cli-{}-{}.png", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))
 }
 fn write_fixture() -> std::path::PathBuf {
     let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(24, 16, Luma([255])));

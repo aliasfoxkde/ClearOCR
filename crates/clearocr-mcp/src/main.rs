@@ -62,7 +62,7 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<S
                 let length = newline.unwrap_or(buffer.len());
                 let overflow = bytes.len() + length > MAX_LINE_BYTES;
                 let chunk = if overflow { Vec::new() } else { buffer[..length].to_vec() };
-                (chunk, length + usize::from(newline.is_some()), newline.is_some(), overflow, false)
+                (chunk, length + if newline.is_some() { 1 } else { 0 }, newline.is_some(), overflow, false)
             }
         };
         if eof {
