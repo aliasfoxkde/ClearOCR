@@ -1,30 +1,27 @@
 # Benchmark Protocol
 
-## Corpus
+## Purpose
 
-Use a small redistributable corpus with clean digital text, screenshots, receipts/forms/simple tables, and controlled degradation buckets (blur, skew, low contrast, compression, small text). Record language, font, provenance, and license for every sample. Do not include private documents or unlicensed images.
+Measure OCR quality and system cost together. A fast incorrect recognizer is not an optimization.
+
+## Corpus controls
+
+Use redistributable or synthetic images with a manifest containing hashes, source/provenance, license, ground truth, split and image/domain labels. Keep training/template, validation and test sets separate. Never tune thresholds on the test set.
+
+## Required measurements
+
+- CER, WER and exact-line accuracy.
+- Segmentation quality, reported separately from recognition.
+- False fast-path acceptance, deterministic coverage and abstention rate.
+- Model fallback rate and fallback completion/error rate.
+- Median and tail latency, throughput, peak resident memory, model load time and artifact size.
 
 ## Comparisons
 
-1. Deterministic classical path.
-2. OCRia-nano 1.5.
-3. Classical + selective fallback.
-4. Tesseract as an external reference baseline, not as the proposed deterministic path.
-
-## Metrics
-
-- CER and WER.
-- Exact line/document accuracy.
-- Detector recall and box IoU.
-- False fast-path acceptance rate.
-- Fallback rate by corpus bucket.
-- p50/p95 latency, cold and warm.
-- Pages/second and per-region throughput.
-- Peak RSS/browser memory.
-- Model and cache size.
+Run deterministic-only, model-only baseline, and hybrid mode on the same corpus. Include model disabled and missing/corrupt model cases. Report component timings and end-to-end timings. Measure preprocessing and decoding separately.
 
 ## Reproducibility
 
-Record commit, OS, CPU, architecture, runtime, model hashes, thread count, compiler profile, and corpus version. Separate preprocessing, segmentation, classical recognition, neural inference, and total latency.
+Record exact commit, OS, CPU/GPU, compiler/toolchain, runtime and version, build profile, thread count, model revision/hash, corpus manifest hash, command, warm-up policy, repetitions and raw output. Do not publish unqualified performance claims.
 
-A fast result that silently returns incorrect text is not a successful result. Track false acceptance alongside throughput.
+See [OCR evaluation methodology](knowledge/OCR_EVALUATION.md) for metric definitions and error analysis.
