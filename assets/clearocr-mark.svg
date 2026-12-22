@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">ClearOCR mark</title><desc id="desc">Document page with scanning brackets and verified text lines.</desc>
+<rect x="8" y="8" width="112" height="112" rx="24" fill="#14263d"/>
+<path d="M36 24h39l19 19v61H36z" fill="#f4f7fb" stroke="#d8e2ee" stroke-width="3" stroke-linejoin="round"/>
+<path d="M75 24v20h19" fill="none" stroke="#9fb3c9" stroke-width="3"/>
+<path d="M48 58h34M48 70h34M48 82h24" stroke="#14263d" stroke-width="5" stroke-linecap="round"/>
+<path d="M29 49V35h14M99 49V35H85M29 79v14h14M99 79v14H85" fill="none" stroke="#36c2a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="82" cy="96" r="9" fill="#36c2a0"/><path d="m78 96 3 3 6-7" fill="none" stroke="#14263d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
