@@ -1,4 +1,4 @@
-use clearocr_core::{recognize, OcrOptions};
+use clearocr_core::{decode_image, recognize, OcrOptions};
 use wasm_bindgen::prelude::*;
 
 /// Recognize an encoded image and return structured output as JSON.
@@ -11,9 +11,8 @@ pub fn recognize_image(bytes: &[u8], min_score: f32) -> Result<String, JsValue> 
     if !(0.0..=1.0).contains(&min_score) {
         return Err(JsValue::from_str("min_score must be between 0 and 1"));
     }
-
-    let image = image::load_from_memory(bytes)
-        .map_err(|error| JsValue::from_str(&format!("Invalid or unsupported image: {error}")))?;
+    let image = decode_image(bytes)
+        .map_err(|error| JsValue::from_str(&error.to_string()))?;
     let result = recognize(
         &image,
         &OcrOptions {

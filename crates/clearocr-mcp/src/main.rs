@@ -1,5 +1,5 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
-use clearocr_core::{recognize, OcrOptions};
+use clearocr_core::{decode_image, recognize, OcrOptions};
 use serde_json::{json, Value};
 use std::io::{self, BufRead, Write};
 
@@ -51,7 +51,6 @@ fn handle(message: Value) -> Option<Value> {
             if params.get("name").and_then(Value::as_str) != Some("ocr_image") {
                 return Some(error(id, -32602, "Unknown tool"));
             }
-
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
             let encoded = match args.get("image_base64").and_then(Value::as_str) {
                 Some(value) => value,
@@ -69,11 +68,10 @@ fn handle(message: Value) -> Option<Value> {
                 Ok(value) => value,
                 Err(_) => return Some(error(id, -32602, "Invalid base64 image")),
             };
-            let image = match image::load_from_memory(&bytes) {
+            let image = match decode_image(&bytes) {
                 Ok(value) => value,
-                Err(_) => return Some(error(id, -32602, "Unsupported or invalid image")),
+                Err(error_value) => return Some(error(id, -32602, &error_value.to_string())),
             };
-
             match recognize(
                 &image,
                 &OcrOptions {
@@ -113,7 +111,6 @@ fn main() -> io::Result<()> {
         if line.trim().is_empty() {
             continue;
         }
-
         let reply = match serde_json::from_str::<Value>(&line) {
             Ok(value) => handle(value),
             Err(_) => Some(error(Value::Null, -32700, "Parse error")),

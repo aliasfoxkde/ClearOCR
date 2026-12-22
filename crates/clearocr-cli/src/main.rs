@@ -1,5 +1,5 @@
 use clap::Parser;
-use clearocr_core::{recognize, OcrOptions};
+use clearocr_core::{decode_image, recognize, OcrOptions};
 use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
@@ -31,8 +31,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !(0.0..=1.0).contains(&args.min_score) {
         return Err("--min-score must be between 0 and 1".into());
     }
-
-    let image = image::open(&args.input)?;
+    let metadata = std::fs::metadata(&args.input)?;
+    if metadata.len() > 12 * 1024 * 1024 {
+        return Err("input file exceeds the 12 MiB limit".into());
+    }
+    let bytes = std::fs::read(&args.input)?;
+    let image = decode_image(&bytes)?;
     let result = recognize(
         &image,
         &OcrOptions {

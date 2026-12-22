@@ -5,7 +5,7 @@ use axum::{
     Json, Router,
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
-use clearocr_core::{recognize, OcrOptions};
+use clearocr_core::{decode_image, recognize, OcrOptions};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -39,7 +39,6 @@ async fn ocr(
             }),
         ));
     }
-
     let bytes = STANDARD.decode(request.image_base64).map_err(|_| {
         (
             StatusCode::BAD_REQUEST,
@@ -48,11 +47,11 @@ async fn ocr(
             }),
         )
     })?;
-    let image = image::load_from_memory(&bytes).map_err(|_| {
+    let image = decode_image(&bytes).map_err(|error| {
         (
             StatusCode::UNSUPPORTED_MEDIA_TYPE,
             Json(ErrorBody {
-                error: "unsupported or invalid image".into(),
+                error: error.to_string(),
             }),
         )
     })?;
