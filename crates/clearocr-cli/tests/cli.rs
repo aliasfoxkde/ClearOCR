@@ -52,3 +52,51 @@ fn cli_rejects_out_of_range_score() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("--min-score"));
 }
+
+#[test]
+fn cli_missing_file_exits_with_code_2() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("/nonexistent/clearocr-missing-fixture.png")
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).starts_with("clearocr:"));
+}
+
+#[test]
+fn cli_plain_output_prints_text_and_warns_on_stderr() {
+    let path = write_fixture();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(output.status.success());
+    // Blank fixture: no glyphs, so text is empty and the rejection warning fires.
+    assert_eq!(output.stdout, b"\n");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("rejected"));
+}
+
+#[test]
+fn cli_missing_required_argument_exits_with_code_2() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr")).output().unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+}
+
+#[test]
+fn cli_oversized_file_is_rejected() {
+    let path = fixture_path();
+    let oversized = vec![0u8; 12 * 1024 * 1024 + 1];
+    std::fs::write(&path, oversized).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("12 MiB"));
+}

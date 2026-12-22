@@ -43,9 +43,37 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::{GrayImage, Luma};
+    use std::io::Cursor;
+
+    fn png_bytes(width: u32, height: u32) -> Vec<u8> {
+        let image = DynamicImage::ImageLuma8(GrayImage::from_pixel(width, height, Luma([255])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        bytes.into_inner()
+    }
 
     #[test]
     fn rejects_non_image_bytes() {
         assert!(decode_image(b"not an image").is_err());
+    }
+
+    #[test]
+    fn accepts_small_valid_image() {
+        assert!(decode_image(&png_bytes(16, 16)).is_ok());
+    }
+
+    #[test]
+    fn rejects_side_over_safety_limit() {
+        // 20_001 exceeds MAX_IMAGE_SIDE; header inspection rejects before pixel decode.
+        let result = decode_image(&png_bytes(20_001, 8));
+        assert!(matches!(result, Err(ImageDecodeError::TooLarge)));
+    }
+
+    #[test]
+    fn rejects_pixel_count_over_safety_limit() {
+        // 5_000 x 5_000 = 25M pixels exceeds MAX_IMAGE_PIXELS (20M).
+        let result = decode_image(&png_bytes(5_000, 5_000));
+        assert!(matches!(result, Err(ImageDecodeError::TooLarge)));
     }
 }

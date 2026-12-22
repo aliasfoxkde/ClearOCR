@@ -172,6 +172,7 @@ async fn main() {
 mod tests {
     use super::*;
     use axum::{body::Body, http::Request};
+    use serde_json::Value;
     use tower::ServiceExt;
 
     #[tokio::test]
@@ -212,5 +213,98 @@ mod tests {
             .unwrap();
         let response = app().oneshot(request).await.unwrap();
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    fn png_base64() -> String {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        let image = image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(
+            8,
+            8,
+            image::Luma([255]),
+        ));
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        STANDARD.encode(bytes.into_inner())
+    }
+
+    async fn post_ocr(body: String) -> axum::response::Response {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/v1/ocr")
+            .header("content-type", "application/json")
+            .body(Body::from(body))
+            .unwrap();
+        app().oneshot(request).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn valid_image_returns_structured_result() {
+        let response = post_ocr(format!(r#"{{"image_base64":"{}"}}"#, png_base64())).await;
+        assert_eq!(response.status(), StatusCode::OK);
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(response.into_body(), 1024 * 1024)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(body["text"].is_string());
+        assert!(body["threshold"].is_number());
+        assert!(body["accepted"].is_boolean());
+        assert!(body["glyphs"].is_array());
+    }
+
+    #[tokio::test]
+    async fn out_of_range_min_score_is_rejected() {
+        let response = post_ocr(format!(
+            r#"{{"image_base64":"{}","min_score":1.5}}"#,
+            png_base64()
+        ))
+        .await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(response.into_body(), 1024 * 1024)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(body["error"].is_string());
+    }
+
+    #[tokio::test]
+    async fn undecodable_image_returns_unsupported_media_type() {
+        let response = post_ocr(
+            r#"{"image_base64":"bm90IGFuIGltYWdl"}"#.to_owned(), // valid base64, not an image
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    #[tokio::test]
+    async fn missing_image_field_is_rejected() {
+        let response = post_ocr(r#"{"min_score":0.5}"#.to_owned()).await;
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    #[tokio::test]
+    async fn oversized_body_is_rejected() {
+        let oversized = "a".repeat(17 * 1024 * 1024 + 1);
+        let response = post_ocr(format!(r#"{{"image_base64":"{oversized}"}}"#)).await;
+        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    #[tokio::test]
+    async fn unknown_route_returns_not_found() {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/v1/nope")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
     }
 }
