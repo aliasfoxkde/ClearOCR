@@ -1,0 +1,274 @@
+{
+  "pred": "results/ocria_nano.json",
+  "per_doc": {
+    "latin_0": {
+      "recall": 1.0,
+      "mean_iou": 0.8256335130202945,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 163.1,
+      "rec_ms": 334.0
+    },
+    "latin_1": {
+      "recall": 1.0,
+      "mean_iou": 0.6948271888612849,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 189.7,
+      "rec_ms": 348.7
+    },
+    "latin_2": {
+      "recall": 1.0,
+      "mean_iou": 0.7695695275051504,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 212.3,
+      "rec_ms": 392.4
+    },
+    "latin_3": {
+      "recall": 1.0,
+      "mean_iou": 0.6157178935827593,
+      "exact": 0.6666666666666666,
+      "cer": 0.00796812749003984,
+      "wer": 0.04081632653061224,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 299.8,
+      "rec_ms": 369.2
+    },
+    "latin_small": {
+      "recall": 1.0,
+      "mean_iou": 0.76253354821851,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 5,
+      "pred_lines": 5,
+      "matched": 5,
+      "det_ms": 77.6,
+      "rec_ms": 367.9
+    },
+    "receipt": {
+      "recall": 0.9285714285714286,
+      "mean_iou": 0.8398321451441173,
+      "exact": 0.9230769230769231,
+      "cer": 0.011627906976744186,
+      "wer": 0.05,
+      "gt_lines": 14,
+      "pred_lines": 16,
+      "matched": 13,
+      "det_ms": 136.7,
+      "rec_ms": 489.2
+    },
+    "invoice_table": {
+      "recall": 0.8888888888888888,
+      "mean_iou": 0.6525476331532898,
+      "exact": 0.9375,
+      "cer": 0.024691358024691357,
+      "wer": 0.05555555555555555,
+      "gt_lines": 18,
+      "pred_lines": 16,
+      "matched": 16,
+      "det_ms": 94.2,
+      "rec_ms": 302.8
+    },
+    "screenshot": {
+      "recall": 1.0,
+      "mean_iou": 0.7197930684027213,
+      "exact": 0.3333333333333333,
+      "cer": 0.03389830508474576,
+      "wer": 0.2222222222222222,
+      "gt_lines": 3,
+      "pred_lines": 3,
+      "matched": 3,
+      "det_ms": 57.2,
+      "rec_ms": 211.0
+    },
+    "degraded_rotate": {
+      "recall": 1.0,
+      "mean_iou": 0.8252354654837286,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 246.4,
+      "rec_ms": 353.5
+    },
+    "degraded_blur": {
+      "recall": 1.0,
+      "mean_iou": 0.8508318828645908,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 159.6,
+      "rec_ms": 255.5
+    },
+    "degraded_low_contrast": {
+      "recall": 1.0,
+      "mean_iou": 0.8512764125161828,
+      "exact": 0.8333333333333334,
+      "cer": 0.00398406374501992,
+      "wer": 0.02040816326530612,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 156.2,
+      "rec_ms": 277.3
+    },
+    "degraded_noise": {
+      "recall": 1.0,
+      "mean_iou": 0.8252444457190853,
+      "exact": 0.8333333333333334,
+      "cer": 0.00398406374501992,
+      "wer": 0.02040816326530612,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 155.3,
+      "rec_ms": 278.6
+    },
+    "japanese": {
+      "recall": 1.0,
+      "mean_iou": 0.7716037896371307,
+      "exact": 0.0,
+      "cer": 0.7454545454545455,
+      "wer": 0.0,
+      "gt_lines": 3,
+      "pred_lines": 3,
+      "matched": 3,
+      "det_ms": 44.8,
+      "rec_ms": 187.5
+    },
+    "chinese": {
+      "recall": 0.6666666666666666,
+      "mean_iou": 0.7320814213272213,
+      "exact": 0.0,
+      "cer": 0.5675675675675675,
+      "wer": 0.0,
+      "gt_lines": 3,
+      "pred_lines": 2,
+      "matched": 2,
+      "det_ms": 40.9,
+      "rec_ms": 141.8
+    }
+  },
+  "by_slice": {
+    "chinese": {
+      "recall": 0.6667,
+      "mean_iou": 0.7321,
+      "exact": 0.0,
+      "cer": 0.5676,
+      "wer": 0.0,
+      "det_ms": 40.9,
+      "rec_ms": 141.8
+    },
+    "degraded_blur": {
+      "recall": 1.0,
+      "mean_iou": 0.8508,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 159.6,
+      "rec_ms": 255.5
+    },
+    "degraded_low_contrast": {
+      "recall": 1.0,
+      "mean_iou": 0.8513,
+      "exact": 0.8333,
+      "cer": 0.004,
+      "wer": 0.0204,
+      "det_ms": 156.2,
+      "rec_ms": 277.3
+    },
+    "degraded_noise": {
+      "recall": 1.0,
+      "mean_iou": 0.8252,
+      "exact": 0.8333,
+      "cer": 0.004,
+      "wer": 0.0204,
+      "det_ms": 155.3,
+      "rec_ms": 278.6
+    },
+    "degraded_rotate": {
+      "recall": 1.0,
+      "mean_iou": 0.8252,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 246.4,
+      "rec_ms": 353.5
+    },
+    "japanese": {
+      "recall": 1.0,
+      "mean_iou": 0.7716,
+      "exact": 0.0,
+      "cer": 0.7455,
+      "wer": 0.0,
+      "det_ms": 44.8,
+      "rec_ms": 187.5
+    },
+    "printed_latin": {
+      "recall": 1.0,
+      "mean_iou": 0.7264,
+      "exact": 0.9167,
+      "cer": 0.002,
+      "wer": 0.0102,
+      "det_ms": 216.2,
+      "rec_ms": 361.1
+    },
+    "receipt": {
+      "recall": 0.9286,
+      "mean_iou": 0.8398,
+      "exact": 0.9231,
+      "cer": 0.0116,
+      "wer": 0.05,
+      "det_ms": 136.7,
+      "rec_ms": 489.2
+    },
+    "screenshot": {
+      "recall": 1.0,
+      "mean_iou": 0.7198,
+      "exact": 0.3333,
+      "cer": 0.0339,
+      "wer": 0.2222,
+      "det_ms": 57.2,
+      "rec_ms": 211.0
+    },
+    "small_text": {
+      "recall": 1.0,
+      "mean_iou": 0.7625,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 77.6,
+      "rec_ms": 367.9
+    },
+    "table": {
+      "recall": 0.8889,
+      "mean_iou": 0.6525,
+      "exact": 0.9375,
+      "cer": 0.0247,
+      "wer": 0.0556,
+      "det_ms": 94.2,
+      "rec_ms": 302.8
+    }
+  }
+}
