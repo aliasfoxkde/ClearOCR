@@ -1,17 +1,31 @@
 # Third-Party and Model Licensing
 
-This is an engineering checklist, not legal advice.
+This is an engineering checklist, not legal advice. The ClearOCR-authored application code is licensed under MIT; see the repository [LICENSE](../LICENSE). That license does not automatically apply to third-party dependencies, models, datasets, fonts or sample images.
 
-## Application
+## Application and dependencies
 
-Choose the project license before accepting contributions. Review dependency compatibility and contributor expectations before selecting MIT, Apache-2.0, or another license.
+- Preserve the MIT license and copyright notice in copies/distributions of ClearOCR-authored code.
+- Review every Rust, JavaScript, WASM and native dependency for license compatibility and required notices.
+- Generate a dependency license report and SBOM for releases.
+- Keep source and binary notices aligned with the actual dependency versions shipped.
 
-## OCRia-nano
+## Model artifacts
 
-OCRia-nano weights are distributed under a modified OpenRAIL license, not a standard permissive software license. Pin the exact version and license text. Before redistributing weights or derivatives, review use restrictions, derivative obligations, attribution, and redistribution terms.
+OCRia-nano is a multi-component model pipeline, not a single undifferentiated file. The exact license for each published component and quantized artifact must be checked. Modified OpenRAIL terms have been reported; do not assume the model is MIT/Apache or that a free standalone utility automatically satisfies all terms.
 
-Keep model weights separate from application source and release binaries. Prefer opt-in model download with pinned hashes and visible license notices. A free, open-source utility is not automatically a competing hosted OCR service, but classification depends on actual functionality, use, and offering. Seek written clarification from the publisher if the intended distribution is ambiguous.
+Before model acquisition/distribution, record publisher, source URL, exact revision, SHA-256, file size, format/opset, quantization, model card, license text and restrictions. Review use, redistribution, modification, commercial use, attribution and acceptable-use provisions. Keep weights outside the application license and do not bundle/mirror until rights are confirmed.
 
-## Other components
+## Datasets and fonts
 
-Track licenses for image codecs, image-processing crates, inference runtimes, fonts, dictionaries, language data, and evaluation corpora. Maintain `THIRD_PARTY_NOTICES.md` and an SBOM for releases. Do not commit weights or corpus samples until redistribution rights are confirmed.
+Every fixture/template font requires provenance and a license record. Separate synthetic fixtures generated from licensed fonts from third-party scans or public datasets. Do not commit user documents or scraped samples with unclear rights.
+
+## Required release artifacts
+
+- Dependency license inventory.
+- Third-party notices.
+- SBOM.
+- Model manifest and checksums for any supported model pack.
+- Dataset/font provenance records for shipped fixtures.
+- Written review record for non-standard or restricted licenses.
+
+See [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md) for the register and release checklist.
