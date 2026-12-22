@@ -299,7 +299,7 @@ mod tests {
             "method":"tools/call",
             "params":{
                 "name":"ocr_image",
-                "arguments":{"image_base64":"bad"}
+                "arguments":{"image_base64":"bm90IGFuIGltYWdl"}
             }
         }))
         .unwrap();
