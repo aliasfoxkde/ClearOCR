@@ -4,25 +4,17 @@ use image::{DynamicImage, GrayImage};
 use serde::Serialize;
 use std::collections::VecDeque;
 use thiserror::Error;
-
 const W: usize = 5;
 const H: usize = 7;
 const CELLS: usize = W * H;
 
 #[derive(Debug, Clone)]
-pub struct OcrOptions {
-    /// Template similarity threshold; not a calibrated probability.
-    pub min_glyph_score: f32,
-    pub min_component_area: u32,
-}
+pub struct OcrOptions { pub min_glyph_score: f32, pub min_component_area: u32 }
 impl Default for OcrOptions {
     fn default() -> Self { Self { min_glyph_score: 0.66, min_component_area: 3 } }
 }
 #[derive(Debug, Clone, Serialize)]
-pub struct GlyphResult {
-    pub character: char, pub score: f32, pub x: u32, pub y: u32,
-    pub width: u32, pub height: u32, pub accepted: bool,
-}
+pub struct GlyphResult { pub character: char, pub score: f32, pub x: u32, pub y: u32, pub width: u32, pub height: u32, pub accepted: bool }
 #[derive(Debug, Clone, Serialize)]
 pub struct OcrResult { pub text: String, pub threshold: u8, pub accepted: bool, pub glyphs: Vec<GlyphResult> }
 #[derive(Debug, Error)]
@@ -37,22 +29,16 @@ impl Component {
     fn height(self) -> u32 { self.y1 - self.y0 + 1 }
     fn center_y(self) -> f32 { (self.y0 + self.y1) as f32 / 2.0 }
 }
-
 pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult, OcrError> {
     let gray = image.to_luma8();
     let (width, height) = gray.dimensions();
     if width == 0 || height == 0 { return Err(OcrError::EmptyImage); }
-    if width > 20_000 || height > 20_000 || (width as u64) * (height as u64) > 100_000_000 {
-        return Err(OcrError::ImageTooLarge);
-    }
+    if width > 20_000 || height > 20_000 || (width as u64) * (height as u64) > 100_000_000 { return Err(OcrError::ImageTooLarge); }
     let threshold = otsu_threshold(&gray);
     let binary: Vec<bool> = gray.pixels().map(|p| p[0] <= threshold).collect();
     let mut components = connected_components(&binary, width, height);
     components.retain(|c| c.area >= options.min_component_area && c.width() >= 2 && c.height() >= 3);
-    if components.is_empty() {
-        return Ok(OcrResult { text: String::new(), threshold, accepted: false, glyphs: Vec::new() });
-    }
-
+    if components.is_empty() { return Ok(OcrResult { text: String::new(), threshold, accepted: false, glyphs: Vec::new() }); }
     components.sort_by(|a, b| a.center_y().total_cmp(&b.center_y()));
     let median_height = median(components.iter().map(|c| c.height() as f32).collect());
     let tolerance = (median_height * 0.65).max(3.0);
@@ -63,14 +49,10 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
             lines[i].push(component);
             let n = lines[i].len() as f32;
             centers[i] += (component.center_y() - centers[i]) / n;
-        } else {
-            centers.push(component.center_y());
-            lines.push(vec![component]);
-        }
+        } else { centers.push(component.center_y()); lines.push(vec![component]); }
     }
     let mut ordered: Vec<(f32, Vec<Component>)> = centers.into_iter().zip(lines).collect();
     ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
-
     let mut output_lines = Vec::new();
     let mut glyphs = Vec::new();
     for (_, mut line) in ordered {
@@ -85,10 +67,7 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
             let (character, score) = classify(&binary, width, component);
             let accepted = score >= options.min_glyph_score;
             line_text.push(if accepted { character } else { '�' });
-            glyphs.push(GlyphResult {
-                character, score, x: component.x0, y: component.y0,
-                width: component.width(), height: component.height(), accepted,
-            });
+            glyphs.push(GlyphResult { character, score, x: component.x0, y: component.y0, width: component.width(), height: component.height(), accepted });
             previous_right = Some(component.x1);
         }
         output_lines.push(line_text);
@@ -96,7 +75,6 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
     let accepted = !glyphs.is_empty() && glyphs.iter().all(|g| g.accepted);
     Ok(OcrResult { text: output_lines.join("\n"), threshold, accepted, glyphs })
 }
-
 fn median(mut values: Vec<f32>) -> f32 {
     if values.is_empty() { return 0.0; }
     values.sort_by(f32::total_cmp);
@@ -112,7 +90,7 @@ fn otsu_threshold(gray: &GrayImage) -> u8 {
     let mut best = -1.0;
     let mut threshold = 0;
     for (i, count) in hist.iter().enumerate() {
-        bg_weight += count;
+        bg_weight += *count;
         if bg_weight == 0 { continue; }
         let fg_weight = total - bg_weight;
         if fg_weight == 0 { break; }
@@ -149,22 +127,18 @@ fn connected_components(binary: &[bool], width: u32, height: u32) -> Vec<Compone
 }
 fn classify(binary: &[bool], image_width: u32, c: Component) -> (char, f32) {
     let mut pattern = [false; CELLS];
-    for ty in 0..H {
-        for tx in 0..W {
-            let x0 = c.x0 + tx as u32 * c.width() / W as u32;
-            let x1 = c.x0 + (((tx + 1) as u32 * c.width() / W as u32).max(1) - 1);
-            let y0 = c.y0 + ty as u32 * c.height() / H as u32;
-            let y1 = c.y0 + (((ty + 1) as u32 * c.height() / H as u32).max(1) - 1);
-            let (mut dark, mut count) = (0u32, 0u32);
-            for y in y0..=y1.min(c.y1) {
-                for x in x0..=x1.min(c.x1) {
-                    if binary[(y * image_width + x) as usize] { dark += 1; }
-                    count += 1;
-                }
-            }
-            pattern[ty * W + tx] = count > 0 && dark * 2 >= count;
-        }
-    }
+    for ty in 0..H { for tx in 0..W {
+        let x0 = c.x0 + tx as u32 * c.width() / W as u32;
+        let x1 = c.x0 + (((tx + 1) as u32 * c.width() / W as u32).max(1) - 1);
+        let y0 = c.y0 + ty as u32 * c.height() / H as u32;
+        let y1 = c.y0 + (((ty + 1) as u32 * c.height() / H as u32).max(1) - 1);
+        let (mut dark, mut count) = (0u32, 0u32);
+        for y in y0..=y1.min(c.y1) { for x in x0..=x1.min(c.x1) {
+            if binary[(y * image_width + x) as usize] { dark += 1; }
+            count += 1;
+        }}
+        pattern[ty * W + tx] = count > 0 && dark * 2 >= count;
+    }}
     classify_pattern(&pattern)
 }
 fn classify_pattern(pattern: &[bool; CELLS]) -> (char, f32) {
@@ -178,52 +152,31 @@ fn classify_pattern(pattern: &[bool; CELLS]) -> (char, f32) {
 }
 fn templates() -> Vec<(char, [bool; CELLS])> {
     let rows: [(char, [&str; H]); 36] = [
-        ('A', ["01110","10001","10001","11111","10001","10001","10001"]),
-        ('B', ["11110","10001","10001","11110","10001","10001","11110"]),
-        ('C', ["01111","10000","10000","10000","10000","10000","01111"]),
-        ('D', ["11110","10001","10001","10001","10001","10001","11110"]),
-        ('E', ["11111","10000","10000","11110","10000","10000","11111"]),
-        ('F', ["11111","10000","10000","11110","10000","10000","10000"]),
-        ('G', ["01111","10000","10000","10111","10001","10001","01111"]),
-        ('H', ["10001","10001","10001","11111","10001","10001","10001"]),
-        ('I', ["11111","00100","00100","00100","00100","00100","11111"]),
-        ('J', ["00111","00010","00010","00010","10010","10010","01100"]),
-        ('K', ["10001","10010","10100","11000","10100","10010","10001"]),
-        ('L', ["10000","10000","10000","10000","10000","10000","11111"]),
-        ('M', ["10001","11011","10101","10101","10001","10001","10001"]),
-        ('N', ["10001","11001","10101","10011","10001","10001","10001"]),
-        ('O', ["01110","10001","10001","10001","10001","10001","01110"]),
-        ('P', ["11110","10001","10001","11110","10000","10000","10000"]),
-        ('Q', ["01110","10001","10001","10001","10101","10010","01101"]),
-        ('R', ["11110","10001","10001","11110","10100","10010","10001"]),
-        ('S', ["01111","10000","10000","01110","00001","00001","11110"]),
-        ('T', ["11111","00100","00100","00100","00100","00100","00100"]),
-        ('U', ["10001","10001","10001","10001","10001","10001","01110"]),
-        ('V', ["10001","10001","10001","10001","10001","01010","00100"]),
-        ('W', ["10001","10001","10001","10101","10101","10101","01010"]),
-        ('X', ["10001","10001","01010","00100","01010","10001","10001"]),
-        ('Y', ["10001","10001","01010","00100","00100","00100","00100"]),
-        ('Z', ["11111","00001","00010","00100","01000","10000","11111"]),
-        ('0', ["01110","10001","10011","10101","11001","10001","01110"]),
-        ('1', ["00100","01100","00100","00100","00100","00100","01110"]),
-        ('2', ["01110","10001","00001","00010","00100","01000","11111"]),
-        ('3', ["11110","00001","00001","01110","00001","00001","11110"]),
-        ('4', ["00010","00110","01010","10010","11111","00010","00010"]),
-        ('5', ["11111","10000","10000","11110","00001","00001","11110"]),
-        ('6', ["01110","10000","10000","11110","10001","10001","01110"]),
-        ('7', ["11111","00001","00010","00100","01000","01000","01000"]),
-        ('8', ["01110","10001","10001","01110","10001","10001","01110"]),
-        ('9', ["01110","10001","10001","01111","00001","00001","01110"]),
+        ('A', ["01110","10001","10001","11111","10001","10001","10001"]), ('B', ["11110","10001","10001","11110","10001","10001","11110"]),
+        ('C', ["01111","10000","10000","10000","10000","10000","01111"]), ('D', ["11110","10001","10001","10001","10001","10001","11110"]),
+        ('E', ["11111","10000","10000","11110","10000","10000","11111"]), ('F', ["11111","10000","10000","11110","10000","10000","10000"]),
+        ('G', ["01111","10000","10000","10111","10001","10001","01111"]), ('H', ["10001","10001","10001","11111","10001","10001","10001"]),
+        ('I', ["11111","00100","00100","00100","00100","00100","11111"]), ('J', ["00111","00010","00010","00010","10010","10010","01100"]),
+        ('K', ["10001","10010","10100","11000","10100","10010","10001"]), ('L', ["10000","10000","10000","10000","10000","10000","11111"]),
+        ('M', ["10001","11011","10101","10101","10001","10001","10001"]), ('N', ["10001","11001","10101","10011","10001","10001","10001"]),
+        ('O', ["01110","10001","10001","10001","10001","10001","01110"]), ('P', ["11110","10001","10001","11110","10000","10000","10000"]),
+        ('Q', ["01110","10001","10001","10001","10101","10010","01101"]), ('R', ["11110","10001","10001","11110","10100","10010","10001"]),
+        ('S', ["01111","10000","10000","01110","00001","00001","11110"]), ('T', ["11111","00100","00100","00100","00100","00100","00100"]),
+        ('U', ["10001","10001","10001","10001","10001","10001","01110"]), ('V', ["10001","10001","10001","10001","10001","01010","00100"]),
+        ('W', ["10001","10001","10001","10101","10101","10101","01010"]), ('X', ["10001","10001","01010","00100","01010","10001","10001"]),
+        ('Y', ["10001","10001","01010","00100","00100","00100","00100"]), ('Z', ["11111","00001","00010","00100","01000","10000","11111"]),
+        ('0', ["01110","10001","10011","10101","11001","10001","01110"]), ('1', ["00100","01100","00100","00100","00100","00100","01110"]),
+        ('2', ["01110","10001","00001","00010","00100","01000","11111"]), ('3', ["11110","00001","00001","01110","00001","00001","11110"]),
+        ('4', ["00010","00110","01010","10010","11111","00010","00010"]), ('5', ["11111","10000","10000","11110","00001","00001","11110"]),
+        ('6', ["01110","10000","10000","11110","10001","10001","01110"]), ('7', ["11111","00001","00010","00100","01000","01000","01000"]),
+        ('8', ["01110","10001","10001","01110","10001","10001","01110"]), ('9', ["01110","10001","10001","01111","00001","00001","01110"]),
     ];
     rows.iter().map(|(ch, rows)| {
         let mut bits = [false; CELLS];
-        for (y, row) in rows.iter().enumerate() {
-            for (x, byte) in row.bytes().enumerate() { bits[y * W + x] = byte == b'1'; }
-        }
+        for (y, row) in rows.iter().enumerate() { for (x, byte) in row.bytes().enumerate() { bits[y * W + x] = byte == b'1'; } }
         (*ch, bits)
     }).collect()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -240,6 +193,15 @@ mod tests {
         let pattern = templates().into_iter().find(|(ch, _)| *ch == 'A').unwrap().1;
         let (ch, score) = classify_pattern(&pattern);
         assert_eq!(ch, 'A'); assert_eq!(score, 1.0);
+    }
+    #[test]
+    fn synthetic_render_runs_through_full_pipeline() {
+        let pattern = templates().into_iter().find(|(ch, _)| *ch == 'A').unwrap().1;
+        let mut image = GrayImage::from_pixel(W as u32, H as u32, image::Luma([255]));
+        for y in 0..H { for x in 0..W { if pattern[y * W + x] { image.put_pixel(x as u32, y as u32, image::Luma([0])); } } }
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        assert_eq!(result.text, "A");
+        assert!(result.accepted);
     }
     #[test]
     fn blank_image_abstains() {

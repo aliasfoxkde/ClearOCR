@@ -1,25 +1,19 @@
-# Current Handoff — Documentation Foundation
+# Current handoff
 
-Date: 2026-12-22  
-Branch: `docs/project-foundation`  
-PR: [#1](https://github.com/aliasfoxkde/ClearOCR/pull/1)
+## State
 
-## Objective
-Complete documentation/governance foundation before code implementation.
+- Documentation foundation merged to main.
+- Initial Rust workspace and deterministic engine are on `feat/initial-rust-engine`.
+- Current engine is an experimental fixed 5x7 uppercase/digit template recognizer.
+- CLI, local HTTP API, and first MCP stdio adapter are present.
+- CI workflow is present but must run before merge.
+- ONNX inference, model distribution, browser WASM, mobile support, and release packaging are not implemented.
 
-## Known state
-- PR #1 exists and remains open.
-- The branch contains initial documentation plus this expansion.
-- The original main branch was README-only at audit time.
-- No OCR code or Cargo workspace exists yet.
+## Next steps
 
-## Next actions
-1. Inspect the full branch diff and validate every relative link and YAML template.
-2. Reconcile root indexes and remove stale placeholder claims.
-3. Confirm MIT license wording and third-party register; retain model restrictions.
-4. Run documentation link/template validation.
-5. Merge PR #1 only after review.
-6. Start Phase 1 on a new implementation branch with a minimal runnable workspace.
-
-## Agent rules
-Do not mark planned work as implemented. Do not invent benchmark values, corpus results, platform support or license permissions. Do not download or commit model weights in this phase.
+1. Run CI; fix compilation, formatting, Clippy, and tests.
+2. Validate MCP initialization and tool invocation with a real client.
+3. Add generated and licensed image fixtures; report false accepts and abstentions.
+4. Improve connected-component grouping and baseline handling.
+5. Implement ONNX inference only after component licenses and runtime support are verified.
+6. Implement browser WASM worker and desktop/mobile browser tests.
