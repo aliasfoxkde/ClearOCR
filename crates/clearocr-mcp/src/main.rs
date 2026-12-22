@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use std::io::{self, BufRead, Write};
 
 const MAX_LINE_BYTES: usize = 20 * 1024 * 1024;
-const PROTOCOL_VERSION: &str = "2024-11-05";
+const PROTOCOL_VERSION: &str = "2025-11-25";
 fn response(id: Value, result: Value) -> Value { json!({"jsonrpc":"2.0","id":id,"result":result}) }
 fn error(id: Value, code: i64, message: &str) -> Value { json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}}) }
 
@@ -49,12 +49,40 @@ fn handle(message: Value) -> Option<Value> {
         _ => match id { Some(id) => Some(error(id, -32601, "Method not found")), None => None }
     }
 }
+fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<String>> {
+    use std::io::ErrorKind;
+    let mut bytes = Vec::with_capacity(4096);
+    loop {
+        let (chunk, consumed, complete, overflow, eof) = {
+            let buffer = reader.fill_buf()?;
+            if buffer.is_empty() {
+                (Vec::new(), 0, false, false, true)
+            } else {
+                let newline = buffer.iter().position(|byte| *byte == b'\\n');
+                let length = newline.unwrap_or(buffer.len());
+                let overflow = bytes.len() + length > MAX_LINE_BYTES;
+                let chunk = if overflow { Vec::new() } else { buffer[..length].to_vec() };
+                (chunk, length + usize::from(newline.is_some()), newline.is_some(), overflow, false)
+            }
+        };
+        if eof {
+            if bytes.is_empty() { return Ok(None); }
+            break;
+        }
+        reader.consume(consumed);
+        if overflow { return Err(io::Error::new(ErrorKind::InvalidData, "MCP message exceeds configured size limit")); }
+        bytes.extend_from_slice(&chunk);
+        if complete { break; }
+    }
+    String::from_utf8(bytes).map(Some).map_err(|_| io::Error::new(ErrorKind::InvalidData, "MCP message is not valid UTF-8"))
+}
+
 fn main() -> io::Result<()> {
     let stdin = io::stdin();
+    let mut input = stdin.lock();
     let mut stdout = io::BufWriter::new(io::stdout().lock());
-    for line in stdin.lock().lines() {
-        let line = line?;
-        if line.len() > MAX_LINE_BYTES || line.trim().is_empty() { continue; }
+    while let Some(line) = read_bounded_line(&mut input)? {
+        if line.trim().is_empty() { continue; }
         let reply = match serde_json::from_str::<Value>(&line) { Ok(v) => handle(v), Err(_) => Some(error(Value::Null, -32700, "Parse error")) };
         if let Some(reply) = reply { serde_json::to_writer(&mut stdout, &reply)?; stdout.write_all(b"\n")?; stdout.flush()?; }
     }

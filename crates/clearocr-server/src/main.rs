@@ -65,7 +65,7 @@ async fn ocr(Json(request): Json<OcrRequest>) -> Result<Json<OcrResponse>, (Stat
 fn app() -> Router {
     Router::new().route("/health", get(health)).route("/v1/ocr", post(ocr))
         .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
-        .layer(DefaultBodyLimit::max(13 * 1024 * 1024))
+        .layer(DefaultBodyLimit::max(17 * 1024 * 1024))
 }
 #[tokio::main]
 async fn main() {
