@@ -39,6 +39,7 @@ async fn ocr(
             }),
         ));
     }
+
     let bytes = STANDARD.decode(request.image_base64).map_err(|_| {
         (
             StatusCode::BAD_REQUEST,
@@ -74,16 +75,62 @@ async fn ocr(
     Ok(Json(result))
 }
 
-#[tokio::main]
-async fn main() {
-    let app = Router::new()
+fn app() -> Router {
+    Router::new()
         .route("/health", get(health))
         .route("/v1/ocr", post(ocr))
-        .layer(DefaultBodyLimit::max(12 * 1024 * 1024));
-    let address = std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
+        .layer(DefaultBodyLimit::max(12 * 1024 * 1024))
+}
+
+#[tokio::main]
+async fn main() {
+    let address =
+        std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
     let listener = tokio::net::TcpListener::bind(&address)
         .await
         .expect("bind local API listener");
     println!("ClearOCR API listening on http://{address}");
-    axum::serve(listener, app).await.expect("serve API");
+    axum::serve(listener, app()).await.expect("serve API");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::Request;
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn health_route_returns_ok() {
+        let request = Request::builder()
+            .uri("/health")
+            .body(Body::empty())
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn invalid_base64_is_rejected() {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/v1/ocr")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"image_base64":"not base64"}"#))
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn invalid_score_is_rejected_before_decode() {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/v1/ocr")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"image_base64":"","min_score":2.0}"#))
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
 }

@@ -130,3 +130,37 @@ fn main() -> io::Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn initialize_returns_server_info() {
+        let message = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize"});
+        let reply = handle(message).unwrap();
+        assert_eq!(reply["result"]["serverInfo"]["name"], "clearocr");
+    }
+
+    #[test]
+    fn tool_list_exposes_ocr_image() {
+        let message = json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"});
+        let reply = handle(message).unwrap();
+        assert_eq!(reply["result"]["tools"][0]["name"], "ocr_image");
+    }
+
+    #[test]
+    fn malformed_image_is_rejected() {
+        let message = json!({
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "name": "ocr_image",
+                "arguments": {"image_base64": "not base64"}
+            }
+        });
+        let reply = handle(message).unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+}
