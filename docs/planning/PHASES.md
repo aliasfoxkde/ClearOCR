@@ -1,0 +1,79 @@
+# Phase Plan and Exit Gates
+
+All phases are sequential at the gate level, but research, documentation, corpus preparation, and independent test infrastructure may proceed in parallel when dependencies are explicit.
+
+## Phase 0 — Foundation and scope
+
+**Outcome:** a coherent project contract, licensing boundaries, task ledger, contribution rules, and measurable MVP definition.
+
+Work: product scope, non-goals, application MIT license, model/dataset/dependency license policy, docs structure, security disclosure, issue/PR templates, task IDs, ADR process.
+
+Exit: no unresolved P0 scope conflict; license separation documented; templates valid; active plan/task indexes agree.
+
+## Phase 1 — Runnable Rust workspace
+
+**Outcome:** a minimal, tested, reproducible workspace with a thin vertical slice.
+
+Work: root Cargo workspace, toolchain, crate boundaries, shared error/config/result types, image input abstraction, CI and developer commands.
+
+Exit: clean checkout builds and tests on supported CI; docs match actual commands; no placeholder crate is represented as implemented.
+
+## Phase 2 — Image ingestion and deterministic preprocessing
+
+**Outcome:** safe, deterministic image input and normalized raster representation.
+
+Work: decode supported formats, validate dimensions/metadata, resource limits, color conversion, grayscale, thresholding, denoise and deskew experiments.
+
+Exit: fixtures produce stable normalized output; malformed and oversized files fail safely; preprocessing benchmark and image-quality matrix exist.
+
+## Phase 3 — Classical segmentation and glyph recognition
+
+**Outcome:** useful classical OCR in a deliberately constrained domain.
+
+Work: connected components, line/word segmentation, glyph extraction, normalized bitmap/features, templates or interpretable classifiers, spacing, punctuation and reading order.
+
+Exit: golden corpus meets predeclared CER/WER and segmentation thresholds; every unsupported/ambiguous case can abstain; supported domain documented.
+
+## Phase 4 — Confidence and selective fallback
+
+**Outcome:** route only uncertain regions to fallback and quantify routing behavior.
+
+Work: per-region result contract, confidence features, calibration, false-fast-path-acceptance analysis, deterministic-first router, fallback reason codes.
+
+Exit: confidence thresholds selected on validation data; false acceptance and fallback rate reported separately; router never silently upgrades uncertain output to accepted text.
+
+## Phase 5 — Optional neural model runtime
+
+**Outcome:** optional OCRia-nano pipeline adapter with reproducible component inventory and measured quantization.
+
+Work: license audit, component manifest, ONNX compatibility, runtime adapter, native/WASM runtime comparison, supplied quantized models, INT8/UINT8 experiments, INT4 only if supported.
+
+Exit: model downloads are explicit and hash-verified; parity tests pass; accuracy/latency/peak-memory/model-size table exists; unsupported components fail clearly.
+
+## Phase 6 — CLI, HTTP API, MCP
+
+**Outcome:** consistent automation interfaces over shared core.
+
+Work: CLI commands and exit codes; localhost-only opt-in HTTP service; API schema/versioning; MCP tool contracts; input validation and integration tests.
+
+Exit: same fixtures and outputs across adapters; no accidental public bind; API/MCP behavior and security docs complete.
+
+## Phase 7 — Browser CSR/WASM
+
+**Outcome:** browser app runs OCR locally and works offline after assets are available.
+
+Work: wasm boundary, worker execution, file import, progress/cancel, results, export, explicit model management, storage controls, CSP/CORS and browser matrix.
+
+Exit: no document payload leaves browser in default flow; offline reload test passes; memory and performance measured on desktop and mobile-class devices; graceful fallback when browser APIs are unavailable.
+
+## Phase 8 — Packaging and release
+
+**Outcome:** supported platforms, installable artifacts, security and license evidence, release QA.
+
+Work: Linux/Windows/macOS packaging, optional mobile validation, SBOM, dependency audit, fuzzing, reproducible builds, checksums/signatures, release notes and support policy.
+
+Exit: exact release commit passes required CI; artifacts tested on clean environments; all notices/model manifests included; known limitations published.
+
+## Gate policy
+
+A phase is not complete because its code was merged. It closes only when the exit criteria have reproducible evidence linked from task receipts or release records. Any gate exception must be explicit, scoped, approved, and recorded in an ADR or release waiver.

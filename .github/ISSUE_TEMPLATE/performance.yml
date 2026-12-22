@@ -1,0 +1,30 @@
+name: Performance report
+description: Report reproducible latency, throughput, memory or artifact-size issues
+title: "[Performance]: "
+labels: ["performance"]
+body:
+  - type: textarea
+    id: workload
+    attributes:
+      label: Workload and corpus
+      description: Sample count, image dimensions and public/synthetic corpus provenance. Do not upload private documents.
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Measurements
+      description: Baseline vs current; median/tail latency, throughput, peak memory and model size.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and command
+      description: Exact commit, OS, CPU/GPU, runtime, build profile, thread count and command.
+    validations:
+      required: true
+  - type: textarea
+    id: profiling
+    attributes:
+      label: Profile evidence

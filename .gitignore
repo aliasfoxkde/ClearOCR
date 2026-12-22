@@ -1,0 +1,17 @@
+/target
+**/*.rs.bk
+/models/*
+!/models/README.md
+*.onnx
+*.tflite
+*.safetensors
+*.pt
+*.pth
+*.gguf
+.cache/
+/data/
+/artifacts/
+/bench-results/
+.DS_Store
+.idea/
+.vscode/

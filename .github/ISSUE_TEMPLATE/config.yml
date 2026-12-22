@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/aliasfoxkde/ClearOCR/security/advisories/new
+    about: Report vulnerabilities privately. Do not post exploit details publicly.
+  - name: General questions and project feedback
+    url: https://github.com/aliasfoxkde/ClearOCR/issues
+    about: Review existing reports or use an appropriate issue form.
