@@ -2,6 +2,7 @@
 
 - [Development workflow](DEVELOPMENT.md)
 - [Testing and evidence](TESTING.md)
+- [Interface/API contracts](API.md)
 - [Privacy and security](SECURITY.md)
 - [Documentation and task maintenance](DOCUMENTATION.md)
 
