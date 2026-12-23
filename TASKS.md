@@ -31,4 +31,8 @@
 - [ ] Complete browser offline, worker, cancellation, and desktop/mobile testing.
 - [ ] Complete packaging, SBOM, security review, platform matrix, and release.
 
+## Proposed post-MVP extension
+
+- [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
+
 See [phase task files](docs/tasks/README.md). A task is complete only when its acceptance evidence exists.

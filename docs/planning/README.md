@@ -4,6 +4,7 @@ Planning documents define what ClearOCR should become and in what order. They do
 
 - [Product scope and non-goals](PRODUCT_SCOPE.md)
 - [Phase plan and exit gates](PHASES.md)
+- [Image understanding extension plan](IMAGE_UNDERSTANDING.md) — proposed post-MVP feature track
 - [MVP and release criteria](RELEASE_CRITERIA.md)
 - [Risk register](RISK_REGISTER.md)
 - [Roadmap](../../ROADMAP.md)
