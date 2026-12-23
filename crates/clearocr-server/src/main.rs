@@ -316,4 +316,99 @@ mod tests {
         .await;
         assert_eq!(response.status(), StatusCode::OK);
     }
+
+    /// Encode a uniform grayscale PNG of the given size as base64.
+    fn png_base64(width: u32, height: u32) -> String {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use image::{DynamicImage, ImageFormat, Luma};
+        use std::io::Cursor;
+
+        let image =
+            DynamicImage::ImageLuma8(image::GrayImage::from_pixel(width, height, Luma([200])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        STANDARD.encode(bytes.into_inner())
+    }
+
+    async fn post_json(uri: &str, body: String) -> (StatusCode, serde_json::Value) {
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header("content-type", "application/json")
+            .body(Body::from(body))
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let value = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+        (status, value)
+    }
+
+    #[tokio::test]
+    async fn ocr_success_returns_structured_result() {
+        let encoded = png_base64(16, 16);
+        let (status, body) =
+            post_json("/v1/ocr", format!(r#"{{"image_base64":"{encoded}"}}"#)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body["text"].is_string());
+        assert!(body["glyphs"].is_array());
+    }
+
+    #[tokio::test]
+    async fn ocr_rejects_out_of_range_score() {
+        let encoded = png_base64(8, 8);
+        let (status, _) = post_json(
+            "/v1/ocr",
+            format!(r#"{{"image_base64":"{encoded}","min_score":1.5}}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn ocr_rejects_non_image_bytes() {
+        let (status, _) = post_json(
+            "/v1/ocr",
+            r#"{"image_base64":"bm90IGFuIGltYWdl"}"#.to_string(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    #[tokio::test]
+    async fn analyze_rejects_non_image_bytes() {
+        let (status, _) = post_json(
+            "/v1/analyze",
+            r#"{"image_base64":"bm90IGFuIGltYWdl"}"#.to_string(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    #[tokio::test]
+    async fn analyze_rejects_oversized_body() {
+        // A JSON body larger than the 17 MiB DefaultBodyLimit must be rejected
+        // with 413 before any decoding happens.
+        let huge = "a".repeat(18 * 1024 * 1024);
+        let (status, _) = post_json("/v1/analyze", format!(r#"{{"image_base64":"{huge}"}}"#)).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    #[tokio::test]
+    async fn analyze_attaches_user_annotations() {
+        let encoded = png_base64(8, 8);
+        let (status, body) = post_json(
+            "/v1/analyze",
+            format!(
+                r#"{{"image_base64":"{encoded}","user_annotations":[{{"label_id":"receipt","note":"test"}}]}}"#
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["user_annotations"][0]["label_id"], "receipt");
+        // Predictions stay empty: no learned classifier is configured.
+        assert_eq!(body["predictions"].as_array().unwrap().len(), 0);
+    }
 }
