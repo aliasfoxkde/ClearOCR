@@ -13,19 +13,19 @@
 
 - PR #14 was squash-merged as `53d00158c782c0ec72468bfc38102e54fa3097c4`. It upgrades `utoipa` and `utoipa-swagger-ui` together (v6/v10), moves direct `base64` to v0.23, and declares Rust 1.88. The coordinated update avoids resolving incompatible `utoipa` 5.x and 6.x API types in the server.
 - PR #15 was squash-merged as `7f9a89b5cc3af8a38f19b486611645e6bfabe0f9`. It updates the pinned checkout action to v7.0.1 and the Pages actions to configure-pages v6, upload-pages-artifact v5, and deploy-pages v5.
-- Dependabot PRs #7–#13 were closed as superseded by the two consolidated PRs. There are no open PRs at the latest repository check.
-- The latest main-branch Rust CI run has Linux and WASM successful; Windows is still running and macOS is queued. Do not mark M1 validated until every required job completes successfully.
-- The latest Pages deployment attempt still fails in `actions/configure-pages` because the repository has no Pages site configured. An admin must set Settings → Pages → Build and deployment → Source to GitHub Actions.
+- Dependabot PRs #7–#13 were closed as superseded by the two consolidated PRs.
+
+## CI escape fix — 2026-12-23
+
+- PR #21 was squash-merged as `c27f1a1f9efca7badbb3fd6805fb4f16f99878a3`. It removes stray backslash escapes from `${{ matrix.os }}` expressions in `.github/workflows/ci.yml` that prevented ubuntu/windows runners from being provisioned (jobs stuck queued forever), drops unused `workspace.package` `authors`/`repository` fields, and applies rustfmt to adapter test sources.
+- The fix was cherry-picked from `design/ocr-application-phase` (e272740) as a focused PR so main's CI is unblocked without merging the design branch.
+- Post-merge main CI run `51322649846` is green: Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass. macOS was removed from the CI matrix earlier (e4be356) per the standing decision to skip it.
 
 ## Validation status
 
-Post-merge GitHub Actions runs have been queued. Do not treat the implementation as fully validated until the main-branch Rust CI and Pages workflow complete.
-
-On the preceding implementation commit, formatting, Clippy, and the WASM compile check passed on Linux/Windows and WASM. The workspace test run exposed two test issues, now corrected in the merged head:
-- The MCP malformed-image test supplied invalid base64, which correctly exercises JSON-RPC invalid-params rather than a tool execution error. It now supplies valid base64 encoding of malformed image bytes.
-- The MCP stdio process test did not close the child stdin pipe before waiting for process exit. It now explicitly drops stdin.
-
-The final merged commit still needs a complete successful post-merge CI run covering Linux, Windows, macOS, workspace tests, docs, and WASM.
+- Main-branch Rust CI is green on `c27f1a1` (run `51322649846`): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
+- The Pages deployment workflow succeeded on `e4be356` (run `51320700095`) after Pages was enabled.
+- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims.
 
 ## Website and GitHub Pages
 
@@ -33,23 +33,21 @@ The final merged commit still needs a complete successful post-merge CI run cove
 - Responsive styles and favicon: `site/assets/`.
 - Documentation hub: `site/docs/`.
 - `site/app/` is an explicit coming-soon placeholder, not a working OCR app.
-- Pages workflow deploys the `site/` directory on pushes to main.
-- Repository settings currently report Pages disabled. A repository admin must select **Settings → Pages → Build and deployment → Source → GitHub Actions**. See [GitHub's Pages workflow setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+- Pages workflow deploys the `site/` directory on pushes to main and via `workflow_dispatch`.
+- GitHub Pages is now enabled with GitHub Actions as the build source. The published site is live at `https://aliasfoxkde.github.io/ClearOCR/` with `/app/` and `/docs/` responding.
 
 ## Wiki
 
 The wiki content is maintained in `wiki/` with Home, Sidebar, Getting Started, Supported Inputs and Limits, Architecture, CLI/HTTP, MCP, Privacy/Security, and Development/Roadmap pages.
 
-The repository has Wiki enabled, but the separate `ClearOCR.wiki` repository currently returns 404 and is not available for direct page publishing through the connected GitHub tools. Once the first GitHub Wiki page is saved and the wiki repository exists, mirror these source pages into it. Do not claim the GitHub Wiki tab is populated yet.
+The separate `ClearOCR.wiki` repository now exists and is populated. All nine maintained source pages match the published wiki byte-for-byte. The GitHub Wiki tab is populated.
 
 ## Immediate follow-up
 
-1. Confirm the post-merge main CI matrix is green; fix any new failures on a focused branch.
-2. Enable GitHub Pages with GitHub Actions as the source and verify the published site and `/app/` placeholder.
-3. Initialize/verify the separate GitHub Wiki repository, then mirror the maintained `wiki/` pages and sidebar.
-4. Run a real MCP client handshake and tool call; verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
-5. Review image decoding limits, CLI file handling, and MCP framing for resource exhaustion.
-6. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
+1. Review and merge the open design PR #20 (`design/ocr-application-phase`) when ready; it defines the OCR application productization phase.
+2. Review the open research PR #18 (`research/paddleocr-ecosystem-enhancements`) separately; do not merge it as implementation.
+3. Run a real MCP client handshake and tool call; verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
+4. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
 
 ## Scope boundaries
 
