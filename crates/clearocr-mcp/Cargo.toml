@@ -17,3 +17,6 @@ clearocr-app.workspace = true
 clearocr-core.workspace = true
 [dev-dependencies]
 image.workspace = true
+
+[lints]
+workspace = true

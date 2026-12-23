@@ -358,7 +358,10 @@ mod tests {
     #[test]
     fn resources_list_exposes_capabilities() {
         let reply = handle(json!({"jsonrpc":"2.0","id":6,"method":"resources/list"})).unwrap();
-        assert_eq!(reply["result"]["resources"][0]["uri"], "clearocr://capabilities");
+        assert_eq!(
+            reply["result"]["resources"][0]["uri"],
+            "clearocr://capabilities"
+        );
     }
 
     #[test]
@@ -437,7 +440,8 @@ mod tests {
     #[test]
     fn valid_tool_call_returns_text_content() {
         use base64::{engine::general_purpose::STANDARD, Engine};
-        let image = image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(8, 8, image::Luma([255])));
+        let image =
+            image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(8, 8, image::Luma([255])));
         let mut bytes = std::io::Cursor::new(Vec::new());
         image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
         let encoded = STANDARD.encode(bytes.into_inner());

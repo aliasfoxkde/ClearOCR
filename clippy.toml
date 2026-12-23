@@ -1,0 +1,39 @@
+# Strict Clippy configuration for ClearOCR.
+# These tighten the pedantic/nursery lints enabled in the workspace Cargo.toml.
+
+# Disallow `unwrap`/`expect` outside tests; prefer typed errors and `?`.
+avoid-breaking-exported-api = true
+
+# Cognitive complexity budget for functions.
+cognitive-complexity-threshold = 25
+
+# Too-many-arguments threshold.
+too-many-arguments-threshold = 7
+
+# Type complexity limit.
+type-complexity-threshold = 250
+
+# Single-char-binding threshold (allow short loop indices like x, y).
+single-char-binding-names-threshold = 4
+
+# Maximum function/trait size before warning.
+max-fn-params-bools = 3
+max-trait-bounds = 3
+max-suggested-fragmentations = 4
+
+# Disallow `todo!`/`unimplemented!` in shipped code.
+disallowed-macros = [
+    { path = "std::todo", reason = "use typed errors or implement the path" },
+    { path = "std::unimplemented", reason = "use typed errors or implement the path" },
+]
+
+# Prefer `?` and typed errors over panics.
+disallowed-methods = [
+    { path = "std::option::Option::unwrap", reason = "use `?` or `ok_or` with a typed error" },
+    { path = "std::option::Option::expect", reason = "use `?` or `ok_or` with a typed error" },
+    { path = "std::result::Result::unwrap", reason = "use `?` with a typed error" },
+    { path = "std::result::Result::expect", reason = "use `?` with a typed error" },
+]
+
+# Numeric cast guidance.
+allow-unwrap-in-tests = true

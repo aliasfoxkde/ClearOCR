@@ -11,3 +11,6 @@ description = "Deterministic, CPU-first OCR for constrained printed glyphs"
 image.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+
+[lints]
+workspace = true

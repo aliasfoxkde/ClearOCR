@@ -151,7 +151,13 @@ mod tests {
     #[test]
     fn failure_from_non_terminal_state_succeeds() {
         let state = reduce_job(&JobState::default(), JobEvent::Started).unwrap();
-        let state = reduce_job(&state, JobEvent::Failed { reason: "boom".into() }).unwrap();
+        let state = reduce_job(
+            &state,
+            JobEvent::Failed {
+                reason: "boom".into(),
+            },
+        )
+        .unwrap();
         assert_eq!(state.status, JobStatus::Failed);
         assert_eq!(state.failure_reason.as_deref(), Some("boom"));
     }

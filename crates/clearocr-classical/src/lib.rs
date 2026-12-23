@@ -671,10 +671,10 @@ mod tests {
 
     #[test]
     fn low_score_glyph_is_replaced_with_replacement_char() {
-        // A 2x2 blob passes the area filter but scores below min_glyph_score.
+        // A 3x3 blob passes the area filter but scores below min_glyph_score.
         let mut image = GrayImage::from_pixel(16, 16, Luma([255]));
-        for y in 4..6 {
-            for x in 4..6 {
+        for y in 4..7 {
+            for x in 4..7 {
                 image.put_pixel(x, y, Luma([0]));
             }
         }
