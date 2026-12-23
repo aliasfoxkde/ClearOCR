@@ -411,11 +411,58 @@ pub fn order_points(pts: &[[f32; 2]; 4]) -> [[f32; 2]; 4] {
     [tl, tr, br, bl]
 }
 
-/// Inverse perspective transform (simplified: bilinear interpolation).
+/// Solve an 8x8 linear system `A * h = b` with Gaussian elimination.
 ///
-/// Currently returns the centroid of the quad as a placeholder. A full
-/// implementation would compute the actual perspective transform.
-#[allow(unused_variables)]
+/// Returns `None` when the matrix is singular (degenerate quad), so callers
+/// can fall back instead of dividing by zero. Partial pivoting keeps the
+/// solve stable for the small crop-sized quads used here.
+fn solve_8x8(a: &[[f64; 8]; 8], b: &[f64; 8]) -> Option<[f64; 8]> {
+    // Augmented matrix [A | b].
+    let mut m = [[0.0f64; 9]; 8];
+    for row in 0..8 {
+        m[row][..8].copy_from_slice(&a[row]);
+        m[row][8] = b[row];
+    }
+    for col in 0..8 {
+        // Partial pivot: find the row with the largest magnitude in this column.
+        let mut pivot = col;
+        for row in col + 1..8 {
+            if m[row][col].abs() > m[pivot][col].abs() {
+                pivot = row;
+            }
+        }
+        if m[pivot][col].abs() < 1e-12 {
+            return None;
+        }
+        m.swap(col, pivot);
+        // Eliminate below the pivot.
+        for row in col + 1..8 {
+            let factor = m[row][col] / m[col][col];
+            for k in col..9 {
+                m[row][k] -= factor * m[col][k];
+            }
+        }
+    }
+    // Back substitution.
+    let mut h = [0.0f64; 8];
+    for row in (0..8).rev() {
+        let mut sum = m[row][8];
+        for k in row + 1..8 {
+            sum -= m[row][k] * h[k];
+        }
+        h[row] = sum / m[row][row];
+    }
+    Some(h)
+}
+
+/// Inverse perspective transform: map a destination crop pixel back to the
+/// source image through the homography defined by the ordered quad.
+///
+/// `ordered` is `[TL, TR, BR, BL]` in source coordinates and the crop spans
+/// `[0, crop_w) x [0, crop_h)`. The 8-DOF homography (with `h22 = 1`) is
+/// solved once per call from the four corner correspondences (direct linear
+/// transform); a singular (degenerate) quad falls back to the quad centroid so
+/// the caller still receives a finite coordinate.
 pub fn perspective_transform_inverse(
     x: f32,
     y: f32,
@@ -423,10 +470,45 @@ pub fn perspective_transform_inverse(
     crop_w: f32,
     crop_h: f32,
 ) -> (f32, f32) {
-    // Simplified: just use the centroid of the quad.
-    let cx = ordered.iter().map(|p| p[0]).sum::<f32>() / 4.0;
-    let cy = ordered.iter().map(|p| p[1]).sum::<f32>() / 4.0;
-    (cx, cy)
+    // Destination corners of the crop rectangle, matched to the source quad
+    // corners TL, TR, BR, BL. Four correspondences give eight equations that
+    // fix the eight unknowns (h0..h7, with h8 = 1).
+    let dst = [
+        [0.0f64, 0.0],
+        [crop_w as f64, 0.0],
+        [crop_w as f64, crop_h as f64],
+        [0.0, crop_h as f64],
+    ];
+    let mut a = [[0.0f64; 8]; 8];
+    let mut bx = [0.0f64; 8];
+    let mut by = [0.0f64; 8];
+    for (row, dst_pt) in dst.iter().enumerate() {
+        let (dx, dy) = (dst_pt[0], dst_pt[1]);
+        let src = ordered[row];
+        let (sx, sy) = (src[0] as f64, src[1] as f64);
+        // x constraint: dx*h0 + dy*h1 + h2 - dx*sx*h6 - dy*sx*h7 = sx
+        a[row] = [dx, dy, 1.0, 0.0, 0.0, 0.0, -dx * sx, -dy * sx];
+        bx[row] = sx;
+        // y constraint: dx*h3 + dy*h4 + h5 - dx*sy*h6 - dy*sy*h7 = sy
+        a[row + 4] = [0.0, 0.0, 0.0, dx, dy, 1.0, -dx * sy, -dy * sy];
+        by[row] = sy;
+    }
+    let (Some(hx), Some(hy)) = (solve_8x8(&a, &bx), solve_8x8(&a, &by)) else {
+        let cx = ordered.iter().map(|p| p[0]).sum::<f32>() / 4.0;
+        let cy = ordered.iter().map(|p| p[1]).sum::<f32>() / 4.0;
+        return (cx, cy);
+    };
+    let xf = x as f64;
+    let yf = y as f64;
+    let denom = hx[6] * xf + hx[7] * yf + 1.0;
+    if denom.abs() < 1e-12 {
+        let cx = ordered.iter().map(|p| p[0]).sum::<f32>() / 4.0;
+        let cy = ordered.iter().map(|p| p[1]).sum::<f32>() / 4.0;
+        return (cx, cy);
+    }
+    let src_x = (hx[0] * xf + hx[1] * yf + hx[2]) / denom;
+    let src_y = (hy[0] * xf + hy[1] * yf + hy[2]) / denom;
+    (src_x as f32, src_y as f32)
 }
 
 /// CTC decode: greedy argmax with blank (index 0) and repeat suppression.
@@ -533,6 +615,62 @@ mod tests {
         assert_eq!(ordered[1], [10.0, 0.0]); // TR
         assert_eq!(ordered[2], [10.0, 10.0]); // BR
         assert_eq!(ordered[3], [0.0, 10.0]); // BL
+    }
+
+    #[test]
+    fn perspective_inverse_maps_axis_aligned_quad_corners() {
+        // An axis-aligned quad [TL, TR, BR, BL] = [(10,10),(90,10),(90,40),(10,40)]
+        // with a crop of the same size must map each crop corner back to the
+        // matching source corner.
+        let ordered = [[10.0, 10.0], [90.0, 10.0], [90.0, 40.0], [10.0, 40.0]];
+        let crop_w = 80.0;
+        let crop_h = 30.0;
+        // TL of crop -> TL of quad.
+        let (sx, sy) = perspective_transform_inverse(0.0, 0.0, &ordered, crop_w, crop_h);
+        assert!((sx - 10.0).abs() < 0.5, "TL x: {sx}");
+        assert!((sy - 10.0).abs() < 0.5, "TL y: {sy}");
+        // TR of crop -> TR of quad.
+        let (sx, sy) = perspective_transform_inverse(crop_w, 0.0, &ordered, crop_w, crop_h);
+        assert!((sx - 90.0).abs() < 0.5, "TR x: {sx}");
+        assert!((sy - 10.0).abs() < 0.5, "TR y: {sy}");
+        // BL of crop -> BL of quad.
+        let (sx, sy) = perspective_transform_inverse(0.0, crop_h, &ordered, crop_w, crop_h);
+        assert!((sx - 10.0).abs() < 0.5, "BL x: {sx}");
+        assert!((sy - 40.0).abs() < 0.5, "BL y: {sy}");
+    }
+
+    #[test]
+    fn perspective_inverse_maps_interior_point() {
+        // The centre of an axis-aligned crop maps to the centre of the quad.
+        let ordered = [[10.0, 10.0], [90.0, 10.0], [90.0, 40.0], [10.0, 40.0]];
+        let (sx, sy) = perspective_transform_inverse(40.0, 15.0, &ordered, 80.0, 30.0);
+        assert!((sx - 50.0).abs() < 0.5, "centre x: {sx}");
+        assert!((sy - 25.0).abs() < 0.5, "centre y: {sy}");
+    }
+
+    #[test]
+    fn perspective_inverse_handles_perspective_quad() {
+        // A trapezoid (top wider than bottom) must still map corners correctly.
+        let ordered = [[20.0, 10.0], [80.0, 10.0], [70.0, 40.0], [30.0, 40.0]];
+        let crop_w = 60.0;
+        let crop_h = 30.0;
+        let (sx, sy) = perspective_transform_inverse(0.0, 0.0, &ordered, crop_w, crop_h);
+        assert!((sx - 20.0).abs() < 0.5, "TL x: {sx}");
+        assert!((sy - 10.0).abs() < 0.5, "TL y: {sy}");
+        let (sx, sy) = perspective_transform_inverse(crop_w, 0.0, &ordered, crop_w, crop_h);
+        assert!((sx - 80.0).abs() < 0.5, "TR x: {sx}");
+        assert!((sy - 10.0).abs() < 0.5, "TR y: {sy}");
+    }
+
+    #[test]
+    fn perspective_inverse_degenerate_quad_falls_back_to_centroid() {
+        // A fully collapsed quad (all points identical) is singular; the
+        // transform must fall back to the centroid rather than panic or NaN.
+        let ordered = [[50.0, 50.0], [50.0, 50.0], [50.0, 50.0], [50.0, 50.0]];
+        let (sx, sy) = perspective_transform_inverse(10.0, 10.0, &ordered, 20.0, 20.0);
+        assert!((sx - 50.0).abs() < 0.5, "centroid x: {sx}");
+        assert!((sy - 50.0).abs() < 0.5, "centroid y: {sy}");
+        assert!(sx.is_finite() && sy.is_finite());
     }
 
     #[test]
