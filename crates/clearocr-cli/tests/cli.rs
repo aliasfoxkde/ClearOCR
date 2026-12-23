@@ -81,7 +81,9 @@ fn cli_plain_output_prints_text_and_warns_on_stderr() {
 
 #[test]
 fn cli_missing_required_argument_exits_with_code_2() {
-    let output = Command::new(env!("CARGO_BIN_EXE_clearocr")).output().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .output()
+        .unwrap();
 
     assert_eq!(output.status.code(), Some(2));
 }
