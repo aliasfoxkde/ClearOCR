@@ -180,7 +180,7 @@ impl PpOcrV6 {
                 ),
                 det_data.to_vec(),
             )
-            .map_err(|e|                         ModelError::InvalidModel(format!("invalid det output shape: {e}")))?
+            .map_err(|e| ModelError::InvalidModel(format!("invalid det output shape: {e}")))?
         };
         let quads = postprocess::db_postprocess(&det_pred, ratio_h, ratio_w, width, height);
         let det_ms = det_start.elapsed().as_secs_f64() * 1000.0;
@@ -224,7 +224,12 @@ impl PpOcrV6 {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assertions_on_constants,
+    clippy::result_large_err
+)]
 mod tests {
     use super::*;
     use std::fs;

@@ -78,7 +78,12 @@ pub fn status() -> ModelBackendStatus {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assertions_on_constants,
+    clippy::result_large_err
+)]
 mod tests {
     use super::*;
     use std::fs;

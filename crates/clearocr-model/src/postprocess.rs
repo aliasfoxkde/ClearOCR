@@ -137,13 +137,17 @@ pub fn db_postprocess(
     results.sort_by(|a, b| {
         let a_min_y = a.quad.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
         let b_min_y = b.quad.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
-        let cmp_y = a_min_y.partial_cmp(&b_min_y).unwrap_or(std::cmp::Ordering::Equal);
+        let cmp_y = a_min_y
+            .partial_cmp(&b_min_y)
+            .unwrap_or(std::cmp::Ordering::Equal);
         if cmp_y.is_ne() {
             cmp_y
         } else {
             let a_min_x = a.quad.iter().map(|p| p[0]).fold(f32::MAX, f32::min);
             let b_min_x = b.quad.iter().map(|p| p[0]).fold(f32::MAX, f32::min);
-            a_min_x.partial_cmp(&b_min_x).unwrap_or(std::cmp::Ordering::Equal)
+            a_min_x
+                .partial_cmp(&b_min_x)
+                .unwrap_or(std::cmp::Ordering::Equal)
         }
     });
 
@@ -388,12 +392,20 @@ pub fn rec_crop(img: &RgbImage, quad: &[[f32; 2]; 4]) -> Array4<f32> {
 pub fn order_points(pts: &[[f32; 2]; 4]) -> [[f32; 2]; 4] {
     let mut pts = *pts;
     // Sort by sum (x+y) for TL and BR.
-    pts.sort_by(|a, b| (a[0] + a[1]).partial_cmp(&(b[0] + b[1])).unwrap_or(std::cmp::Ordering::Equal));
+    pts.sort_by(|a, b| {
+        (a[0] + a[1])
+            .partial_cmp(&(b[0] + b[1]))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
     let tl = pts[0];
     let br = pts[3];
     // Sort remaining by difference (x-y): TR has the largest x-y, BL the smallest.
     let mut mid = [pts[1], pts[2]];
-    mid.sort_by(|a, b| (a[0] - a[1]).partial_cmp(&(b[0] - b[1])).unwrap_or(std::cmp::Ordering::Equal));
+    mid.sort_by(|a, b| {
+        (a[0] - a[1])
+            .partial_cmp(&(b[0] - b[1]))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
     let bl = mid[0];
     let tr = mid[1];
     [tl, tr, br, bl]
@@ -473,7 +485,12 @@ pub fn ctc_decode(logits: &Array2<f32>, charset: &[String]) -> (String, f32) {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assertions_on_constants,
+    clippy::result_large_err
+)]
 mod tests {
     use super::*;
 

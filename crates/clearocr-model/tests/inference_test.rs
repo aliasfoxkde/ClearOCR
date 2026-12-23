@@ -10,7 +10,12 @@
 //!
 //! Tests are skipped if these are not available.
 
-#![allow(clippy::print_stdout, clippy::print_stderr, clippy::unwrap_used, clippy::expect_used)]
+#![allow(
+    clippy::print_stdout,
+    clippy::print_stderr,
+    clippy::unwrap_used,
+    clippy::expect_used
+)]
 
 use clearocr_model::inference::PpOcrV6;
 use image::DynamicImage;
