@@ -323,14 +323,14 @@ pub fn rec_crop(img: &RgbImage, quad: &[[f32; 2]; 4]) -> Array4<f32> {
     let ordered = order_points(quad);
 
     // Compute crop dimensions.
-    let w_top = ((ordered[1][0] - ordered[0][0]).powi(2) + (ordered[1][1] - ordered[0][1]).powi(2))
-        .sqrt();
-    let w_bot = ((ordered[2][0] - ordered[3][0]).powi(2) + (ordered[2][1] - ordered[3][1]).powi(2))
-        .sqrt();
-    let h_left = ((ordered[3][0] - ordered[0][0]).powi(2) + (ordered[3][1] - ordered[0][1]).powi(2))
-        .sqrt();
-    let h_right = ((ordered[2][0] - ordered[1][0]).powi(2) + (ordered[2][1] - ordered[1][1]).powi(2))
-        .sqrt();
+    let w_top =
+        ((ordered[1][0] - ordered[0][0]).powi(2) + (ordered[1][1] - ordered[0][1]).powi(2)).sqrt();
+    let w_bot =
+        ((ordered[2][0] - ordered[3][0]).powi(2) + (ordered[2][1] - ordered[3][1]).powi(2)).sqrt();
+    let h_left =
+        ((ordered[3][0] - ordered[0][0]).powi(2) + (ordered[3][1] - ordered[0][1]).powi(2)).sqrt();
+    let h_right =
+        ((ordered[2][0] - ordered[1][0]).powi(2) + (ordered[2][1] - ordered[1][1]).powi(2)).sqrt();
 
     let crop_w = (w_top.max(w_bot) as i32 + 1).max(1) as u32;
     let crop_h = (h_left.max(h_right) as i32 + 1).max(1) as u32;
@@ -340,8 +340,13 @@ pub fn rec_crop(img: &RgbImage, quad: &[[f32; 2]; 4]) -> Array4<f32> {
     for y in 0..crop_h {
         for x in 0..crop_w {
             // Map back to source coordinates (inverse transform).
-            let (src_x, src_y) =
-                perspective_transform_inverse(x as f32, y as f32, &ordered, crop_w as f32, crop_h as f32);
+            let (src_x, src_y) = perspective_transform_inverse(
+                x as f32,
+                y as f32,
+                &ordered,
+                crop_w as f32,
+                crop_h as f32,
+            );
 
             let px = src_x.round().clamp(0.0, img.width() as f32 - 1.0) as u32;
             let py = src_y.round().clamp(0.0, img.height() as f32 - 1.0) as u32;
@@ -350,8 +355,8 @@ pub fn rec_crop(img: &RgbImage, quad: &[[f32; 2]; 4]) -> Array4<f32> {
     }
 
     // Resize to height 48, preserving aspect ratio.
-    let new_w = ((crop_w as f32 * REC_H as f32 / crop_h as f32).round() as i32).clamp(1, REC_MAX_W)
-        as u32;
+    let new_w =
+        ((crop_w as f32 * REC_H as f32 / crop_h as f32).round() as i32).clamp(1, REC_MAX_W) as u32;
     let resized = imageops::resize(&crop, new_w, REC_H as u32, imageops::FilterType::Triangle);
 
     // Pad width to multiple of 32.
@@ -545,12 +550,9 @@ mod tests {
             (4, 3),
             vec![
                 // t=0: A wins
-                -1.0, 5.0, -1.0,
-                // t=1: A again (should be suppressed)
-                -1.0, 5.0, -1.0,
-                // t=2: blank (separator)
-                5.0, -1.0, -1.0,
-                // t=3: B wins
+                -1.0, 5.0, -1.0, // t=1: A again (should be suppressed)
+                -1.0, 5.0, -1.0, // t=2: blank (separator)
+                5.0, -1.0, -1.0, // t=3: B wins
                 -1.0, -1.0, 5.0,
             ],
         )
@@ -610,5 +612,144 @@ mod tests {
         let (_, _, ch, cw) = cropped.dim();
         assert_eq!(ch, REC_H as usize);
         assert_eq!(cw % 32, 0);
+    }
+
+    #[test]
+    fn flood_fill_covers_all_neighbor_branches() {
+        // A fully-set 2x2 mask forces every neighbor guard (x>0, x<w-1, y>0,
+        // y<h-1) to be exercised in both directions.
+        let mask = vec![255u8; 4];
+        let mut visited = vec![false; 4];
+        let points = flood_fill(&mask, &mut visited, 0, 0, 2, 2);
+        assert_eq!(points.len(), 4);
+        assert!(visited.iter().all(|&v| v));
+    }
+
+    #[test]
+    fn find_contours_ignores_tiny_blobs() {
+        // A two-pixel blob yields fewer than 3 contour points and is dropped.
+        let w = 5;
+        let h = 5;
+        let mut mask = vec![0u8; w * h];
+        mask[0] = 255;
+        mask[1] = 255;
+        let contours = find_contours(&mask, w, h);
+        assert!(contours.is_empty());
+    }
+
+    #[test]
+    fn db_postprocess_filters_small_regions() {
+        // A 2x2 blob has min_side 1 < DET_MIN_SIZE and is filtered out.
+        let h = 32;
+        let w = 32;
+        let mut data = vec![0.0f32; h * w];
+        for y in 4..6 {
+            for x in 4..6 {
+                data[y * w + x] = 0.9;
+            }
+        }
+        let pred = Array4::from_shape_vec((1, 1, h, w), data).unwrap();
+        let regions = db_postprocess(&pred, 1.0, 1.0, w as u32, h as u32);
+        assert!(regions.is_empty());
+    }
+
+    #[test]
+    fn db_postprocess_filters_low_score_regions() {
+        // Values just above DET_THRESH but below DET_BOX_THRESH are rejected.
+        let h = 32;
+        let w = 32;
+        let mut data = vec![0.0f32; h * w];
+        for y in 8..14 {
+            for x in 8..14 {
+                data[y * w + x] = 0.3;
+            }
+        }
+        let pred = Array4::from_shape_vec((1, 1, h, w), data).unwrap();
+        let regions = db_postprocess(&pred, 1.0, 1.0, w as u32, h as u32);
+        assert!(regions.is_empty());
+    }
+
+    #[test]
+    fn db_postprocess_sorts_regions_by_position() {
+        // Three blobs: one on top, two on the same lower row (different x) to
+        // exercise both the y-then-x comparator branches.
+        let h = 64;
+        let w = 64;
+        let mut data = vec![0.0f32; h * w];
+        for y in 4..12 {
+            for x in 4..12 {
+                data[y * w + x] = 0.9;
+            }
+        }
+        for y in 40..48 {
+            for x in 4..12 {
+                data[y * w + x] = 0.9;
+            }
+        }
+        for y in 40..48 {
+            for x in 40..48 {
+                data[y * w + x] = 0.9;
+            }
+        }
+        let pred = Array4::from_shape_vec((1, 1, h, w), data).unwrap();
+        let regions = db_postprocess(&pred, 1.0, 1.0, w as u32, h as u32);
+        assert_eq!(regions.len(), 3);
+        let first_min_y = regions[0]
+            .quad
+            .iter()
+            .map(|p| p[1])
+            .fold(f32::MAX, f32::min);
+        assert!(first_min_y < 20.0);
+    }
+
+    #[test]
+    fn box_score_fast_returns_zero_for_out_of_bounds_box() {
+        // A box whose y range lies entirely below the prediction produces an
+        // empty loop range, so the count==0 branch returns 0.0.
+        let pred = Array4::from_shape_vec((1, 1, 2, 2), vec![0.5; 4]).unwrap();
+        let box_points = vec![[0.0, 10.0], [1.0, 10.0], [1.0, 11.0], [0.0, 11.0]];
+        let score = box_score_fast(&pred, &box_points);
+        assert_eq!(score, 0.0);
+    }
+
+    #[test]
+    fn unclip_returns_input_for_zero_area() {
+        // Collinear points have zero area and are returned unchanged.
+        let poly = [[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]];
+        assert_eq!(unclip(&poly, 1.0), poly);
+    }
+
+    #[test]
+    fn unclip_handles_duplicate_vertices() {
+        // A repeated vertex creates a zero-length edge (len <= 1e-9).
+        let poly = [[0.0, 0.0], [0.0, 0.0], [10.0, 0.0], [10.0, 10.0]];
+        let unclipped = unclip(&poly, 1.0);
+        assert_eq!(unclipped.len(), 4);
+    }
+
+    #[test]
+    fn unclip_handles_spike_vertex() {
+        // A 180-degree spike makes the bisector vanish (denom < 1e-6), taking
+        // the normal-offset branch.
+        let poly = [
+            [0.0, 0.0],
+            [10.0, 0.0],
+            [5.0, 0.0],
+            [5.0, 10.0],
+            [0.0, 10.0],
+        ];
+        let unclipped = unclip(&poly, 1.0);
+        assert_eq!(unclipped.len(), 5);
+    }
+
+    #[test]
+    fn ctc_decode_skips_out_of_range_classes() {
+        // charset has one entry; class index 2 wins but char_idx=1 is out of
+        // range, so nothing is emitted.
+        let charset: Vec<String> = vec!["A".to_owned()];
+        let logits = Array2::from_shape_vec((1, 3), vec![-1.0, -1.0, 5.0]).unwrap();
+        let (text, conf) = ctc_decode(&logits, &charset);
+        assert_eq!(text, "");
+        assert_eq!(conf, 0.0);
     }
 }

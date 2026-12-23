@@ -73,8 +73,53 @@ Integrate **PP-OCRv6 Small** as the primary neural OCR backend with:
 ### Pending
 - ⏳ Real-world corpus validation with licensed test images
 - ⏳ Production integration into `clearocr-app` service
-- ⏳ Model quantization evaluation (INT8, FP16)
 - ⏳ WebGPU support validation in production browsers
+
+### Completed (2026-12-23)
+- ✅ Model quantization evaluation (INT8 dynamic quantization)
+
+## Quantization Evaluation (2026-12-23)
+
+Dynamic INT8 quantization of PP-OCRv6 Small models was evaluated for footprint reduction:
+
+**Results:**
+- Detection model: 9.9 MB → 2.6 MB (73.2% reduction)
+- Recognition model: 21.2 MB → 5.5 MB (73.9% reduction)
+- **Total: 31.0 MB → 8.2 MB (73.7% reduction)**
+
+**Limitations:**
+- Quantized detection model has shape compatibility issues with dynamic Resize operations
+- Dynamic quantization does not preserve dynamic shape compatibility for all operations
+- Static quantization with calibration data would be required for production use
+- Accuracy impact could not be measured due to compatibility issues
+
+**Conclusion:** Dynamic INT8 quantization shows promise for footprint reduction but requires additional engineering work for production use. Production integration should proceed with original FP32 models until quantization is properly validated.
+
+**References:**
+- Quantization evaluation: `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`
+- Quantization script: `experiments/paddleocr/quantize_int8.py`
+
+## Real-World Validation Constraints (2026-12-23)
+
+PP-OCRv6 Small has been validated on a synthetic corpus with 100% exact-line accuracy and 0% CER/WER. However, production integration requires validation on real-world documents with licensed test images.
+
+**Constraint:** ClearOCR's data privacy policies prohibit committing private user documents or using copyrighted documents without explicit licensing. This research environment cannot validate on real-world licensed documents.
+
+**Required for production:**
+1. Diverse real-world documents (scanned, photographed, mixed-quality)
+2. Licensed test corpus (public domain, CC-BY, or explicitly licensed)
+3. Accuracy metrics: >95% exact-line, <5% CER, <10% WER on real-world documents
+4. Performance benchmarks on target hardware
+
+**Recommended approaches:**
+- Partner-licensed corpus with explicit written permission
+- Public domain corpus (government publications, historical archives)
+- Expanded synthetic corpus mimicking real-world variation
+
+**Status:** PP-OCRv6 Small is validated on synthetic corpus and ready for research-phase integration. Production integration requires real-world validation on licensed corpus.
+
+**References:**
+- Validation constraints: `experiments/paddleocr/docs/REAL_WORLD_VALIDATION_CONSTRAINTS.md`
 
 ## Validation Requirements
 

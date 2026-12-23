@@ -39,6 +39,7 @@ pub struct OcrResult {
 }
 
 /// PP-OCRv6 inference pipeline.
+#[derive(Debug)]
 pub struct PpOcrV6 {
     det_session: Session,
     rec_session: Session,
@@ -209,5 +210,93 @@ impl PpOcrV6 {
             det_ms,
             rec_ms,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// Create a unique temporary directory for a test.
+    fn temp_dir(tag: &str) -> std::path::PathBuf {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("clearocr-inference-{tag}-{nonce}"));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn parse_charset_reads_inline_list() {
+        let dir = temp_dir("inline");
+        let path = dir.join("rec.yml");
+        fs::write(&path, "PostProcess:\n  character_dict: ['a', 'b', 'c']\n").unwrap();
+        let charset = PpOcrV6::parse_charset(&path).unwrap();
+        // Space is appended after the base dictionary (use_space_char=true).
+        assert_eq!(charset, vec!["a", "b", "c", " "]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parse_charset_reads_multiline_list() {
+        let dir = temp_dir("multiline");
+        let path = dir.join("rec.yml");
+        fs::write(
+            &path,
+            "PostProcess:\n  character_dict:\n    - 'x'\n    - \"y\"\n    - z\n",
+        )
+        .unwrap();
+        let charset = PpOcrV6::parse_charset(&path).unwrap();
+        assert_eq!(charset, vec!["x", "y", "z", " "]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parse_charset_rejects_empty_dictionary() {
+        let dir = temp_dir("empty");
+        let path = dir.join("rec.yml");
+        fs::write(&path, "PostProcess:\n  name: Rec\n").unwrap();
+        let err = PpOcrV6::parse_charset(&path).unwrap_err();
+        assert!(matches!(err, ModelError::InvalidModel(_)));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parse_charset_rejects_missing_file() {
+        let dir = temp_dir("missing");
+        let path = dir.join("does-not-exist.yml");
+        let err = PpOcrV6::parse_charset(&path).unwrap_err();
+        assert!(matches!(err, ModelError::InvalidModel(_)));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn load_reports_missing_detection_model() {
+        let dir = temp_dir("no-det");
+        let err = PpOcrV6::load(&dir, Path::new("/nonexistent/onnxruntime.so")).unwrap_err();
+        assert!(matches!(err, ModelError::ModelFileMissing(_)));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn load_reports_missing_recognition_model() {
+        let dir = temp_dir("no-rec");
+        fs::write(dir.join("det.onnx"), b"stub").unwrap();
+        let err = PpOcrV6::load(&dir, Path::new("/nonexistent/onnxruntime.so")).unwrap_err();
+        assert!(matches!(err, ModelError::ModelFileMissing(_)));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn load_reports_missing_recognition_config() {
+        let dir = temp_dir("no-yml");
+        fs::write(dir.join("det.onnx"), b"stub").unwrap();
+        fs::write(dir.join("rec.onnx"), b"stub").unwrap();
+        let err = PpOcrV6::load(&dir, Path::new("/nonexistent/onnxruntime.so")).unwrap_err();
+        assert!(matches!(err, ModelError::ModelFileMissing(_)));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
