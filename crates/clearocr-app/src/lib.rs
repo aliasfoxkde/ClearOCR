@@ -1,4 +1,4 @@
-//! Shared application workflow used by all ClearOCR adapters.
+//! Shared application workflow used by all `ClearOCR` adapters.
 
 use clearocr_core::{decode_image, recognize, OcrError, OcrOptions, OcrResult};
 use thiserror::Error;
@@ -10,11 +10,17 @@ pub struct OcrService {
 }
 
 impl OcrService {
+    /// Create a new service with the given OCR options.
     pub fn new(options: OcrOptions) -> Self {
         Self { options }
     }
 
     /// Decode bounded image bytes and run the configured OCR engine.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`OcrServiceError::Decode`] if the image cannot be decoded,
+    /// or [`OcrServiceError::Recognition`] if OCR fails.
     pub fn recognize_bytes(&self, bytes: &[u8]) -> Result<OcrResult, OcrServiceError> {
         let image = decode_image(bytes).map_err(OcrServiceError::Decode)?;
         recognize(&image, &self.options).map_err(OcrServiceError::Recognition)
@@ -27,42 +33,65 @@ impl Default for OcrService {
     }
 }
 
+/// Errors that can occur in the OCR service workflow.
 #[derive(Debug, Error)]
 pub enum OcrServiceError {
+    /// Image decoding failed.
     #[error("image decoding failed: {0}")]
     Decode(#[from] clearocr_core::ImageDecodeError),
+    /// OCR recognition failed.
     #[error("recognition failed: {0}")]
     Recognition(#[from] OcrError),
 }
 
+/// Status of an OCR job in its lifecycle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JobStatus {
+    /// Job is queued and waiting to start.
     Queued,
+    /// Job is decoding the input image.
     Decoding,
+    /// Job is running OCR recognition.
     Recognizing,
+    /// Job completed successfully.
     Completed,
+    /// Job failed with an error.
     Failed,
+    /// Job was cancelled by user request.
     Cancelled,
 }
 
 impl JobStatus {
+    /// Returns `true` if this status represents a terminal state.
     pub fn is_terminal(self) -> bool {
         matches!(self, Self::Completed | Self::Failed | Self::Cancelled)
     }
 }
 
+/// Events that drive OCR job state transitions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum JobEvent {
+    /// Job has started processing.
     Started,
+    /// Input image has been decoded.
     InputDecoded,
+    /// OCR recognition has completed.
     RecognitionCompleted,
-    Failed { reason: String },
+    /// Job failed with the given reason.
+    Failed {
+        /// Human-readable failure description.
+        reason: String,
+    },
+    /// Cancellation has been requested.
     CancelRequested,
 }
 
+/// Current state of an OCR job.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JobState {
+    /// Current status of the job.
     pub status: JobStatus,
+    /// Reason for failure, if the job failed.
     pub failure_reason: Option<String>,
 }
 
@@ -75,6 +104,7 @@ impl Default for JobState {
     }
 }
 
+/// Error returned when an invalid job state transition is attempted.
 #[derive(Debug, Error, PartialEq, Eq)]
 #[error("invalid job transition: {status:?} + {event:?}")]
 pub struct InvalidTransition {
@@ -83,6 +113,10 @@ pub struct InvalidTransition {
 }
 
 /// Pure reducer: identical state/event inputs always yield identical outputs.
+///
+/// # Errors
+///
+/// Returns [`InvalidTransition`] if the event is not valid for the current state.
 pub fn reduce_job(state: &JobState, event: JobEvent) -> Result<JobState, InvalidTransition> {
     let next = match (state.status, event) {
         (JobStatus::Queued, JobEvent::Started) => JobState {
@@ -111,6 +145,7 @@ pub fn reduce_job(state: &JobState, event: JobEvent) -> Result<JobState, Invalid
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use image::{DynamicImage, ImageFormat, Luma};
@@ -137,6 +172,29 @@ mod tests {
             failure_reason: None,
         };
         assert!(reduce_job(&state, JobEvent::Started).is_err());
+    }
+
+    #[test]
+    fn cancel_from_non_terminal_state_succeeds() {
+        let state = reduce_job(&JobState::default(), JobEvent::Started).unwrap();
+        let state = reduce_job(&state, JobEvent::InputDecoded).unwrap();
+        let state = reduce_job(&state, JobEvent::CancelRequested).unwrap();
+        assert_eq!(state.status, JobStatus::Cancelled);
+        assert!(state.status.is_terminal());
+    }
+
+    #[test]
+    fn failure_from_non_terminal_state_succeeds() {
+        let state = reduce_job(&JobState::default(), JobEvent::Started).unwrap();
+        let state = reduce_job(
+            &state,
+            JobEvent::Failed {
+                reason: "boom".into(),
+            },
+        )
+        .unwrap();
+        assert_eq!(state.status, JobStatus::Failed);
+        assert_eq!(state.failure_reason.as_deref(), Some("boom"));
     }
 
     #[test]
@@ -168,6 +226,6 @@ mod tests {
             .recognize_bytes(bytes.get_ref())
             .unwrap();
         assert!(!result.accepted);
-        assert!(result.text.is_empty());
+        assert_eq!(result.text, "");
     }
 }

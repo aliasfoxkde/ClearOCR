@@ -1,0 +1,2140 @@
+[
+  {
+    "id": "latin_0",
+    "slice": "printed_latin",
+    "image": "images/latin_0.png",
+    "sha256": "40a978486799feb27e4c07a6c402daa4cc1a6ad5f7db030eb24b2b4fb3256fd6",
+    "width": 851,
+    "height": 348,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            29
+          ],
+          [
+            654,
+            29
+          ],
+          [
+            654,
+            56
+          ],
+          [
+            23,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            79
+          ],
+          [
+            739,
+            79
+          ],
+          [
+            739,
+            104
+          ],
+          [
+            24,
+            104
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            129
+          ],
+          [
+            727,
+            129
+          ],
+          [
+            727,
+            156
+          ],
+          [
+            24,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            179
+          ],
+          [
+            761,
+            179
+          ],
+          [
+            761,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            229
+          ],
+          [
+            752,
+            229
+          ],
+          [
+            752,
+            256
+          ],
+          [
+            24,
+            256
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            279
+          ],
+          [
+            827,
+            279
+          ],
+          [
+            827,
+            306
+          ],
+          [
+            24,
+            306
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_sans",
+    "size": 28
+  },
+  {
+    "id": "latin_1",
+    "slice": "printed_latin",
+    "image": "images/latin_1.png",
+    "sha256": "7b6319ebd2b6ebe450a81d72b606b29ec96f2ec40ee7ada6d3463eca0bd72633",
+    "width": 603,
+    "height": 306,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            24,
+            29
+          ],
+          [
+            463,
+            29
+          ],
+          [
+            463,
+            51
+          ],
+          [
+            24,
+            51
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            72
+          ],
+          [
+            518,
+            72
+          ],
+          [
+            518,
+            93
+          ],
+          [
+            24,
+            93
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            115
+          ],
+          [
+            504,
+            115
+          ],
+          [
+            504,
+            137
+          ],
+          [
+            24,
+            137
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            158
+          ],
+          [
+            549,
+            158
+          ],
+          [
+            549,
+            180
+          ],
+          [
+            24,
+            180
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            201
+          ],
+          [
+            528,
+            201
+          ],
+          [
+            528,
+            223
+          ],
+          [
+            24,
+            223
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            244
+          ],
+          [
+            579,
+            244
+          ],
+          [
+            579,
+            266
+          ],
+          [
+            24,
+            266
+          ]
+        ]
+      }
+    ],
+    "font": "liberation_serif",
+    "size": 24
+  },
+  {
+    "id": "latin_2",
+    "slice": "printed_latin",
+    "image": "images/latin_2.png",
+    "sha256": "0e115530b31ee7d0c8fc44080452f1029abba11679b1ab8196ee56d8fa7a2f9e",
+    "width": 817,
+    "height": 282,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            594,
+            28
+          ],
+          [
+            594,
+            50
+          ],
+          [
+            24,
+            50
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            67
+          ],
+          [
+            648,
+            67
+          ],
+          [
+            648,
+            87
+          ],
+          [
+            24,
+            87
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            106
+          ],
+          [
+            687,
+            106
+          ],
+          [
+            687,
+            128
+          ],
+          [
+            24,
+            128
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            145
+          ],
+          [
+            660,
+            145
+          ],
+          [
+            660,
+            167
+          ],
+          [
+            24,
+            167
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            184
+          ],
+          [
+            660,
+            184
+          ],
+          [
+            660,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            223
+          ],
+          [
+            793,
+            223
+          ],
+          [
+            793,
+            245
+          ],
+          [
+            24,
+            245
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_mono",
+    "size": 22
+  },
+  {
+    "id": "latin_3",
+    "slice": "printed_latin",
+    "image": "images/latin_3.png",
+    "sha256": "88a5f35d4d3462dcf2b3a8219fcfd32362b4ac0c0f184362c64065867e438811",
+    "width": 1162,
+    "height": 390,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            24,
+            34
+          ],
+          [
+            850,
+            34
+          ],
+          [
+            850,
+            67
+          ],
+          [
+            24,
+            67
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            91
+          ],
+          [
+            927,
+            91
+          ],
+          [
+            927,
+            121
+          ],
+          [
+            24,
+            121
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            148
+          ],
+          [
+            984,
+            148
+          ],
+          [
+            984,
+            181
+          ],
+          [
+            24,
+            181
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            205
+          ],
+          [
+            946,
+            205
+          ],
+          [
+            946,
+            238
+          ],
+          [
+            24,
+            238
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            262
+          ],
+          [
+            946,
+            262
+          ],
+          [
+            946,
+            295
+          ],
+          [
+            24,
+            295
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            319
+          ],
+          [
+            1138,
+            319
+          ],
+          [
+            1138,
+            352
+          ],
+          [
+            24,
+            352
+          ]
+        ]
+      }
+    ],
+    "font": "noto_sans",
+    "size": 32
+  },
+  {
+    "id": "latin_small",
+    "slice": "small_text",
+    "image": "images/latin_small.png",
+    "sha256": "0c40f90f6a3fc0211ea56a2d3601227021c8864a14aea16827bc8532bfd03e65",
+    "width": 416,
+    "height": 173,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            26
+          ],
+          [
+            339,
+            26
+          ],
+          [
+            339,
+            40
+          ],
+          [
+            23,
+            40
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            51
+          ],
+          [
+            382,
+            51
+          ],
+          [
+            382,
+            63
+          ],
+          [
+            24,
+            63
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            76
+          ],
+          [
+            376,
+            76
+          ],
+          [
+            376,
+            90
+          ],
+          [
+            24,
+            90
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            101
+          ],
+          [
+            392,
+            101
+          ],
+          [
+            392,
+            115
+          ],
+          [
+            24,
+            115
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            126
+          ],
+          [
+            388,
+            126
+          ],
+          [
+            388,
+            140
+          ],
+          [
+            24,
+            140
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_sans",
+    "size": 14
+  },
+  {
+    "id": "receipt",
+    "slice": "receipt",
+    "image": "images/receipt.png",
+    "sha256": "7a1728072e58998fb62eef1500bebf2d2e119e2937076d6a247756ac4ce91f02",
+    "width": 460,
+    "height": 258,
+    "lines": [
+      {
+        "text": "CORNER CAFE",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            156,
+            28
+          ],
+          [
+            156,
+            41
+          ],
+          [
+            24,
+            41
+          ]
+        ]
+      },
+      {
+        "text": "123 MAIN ST",
+        "quad": [
+          [
+            300,
+            28
+          ],
+          [
+            432,
+            28
+          ],
+          [
+            432,
+            41
+          ],
+          [
+            300,
+            41
+          ]
+        ]
+      },
+      {
+        "text": "2 ESPRESSO",
+        "quad": [
+          [
+            24,
+            58
+          ],
+          [
+            144,
+            58
+          ],
+          [
+            144,
+            71
+          ],
+          [
+            24,
+            71
+          ]
+        ]
+      },
+      {
+        "text": "7.50",
+        "quad": [
+          [
+            300,
+            58
+          ],
+          [
+            348,
+            58
+          ],
+          [
+            348,
+            71
+          ],
+          [
+            300,
+            71
+          ]
+        ]
+      },
+      {
+        "text": "1 CROISSANT",
+        "quad": [
+          [
+            24,
+            88
+          ],
+          [
+            156,
+            88
+          ],
+          [
+            156,
+            101
+          ],
+          [
+            24,
+            101
+          ]
+        ]
+      },
+      {
+        "text": "3.25",
+        "quad": [
+          [
+            300,
+            88
+          ],
+          [
+            348,
+            88
+          ],
+          [
+            348,
+            101
+          ],
+          [
+            300,
+            101
+          ]
+        ]
+      },
+      {
+        "text": "SUBTOTAL",
+        "quad": [
+          [
+            24,
+            118
+          ],
+          [
+            120,
+            118
+          ],
+          [
+            120,
+            131
+          ],
+          [
+            24,
+            131
+          ]
+        ]
+      },
+      {
+        "text": "10.75",
+        "quad": [
+          [
+            300,
+            118
+          ],
+          [
+            360,
+            118
+          ],
+          [
+            360,
+            131
+          ],
+          [
+            300,
+            131
+          ]
+        ]
+      },
+      {
+        "text": "TAX 8%",
+        "quad": [
+          [
+            24,
+            148
+          ],
+          [
+            97,
+            148
+          ],
+          [
+            97,
+            161
+          ],
+          [
+            24,
+            161
+          ]
+        ]
+      },
+      {
+        "text": "0.86",
+        "quad": [
+          [
+            300,
+            148
+          ],
+          [
+            348,
+            148
+          ],
+          [
+            348,
+            161
+          ],
+          [
+            300,
+            161
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL",
+        "quad": [
+          [
+            24,
+            178
+          ],
+          [
+            84,
+            178
+          ],
+          [
+            84,
+            191
+          ],
+          [
+            24,
+            191
+          ]
+        ]
+      },
+      {
+        "text": "11.61",
+        "quad": [
+          [
+            300,
+            178
+          ],
+          [
+            360,
+            178
+          ],
+          [
+            360,
+            191
+          ],
+          [
+            300,
+            191
+          ]
+        ]
+      },
+      {
+        "text": "VISA **** 4003",
+        "quad": [
+          [
+            24,
+            206
+          ],
+          [
+            192,
+            206
+          ],
+          [
+            192,
+            221
+          ],
+          [
+            24,
+            221
+          ]
+        ]
+      },
+      {
+        "text": "THANK YOU",
+        "quad": [
+          [
+            300,
+            208
+          ],
+          [
+            408,
+            208
+          ],
+          [
+            408,
+            221
+          ],
+          [
+            300,
+            221
+          ]
+        ]
+      }
+    ],
+    "font": "liberation_mono",
+    "size": 20
+  },
+  {
+    "id": "invoice_table",
+    "slice": "table",
+    "image": "images/invoice_table.png",
+    "sha256": "09dc92a0e1b9fc1d680f52a2bead6f7f2fd4336da2a4ad005c46120e6a2f81e5",
+    "width": 438,
+    "height": 238,
+    "lines": [
+      {
+        "text": "ITEM",
+        "quad": [
+          [
+            24,
+            24
+          ],
+          [
+            72,
+            24
+          ],
+          [
+            72,
+            43
+          ],
+          [
+            24,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "QTY",
+        "quad": [
+          [
+            143,
+            24
+          ],
+          [
+            184,
+            24
+          ],
+          [
+            184,
+            46
+          ],
+          [
+            143,
+            46
+          ]
+        ]
+      },
+      {
+        "text": "UNIT",
+        "quad": [
+          [
+            212,
+            24
+          ],
+          [
+            261,
+            24
+          ],
+          [
+            261,
+            43
+          ],
+          [
+            212,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "quad": [
+          [
+            297,
+            24
+          ],
+          [
+            386,
+            24
+          ],
+          [
+            386,
+            43
+          ],
+          [
+            297,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "Widget A",
+        "quad": [
+          [
+            24,
+            62
+          ],
+          [
+            115,
+            62
+          ],
+          [
+            115,
+            85
+          ],
+          [
+            24,
+            85
+          ]
+        ]
+      },
+      {
+        "text": "12",
+        "quad": [
+          [
+            143,
+            62
+          ],
+          [
+            168,
+            62
+          ],
+          [
+            168,
+            81
+          ],
+          [
+            143,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "9.99",
+        "quad": [
+          [
+            212,
+            62
+          ],
+          [
+            257,
+            62
+          ],
+          [
+            257,
+            81
+          ],
+          [
+            212,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "119.88",
+        "quad": [
+          [
+            297,
+            62
+          ],
+          [
+            367,
+            62
+          ],
+          [
+            367,
+            81
+          ],
+          [
+            297,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "Widget B",
+        "quad": [
+          [
+            24,
+            100
+          ],
+          [
+            115,
+            100
+          ],
+          [
+            115,
+            123
+          ],
+          [
+            24,
+            123
+          ]
+        ]
+      },
+      {
+        "text": "3",
+        "quad": [
+          [
+            143,
+            100
+          ],
+          [
+            156,
+            100
+          ],
+          [
+            156,
+            119
+          ],
+          [
+            143,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "24.50",
+        "quad": [
+          [
+            212,
+            100
+          ],
+          [
+            269,
+            100
+          ],
+          [
+            269,
+            119
+          ],
+          [
+            212,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "73.50",
+        "quad": [
+          [
+            297,
+            100
+          ],
+          [
+            354,
+            100
+          ],
+          [
+            354,
+            119
+          ],
+          [
+            297,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "Service",
+        "quad": [
+          [
+            24,
+            138
+          ],
+          [
+            98,
+            138
+          ],
+          [
+            98,
+            157
+          ],
+          [
+            24,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "1",
+        "quad": [
+          [
+            143,
+            138
+          ],
+          [
+            156,
+            138
+          ],
+          [
+            156,
+            157
+          ],
+          [
+            143,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "50.00",
+        "quad": [
+          [
+            212,
+            138
+          ],
+          [
+            269,
+            138
+          ],
+          [
+            269,
+            157
+          ],
+          [
+            212,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "50.00",
+        "quad": [
+          [
+            297,
+            138
+          ],
+          [
+            354,
+            138
+          ],
+          [
+            354,
+            157
+          ],
+          [
+            297,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL",
+        "quad": [
+          [
+            24,
+            176
+          ],
+          [
+            88,
+            176
+          ],
+          [
+            88,
+            195
+          ],
+          [
+            24,
+            195
+          ]
+        ]
+      },
+      {
+        "text": "243.38",
+        "quad": [
+          [
+            297,
+            176
+          ],
+          [
+            367,
+            176
+          ],
+          [
+            367,
+            195
+          ],
+          [
+            297,
+            195
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "screenshot",
+    "slice": "screenshot",
+    "image": "images/screenshot.png",
+    "sha256": "ecb9d0d9a6406428be96c536ed32570edd63171770149d632358379fb7ff3c4d",
+    "width": 305,
+    "height": 165,
+    "lines": [
+      {
+        "text": "Settings > Language",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            226,
+            28
+          ],
+          [
+            226,
+            49
+          ],
+          [
+            24,
+            49
+          ]
+        ]
+      },
+      {
+        "text": "OCR engine: deterministic",
+        "quad": [
+          [
+            24,
+            67
+          ],
+          [
+            281,
+            67
+          ],
+          [
+            281,
+            88
+          ],
+          [
+            24,
+            88
+          ]
+        ]
+      },
+      {
+        "text": "Model: none (offline)",
+        "quad": [
+          [
+            24,
+            106
+          ],
+          [
+            224,
+            106
+          ],
+          [
+            224,
+            127
+          ],
+          [
+            24,
+            127
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "degraded_rotate",
+    "slice": "degraded_rotate",
+    "image": "images/degraded_rotate.png",
+    "sha256": "2b90eef97a3c4c5d73f485a08770019b51a2434c5080d71fcb288af310d719e2",
+    "width": 851,
+    "height": 348,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            29
+          ],
+          [
+            654,
+            29
+          ],
+          [
+            654,
+            56
+          ],
+          [
+            23,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            79
+          ],
+          [
+            739,
+            79
+          ],
+          [
+            739,
+            104
+          ],
+          [
+            24,
+            104
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            129
+          ],
+          [
+            727,
+            129
+          ],
+          [
+            727,
+            156
+          ],
+          [
+            24,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            179
+          ],
+          [
+            761,
+            179
+          ],
+          [
+            761,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            229
+          ],
+          [
+            752,
+            229
+          ],
+          [
+            752,
+            256
+          ],
+          [
+            24,
+            256
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            279
+          ],
+          [
+            827,
+            279
+          ],
+          [
+            827,
+            306
+          ],
+          [
+            24,
+            306
+          ]
+        ]
+      }
+    ],
+    "degradation": "rotate",
+    "note": "quads refer to pre-degradation frame"
+  },
+  {
+    "id": "degraded_blur",
+    "slice": "degraded_blur",
+    "image": "images/degraded_blur.png",
+    "sha256": "daf9e6a8407700b7fc9c9694adaad61b2d9a73ed264047df97a26a091e85166f",
+    "width": 851,
+    "height": 348,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            29
+          ],
+          [
+            654,
+            29
+          ],
+          [
+            654,
+            56
+          ],
+          [
+            23,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            79
+          ],
+          [
+            739,
+            79
+          ],
+          [
+            739,
+            104
+          ],
+          [
+            24,
+            104
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            129
+          ],
+          [
+            727,
+            129
+          ],
+          [
+            727,
+            156
+          ],
+          [
+            24,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            179
+          ],
+          [
+            761,
+            179
+          ],
+          [
+            761,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            229
+          ],
+          [
+            752,
+            229
+          ],
+          [
+            752,
+            256
+          ],
+          [
+            24,
+            256
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            279
+          ],
+          [
+            827,
+            279
+          ],
+          [
+            827,
+            306
+          ],
+          [
+            24,
+            306
+          ]
+        ]
+      }
+    ],
+    "degradation": "blur",
+    "note": "quads refer to pre-degradation frame"
+  },
+  {
+    "id": "degraded_low_contrast",
+    "slice": "degraded_low_contrast",
+    "image": "images/degraded_low_contrast.png",
+    "sha256": "ea90fc7a96c0a4ba9990cc5299bce18d72c242a5043d52cc410638f186d7f1c2",
+    "width": 851,
+    "height": 348,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            29
+          ],
+          [
+            654,
+            29
+          ],
+          [
+            654,
+            56
+          ],
+          [
+            23,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            79
+          ],
+          [
+            739,
+            79
+          ],
+          [
+            739,
+            104
+          ],
+          [
+            24,
+            104
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            129
+          ],
+          [
+            727,
+            129
+          ],
+          [
+            727,
+            156
+          ],
+          [
+            24,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            179
+          ],
+          [
+            761,
+            179
+          ],
+          [
+            761,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            229
+          ],
+          [
+            752,
+            229
+          ],
+          [
+            752,
+            256
+          ],
+          [
+            24,
+            256
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            279
+          ],
+          [
+            827,
+            279
+          ],
+          [
+            827,
+            306
+          ],
+          [
+            24,
+            306
+          ]
+        ]
+      }
+    ],
+    "degradation": "low_contrast",
+    "note": "quads refer to pre-degradation frame"
+  },
+  {
+    "id": "degraded_noise",
+    "slice": "degraded_noise",
+    "image": "images/degraded_noise.png",
+    "sha256": "b9f1104695fdccf5645ee03ba9e25ce46a4308d110e676cf1a9d7cfd50558ff7",
+    "width": 851,
+    "height": 348,
+    "lines": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog",
+        "quad": [
+          [
+            23,
+            29
+          ],
+          [
+            654,
+            29
+          ],
+          [
+            654,
+            56
+          ],
+          [
+            23,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Invoice number 2026-1148 total due 1,204.50 EUR",
+        "quad": [
+          [
+            24,
+            79
+          ],
+          [
+            739,
+            79
+          ],
+          [
+            739,
+            104
+          ],
+          [
+            24,
+            104
+          ]
+        ]
+      },
+      {
+        "text": "Please remit payment within thirty days of receipt",
+        "quad": [
+          [
+            24,
+            129
+          ],
+          [
+            727,
+            129
+          ],
+          [
+            727,
+            156
+          ],
+          [
+            24,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Order shipped on March 4 with tracking 7Z4Y8X2W1",
+        "quad": [
+          [
+            24,
+            179
+          ],
+          [
+            761,
+            179
+          ],
+          [
+            761,
+            206
+          ],
+          [
+            24,
+            206
+          ]
+        ]
+      },
+      {
+        "text": "Meeting moved to Thursday at 14:30 in room B-217",
+        "quad": [
+          [
+            24,
+            229
+          ],
+          [
+            752,
+            229
+          ],
+          [
+            752,
+            256
+          ],
+          [
+            24,
+            256
+          ]
+        ]
+      },
+      {
+        "text": "ClearOCR keeps deterministic recognition as its first path",
+        "quad": [
+          [
+            24,
+            279
+          ],
+          [
+            827,
+            279
+          ],
+          [
+            827,
+            306
+          ],
+          [
+            24,
+            306
+          ]
+        ]
+      }
+    ],
+    "degradation": "noise",
+    "note": "quads refer to pre-degradation frame"
+  },
+  {
+    "id": "japanese",
+    "slice": "japanese",
+    "image": "images/japanese.png",
+    "sha256": "f83e2d6e550946391d43e45922f44b5d585b3243ae97b84302220a127f2e5c77",
+    "width": 542,
+    "height": 186,
+    "lines": [
+      {
+        "text": "こんにちは、お世話になっております",
+        "quad": [
+          [
+            24,
+            25
+          ],
+          [
+            466,
+            25
+          ],
+          [
+            466,
+            49
+          ],
+          [
+            24,
+            49
+          ]
+        ]
+      },
+      {
+        "text": "請求書番号 2026-1148 支払期限 12月25日",
+        "quad": [
+          [
+            24,
+            71
+          ],
+          [
+            518,
+            71
+          ],
+          [
+            518,
+            96
+          ],
+          [
+            24,
+            96
+          ]
+        ]
+      },
+      {
+        "text": "東京都港区芝公園一丁目一番地",
+        "quad": [
+          [
+            24,
+            117
+          ],
+          [
+            388,
+            117
+          ],
+          [
+            388,
+            141
+          ],
+          [
+            24,
+            141
+          ]
+        ]
+      }
+    ],
+    "font": "ipa_gothic",
+    "size": 26
+  },
+  {
+    "id": "chinese",
+    "slice": "chinese",
+    "image": "images/chinese.png",
+    "sha256": "438a2c76258b0405d4923a698d46fc2f61336d156f444bbc4a9e5fa21313a8ac",
+    "width": 521,
+    "height": 186,
+    "lines": [
+      {
+        "text": "感谢贵公司的支持与配合",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            310,
+            28
+          ],
+          [
+            310,
+            55
+          ],
+          [
+            24,
+            55
+          ]
+        ]
+      },
+      {
+        "text": "订单编号 2026-1148 总金额 1204.50 元",
+        "quad": [
+          [
+            23,
+            73
+          ],
+          [
+            497,
+            73
+          ],
+          [
+            497,
+            101
+          ],
+          [
+            23,
+            101
+          ]
+        ]
+      },
+      {
+        "text": "北京市海淀区中关村大街一号",
+        "quad": [
+          [
+            23,
+            119
+          ],
+          [
+            362,
+            119
+          ],
+          [
+            362,
+            146
+          ],
+          [
+            23,
+            146
+          ]
+        ]
+      }
+    ],
+    "font": "wqy_zenhei",
+    "size": 26
+  }
+]

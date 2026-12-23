@@ -1,0 +1,19 @@
+{
+  "detection": {
+    "original_bytes": 9880512,
+    "quantized_bytes": 2649514,
+    "original_mb": 9.880512,
+    "quantized_mb": 2.649514,
+    "reduction_pct": 73.18444631209395
+  },
+  "recognition": {
+    "original_bytes": 21159378,
+    "quantized_bytes": 5512033,
+    "original_mb": 21.159378,
+    "quantized_mb": 5.512033,
+    "reduction_pct": 73.94992896294022
+  },
+  "total_original_mb": 31.03989,
+  "total_quantized_mb": 8.161546999999999,
+  "total_reduction_pct": 73.70626313430878
+}

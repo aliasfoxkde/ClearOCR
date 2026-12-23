@@ -14,3 +14,4 @@ Task format: ID, status, priority, complexity, dependencies, target files, imple
 - [P7 — Web app](P7-web.md)
 - [P8 — Release](P8-release.md)
 - [P9 — Image understanding (proposed post-MVP extension)](P9-image-understanding.md)
+- [P10 — PaddleOCR integration feasibility](P10-paddleocr-integration-spike.md)

@@ -1,0 +1,31 @@
+# Strict rustfmt configuration for ClearOCR.
+# Stable options only (nightly-only options are intentionally omitted).
+
+# Maximum line width.
+max_width = 100
+
+# Hard tabs are forbidden; use spaces.
+hard_tabs = false
+tab_spaces = 4
+
+# Edition for parsing.
+edition = "2021"
+
+# Import grouping.
+reorder_imports = true
+reorder_modules = true
+
+# Use small heuristics to keep code compact but readable.
+use_small_heuristics = "Default"
+
+# Merge derives onto one line.
+merge_derives = true
+
+# Newline settings.
+newline_style = "Unix"
+
+# Use field init shorthand.
+use_field_init_shorthand = true
+
+# Use try shorthand.
+use_try_shorthand = true

@@ -9,7 +9,7 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 | M2 | 2 | Safe image ingestion and deterministic preprocessing | Decode resource limits and malformed-input tests |
 | M3 | 3 | Constrained classical OCR | Golden corpus meets declared CER/WER and false-acceptance targets |
 | M4 | 4 | Confidence and selective region fallback | Calibration, abstention, and fallback rates measured |
-| M5 | 5 | Optional OCRia-nano ONNX runtime | Component licenses, checksums, compatibility, and parity verified |
+| M5 | 5 | Optional neural OCR runtime (PP-OCRv6 Small recommended) | Component licenses, checksums, compatibility, and parity verified |
 | M6 | 6 | CLI, local HTTP API and MCP | Shared application contract and adapter tests pass |
 | M7 | 7 | Browser CSR/WASM application | Offline flow, privacy, and browser/device matrix verified |
 | M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance, and release gates pass |
@@ -29,6 +29,13 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 | P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
 
 P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
+## Optional research tracks (not MVP/release gates)
+
+| Track | Outcome | Gate |
+|---|---|---|
+| P10 — PaddleOCR ecosystem | Establish whether PP-OCRv6, PaddleOCR.js and selected document-analysis components are a good fit for native CPU and browser use | Verified artifacts/licenses, representative corpus, native/browser proof-of-concepts and comparative benchmark |
+
+P10 does not make PaddleOCR a dependency and does not delay M0–M8. See [ecosystem research](docs/knowledge/PADDLEOCR_ECOSYSTEM.md), [atomic tasks](docs/tasks/P10-paddleocr-integration-spike.md), and [agent handoff](docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md).
 
 ## Constraints
 

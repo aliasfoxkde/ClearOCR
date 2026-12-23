@@ -10,6 +10,7 @@ This is the detailed navigation layer. The root [README](../README.md) is the pu
 | Image understanding | Proposed post-MVP classification, tagging and visual metadata scope | [planning/IMAGE_UNDERSTANDING.md](planning/IMAGE_UNDERSTANDING.md) |
 | Tasks | Atomic, dependency-ordered implementation specifications | [tasks/README.md](tasks/README.md) |
 | Knowledge | Research, model/runtime notes, evaluation and input constraints | [knowledge/README.md](knowledge/README.md) |
+| PaddleOCR research | Upstream OCR models, browser SDK, benchmarks and license review | [knowledge/PADDLEOCR_ECOSYSTEM.md](knowledge/PADDLEOCR_ECOSYSTEM.md) |
 | Architecture | System boundaries and data flow | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Decisions | Accepted/rejected trade-offs and ADRs | [decisions/README.md](decisions/README.md) |
 | Audits | Dated evidence-based technical/repository audits | [audits/README.md](audits/README.md) |

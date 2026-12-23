@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
 description = "Optional local HTTP API for ClearOCR"
 [[bin]]
 name = "clearocr-server"
@@ -21,3 +23,6 @@ utoipa-swagger-ui.workspace = true
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 image.workspace = true
+
+[lints]
+workspace = true

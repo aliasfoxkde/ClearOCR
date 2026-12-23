@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PaddleOCR.js prototype</title>
+<style>body{font-family:monospace;margin:1rem}#log{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>PaddleOCR.js prototype</h1>
+<div id="log">idle</div>
+<script type="importmap">
+{
+  "imports": {
+    "js-yaml": "/deps/js-yaml.mjs",
+    "clipper-lib": "/deps/clipper-esm.js",
+    "@techstark/opencv-js": "/deps/opencv-esm.js",
+    "onnxruntime-web": "/ort/ort.all.min.mjs"
+  }
+}
+</script>
+<script type="module">
+// Headless Chromium's navigator.gpu.requestAdapter() hangs indefinitely;
+// the SDK's detectWebGpuAvailability() awaits it unconditionally. Remove
+// the API so the SDK falls back to wasm quickly. Real browsers with working
+// WebGPU are unaffected.
+if (globalThis.navigator && "gpu" in globalThis.navigator) {
+  Object.defineProperty(globalThis.navigator, "gpu", {
+    value: undefined,
+    configurable: true,
+  });
+}
+</script>
+<script type="module">
+import { PaddleOCR } from "/sdk/index.mjs";
+
+const log = (msg) => { document.getElementById("log").textContent = msg; };
+
+window.__run = async (config) => {
+  const t0 = performance.now();
+  const ocr = await PaddleOCR.create(config);
+  const initMs = performance.now() - t0;
+  const summary = ocr.getInitializationSummary();
+  const results = [];
+  for (const img of window.__images) {
+    const t1 = performance.now();
+    const [res] = await ocr.predict(img.blob);
+    results.push({
+      id: img.id,
+      initMs: Math.round(initMs),
+      detMs: Math.round(res.metrics.detMs),
+      recMs: Math.round(res.metrics.recMs),
+      totalMs: Math.round(res.metrics.totalMs),
+      detectedBoxes: res.metrics.detectedBoxes,
+      recognizedCount: res.metrics.recognizedCount,
+      runtime: res.runtime,
+      lines: res.items.map((it) => ({
+        text: it.text,
+        score: it.score,
+        poly: it.poly.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]),
+      })),
+    });
+  }
+  await ocr.dispose();
+  return { initMs: Math.round(initMs), summary, results };
+};
+log("ready");
+</script>
+</body>
+</html>

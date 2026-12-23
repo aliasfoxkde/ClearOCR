@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
 description = "ClearOCR command-line interface"
 [[bin]]
 name = "clearocr"
@@ -15,3 +17,6 @@ clearocr-app.workspace = true
 clearocr-core.workspace = true
 [dev-dependencies]
 image.workspace = true
+
+[lints]
+workspace = true
