@@ -26,6 +26,14 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 ## Other tracks
 
+- [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
+
+## Proposed research and integration track
+
+- [x] P10 — PaddleOCR integration feasibility: **research phase complete** 2026-12-23. PP-OCRv6 Small recommended (100% exact-line accuracy, 0% CER/WER on synthetic corpus, 31.1 MB footprint). Native Rust ONNX Runtime pipeline implemented; browser PaddleOCR.js integration validated. See [benchmark report](experiments/paddleocr/BENCHMARK_REPORT.md), [detailed benchmarks](experiments/paddleocr/docs/BENCHMARKS.md), and [ADR-0005](docs/decisions/ADR-0005-paddleocr-integration.md). Remaining: validate on real-world corpora with licensed test images, decide on production integration. See [P10 task specification](docs/tasks/P10-paddleocr-integration-spike.md) and [PP-OCRv6 knowledge](docs/knowledge/PP_OCRV6.md).
+
+## Outstanding validation
+
 - [ ] Confirm Linux/Windows main CI and WASM jobs complete.
 - [ ] Enable GitHub Pages in repository settings and verify deployment.
 - [ ] Populate GitHub Wiki from maintained wiki source when the separate repo exists.

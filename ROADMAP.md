@@ -25,6 +25,22 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 - No neural model is integrated. PP-OCRv6 Small is an evaluation candidate. OCRia-nano derivatives are excluded without separate written licensing.
 - P11 is the active productization plan. P9 image understanding and P10 PaddleOCR feasibility are separate tracks.
 
+## Proposed post-MVP extensions (not release gates)
+
+| Track | Outcome | Entry criteria |
+|---|---|---|
+| P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
+
+P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
+
+## Optional research tracks (not MVP/release gates)
+
+| Track | Outcome | Gate |
+|---|---|---|
+| P10 — PaddleOCR ecosystem | Establish whether PP-OCRv6, PaddleOCR.js and selected document-analysis components are a good fit for native CPU and browser use | Verified artifacts/licenses, representative corpus, native/browser proof-of-concepts and comparative benchmark |
+
+P10 does not make PaddleOCR a dependency and does not delay M0–M8. See [ecosystem research](docs/knowledge/PADDLEOCR_ECOSYSTEM.md), [atomic tasks](docs/tasks/P10-paddleocr-integration-spike.md), and [agent handoff](docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md).
+
 ## Constraints
 
 No general OCR claims without representative corpus evidence. Scores are not probabilities until calibrated. Models remain optional, explicitly acquired, checksum-verified and separately licensed. Browser/native share one contract. Primary processing stays local. macOS is deferred. A phase closes only with reproducible evidence.

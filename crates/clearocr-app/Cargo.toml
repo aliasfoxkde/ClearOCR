@@ -4,9 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
 description = "Shared ClearOCR application service and job state transitions"
 [dependencies]
 clearocr-core.workspace = true
 thiserror.workspace = true
 [dev-dependencies]
 image.workspace = true
+
+[lints]
+workspace = true

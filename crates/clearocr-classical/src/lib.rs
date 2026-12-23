@@ -10,10 +10,12 @@ const W: usize = 5;
 const H: usize = 7;
 const CELLS: usize = W * H;
 
+/// Configuration options for the classical OCR recognizer.
 #[derive(Debug, Clone)]
 pub struct OcrOptions {
     /// Template similarity threshold; not a calibrated probability.
     pub min_glyph_score: f32,
+    /// Minimum connected-component area in pixels to consider as a glyph.
     pub min_component_area: u32,
 }
 
@@ -26,29 +28,45 @@ impl Default for OcrOptions {
     }
 }
 
+/// Result of recognizing a single glyph (connected component).
 #[derive(Debug, Clone, Serialize)]
 pub struct GlyphResult {
+    /// The recognized character (or replacement character if below threshold).
     pub character: char,
+    /// Template similarity score in [0, 1]; not a calibrated probability.
     pub score: f32,
+    /// X coordinate of the glyph bounding box.
     pub x: u32,
+    /// Y coordinate of the glyph bounding box.
     pub y: u32,
+    /// Width of the glyph bounding box.
     pub width: u32,
+    /// Height of the glyph bounding box.
     pub height: u32,
+    /// Whether the glyph score met the acceptance threshold.
     pub accepted: bool,
 }
 
+/// Complete OCR result with text, threshold, and per-glyph diagnostics.
 #[derive(Debug, Clone, Serialize)]
 pub struct OcrResult {
+    /// Recognized text with lines separated by newlines.
     pub text: String,
+    /// Otsu threshold used for binarization.
     pub threshold: u8,
+    /// Whether all glyphs met the acceptance threshold.
     pub accepted: bool,
+    /// Per-glyph recognition results with bounding boxes and scores.
     pub glyphs: Vec<GlyphResult>,
 }
 
+/// Errors that can occur during classical OCR processing.
 #[derive(Debug, Error)]
 pub enum OcrError {
+    /// The input image has zero width or height.
     #[error("image is empty")]
     EmptyImage,
+    /// The input image exceeds the maximum supported dimensions.
     #[error("image dimensions exceed the supported safety limit")]
     ImageTooLarge,
 }
@@ -76,6 +94,18 @@ impl Component {
     }
 }
 
+/// Recognize printed Latin text in the given image using classical OCR.
+///
+/// Binarizes with Otsu thresholding, segments connected components, groups
+/// them into lines, and matches each component against a 5x7 template
+/// alphabet. Glyphs below the acceptance threshold are replaced with the
+/// Unicode replacement character.
+///
+/// # Errors
+///
+/// Returns [`OcrError::EmptyImage`] if the image has zero dimensions, or
+/// [`OcrError::ImageTooLarge`] if dimensions exceed the safety limit.
+#[allow(clippy::too_many_lines)]
 pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult, OcrError> {
     let gray = image.to_luma8();
     let (width, height) = gray.dimensions();
@@ -315,6 +345,8 @@ fn classify_pattern(pattern: &[bool; CELLS]) -> (char, f32) {
     best
 }
 
+/// Return the 5x7 template alphabet (A-Z, 0-9) as bit patterns.
+#[allow(clippy::too_many_lines)]
 fn templates() -> Vec<(char, [bool; CELLS])> {
     let rows: [(char, [&str; H]); 36] = [
         (
@@ -549,6 +581,7 @@ fn templates() -> Vec<(char, [bool; CELLS])> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::assertions_on_constants)]
 mod tests {
     use super::*;
     use image::Luma;
@@ -601,6 +634,85 @@ mod tests {
         let image = DynamicImage::ImageLuma8(GrayImage::from_pixel(32, 16, Luma([255])));
         let result = recognize(&image, &OcrOptions::default()).unwrap();
         assert!(!result.accepted);
-        assert!(result.text.is_empty());
+        assert_eq!(result.text, "");
+    }
+
+    #[test]
+    fn empty_image_is_rejected() {
+        let image = DynamicImage::ImageLuma8(GrayImage::new(0, 0));
+        assert!(matches!(
+            recognize(&image, &OcrOptions::default()),
+            Err(OcrError::EmptyImage)
+        ));
+    }
+
+    #[test]
+    fn oversized_image_is_rejected() {
+        // 20_001 exceeds the 20_000 side limit.
+        let image = DynamicImage::ImageLuma8(GrayImage::new(20_001, 8));
+        assert!(matches!(
+            recognize(&image, &OcrOptions::default()),
+            Err(OcrError::ImageTooLarge)
+        ));
+    }
+
+    #[test]
+    fn two_vertically_separated_blobs_form_two_lines() {
+        // Two 5x7 'A' glyphs stacked with a vertical gap produce two lines.
+        let pattern = templates()
+            .into_iter()
+            .find(|(character, _)| *character == 'A')
+            .unwrap()
+            .1;
+        let mut image = GrayImage::from_pixel(16, 32, Luma([255]));
+        for (base_y, base_x) in [(0u32, 0u32), (16, 8)] {
+            for y in 0..H {
+                for x in 0..W {
+                    if pattern[y * W + x] {
+                        image.put_pixel(base_x + x as u32, base_y + y as u32, Luma([0]));
+                    }
+                }
+            }
+        }
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        assert_eq!(result.text, "A\nA");
+        assert!(result.accepted);
+    }
+
+    #[test]
+    fn two_horizontally_separated_blobs_insert_space() {
+        // Two 'A' glyphs on the same line with a wide gap insert a space.
+        let pattern = templates()
+            .into_iter()
+            .find(|(character, _)| *character == 'A')
+            .unwrap()
+            .1;
+        let mut image = GrayImage::from_pixel(32, 16, Luma([255]));
+        for base_x in [0u32, 16] {
+            for y in 0..H {
+                for x in 0..W {
+                    if pattern[y * W + x] {
+                        image.put_pixel(base_x + x as u32, y as u32, Luma([0]));
+                    }
+                }
+            }
+        }
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        assert_eq!(result.text, "A A");
+        assert!(result.accepted);
+    }
+
+    #[test]
+    fn low_score_glyph_is_replaced_with_replacement_char() {
+        // A 3x3 blob passes the area filter but scores below min_glyph_score.
+        let mut image = GrayImage::from_pixel(16, 16, Luma([255]));
+        for y in 4..7 {
+            for x in 4..7 {
+                image.put_pixel(x, y, Luma([0]));
+            }
+        }
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        assert!(!result.accepted);
+        assert!(result.text.contains('\u{fffd}'));
     }
 }

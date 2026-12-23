@@ -1,3 +1,9 @@
+//! `ClearOCR` command-line interface.
+//!
+//! Provides local deterministic OCR for clean printed Latin text.
+
+#![deny(missing_docs)]
+
 use clap::Parser;
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
@@ -20,6 +26,7 @@ struct Args {
     json: bool,
 }
 
+#[allow(clippy::print_stdout, clippy::print_stderr)]
 fn main() {
     if let Err(error) = run() {
         eprintln!("clearocr: {error}");
@@ -27,6 +34,7 @@ fn main() {
     }
 }
 
+#[allow(clippy::print_stdout, clippy::print_stderr)]
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     if !args.min_score.is_finite() || !(0.0..=1.0).contains(&args.min_score) {

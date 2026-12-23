@@ -1,3 +1,7 @@
+//! Integration tests for the `ClearOCR` MCP stdio adapter.
+
+#![allow(clippy::unwrap_used)]
+
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::Value;
 use std::{
