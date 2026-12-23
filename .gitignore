@@ -18,3 +18,6 @@ Thumbs.db
 /experiments/paddleocr/corpus/images/
 /experiments/paddleocr/browser/node_modules/
 /experiments/paddleocr/browser/dist/
+/experiments/paddleocr/browser/assets/
+/experiments/paddleocr/ocria/*.onnx
+__pycache__/
