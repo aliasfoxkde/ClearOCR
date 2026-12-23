@@ -44,6 +44,16 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 ## Other tracks
 
 - [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
+  - [x] Deterministic image metadata, quality diagnostics, and attribute tags (VIS-001, VIS-002).
+  - [x] Taxonomy, corpus manifest schema, and feasibility study (VIS-003).
+  - [x] Benchmark harness and deterministic baseline (VIS-004).
+  - [x] Optional classifier boundary, disabled by default (VIS-005, VIS-006).
+  - [x] Shared analysis service and CLI/HTTP/MCP/WASM adapters (VIS-007, VIS-008, VIS-009).
+  - [x] Browser label presentation and local user annotations (VIS-010).
+  - [x] Bounded batch analysis (VIS-011).
+  - [ ] Layout/region detection — design only, not implemented (VIS-012).
+  - [x] Security/performance/release gate (VIS-013).
+  - [ ] Learned classification — disabled pending licensed corpus and model gates.
 
 ## Proposed research and integration track
 

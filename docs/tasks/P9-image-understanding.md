@@ -1,6 +1,6 @@
 # P9 — Image Understanding: Classification, Labels and Visual Metadata
 
-**Status:** Proposed; no implementation claimed  
+**Status:** In progress — deterministic path implemented and verified; learned classification disabled pending corpus/model gates; layout/detection design-only.  
 **Scope:** Post-MVP optional image analysis beside OCR  
 **Design brief:** [Image Understanding plan](../planning/IMAGE_UNDERSTANDING.md)
 
@@ -124,3 +124,22 @@ All tasks retain deterministic-first, local-first and explicit-model-acquisition
 - Do not commit model binaries; use pinned manifests and explicit checksum-verified acquisition.
 - Avoid a new crate until a real dependency/platform boundary justifies it.
 - Update root TASKS.md and ROADMAP.md with status changes.
+
+## Execution status (2026-12-22)
+
+Implemented and verified on branch `feat/image-understanding` (worktree
+`ClearOCR-image-understanding`), based on the planning branch:
+
+- **VIS-001 … VIS-011, VIS-013:** complete. Deterministic metadata, quality
+  diagnostics, taxonomy, corpus manifest schema, benchmark harness, optional
+  classifier boundary (disabled), shared analysis service, CLI/HTTP/MCP/WASM
+  adapters, browser UI with local user annotations, bounded batch analysis, and
+  the security/performance/release gate are implemented with tests.
+- **VIS-012:** design-only note recorded
+  ([VISION_LAYOUT_DETECTION.md](../knowledge/VISION_LAYOUT_DETECTION.md)); not
+  implemented, per its acceptance gate.
+- **Learned classification remains disabled.** No model is bundled, enabled, or
+  downloaded. It stays disabled until a candidate passes the quality/license/
+  runtime gates in [VISION_CLASSIFIER_EVALUATION.md](../knowledge/VISION_CLASSIFIER_EVALUATION.md).
+- Evidence: [VISION_BENCHMARK.md](../knowledge/VISION_BENCHMARK.md),
+  [VISION_RELEASE_GATE.md](../knowledge/VISION_RELEASE_GATE.md).
