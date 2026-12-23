@@ -19,7 +19,7 @@ use std::path::Path;
 /// Model manifest entry with URL and expected SHA256.
 #[derive(Debug, Clone)]
 pub struct ModelFile {
-    /// Name of the file to save (e.g., `ppocrv6_det.onnx`).
+    /// Name of the file to save (e.g., `det.onnx`).
     pub filename: String,
     /// Download URL for the model file.
     pub url: String,
@@ -35,29 +35,36 @@ pub struct ModelFile {
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx>
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx>
 ///
-/// Licenses: Apache 2.0 (detection), Apache 2.0 (recognition).
+/// Publisher: PaddlePaddle. License: Apache-2.0 (detection and recognition).
+/// Format: ONNX exported from PaddlePaddle, plus a YAML recognition config
+/// carrying the character dictionary.
 ///
-/// The `sha256` fields are empty until the artifacts are pinned from a release;
-/// verification is only meaningful once a known-good digest is recorded.
+/// Each URL pins the immutable Hugging Face commit revision and targets the
+/// `inference.onnx` / `inference.yml` artifacts (these repositories do not ship
+/// a `model.onnx`). The `sha256` and `size_bytes` values are the recorded
+/// digests of those pinned artifacts, so [`verify_manifest_entry`] can confirm
+/// an acquired file byte-for-byte. Filenames match what
+/// [`crate::inference::PpOcrV6::load`] reads from the model directory
+/// (`det.onnx`, `rec.onnx`, `rec.yml`).
 pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
     vec![
         ModelFile {
-            filename: "ppocrv6_det.onnx".to_string(),
-            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/main/model.onnx".to_string(),
-            sha256: String::new(),
-            size_bytes: 4_500_000,
+            filename: "det.onnx".to_string(),
+            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/28fe5895c24fd108c19eb3e8479f4ab385fbfc62/inference.onnx".to_string(),
+            sha256: "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e".to_string(),
+            size_bytes: 9_880_512,
         },
         ModelFile {
-            filename: "ppocrv6_rec.onnx".to_string(),
-            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/model.onnx".to_string(),
-            sha256: String::new(),
-            size_bytes: 8_200_000,
+            filename: "rec.onnx".to_string(),
+            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.onnx".to_string(),
+            sha256: "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634".to_string(),
+            size_bytes: 21_159_378,
         },
         ModelFile {
             filename: "rec.yml".to_string(),
-            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/main/inference.yml".to_string(),
-            sha256: String::new(),
-            size_bytes: 100_000,
+            url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.yml".to_string(),
+            sha256: "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1".to_string(),
+            size_bytes: 150_579,
         },
     ]
 }
@@ -123,8 +130,46 @@ mod tests {
         );
 
         let filenames: Vec<&str> = manifest.iter().map(|f| f.filename.as_str()).collect();
-        assert!(filenames.contains(&"ppocrv6_det.onnx"));
-        assert!(filenames.contains(&"ppocrv6_rec.onnx"));
+        // Filenames must match what `PpOcrV6::load` reads from the model dir.
+        assert!(filenames.contains(&"det.onnx"));
+        assert!(filenames.contains(&"rec.onnx"));
+        assert!(filenames.contains(&"rec.yml"));
+    }
+
+    #[test]
+    fn test_manifest_entries_are_pinned_and_verifiable() {
+        for entry in ppocrv6_small_manifest() {
+            // URLs must pin an immutable revision, not a moving branch, and
+            // target the real `inference.*` artifact (the repos ship no
+            // `model.onnx`).
+            assert!(
+                entry.url.contains("/resolve/") && !entry.url.contains("/resolve/main/"),
+                "URL must pin a revision: {}",
+                entry.url
+            );
+            assert!(
+                entry.url.ends_with(".onnx") || entry.url.ends_with(".yml"),
+                "URL must target a concrete artifact: {}",
+                entry.url
+            );
+            // A recorded digest is required for integrity verification.
+            assert_eq!(
+                entry.sha256.len(),
+                64,
+                "sha256 must be a 64-char hex digest for {}",
+                entry.filename
+            );
+            assert!(
+                entry.sha256.chars().all(|c| c.is_ascii_hexdigit()),
+                "sha256 must be hex for {}",
+                entry.filename
+            );
+            assert!(
+                entry.size_bytes > 0,
+                "size must be positive for {}",
+                entry.filename
+            );
+        }
     }
 
     #[test]

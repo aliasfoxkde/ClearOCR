@@ -50,14 +50,17 @@ pub fn status_with_models(dir: &Path) -> ModelBackendStatus {
         };
     }
 
-    let det_path = dir.join("ppocrv6_det.onnx");
-    let rec_path = dir.join("ppocrv6_rec.onnx");
+    // These are the exact filenames `PpOcrV6::load` reads and the names the
+    // acquisition manifest saves; keep them in sync so "available" is truthful.
+    let det_path = dir.join("det.onnx");
+    let rec_path = dir.join("rec.onnx");
+    let rec_yml_path = dir.join("rec.yml");
 
-    if !det_path.exists() || !rec_path.exists() {
+    if !det_path.exists() || !rec_path.exists() || !rec_yml_path.exists() {
         return ModelBackendStatus {
             available: false,
             backend: "onnx",
-            reason: "Required model files (ppocrv6_det.onnx, ppocrv6_rec.onnx) not found.",
+            reason: "Required model files (det.onnx, rec.onnx, rec.yml) not found.",
         };
     }
 
@@ -114,10 +117,22 @@ mod tests {
     #[test]
     fn status_with_models_detects_present_files() {
         let dir = TempDir::new().unwrap();
-        fs::write(dir.path().join("ppocrv6_det.onnx"), b"fake").unwrap();
-        fs::write(dir.path().join("ppocrv6_rec.onnx"), b"fake").unwrap();
+        fs::write(dir.path().join("det.onnx"), b"fake").unwrap();
+        fs::write(dir.path().join("rec.onnx"), b"fake").unwrap();
+        fs::write(dir.path().join("rec.yml"), b"fake").unwrap();
         let status = status_with_models(dir.path());
         assert!(status.available);
         assert!(status.reason.contains("PP-OCRv6 Small"));
+    }
+
+    #[test]
+    fn status_with_models_requires_recognition_config() {
+        let dir = TempDir::new().unwrap();
+        fs::write(dir.path().join("det.onnx"), b"fake").unwrap();
+        fs::write(dir.path().join("rec.onnx"), b"fake").unwrap();
+        // rec.yml (character dictionary) is required by the pipeline.
+        let status = status_with_models(dir.path());
+        assert!(!status.available);
+        assert!(status.reason.contains("not found"));
     }
 }
