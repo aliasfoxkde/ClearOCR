@@ -1,3 +1,7 @@
+//! Integration tests for the `ClearOCR` CLI.
+
+#![allow(clippy::unwrap_used, clippy::print_stdout, clippy::print_stderr)]
+
 use image::{DynamicImage, ImageFormat, Luma};
 use std::{io::Cursor, process::Command};
 

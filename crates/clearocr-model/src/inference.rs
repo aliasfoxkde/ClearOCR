@@ -55,6 +55,12 @@ impl PpOcrV6 {
     /// - `rec.yml`: Recognition model config with character dictionary
     ///
     /// The ONNX Runtime library must be available at `ort_lib_path`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ModelError::ModelFileMissing`] if any required file is absent,
+    /// [`ModelError::RuntimeLoad`] if the ONNX Runtime library cannot be loaded,
+    /// or [`ModelError::Runtime`] if session creation fails.
     pub fn load(model_dir: &Path, ort_lib_path: &Path) -> Result<Self, ModelError> {
         let det_path = model_dir.join("det.onnx");
         let rec_path = model_dir.join("rec.onnx");
@@ -128,7 +134,6 @@ impl PpOcrV6 {
                         charset.push(item.to_string());
                     }
                 } else if trimmed.is_empty() || trimmed.starts_with('#') {
-                    continue;
                 } else {
                     in_dict = false;
                 }
@@ -149,6 +154,11 @@ impl PpOcrV6 {
     }
 
     /// Run OCR on an image.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ModelError`] if tensor conversion, inference, or output
+    /// parsing fails.
     pub fn run(&mut self, img: &DynamicImage) -> Result<OcrResult, ModelError> {
         let rgb = img.to_rgb8();
         let (width, height) = rgb.dimensions();
@@ -170,7 +180,7 @@ impl PpOcrV6 {
                 ),
                 det_data.to_vec(),
             )
-            .map_err(|e| ModelError::InvalidModel(format!("invalid det output shape: {}", e)))?
+            .map_err(|e|                         ModelError::InvalidModel(format!("invalid det output shape: {e}")))?
         };
         let quads = postprocess::db_postprocess(&det_pred, ratio_h, ratio_w, width, height);
         let det_ms = det_start.elapsed().as_secs_f64() * 1000.0;
@@ -190,7 +200,7 @@ impl PpOcrV6 {
                         rec_data.to_vec(),
                     )
                     .map_err(|e| {
-                        ModelError::InvalidModel(format!("invalid rec output shape: {}", e))
+                        ModelError::InvalidModel(format!("invalid rec output shape: {e}"))
                     })?
                 };
                 postprocess::ctc_decode(&logits, &self.charset)
@@ -214,6 +224,7 @@ impl PpOcrV6 {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
 mod tests {
     use super::*;
     use std::fs;

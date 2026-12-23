@@ -1,4 +1,4 @@
-//! Shared image decoding and OCR API used by all ClearOCR front ends.
+//! Shared image decoding and OCR API used by all `ClearOCR` front ends.
 
 use std::io::Cursor;
 
@@ -12,15 +12,23 @@ const MAX_IMAGE_SIDE: u32 = 20_000;
 /// Errors returned while inspecting and decoding an untrusted image payload.
 #[derive(Debug, Error)]
 pub enum ImageDecodeError {
+    /// I/O error while reading the image header or data.
     #[error("invalid image header: {0}")]
     Io(#[from] std::io::Error),
+    /// The image data is invalid or in an unsupported format.
     #[error("invalid or unsupported image: {0}")]
     Image(#[from] image::ImageError),
+    /// The image dimensions exceed the configured safety limit.
     #[error("image dimensions exceed the configured safety limit")]
     TooLarge,
 }
 
 /// Inspect image dimensions before decoding pixels, then decode supported raster formats.
+///
+/// # Errors
+///
+/// Returns [`ImageDecodeError`] if the image cannot be read, is in an
+/// unsupported format, or exceeds the configured dimension/pixel limits.
 pub fn decode_image(bytes: &[u8]) -> Result<DynamicImage, ImageDecodeError> {
     let reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
     let (width, height) = reader.into_dimensions()?;
@@ -36,11 +44,16 @@ pub fn decode_image(bytes: &[u8]) -> Result<DynamicImage, ImageDecodeError> {
 }
 
 /// Run the deterministic CPU recognizer on an already decoded image.
+///
+/// # Errors
+///
+/// Returns [`OcrError`] if the image is empty or exceeds size limits.
 pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult, OcrError> {
     clearocr_classical::recognize(image, options)
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use image::{GrayImage, Luma};

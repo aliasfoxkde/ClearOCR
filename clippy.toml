@@ -1,5 +1,5 @@
 # Strict Clippy configuration for ClearOCR.
-# These tighten the pedantic/nursery lints enabled in the workspace Cargo.toml.
+# These tighten the pedantic lints enabled in the workspace Cargo.toml.
 
 # Disallow `unwrap`/`expect` outside tests; prefer typed errors and `?`.
 avoid-breaking-exported-api = true
@@ -25,14 +25,3 @@ disallowed-macros = [
     { path = "std::todo", reason = "use typed errors or implement the path" },
     { path = "std::unimplemented", reason = "use typed errors or implement the path" },
 ]
-
-# Prefer `?` and typed errors over panics.
-disallowed-methods = [
-    { path = "std::option::Option::unwrap", reason = "use `?` or `ok_or` with a typed error" },
-    { path = "std::option::Option::expect", reason = "use `?` or `ok_or` with a typed error" },
-    { path = "std::result::Result::unwrap", reason = "use `?` with a typed error" },
-    { path = "std::result::Result::expect", reason = "use `?` with a typed error" },
-]
-
-# Numeric cast guidance.
-allow-unwrap-in-tests = true

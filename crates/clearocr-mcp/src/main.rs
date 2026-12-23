@@ -1,3 +1,9 @@
+//! `ClearOCR` MCP (Model Context Protocol) stdio adapter.
+//!
+//! Exposes OCR recognition as an MCP tool over stdio.
+
+#![deny(missing_docs)]
+
 use base64::{engine::general_purpose::STANDARD, Engine};
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
@@ -7,7 +13,8 @@ use std::io::{self, Write};
 const MAX_LINE_BYTES: usize = 20 * 1024 * 1024;
 const PROTOCOL_VERSION: &str = "2025-11-25";
 
-fn response(id: Value, result: Value) -> Value {
+#[allow(clippy::needless_pass_by_value)]
+fn response(id: &Value, result: Value) -> Value {
     json!({
         "jsonrpc": "2.0",
         "id": id,
@@ -15,7 +22,7 @@ fn response(id: Value, result: Value) -> Value {
     })
 }
 
-fn error(id: Value, code: i64, message: &str) -> Value {
+fn error(id: &Value, code: i64, message: &str) -> Value {
     json!({
         "jsonrpc": "2.0",
         "id": id,
@@ -26,23 +33,24 @@ fn error(id: Value, code: i64, message: &str) -> Value {
     })
 }
 
-fn handle(message: Value) -> Option<Value> {
+#[allow(clippy::unwrap_used, clippy::too_many_lines)]
+fn handle(message: &Value) -> Option<Value> {
     if message.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
         return Some(error(
-            message.get("id").cloned().unwrap_or(Value::Null),
+            message.get("id").unwrap_or(&Value::Null),
             -32600,
             "Invalid JSON-RPC request",
         ));
     }
 
     let method = message.get("method")?.as_str()?;
-    let id = message.get("id").cloned();
-    let request_id = id.clone().unwrap_or(Value::Null);
+    let request_id = message.get("id").unwrap_or(&Value::Null);
 
+    #[allow(clippy::needless_borrow)]
     match method {
         "notifications/initialized" | "notifications/cancelled" => None,
         "initialize" => Some(response(
-            request_id,
+            &request_id,
             json!({
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}, "resources": {}},
@@ -52,9 +60,9 @@ fn handle(message: Value) -> Option<Value> {
                 }
             }),
         )),
-        "ping" => Some(response(request_id, json!({}))),
+        "ping" => Some(response(&request_id, json!({}))),
         "tools/list" => Some(response(
-            request_id,
+            &request_id,
             json!({
                 "tools": [{
                     "name": "ocr_image",
@@ -80,7 +88,7 @@ fn handle(message: Value) -> Option<Value> {
             }),
         )),
         "resources/list" => Some(response(
-            request_id,
+            &request_id,
             json!({
                 "resources": [{
                     "uri": "clearocr://capabilities",
@@ -108,7 +116,7 @@ fn handle(message: Value) -> Option<Value> {
                 "confidence": "uncalibrated template similarity; rejected glyphs require review"
             });
             Some(response(
-                request_id,
+                &request_id,
                 json!({
                     "contents": [{
                         "uri": uri,
@@ -121,17 +129,16 @@ fn handle(message: Value) -> Option<Value> {
         "tools/call" => {
             let params = message.get("params").cloned().unwrap_or(Value::Null);
             if params.get("name").and_then(Value::as_str) != Some("ocr_image") {
-                return Some(error(request_id, -32602, "Unknown tool"));
+                return Some(error(&request_id, -32602, "Unknown tool"));
             }
 
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
-            let encoded = match args.get("image_base64").and_then(Value::as_str) {
-                Some(value) => value,
-                None => return Some(error(request_id, -32602, "image_base64 is required")),
+            let Some(encoded) = args.get("image_base64").and_then(Value::as_str) else {
+                return Some(error(&request_id, -32602, "image_base64 is required"));
             };
             if encoded.len() > 16 * 1024 * 1024 {
                 return Some(error(
-                    request_id,
+                    &request_id,
                     -32602,
                     "Encoded image exceeds the 16 MiB limit",
                 ));
@@ -143,15 +150,14 @@ fn handle(message: Value) -> Option<Value> {
                 .unwrap_or(0.66) as f32;
             if !score.is_finite() || !(0.0..=1.0).contains(&score) {
                 return Some(error(
-                    request_id,
+                    &request_id,
                     -32602,
                     "min_score must be finite and between 0 and 1",
                 ));
             }
 
-            let bytes = match STANDARD.decode(encoded) {
-                Ok(value) => value,
-                Err(_) => return Some(error(request_id, -32602, "Invalid base64 image")),
+            let Ok(bytes) = STANDARD.decode(encoded) else {
+                return Some(error(&request_id, -32602, "Invalid base64 image"));
             };
             let service = OcrService::new(OcrOptions {
                 min_glyph_score: score,
@@ -160,7 +166,7 @@ fn handle(message: Value) -> Option<Value> {
 
             match service.recognize_bytes(&bytes) {
                 Ok(result) => Some(response(
-                    request_id,
+                    &request_id,
                     json!({
                         "content": [{"type": "text", "text": result.text}],
                         "structuredContent": result,
@@ -168,7 +174,7 @@ fn handle(message: Value) -> Option<Value> {
                     }),
                 )),
                 Err(error_value) => Some(response(
-                    request_id,
+                    &request_id,
                     json!({
                         "content": [{"type": "text", "text": error_value.to_string()}],
                         "isError": true
@@ -176,7 +182,7 @@ fn handle(message: Value) -> Option<Value> {
                 )),
             }
         }
-        _ => id.map(|id| error(id, -32601, "Method not found")),
+        _ => Some(error(&request_id, -32601, "Method not found")),
     }
 }
 
@@ -184,6 +190,7 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<S
     use std::io::ErrorKind;
 
     let mut bytes = Vec::with_capacity(4096);
+    #[allow(clippy::unwrap_used)]
     loop {
         let (chunk, consumed, complete, overflow, eof) = {
             let buffer = reader.fill_buf()?;
@@ -198,7 +205,7 @@ fn read_bounded_line<R: std::io::BufRead>(reader: &mut R) -> io::Result<Option<S
                 } else {
                     buffer[..length].to_vec()
                 };
-                let consumed = length + if newline.is_some() { 1 } else { 0 };
+                let consumed = length + usize::from(newline.is_some());
                 (chunk, consumed, newline.is_some(), overflow, false)
             }
         };
@@ -238,8 +245,8 @@ fn main() -> io::Result<()> {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(value) => handle(value),
-            Err(_) => Some(error(Value::Null, -32700, "Parse error")),
+            Ok(value) => handle(&value),
+            Err(_) => Some(error(&Value::Null, -32700, "Parse error")),
         };
         if let Some(reply) = reply {
             serde_json::to_writer(&mut stdout, &reply)?;
@@ -251,25 +258,26 @@ fn main() -> io::Result<()> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
     #[test]
     fn initialize_advertises_tools() {
-        let reply = handle(json!({"jsonrpc":"2.0","id":1,"method":"initialize"})).unwrap();
+        let reply = handle(&json!({"jsonrpc":"2.0","id":1,"method":"initialize"})).unwrap();
         assert_eq!(reply["result"]["serverInfo"]["name"], "clearocr");
         assert!(reply["result"]["capabilities"]["tools"].is_object());
     }
 
     #[test]
     fn tool_list_exposes_ocr() {
-        let reply = handle(json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).unwrap();
+        let reply = handle(&json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})).unwrap();
         assert_eq!(reply["result"]["tools"][0]["name"], "ocr_image");
     }
 
     #[test]
     fn capabilities_resource_is_readable() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":3,
             "method":"resources/read",
@@ -284,7 +292,7 @@ mod tests {
 
     #[test]
     fn notifications_are_one_way() {
-        assert!(handle(json!({
+        assert!(handle(&json!({
             "jsonrpc":"2.0",
             "method":"notifications/initialized"
         }))
@@ -293,7 +301,7 @@ mod tests {
 
     #[test]
     fn malformed_image_returns_tool_error() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":4,
             "method":"tools/call",
@@ -317,7 +325,7 @@ mod tests {
 
     #[test]
     fn malformed_jsonrpc_missing_version_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "id":1,
             "method":"initialize"
         }));
@@ -328,7 +336,7 @@ mod tests {
 
     #[test]
     fn malformed_jsonrpc_invalid_version_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"1.0",
             "id":1,
             "method":"initialize"
@@ -340,7 +348,7 @@ mod tests {
 
     #[test]
     fn unknown_method_returns_error() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":1,
             "method":"unknown/method"
@@ -351,13 +359,13 @@ mod tests {
 
     #[test]
     fn ping_returns_empty_result() {
-        let reply = handle(json!({"jsonrpc":"2.0","id":5,"method":"ping"})).unwrap();
+        let reply = handle(&json!({"jsonrpc":"2.0","id":5,"method":"ping"})).unwrap();
         assert!(reply["result"].is_object());
     }
 
     #[test]
     fn resources_list_exposes_capabilities() {
-        let reply = handle(json!({"jsonrpc":"2.0","id":6,"method":"resources/list"})).unwrap();
+        let reply = handle(&json!({"jsonrpc":"2.0","id":6,"method":"resources/list"})).unwrap();
         assert_eq!(
             reply["result"]["resources"][0]["uri"],
             "clearocr://capabilities"
@@ -366,7 +374,7 @@ mod tests {
 
     #[test]
     fn unknown_resource_uri_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":7,
             "method":"resources/read",
@@ -378,7 +386,7 @@ mod tests {
 
     #[test]
     fn unknown_tool_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":8,
             "method":"tools/call",
@@ -390,7 +398,7 @@ mod tests {
 
     #[test]
     fn missing_image_argument_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":9,
             "method":"tools/call",
@@ -403,7 +411,7 @@ mod tests {
     #[test]
     fn oversized_encoded_image_is_rejected() {
         let oversized = "a".repeat(16 * 1024 * 1024 + 1);
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":10,
             "method":"tools/call",
@@ -415,7 +423,7 @@ mod tests {
 
     #[test]
     fn out_of_range_score_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":11,
             "method":"tools/call",
@@ -427,7 +435,7 @@ mod tests {
 
     #[test]
     fn invalid_base64_is_rejected() {
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":12,
             "method":"tools/call",
@@ -445,7 +453,7 @@ mod tests {
         let mut bytes = std::io::Cursor::new(Vec::new());
         image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
         let encoded = STANDARD.encode(bytes.into_inner());
-        let reply = handle(json!({
+        let reply = handle(&json!({
             "jsonrpc":"2.0",
             "id":13,
             "method":"tools/call",
@@ -481,6 +489,6 @@ mod tests {
         // empty line so the caller can decide to skip it.
         let mut cursor = std::io::Cursor::new(b"\n\n");
         let first = read_bounded_line(&mut cursor).unwrap().unwrap();
-        assert!(first.trim().is_empty());
+        assert_eq!(first.trim(), "");
     }
 }

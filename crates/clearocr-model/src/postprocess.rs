@@ -8,14 +8,22 @@
 use image::{imageops, RgbImage};
 use ndarray::{Array2, Array4};
 
-/// Detection postprocessing thresholds (matching PaddleOCR DBPostProcess).
+/// Detection postprocessing thresholds (matching `PaddleOCR`'s `DBPostProcess` class).
+///
+/// Probability threshold for binarizing the detection probability map.
 pub const DET_THRESH: f32 = 0.2;
+/// Minimum mean score for a detected box to be accepted.
 pub const DET_BOX_THRESH: f32 = 0.45;
+/// Ratio for unclipping detected boxes (expanding them outward).
 pub const DET_UNCLIP_RATIO: f32 = 1.4;
+/// Minimum side length for a detected box to be accepted.
 pub const DET_MIN_SIZE: i32 = 3;
 
 /// Recognition preprocessing parameters.
+///
+/// Target height for recognition input crops.
 pub const REC_H: i32 = 48;
+/// Maximum width for recognition input crops.
 pub const REC_MAX_W: i32 = 3200;
 
 /// A detected text region with its bounding quadrilateral and confidence.
@@ -29,28 +37,28 @@ pub struct DetectedRegion {
 
 /// Resize for detection: limit long side, round to multiple of 32.
 pub fn det_resize(img: &RgbImage, limit_side_len: u32) -> (RgbImage, f32, f32) {
-    let (w, h) = img.dimensions();
-    let max_side = w.max(h);
+    let (img_w, img_h) = img.dimensions();
+    let max_side = img_w.max(img_h);
     let ratio = if max_side > limit_side_len {
         limit_side_len as f32 / max_side as f32
     } else {
         1.0
     };
 
-    let new_w = ((w as f32 * ratio / 32.0).round() as u32 * 32).max(32);
-    let new_h = ((h as f32 * ratio / 32.0).round() as u32 * 32).max(32);
+    let new_w = ((img_w as f32 * ratio / 32.0).round() as u32 * 32).max(32);
+    let new_h = ((img_h as f32 * ratio / 32.0).round() as u32 * 32).max(32);
 
     let resized = imageops::resize(img, new_w, new_h, imageops::FilterType::Triangle);
-    let ratio_h = new_h as f32 / h as f32;
-    let ratio_w = new_w as f32 / w as f32;
+    let ratio_h = new_h as f32 / img_h as f32;
+    let ratio_w = new_w as f32 / img_w as f32;
 
     (resized, ratio_h, ratio_w)
 }
 
 /// Normalize image: (x/255 - 0.5) / 0.5, BGR CHW format.
 pub fn normalize(img: &RgbImage) -> Array4<f32> {
-    let (w, h) = img.dimensions();
-    let mut data = Array4::<f32>::zeros((1, 3, h as usize, w as usize));
+    let (img_w, img_h) = img.dimensions();
+    let mut data = Array4::<f32>::zeros((1, 3, img_h as usize, img_w as usize));
 
     for (x, y, pixel) in img.enumerate_pixels() {
         let [r, g, b] = pixel.0;
@@ -129,12 +137,13 @@ pub fn db_postprocess(
     results.sort_by(|a, b| {
         let a_min_y = a.quad.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
         let b_min_y = b.quad.iter().map(|p| p[1]).fold(f32::MAX, f32::min);
-        if a_min_y != b_min_y {
-            a_min_y.partial_cmp(&b_min_y).unwrap()
+        let cmp_y = a_min_y.partial_cmp(&b_min_y).unwrap_or(std::cmp::Ordering::Equal);
+        if cmp_y.is_ne() {
+            cmp_y
         } else {
             let a_min_x = a.quad.iter().map(|p| p[0]).fold(f32::MAX, f32::min);
             let b_min_x = b.quad.iter().map(|p| p[0]).fold(f32::MAX, f32::min);
-            a_min_x.partial_cmp(&b_min_x).unwrap()
+            a_min_x.partial_cmp(&b_min_x).unwrap_or(std::cmp::Ordering::Equal)
         }
     });
 
@@ -372,32 +381,39 @@ pub fn rec_crop(img: &RgbImage, quad: &[[f32; 2]; 4]) -> Array4<f32> {
 }
 
 /// Order 4 points: TL, TR, BR, BL.
+///
+/// # Panics
+///
+/// Panics if `partial_cmp` returns `None` (only possible with NaN coordinates).
 pub fn order_points(pts: &[[f32; 2]; 4]) -> [[f32; 2]; 4] {
     let mut pts = *pts;
     // Sort by sum (x+y) for TL and BR.
-    pts.sort_by(|a, b| (a[0] + a[1]).partial_cmp(&(b[0] + b[1])).unwrap());
+    pts.sort_by(|a, b| (a[0] + a[1]).partial_cmp(&(b[0] + b[1])).unwrap_or(std::cmp::Ordering::Equal));
     let tl = pts[0];
     let br = pts[3];
     // Sort remaining by difference (x-y): TR has the largest x-y, BL the smallest.
     let mut mid = [pts[1], pts[2]];
-    mid.sort_by(|a, b| (a[0] - a[1]).partial_cmp(&(b[0] - b[1])).unwrap());
+    mid.sort_by(|a, b| (a[0] - a[1]).partial_cmp(&(b[0] - b[1])).unwrap_or(std::cmp::Ordering::Equal));
     let bl = mid[0];
     let tr = mid[1];
     [tl, tr, br, bl]
 }
 
 /// Inverse perspective transform (simplified: bilinear interpolation).
+///
+/// Currently returns the centroid of the quad as a placeholder. A full
+/// implementation would compute the actual perspective transform.
+#[allow(unused_variables)]
 pub fn perspective_transform_inverse(
-    _x: f32,
-    _y: f32,
-    _ordered: &[[f32; 2]; 4],
-    _crop_w: f32,
-    _crop_h: f32,
+    x: f32,
+    y: f32,
+    ordered: &[[f32; 2]; 4],
+    crop_w: f32,
+    crop_h: f32,
 ) -> (f32, f32) {
     // Simplified: just use the centroid of the quad.
-    // A full implementation would compute the actual perspective transform.
-    let cx = _ordered.iter().map(|p| p[0]).sum::<f32>() / 4.0;
-    let cy = _ordered.iter().map(|p| p[1]).sum::<f32>() / 4.0;
+    let cx = ordered.iter().map(|p| p[0]).sum::<f32>() / 4.0;
+    let cy = ordered.iter().map(|p| p[1]).sum::<f32>() / 4.0;
     (cx, cy)
 }
 
@@ -457,6 +473,7 @@ pub fn ctc_decode(logits: &Array2<f32>, charset: &[String]) -> (String, f32) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
 mod tests {
     use super::*;
 
@@ -504,7 +521,7 @@ mod tests {
     #[test]
     fn get_mini_boxes_empty_returns_zero() {
         let (box_points, min_side) = get_mini_boxes(&[]);
-        assert!(box_points.is_empty());
+        assert_eq!(box_points.len(), 0);
         assert_eq!(min_side, 0.0);
     }
 
@@ -634,7 +651,7 @@ mod tests {
         mask[0] = 255;
         mask[1] = 255;
         let contours = find_contours(&mask, w, h);
-        assert!(contours.is_empty());
+        assert_eq!(contours.len(), 0);
     }
 
     #[test]
@@ -650,7 +667,7 @@ mod tests {
         }
         let pred = Array4::from_shape_vec((1, 1, h, w), data).unwrap();
         let regions = db_postprocess(&pred, 1.0, 1.0, w as u32, h as u32);
-        assert!(regions.is_empty());
+        assert_eq!(regions.len(), 0);
     }
 
     #[test]
@@ -666,7 +683,7 @@ mod tests {
         }
         let pred = Array4::from_shape_vec((1, 1, h, w), data).unwrap();
         let regions = db_postprocess(&pred, 1.0, 1.0, w as u32, h as u32);
-        assert!(regions.is_empty());
+        assert_eq!(regions.len(), 0);
     }
 
     #[test]

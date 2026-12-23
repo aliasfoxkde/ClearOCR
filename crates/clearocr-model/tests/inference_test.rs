@@ -1,14 +1,16 @@
 //! Integration tests for PP-OCRv6 neural inference.
 //!
 //! These tests require:
-//! 1. ONNX Runtime library available at runtime (via ONNXRUNTIME_LIB environment variable)
+//! 1. ONNX Runtime library available at runtime (via `ONNXRUNTIME_LIB` environment variable)
 //! 2. PP-OCRv6 Small models downloaded to a test directory
 //!
 //! Set environment variables:
-//! - ONNXRUNTIME_LIB: path to libonnxruntime.so (or onnxruntime.dll, libonnxruntime.dylib)
-//! - CLEAROCR_TEST_MODELS: directory containing det.onnx and rec.onnx
+//! - `ONNXRUNTIME_LIB`: path to libonnxruntime.so (or onnxruntime.dll, libonnxruntime.dylib)
+//! - `CLEAROCR_TEST_MODELS`: directory containing det.onnx and rec.onnx
 //!
 //! Tests are skipped if these are not available.
+
+#![allow(clippy::print_stdout, clippy::print_stderr, clippy::unwrap_used, clippy::expect_used)]
 
 use clearocr_model::inference::PpOcrV6;
 use image::DynamicImage;
@@ -47,12 +49,9 @@ fn create_test_image() -> DynamicImage {
 
 #[test]
 fn test_neural_ocr_construction() {
-    let (model_dir, ort_lib) = match get_test_paths() {
-        Some(p) => p,
-        None => {
-            eprintln!("Skipping test: CLEAROCR_TEST_MODELS or ONNXRUNTIME_LIB not set");
-            return;
-        }
+    let Some((model_dir, ort_lib)) = get_test_paths() else {
+        eprintln!("Skipping test: CLEAROCR_TEST_MODELS or ONNXRUNTIME_LIB not set");
+        return;
     };
 
     let result = PpOcrV6::load(&model_dir, &ort_lib);
@@ -65,12 +64,9 @@ fn test_neural_ocr_construction() {
 
 #[test]
 fn test_neural_ocr_inference() {
-    let (model_dir, ort_lib) = match get_test_paths() {
-        Some(p) => p,
-        None => {
-            eprintln!("Skipping test: CLEAROCR_TEST_MODELS or ONNXRUNTIME_LIB not set");
-            return;
-        }
+    let Some((model_dir, ort_lib)) = get_test_paths() else {
+        eprintln!("Skipping test: CLEAROCR_TEST_MODELS or ONNXRUNTIME_LIB not set");
+        return;
     };
 
     let mut ocr = PpOcrV6::load(&model_dir, &ort_lib).expect("Failed to construct PpOcrV6");

@@ -1,3 +1,9 @@
+//! WebAssembly binding for `ClearOCR`.
+//!
+//! Exposes OCR recognition to JavaScript via `wasm-bindgen`.
+
+#![deny(missing_docs)]
+
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
 use wasm_bindgen::prelude::*;
@@ -8,6 +14,11 @@ use wasm_bindgen::prelude::*;
 /// This is the pure, target-independent core of the binding. It is exercised by
 /// the native unit tests below; the `#[wasm_bindgen]` wrapper only adapts the
 /// error type to `JsValue`, which is unavailable on non-wasm32 targets.
+///
+/// # Errors
+///
+/// Returns an error string if the payload is too large, `min_score` is invalid,
+/// image decoding fails, or OCR recognition fails.
 pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, String> {
     if bytes.len() > 12 * 1024 * 1024 {
         return Err("Image payload exceeds the 12 MiB limit".to_owned());
@@ -27,12 +38,17 @@ pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, Stri
 }
 
 /// Recognize encoded image bytes through the shared application service.
+///
+/// # Errors
+///
+/// Returns a `JsValue` error if recognition fails.
 #[wasm_bindgen]
 pub fn recognize_image(bytes: &[u8], min_score: f32) -> Result<String, JsValue> {
     recognize_image_json(bytes, min_score).map_err(|message| JsValue::from_str(&message))
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use image::{DynamicImage, ImageFormat, Luma};

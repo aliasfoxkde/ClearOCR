@@ -19,9 +19,13 @@ use std::path::Path;
 /// Model manifest entry with URL and expected SHA256.
 #[derive(Debug, Clone)]
 pub struct ModelFile {
+    /// Name of the file to save (e.g., `ppocrv6_det.onnx`).
     pub filename: String,
+    /// Download URL for the model file.
     pub url: String,
+    /// Expected SHA256 checksum for integrity verification.
     pub sha256: String,
+    /// Expected file size in bytes.
     pub size_bytes: u64,
 }
 
@@ -59,6 +63,10 @@ pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
 }
 
 /// Compute the SHA256 hash of a file as lowercase hex.
+///
+/// # Errors
+///
+/// Returns [`ModelError::DirectoryNotFound`] if the file cannot be opened or read.
 pub fn compute_sha256(path: &Path) -> Result<String, ModelError> {
     let mut file = fs::File::open(path).map_err(|e| {
         ModelError::DirectoryNotFound(format!("Failed to open {}: {}", path.display(), e))
@@ -83,6 +91,10 @@ pub fn compute_sha256(path: &Path) -> Result<String, ModelError> {
 ///
 /// Returns `Ok(true)` when the digest matches, `Ok(false)` when it does not,
 /// and `Ok(true)` when no expected digest is recorded yet (nothing to check).
+///
+/// # Errors
+///
+/// Returns [`ModelError::DirectoryNotFound`] if the file cannot be read for hashing.
 pub fn verify_manifest_entry(entry: &ModelFile, path: &Path) -> Result<bool, ModelError> {
     if entry.sha256.is_empty() {
         return Ok(true);
@@ -92,6 +104,7 @@ pub fn verify_manifest_entry(entry: &ModelFile, path: &Path) -> Result<bool, Mod
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assertions_on_constants, clippy::result_large_err)]
 mod tests {
     use super::*;
     use tempfile::TempDir;

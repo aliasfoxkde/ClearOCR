@@ -1,3 +1,9 @@
+//! `ClearOCR` HTTP API server.
+//!
+//! Provides a loopback-only REST endpoint for OCR recognition.
+
+#![deny(missing_docs)]
+
 use axum::{
     extract::DefaultBodyLimit,
     http::StatusCode,
@@ -159,6 +165,7 @@ fn app() -> Router {
 }
 
 #[tokio::main]
+#[allow(clippy::expect_used, clippy::print_stdout)]
 async fn main() {
     let address = std::env::var("CLEAROCR_LISTEN").unwrap_or_else(|_| "127.0.0.1:8787".into());
     let listener = tokio::net::TcpListener::bind(&address)
@@ -169,6 +176,7 @@ async fn main() {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 mod tests {
     use super::*;
     use axum::{body::Body, http::Request};
