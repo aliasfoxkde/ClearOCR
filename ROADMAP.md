@@ -4,36 +4,27 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 
 | Milestone | Phase | Outcome | Gate |
 |---|---:|---|---|
-| M0 | 0 | Scope, license boundaries, governance and documentation foundation | Merged |
-| M1 | 1 | Runnable Rust workspace and application foundation | CI build, tests, lint, docs, and WASM compile pass |
-| M2 | 2 | Safe image ingestion and deterministic preprocessing | Decode resource limits and malformed-input tests |
-| M3 | 3 | Constrained classical OCR | Golden corpus meets declared CER/WER and false-acceptance targets |
-| M4 | 4 | Confidence and selective region fallback | Calibration, abstention, and fallback rates measured |
-| M5 | 5 | Optional OCRia-nano ONNX runtime | Component licenses, checksums, compatibility, and parity verified |
-| M6 | 6 | CLI, local HTTP API and MCP | Shared application contract and adapter tests pass |
-| M7 | 7 | Browser CSR/WASM application | Offline flow, privacy, and browser/device matrix verified |
-| M8 | 8 | Packaging and release | Cross-platform QA, SBOM, notices, provenance, and release gates pass |
+| M0 | 0 | Scope, licences, governance and docs | Merged |
+| M1 | 1 | Runnable Rust workspace and app foundation | Linux/Windows CI, tests, lint, docs and WASM pass |
+| M2 | 2 | Safe image ingestion and deterministic preprocessing | Decode/resource limits and malformed-input tests |
+| M3 | 3 | Constrained classical OCR | Corpus meets CER/WER and false-acceptance targets |
+| M4 | 4 | Confidence and selective fallback | Calibration, abstention and fallback measured |
+| M5 | 5 | Optional license-cleared neural OCR | Exact licences, hashes, runtime compatibility and parity |
+| M6 | 6 | CLI, local HTTP API and MCP | Shared contract and adapter tests |
+| M7 | 7 | Browser/WASM OCR application | Worker, review, privacy, offline and mobile/browser matrix |
+| M8 | 8 | Windows/Linux application release | Clean-install QA, SBOM, notices, provenance and assets |
+| P11 | Productization | Complete OCR workflow, PWA, responsive UX and desktop packages | P11 acceptance criteria and release gates |
 
 ## Current status
 
-- **M0 is complete.**
-- **M1 implementation source is merged to main** in PR #5. The workspace now contains the shared application service, reducer baseline, CLI/HTTP/MCP/WASM adapters, initial tests, and generated API documentation. The post-merge Rust CI matrix is still running; M1 does not close until formatting, Clippy, tests, docs, and WASM checks pass on main.
-- **Public website source is merged** under `site/`, with a Pages deployment workflow. GitHub Pages is not enabled in repository settings yet; select GitHub Actions as the Pages source before the first deployment.
-- **User-facing wiki source is merged** under `wiki/`. The separate GitHub Wiki repository is not yet initialized/accessible, so these pages are currently maintained in the main repository rather than published in the Wiki tab.
-- The OCR algorithm remains a narrow synthetic baseline, not a validated OCR product. M2–M8 remain incomplete. Mobile support, ONNX execution, model distribution, robust document processing, and release artifacts are not claimed.
-
-## Proposed post-MVP extensions (not release gates)
-
-| Track | Outcome | Entry criteria |
-|---|---|---|
-| P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
-
-P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
+- M0 governance/docs is merged.
+- M1 Rust workspace/adapters are merged; confirm green Linux/Windows/WASM runs on current main before closing it.
+- Static marketing/docs are under site/. Configure GitHub Pages to use Actions before claiming deployment.
+- site/app in the P11 design branch is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
+- Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
+- No neural model is integrated. PP-OCRv6 Small is an evaluation candidate. OCRia-nano derivatives are excluded without separate written licensing.
+- P11 is the active productization plan. P9 image understanding and P10 PaddleOCR feasibility are separate tracks.
 
 ## Constraints
 
-- Do not claim general OCR without corpus evidence.
-- Confidence is a routing score until calibrated.
-- Models remain optional, explicitly acquired, checksummed, and separately licensed.
-- Browser and native adapters call the same application service.
-- A phase closes only with reproducible evidence linked from task receipts or release records.
+No general OCR claims without representative corpus evidence. Scores are not probabilities until calibrated. Models remain optional, explicitly acquired, checksum-verified and separately licensed. Browser/native share one contract. Primary processing stays local. macOS is deferred. A phase closes only with reproducible evidence.
