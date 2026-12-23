@@ -305,4 +305,47 @@ mod tests {
         .unwrap();
         assert_eq!(reply["result"]["isError"], true);
     }
+
+    #[test]
+    fn oversized_frame_is_rejected() {
+        // Create a line that exceeds MAX_LINE_BYTES (20MB)
+        let oversized_line = "x".repeat(MAX_LINE_BYTES + 1);
+        let mut cursor = std::io::Cursor::new(oversized_line.as_bytes());
+        let result = read_bounded_line(&mut cursor);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn malformed_jsonrpc_missing_version_is_rejected() {
+        let reply = handle(json!({
+            "id":1,
+            "method":"initialize"
+        }));
+        assert!(reply.is_some());
+        let reply = reply.unwrap();
+        assert_eq!(reply["error"]["code"], -32600);
+    }
+
+    #[test]
+    fn malformed_jsonrpc_invalid_version_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"1.0",
+            "id":1,
+            "method":"initialize"
+        }));
+        assert!(reply.is_some());
+        let reply = reply.unwrap();
+        assert_eq!(reply["error"]["code"], -32600);
+    }
+
+    #[test]
+    fn unknown_method_returns_error() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":1,
+            "method":"unknown/method"
+        }))
+        .unwrap();
+        assert!(reply["error"].is_object());
+    }
 }
