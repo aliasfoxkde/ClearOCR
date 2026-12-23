@@ -217,15 +217,10 @@ mod tests {
 
     fn png_base64() -> String {
         use base64::{engine::general_purpose::STANDARD, Engine};
-        let image = image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(
-            8,
-            8,
-            image::Luma([255]),
-        ));
+        let image =
+            image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(8, 8, image::Luma([255])));
         let mut bytes = std::io::Cursor::new(Vec::new());
-        image
-            .write_to(&mut bytes, image::ImageFormat::Png)
-            .unwrap();
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
         STANDARD.encode(bytes.into_inner())
     }
 
