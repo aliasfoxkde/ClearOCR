@@ -104,9 +104,8 @@ fn stdio_malformed_json_returns_parse_error() {
 
 #[test]
 fn stdio_wrong_jsonrpc_version_returns_invalid_request() {
-    let (code, stdout, stderr) = run_session(&[
-        r#"{"jsonrpc":"1.0","id":9,"method":"ping"}"#.to_owned(),
-    ]);
+    let (code, stdout, stderr) =
+        run_session(&[r#"{"jsonrpc":"1.0","id":9,"method":"ping"}"#.to_owned()]);
     assert_eq!(code, Some(0), "stderr: {stderr}");
     let reply: Value = serde_json::from_str(stdout.lines().next().unwrap()).unwrap();
     assert_eq!(reply["error"]["code"], -32600);

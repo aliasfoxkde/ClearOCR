@@ -21,8 +21,8 @@ pub struct ModelFile {
 /// PP-OCRv6 Small model manifest.
 ///
 /// Models are from:
-/// - https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx
-/// - https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx
+/// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx>
+/// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx>
 ///
 /// Licenses: Apache 2.0 (detection), Apache 2.0 (recognition)
 pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
@@ -51,15 +51,16 @@ pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
 
 /// Compute SHA256 hash of a file.
 fn compute_sha256(path: &Path) -> Result<String, ModelError> {
-    let mut file = fs::File::open(path)
-        .map_err(|e| ModelError::DirectoryNotFound(format!("Failed to open {}: {}", path.display(), e)))?;
+    let mut file = fs::File::open(path).map_err(|e| {
+        ModelError::DirectoryNotFound(format!("Failed to open {}: {}", path.display(), e))
+    })?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 8192];
 
     loop {
-        let bytes_read = file
-            .read(&mut buffer)
-            .map_err(|e| ModelError::DirectoryNotFound(format!("Failed to read {}: {}", path.display(), e)))?;
+        let bytes_read = file.read(&mut buffer).map_err(|e| {
+            ModelError::DirectoryNotFound(format!("Failed to read {}: {}", path.display(), e))
+        })?;
         if bytes_read == 0 {
             break;
         }
@@ -80,10 +81,12 @@ fn download_file(url: &str, dest: &Path) -> Result<(), ModelError> {
     eprintln!("Would download: {} -> {}", url, dest.display());
 
     // Create a placeholder file for testing
-    let mut file = fs::File::create(dest)
-        .map_err(|e| ModelError::DirectoryNotFound(format!("Failed to create {}: {}", dest.display(), e)))?;
-    file.write_all(b"placeholder")
-        .map_err(|e| ModelError::DirectoryNotFound(format!("Failed to write {}: {}", dest.display(), e)))?;
+    let mut file = fs::File::create(dest).map_err(|e| {
+        ModelError::DirectoryNotFound(format!("Failed to create {}: {}", dest.display(), e))
+    })?;
+    file.write_all(b"placeholder").map_err(|e| {
+        ModelError::DirectoryNotFound(format!("Failed to write {}: {}", dest.display(), e))
+    })?;
 
     Ok(())
 }
@@ -95,8 +98,9 @@ fn download_file(url: &str, dest: &Path) -> Result<(), ModelError> {
 pub fn acquire_ppocrv6_small(model_dir: &Path) -> Result<(), ModelError> {
     // Create model directory if it doesn't exist
     if !model_dir.exists() {
-        fs::create_dir_all(model_dir)
-            .map_err(|e| ModelError::DirectoryNotFound(format!("Failed to create directory: {}", e)))?;
+        fs::create_dir_all(model_dir).map_err(|e| {
+            ModelError::DirectoryNotFound(format!("Failed to create directory: {}", e))
+        })?;
     }
 
     let manifest = ppocrv6_small_manifest();
@@ -140,7 +144,10 @@ mod tests {
     #[test]
     fn test_manifest_has_required_files() {
         let manifest = ppocrv6_small_manifest();
-        assert!(manifest.len() >= 2, "Manifest should have at least det and rec models");
+        assert!(
+            manifest.len() >= 2,
+            "Manifest should have at least det and rec models"
+        );
 
         let filenames: Vec<&str> = manifest.iter().map(|f| f.filename.as_str()).collect();
         assert!(filenames.contains(&"ppocrv6_det.onnx"));

@@ -56,7 +56,11 @@ fn test_neural_ocr_construction() {
     };
 
     let result = PpOcrV6::load(&model_dir, &ort_lib);
-    assert!(result.is_ok(), "Failed to construct PpOcrV6: {:?}", result.err());
+    assert!(
+        result.is_ok(),
+        "Failed to construct PpOcrV6: {:?}",
+        result.err()
+    );
 }
 
 #[test]
@@ -78,7 +82,10 @@ fn test_neural_ocr_inference() {
     let ocr_result = result.unwrap();
     // The test image has no text, so we expect empty or minimal output.
     // The important check is that inference completes without error.
-    println!("Inference completed: {} lines detected", ocr_result.lines.len());
+    println!(
+        "Inference completed: {} lines detected",
+        ocr_result.lines.len()
+    );
 }
 
 // Note: PpOcrV6 does not expose a status method; construction success implies models are ready.

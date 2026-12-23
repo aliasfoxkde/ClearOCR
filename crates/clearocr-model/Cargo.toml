@@ -7,7 +7,7 @@ rust-version.workspace = true
 description = "Optional neural OCR backend boundary; no weights are bundled"
 [dependencies]
 serde.workspace = true
-ort = { version = "2.0.0-rc.11", default-features = false, features = ["load-dynamic", "ndarray"] }
+ort = { workspace = true, features = ["ndarray"] }
 thiserror.workspace = true
 image = { workspace = true }
 ndarray = "0.17"

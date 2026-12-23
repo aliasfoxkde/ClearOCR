@@ -4,12 +4,9 @@
 //! loaded ONNX Runtime library. Models must be explicitly acquired by the user.
 
 use crate::ModelError;
-use image::{DynamicImage, GenericImageView, ImageBuffer, Rgb, RgbImage};
-use ndarray::{Array1, Array2, Array4};
-use ort::{
-    session::Session,
-    value::Tensor,
-};
+use image::{DynamicImage, RgbImage};
+use ndarray::{Array2, Array4};
+use ort::{session::Session, value::Tensor};
 use std::path::Path;
 use std::time::Instant;
 
@@ -70,23 +67,16 @@ impl PpOcrV6 {
     /// - `rec.yml`: Recognition model config with character dictionary
     ///
     /// The ONNX Runtime library must be available at `ort_lib_path`.
-    pub fn load(
-        model_dir: &Path,
-        ort_lib_path: &Path,
-    ) -> Result<Self, ModelError> {
+    pub fn load(model_dir: &Path, ort_lib_path: &Path) -> Result<Self, ModelError> {
         let det_path = model_dir.join("det.onnx");
         let rec_path = model_dir.join("rec.onnx");
         let rec_yml_path = model_dir.join("rec.yml");
 
         if !det_path.exists() {
-            return Err(ModelError::ModelFileMissing(
-                det_path.display().to_string(),
-            ));
+            return Err(ModelError::ModelFileMissing(det_path.display().to_string()));
         }
         if !rec_path.exists() {
-            return Err(ModelError::ModelFileMissing(
-                rec_path.display().to_string(),
-            ));
+            return Err(ModelError::ModelFileMissing(rec_path.display().to_string()));
         }
         if !rec_yml_path.exists() {
             return Err(ModelError::ModelFileMissing(
@@ -100,12 +90,10 @@ impl PpOcrV6 {
             .build()?;
 
         // Load detection session.
-        let mut det_session = Session::builder(&env)?
-            .commit_from_file(&det_path)?;
+        let det_session = Session::builder(&env)?.commit_from_file(&det_path)?;
 
         // Load recognition session.
-        let mut rec_session = Session::builder(&env)?
-            .commit_from_file(&rec_path)?;
+        let rec_session = Session::builder(&env)?.commit_from_file(&rec_path)?;
 
         // Parse character dictionary from YAML.
         let charset = Self::parse_charset(&rec_yml_path)?;
@@ -119,8 +107,9 @@ impl PpOcrV6 {
 
     /// Parse character dictionary from inference.yml.
     fn parse_charset(path: &Path) -> Result<Vec<String>, ModelError> {
-        let content = std::fs::read_to_string(path)
-            .map_err(|e| ModelError::InvalidModel(format!("failed to read {}: {}", path.display(), e)))?;
+        let content = std::fs::read_to_string(path).map_err(|e| {
+            ModelError::InvalidModel(format!("failed to read {}: {}", path.display(), e))
+        })?;
 
         // Simple YAML parsing for character_dict field.
         // The format is: PostProcess: character_dict: [...]
@@ -129,10 +118,10 @@ impl PpOcrV6 {
 
         for line in content.lines() {
             let trimmed = line.trim();
-            if trimmed.starts_with("character_dict:") {
+            if let Some(after_key) = trimmed.strip_prefix("character_dict:") {
                 in_dict = true;
                 // Parse inline list if present.
-                let rest = trimmed["character_dict:".len()..].trim();
+                let rest = after_key.trim();
                 if rest.starts_with('[') && rest.ends_with(']') {
                     let items = &rest[1..rest.len() - 1];
                     for item in items.split(',') {
@@ -145,8 +134,8 @@ impl PpOcrV6 {
                 }
             } else if in_dict {
                 // Parse list items on subsequent lines.
-                if trimmed.starts_with("- ") {
-                    let item = trimmed[2..].trim().trim_matches('\'').trim_matches('"');
+                if let Some(item) = trimmed.strip_prefix("- ") {
+                    let item = item.trim().trim_matches('\'').trim_matches('"');
                     if !item.is_empty() {
                         charset.push(item.to_string());
                     }
@@ -185,9 +174,15 @@ impl PpOcrV6 {
             let det_outputs = self.det_session.run(ort::inputs![det_tensor])?;
             let (det_shape, det_data) = det_outputs[0].try_extract_tensor::<f32>()?;
             Array4::<f32>::from_shape_vec(
-                (det_shape[0] as usize, det_shape[1] as usize, det_shape[2] as usize, det_shape[3] as usize),
+                (
+                    det_shape[0] as usize,
+                    det_shape[1] as usize,
+                    det_shape[2] as usize,
+                    det_shape[3] as usize,
+                ),
                 det_data.to_vec(),
-            ).map_err(|e| ModelError::InvalidModel(format!("invalid det output shape: {}", e)))?
+            )
+            .map_err(|e| ModelError::InvalidModel(format!("invalid det output shape: {}", e)))?
         };
         let quads = self.db_postprocess(&det_pred, ratio_h, ratio_w, width, height);
         let det_ms = det_start.elapsed().as_secs_f64() * 1000.0;
@@ -205,7 +200,10 @@ impl PpOcrV6 {
                     Array2::<f32>::from_shape_vec(
                         (rec_shape[0] as usize, rec_shape[1] as usize),
                         rec_data.to_vec(),
-                    ).map_err(|e| ModelError::InvalidModel(format!("invalid rec output shape: {}", e)))?
+                    )
+                    .map_err(|e| {
+                        ModelError::InvalidModel(format!("invalid rec output shape: {}", e))
+                    })?
                 };
                 self.ctc_decode(&logits)
             };
@@ -239,7 +237,8 @@ impl PpOcrV6 {
         let new_w = ((w as f32 * ratio / 32.0).round() as u32 * 32).max(32);
         let new_h = ((h as f32 * ratio / 32.0).round() as u32 * 32).max(32);
 
-        let resized = image::imageops::resize(img, new_w, new_h, image::imageops::FilterType::Triangle);
+        let resized =
+            image::imageops::resize(img, new_w, new_h, image::imageops::FilterType::Triangle);
         let ratio_h = new_h as f32 / h as f32;
         let ratio_w = new_w as f32 / w as f32;
 
@@ -299,7 +298,7 @@ impl PpOcrV6 {
             }
 
             // Compute box score.
-            let score = self.box_score_fast(pred, &box_points, w, h);
+            let score = self.box_score_fast(pred, &box_points);
             if score < DET_BOX_THRESH {
                 continue;
             }
@@ -314,8 +313,12 @@ impl PpOcrV6 {
             // Scale back to original coordinates.
             let mut quad = [[0.0f32; 2]; 4];
             for i in 0..4 {
-                quad[i][0] = (final_box[i][0] / ratio_w).round().clamp(0.0, orig_w as f32 - 1.0);
-                quad[i][1] = (final_box[i][1] / ratio_h).round().clamp(0.0, orig_h as f32 - 1.0);
+                quad[i][0] = (final_box[i][0] / ratio_w)
+                    .round()
+                    .clamp(0.0, orig_w as f32 - 1.0);
+                quad[i][1] = (final_box[i][1] / ratio_h)
+                    .round()
+                    .clamp(0.0, orig_h as f32 - 1.0);
             }
 
             results.push(DetectedRegion { quad, score });
@@ -380,10 +383,18 @@ impl PpOcrV6 {
             points.push([x as f32, y as f32]);
 
             // 4-connected neighbors.
-            if x > 0 { stack.push((x - 1, y)); }
-            if x < w - 1 { stack.push((x + 1, y)); }
-            if y > 0 { stack.push((x, y - 1)); }
-            if y < h - 1 { stack.push((x, y + 1)); }
+            if x > 0 {
+                stack.push((x - 1, y));
+            }
+            if x < w - 1 {
+                stack.push((x + 1, y));
+            }
+            if y > 0 {
+                stack.push((x, y - 1));
+            }
+            if y < h - 1 {
+                stack.push((x, y + 1));
+            }
         }
 
         points
@@ -412,7 +423,7 @@ impl PpOcrV6 {
     }
 
     /// Compute box score (mean probability inside the box).
-    fn box_score_fast(&self, pred: &Array4<f32>, box_points: &[[f32; 2]], w: usize, h: usize) -> f32 {
+    fn box_score_fast(&self, pred: &Array4<f32>, box_points: &[[f32; 2]]) -> f32 {
         let (_, _, pred_h, pred_w) = pred.dim();
         let mut sum = 0.0;
         let mut count = 0;
@@ -432,7 +443,11 @@ impl PpOcrV6 {
             }
         }
 
-        if count == 0 { 0.0 } else { sum / count as f32 }
+        if count == 0 {
+            0.0
+        } else {
+            sum / count as f32
+        }
     }
 
     /// Unclip polygon (offset outward).
@@ -480,7 +495,10 @@ impl PpOcrV6 {
         let mut result = Vec::new();
         for i in 0..n {
             let prev = (i + n - 1) % n;
-            let bisector = [normals[prev][0] + normals[i][0], normals[prev][1] + normals[i][1]];
+            let bisector = [
+                normals[prev][0] + normals[i][0],
+                normals[prev][1] + normals[i][1],
+            ];
             let denom = bisector[0] * normals[i][0] + bisector[1] * normals[i][1];
 
             if denom.abs() < 1e-6 {
@@ -505,10 +523,18 @@ impl PpOcrV6 {
         let ordered = self.order_points(quad);
 
         // Compute crop dimensions.
-        let w_top = ((ordered[1][0] - ordered[0][0]).powi(2) + (ordered[1][1] - ordered[0][1]).powi(2)).sqrt();
-        let w_bot = ((ordered[2][0] - ordered[3][0]).powi(2) + (ordered[2][1] - ordered[3][1]).powi(2)).sqrt();
-        let h_left = ((ordered[3][0] - ordered[0][0]).powi(2) + (ordered[3][1] - ordered[0][1]).powi(2)).sqrt();
-        let h_right = ((ordered[2][0] - ordered[1][0]).powi(2) + (ordered[2][1] - ordered[1][1]).powi(2)).sqrt();
+        let w_top = ((ordered[1][0] - ordered[0][0]).powi(2)
+            + (ordered[1][1] - ordered[0][1]).powi(2))
+        .sqrt();
+        let w_bot = ((ordered[2][0] - ordered[3][0]).powi(2)
+            + (ordered[2][1] - ordered[3][1]).powi(2))
+        .sqrt();
+        let h_left = ((ordered[3][0] - ordered[0][0]).powi(2)
+            + (ordered[3][1] - ordered[0][1]).powi(2))
+        .sqrt();
+        let h_right = ((ordered[2][0] - ordered[1][0]).powi(2)
+            + (ordered[2][1] - ordered[1][1]).powi(2))
+        .sqrt();
 
         let crop_w = (w_top.max(w_bot) as i32 + 1).max(1) as u32;
         let crop_h = (h_left.max(h_right) as i32 + 1).max(1) as u32;
@@ -534,14 +560,17 @@ impl PpOcrV6 {
 
         // Resize to height 48, preserving aspect ratio.
         let new_w = ((crop_w as f32 * REC_H as f32 / crop_h as f32).round() as i32)
-            .max(1)
-            .min(REC_MAX_W) as u32;
-        let resized = image::imageops::resize(&crop, new_w, REC_H as u32, image::imageops::FilterType::Triangle);
+            .clamp(1, REC_MAX_W) as u32;
+        let resized = image::imageops::resize(
+            &crop,
+            new_w,
+            REC_H as u32,
+            image::imageops::FilterType::Triangle,
+        );
 
         // Pad width to multiple of 32.
-        let pad_w = ((new_w + 31) / 32) * 32;
+        let pad_w = new_w.div_ceil(32) * 32;
         let mut padded = RgbImage::new(pad_w, REC_H as u32);
-        image::imageops::blur(&resized, 0.0); // no-op, just for type
         for y in 0..REC_H as u32 {
             for x in 0..new_w {
                 padded.put_pixel(x, y, *resized.get_pixel(x, y));
@@ -613,9 +642,10 @@ impl PpOcrV6 {
                 }
             }
             for c in 0..num_classes {
-                sum_exp += ((logits[[t, c]] - max_logit)).exp();
+                sum_exp += (logits[[t, c]] - max_logit).exp();
             }
-            let prob = (max_logit - max_logit).exp() / sum_exp; // max prob
+            // The max logit contributes exp(0) = 1 to sum_exp.
+            let prob = 1.0 / sum_exp;
 
             if max_idx as i32 > 0 && max_idx as i32 != prev {
                 let char_idx = max_idx - 1;
