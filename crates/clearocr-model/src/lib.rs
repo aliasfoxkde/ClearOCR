@@ -1,6 +1,9 @@
 //! Optional neural backend boundary.
 //! No weights, downloader, or inference runtime are bundled.
 
+pub mod acquisition;
+pub mod inference;
+
 use serde::Serialize;
 use std::path::Path;
 use thiserror::Error;
@@ -20,6 +23,8 @@ pub enum ModelError {
     ModelFileMissing(String),
     #[error("ONNX runtime error: {0}")]
     Runtime(#[from] ort::Error),
+    #[error("ONNX runtime load error: {0}")]
+    RuntimeLoad(#[from] ort::LoadDynamicError),
     #[error("invalid model: {0}")]
     InvalidModel(String),
 }

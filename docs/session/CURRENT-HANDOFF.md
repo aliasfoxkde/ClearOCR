@@ -54,3 +54,38 @@ The repository has Wiki enabled, but the separate `ClearOCR.wiki` repository cur
 ## Scope boundaries
 
 ONNX inference, model distribution, robust document processing, production browser worker/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented.
+
+## PaddleOCR integration research — 2026-12-22
+
+Branch `research/paddleocr-ecosystem-enhancements` contains initial implementation of PP-OCRv6 neural inference:
+
+- **Phase 1 complete:** Native Rust ONNX Runtime integration in `crates/clearocr-model/src/inference.rs`
+  - PP-OCRv6 detection + recognition pipeline
+  - DB postprocessing (contour detection, polygon extraction)
+  - CTC decoding for recognition
+  - Integration tests (skip when models not available)
+  
+- **Phase 3 complete:** Model acquisition with checksum verification in `crates/clearocr-model/src/acquisition.rs`
+  - Model manifest with URLs
+  - SHA256 verification
+  - Note: `download_file` is placeholder; needs production HTTP client
+
+- **Phase 2 pending:** PaddleOCR.js browser integration evaluation
+- **Phase 4 pending:** Benchmarks, ADR, and documentation completion
+
+**Dependencies added:**
+- `ort` 2.0.0-rc.15 with `load-dynamic` and `ndarray` features
+- `ndarray` 0.17
+- `sha2` 0.10
+- `image` workspace dependency
+
+**Validation status:**
+- Code compiles successfully
+- All tests pass (6 lib tests, 2 integration tests)
+- Integration tests require `CLEAROCR_TEST_MODELS` and `ONNXRUNTIME_LIB` environment variables
+
+**Next steps:**
+1. Complete browser integration evaluation (Phase 2)
+2. Run benchmarks on real corpora (Phase 4)
+3. Create architecture decision record
+4. Decide on production integration vs research-only status
