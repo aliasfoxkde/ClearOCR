@@ -1,0 +1,94 @@
+# ClearOCR OCR application — Product specification
+
+**Status:** Product direction and implementation contract. **Phase:** P11.  
+**Targets:** Web/PWA, Windows x64 and Linux x64. macOS deferred.
+
+## Product definition
+
+ClearOCR is a privacy-first OCR application for extracting text from images and documents while keeping source material under the user's control. It is a complete workflow: import, prepare, recognize, inspect, correct, organize and export.
+
+Always distinguish engine capability, result certainty and data location. The default is on-device processing and no document network egress.
+
+## Principles
+
+- Local by default: no account, cloud OCR, telemetry or hidden uploads.
+- Honest capability: no ungrounded accuracy percentages or language lists.
+- One behavior contract: Rust domain/application service owns OCR semantics; CLI/HTTP/MCP/WASM/desktop are adapters.
+- Explicit model lifecycle: optional, separately licensed weights, user-initiated acquisition and integrity verification.
+- User owns the result: edits are preserved across reruns.
+- Recoverable: cancellation and partial failures do not discard successful pages.
+- Progressive: limited deterministic capability remains usable; unavailable features are labelled.
+
+## Users and core jobs
+
+General users extract text from screenshots/scans/photos. Office users process receipts/forms/invoices and multi-page scans. Privacy-conscious users need local handling and clear retention controls. Developers need JSON/CLI/HTTP/MCP and provenance. Mobile users need camera/gallery and touch-first review.
+
+## End-to-end workflow
+
+1. Import via drag/drop, file picker, clipboard, camera/gallery and bounded batch selection.
+2. Inspect name/type/page count/dimensions/size and safe preview; reject invalid inputs clearly.
+3. Prepare with rotate/crop/deskew/resize/contrast/grayscale/binarize/denoise. Preserve original; make transforms reversible.
+4. Configure engine and supported language/script; expose thresholds without implying calibration.
+5. Recognize with per-page progress/stage/time and cancellation where supported. Run off the UI thread.
+6. Review synchronized source image, line/polygon overlays, text and warnings.
+7. Correct with edit/reorder/split/merge/accept/reject and per-job edit history.
+8. Export selected/all pages or regions.
+9. Optionally retain in local history; deletion removes image/result blobs and thumbnails.
+
+## MVP features
+
+- Responsive desktop two-pane and mobile single-column/tabbed workspace.
+- PNG, JPEG, WebP, BMP and TIFF where decoder parity is verified.
+- Bounded queue, validation, file metadata and local preview.
+- Shared Rust/WASM engine contract, progress/errors and explicit uncertainty.
+- Editable text, line list, source preview and region overlay.
+- Copy all/selection and TXT/JSON export.
+- Explicit engine capability and selection.
+- No cloud account, remote OCR, telemetry or hidden model download.
+
+## Full application features
+
+- Multi-page PDF import, page reorder/rotate, page-level OCR and searchable PDF export.
+- Camera capture, gallery and clipboard flow.
+- Before/after preprocessing with undo/reset.
+- Batch queue with bounded concurrency, pause/resume/cancel and page-level errors.
+- Region/text-synchronized editing, undo/redo, split/merge and ordering.
+- TXT/Markdown/JSON, CSV for validated tables and searchable PDF. DOCX only with proven layout fidelity.
+- Opt-in local history/recent projects with inspect/export/delete/clear.
+- Optional model manager: exact version, languages, size/hash/license, download progress/cache/remove.
+- Deterministic image diagnostics for blur, contrast, skew, resolution and text scale.
+- Accessibility, keyboard shortcuts, theme, localization-ready UI and reduced motion.
+
+Post-MVP: table structure, layout regions, handwriting, semantic extraction, document classification, sync/accounts, HEIC/SVG and broader languages after data/runtime/licence evaluation.
+
+## Inputs and safety
+
+| Input | Scope |
+|---|---|
+| PNG/JPEG/BMP/WebP | MVP |
+| TIFF | MVP after browser/native parity; define multi-frame behavior |
+| PDF | Full application milestone; multi-page rendering/text-layer policy |
+| HEIC/HEIF | Later, platform decoder/licensing review |
+| SVG | Excluded initially; consider sanitized rasterization only |
+
+Central safeguards: bound bytes, decoded dimensions/pixels, pages, memory, time and concurrency; reject decompression bombs/malformed headers; validate contents, not extension alone; release object URLs/images/tensors/workers/sessions; never render OCR output as HTML.
+
+Existing byte/dimension/pixel tests are a starting point, not final resource policy. Measure desktop and mobile-class memory.
+
+## Engine strategy
+
+The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Add an engine capability contract: ID/version, scripts/languages, input types, geometry, runtime, model size, calibration and feature flags. PP-OCRv6 Small is an evaluation candidate, not integrated or approved for release. Do not use OCRia-nano or licensed derivatives without separate written licensing; its model licence restricts competing OCR/document-parsing service use. Scores are not probabilities unless calibrated; preserve raw score, threshold, provenance and abstention reason.
+
+## Versioned result schema
+
+Required concepts: document/page IDs, source hash/dimensions, engine/model ID and revision, runtime/config hash, transform history, stable region IDs and source-coordinate polygons, reading order, raw/edited text and edit state, tokens, scores/calibration status/threshold, acceptance state, provenance, fallback, warnings, optional timings and schema version.
+
+Original-source pixel coordinates are authoritative. Every crop/rotate/deskew/scale/perspective transform must map back. UI zoom/pan never mutates stored geometry.
+
+## Privacy and storage
+
+Session memory is default. History is opt-in. IndexedDB/Cache Storage may be evicted and are not encrypted vaults. Provide per-job delete/clear/export, including thumbnails, derived rasters/text/exports. Never log document bytes, text, filenames or paths. No analytics by default. No silent remote API/model path.
+
+## Quality gates
+
+Release-ready app completes primary workflow on keyboard/touch, presents truthful capability/uncertainty, preserves originals/edits, stays responsive, prevents unapproved document network egress, passes resource/worker/storage tests, maintains native/browser contract parity, discloses limits and ships only license-cleared dependencies/models. No performance/accuracy/language/offline claim without reproducible evidence.

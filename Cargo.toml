@@ -39,7 +39,6 @@ print_stderr = "warn"
 # Pedantic lints that are too noisy for this codebase.
 missing_docs_in_private_items = "allow"
 must_use_candidate = "allow"
-
 [workspace.dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
 serde = { version = "1", features = ["derive"] }

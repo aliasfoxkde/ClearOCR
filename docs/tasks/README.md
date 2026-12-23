@@ -1,8 +1,8 @@
 # Atomic Task Specifications
 
-Each phase file is an execution contract. Tasks must be small enough to implement and validate independently. Root [TASKS.md](../../TASKS.md) is the quick index; this directory owns detailed steps.
+Each phase file is an execution contract. Tasks must be small enough to implement and validate independently. Root TASKS.md is the quick index; this directory owns detailed steps.
 
-Task format: ID, status, priority, complexity, dependencies, target files, implementation steps, tests, acceptance criteria, risks. Update both the task file and root index when status/dependencies change. Never claim completion without evidence.
+Task format: ID, status, priority, complexity, dependencies, target files, steps, tests, acceptance criteria and risks. Update both task file and root index. Never claim completion without evidence.
 
 - [P0 — Foundation](P0-foundation.md)
 - [P1 — Workspace](P1-workspace.md)
@@ -13,5 +13,6 @@ Task format: ID, status, priority, complexity, dependencies, target files, imple
 - [P6 — Interfaces](P6-interfaces.md)
 - [P7 — Web app](P7-web.md)
 - [P8 — Release](P8-release.md)
-- [P9 — Image understanding (proposed post-MVP extension)](P9-image-understanding.md)
-- [P10 — PaddleOCR integration feasibility](P10-paddleocr-integration-spike.md)
+- [P9 — Image understanding](P9-image-understanding.md) — post-MVP extension
+- [P10 — PaddleOCR feasibility](P10-paddleocr-integration-spike.md) — optional research
+- [P11 — OCR application productization](P11-ocr-application.md) — browser/PWA and Windows/Linux release
