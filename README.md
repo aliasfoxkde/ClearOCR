@@ -60,6 +60,17 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 - [Contribution guide](CONTRIBUTE.md)
 - [Third-party and model licensing](THIRD_PARTY_LICENSES.md)
 
+## Product application plan
+
+The browser workspace preview is available under [the app entry point](site/app/index.html). It currently provides a responsive interface preview and local file queue; OCR execution and PWA installation are not yet connected.
+
+- [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
+- [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)
+- [PWA and cross-platform architecture](docs/planning/PWA_AND_PLATFORM_ARCHITECTURE.md)
+- [P11 implementation tasks](docs/tasks/P11-ocr-application.md)
+- [Agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md)
+- [Product UI reference](docs/design/clearocr-product-reference.svg)
+
 ## License
 
 Application code is MIT licensed. Model artifacts, datasets, fonts, and third-party dependencies retain their own licenses. See THIRD_PARTY_LICENSES.md.
