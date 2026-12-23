@@ -34,9 +34,9 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 ## Outstanding validation
 
-- [ ] Confirm Linux/Windows main CI and WASM jobs complete.
-- [ ] Enable GitHub Pages in repository settings and verify deployment.
-- [ ] Populate GitHub Wiki from maintained wiki source when the separate repo exists.
+- [x] Confirm Linux/Windows main CI and WASM jobs complete (main `6375dc8` green: ubuntu, windows, WASM).
+- [x] Enable GitHub Pages in repository settings and verify deployment (live at `https://aliasfoxkde.github.io/ClearOCR/`).
+- [x] Populate GitHub Wiki from maintained wiki source (all nine pages published and byte-identical to `wiki/`).
 - [ ] Complete external MCP SDK interoperability test.
 - [ ] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits.
 - [ ] Build a licensed real-image OCR corpus.

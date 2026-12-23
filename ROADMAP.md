@@ -18,9 +18,9 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 ## Current status
 
 - M0 governance/docs is merged.
-- M1 Rust workspace/adapters are merged; confirm green Linux/Windows/WASM runs on current main before closing it.
-- Static marketing/docs are under site/. Configure GitHub Pages to use Actions before claiming deployment.
-- site/app in the P11 design branch is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
+- M1 Rust workspace/adapters are merged; Linux/Windows/WASM CI is green on current main (`6375dc8`). M1 gate satisfied.
+- Static marketing/docs are under site/. GitHub Pages is enabled with Actions as the source; the site is live at `https://aliasfoxkde.github.io/ClearOCR/`.
+- site/app is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
 - Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
 - No neural model is integrated. PP-OCRv6 Small is an evaluation candidate. OCRia-nano derivatives are excluded without separate written licensing.
 - P11 is the active productization plan. P9 image understanding and P10 PaddleOCR feasibility are separate tracks.

@@ -23,9 +23,19 @@
 
 ## Validation status
 
-- Main-branch Rust CI is green on `c27f1a1` (run `51322649846`): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
-- The Pages deployment workflow succeeded on `e4be356` (run `51320700095`) after Pages was enabled.
+- Main-branch Rust CI is green on `6375dc8` (run `51454807740`): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
+- The Pages deployment workflow succeeded on `6375dc8` (run `51454807767`); the site is live at `https://aliasfoxkde.github.io/ClearOCR/`.
 - The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims.
+
+## Recent merges and cleanup — 2026-12-23
+
+- PR #19 (`test: harden adapter contracts and image input limits`) squash-merged as `e4be356`: CLI, HTTP, MCP and core regression tests plus image-decode resource guards.
+- PR #21 (`fix(ci): correct workflow expression escape and clean workspace manifest`) squash-merged as `c27f1a1`: removed stray `${{ matrix.os }}` backslash escapes that stalled ubuntu/windows runners.
+- PR #22 (`docs: reconcile handoff after CI fix, Pages, and wiki publication`) squash-merged as `e5aff26`.
+- PR #20 (`design: define OCR application productization phase`) squash-merged as `6375dc8`: P11 product specification, UX/interaction requirements, PWA/platform architecture, product-reference SVG, 18 atomic tasks, and an interactive `/app/` front-end preview. The merge resolution restored workspace `authors`/`repository` fields that member crates inherit.
+- PR #18 (`research: evaluate PaddleOCR integration and browser pipeline`) squash-merged as `a723b57`: P10 research track (PP-OCRv6 evaluation, native ONNX pipeline, browser PaddleOCR.js validation, benchmarks, ADR-0005).
+- Stale remote and local branches deleted after verifying no unique work remains: `design/ocr-application-phase`, `research/paddleocr-ecosystem-enhancements`, `docs/reconcile-handoff-2026-12-23`, `fix/ci-workflow-escape`, and prior Dependabot/foundation branches. Only `main` remains on the remote.
+- The `feat/image-understanding` worktree retains unmerged P9 work (vision module, classifier, docs) and is preserved for a future focused PR.
 
 ## Website and GitHub Pages
 
@@ -44,10 +54,11 @@ The separate `ClearOCR.wiki` repository now exists and is populated. All nine ma
 
 ## Immediate follow-up
 
-1. Review and merge the open design PR #20 (`design/ocr-application-phase`) when ready; it defines the OCR application productization phase.
-2. Review the open research PR #18 (`research/paddleocr-ecosystem-enhancements`) separately; do not merge it as implementation.
-3. Run a real MCP client handshake and tool call; verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
+1. Begin P11 productization implementation (APP-001 onward) per `docs/tasks/P11-ocr-application.md`; the design phase is merged and the `/app/` preview is a front-end shell only.
+2. Run a real MCP client handshake and tool call; verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
+3. Continue decompression-bomb/resource-exhaustion tests beyond the current basic image-decode limits.
 4. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
+5. Decide the P9 `feat/image-understanding` branch disposition: rebase onto current main and open a focused PR, or defer until after the OCR MVP.
 
 ## Scope boundaries
 
