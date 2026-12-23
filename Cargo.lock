@@ -314,6 +314,7 @@ version = "0.1.0"
 dependencies = [
  "clearocr-app",
  "clearocr-core",
+ "image",
  "serde_json",
  "wasm-bindgen",
 ]

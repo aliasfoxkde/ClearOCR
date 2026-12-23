@@ -3,6 +3,7 @@
 
 pub mod acquisition;
 pub mod inference;
+pub mod postprocess;
 
 use serde::Serialize;
 use std::path::Path;

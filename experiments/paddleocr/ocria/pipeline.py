@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import resource
 import sys
 import time
 from pathlib import Path
@@ -231,12 +232,14 @@ def main() -> int:
     charset_cjk = json.loads((MODELS / "rec_cjk.charset.json").read_text())
 
     results = []
+    peak_rss_kb = 0
     for doc in gt:
         r = run_pipeline(corpus / doc["image"], det_sess, rec_latin, rec_cjk,
                          charset_latin, charset_cjk)
         r["id"] = doc["id"]
         r["slice"] = doc["slice"]
         results.append(r)
+        peak_rss_kb = max(peak_rss_kb, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
         print(f"{doc['id']}: {len(r['lines'])} lines det={r['det_ms']}ms rec={r['rec_ms']}ms",
               flush=True)
 
@@ -244,6 +247,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     print(f"written {out}")
+    print(f"peak RSS: {peak_rss_kb / 1024:.1f} MB")
     return 0
 
 

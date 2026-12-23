@@ -55,9 +55,9 @@ The repository has Wiki enabled, but the separate `ClearOCR.wiki` repository cur
 
 ONNX inference, model distribution, robust document processing, production browser worker/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented.
 
-## PaddleOCR integration research — 2026-12-22
+## PaddleOCR integration research — 2026-12-23 (complete)
 
-Branch `research/paddleocr-ecosystem-enhancements` contains initial implementation of PP-OCRv6 neural inference:
+Branch `research/paddleocr-ecosystem-enhancements` contains complete PP-OCRv6 neural inference research:
 
 - **Phase 1 complete:** Native Rust ONNX Runtime integration in `crates/clearocr-model/src/inference.rs`
   - PP-OCRv6 detection + recognition pipeline
@@ -65,13 +65,24 @@ Branch `research/paddleocr-ecosystem-enhancements` contains initial implementati
   - CTC decoding for recognition
   - Integration tests (skip when models not available)
   
+- **Phase 2 complete:** PaddleOCR.js browser integration validated
+  - Custom Hugging Face ONNX archives tested successfully
+  - WASM backend functional; WebGPU not available in headless Chromium
+  - Bundle size: 31.2 MB (det 9.9 MB + rec 21.2 MB)
+  - Latency: ~2384ms total, ~3x slower than native
+  - Worker mode tested; caching strategies documented
+
 - **Phase 3 complete:** Model acquisition with checksum verification in `crates/clearocr-model/src/acquisition.rs`
   - Model manifest with URLs
   - SHA256 verification
   - Note: `download_file` is placeholder; needs production HTTP client
 
-- **Phase 2 pending:** PaddleOCR.js browser integration evaluation
-- **Phase 4 pending:** Benchmarks, ADR, and documentation completion
+- **Phase 4 complete:** Benchmarks, ADR, and documentation
+  - Comprehensive benchmarks: Tiny (6.3 MB), Small (31.1 MB), Medium (138.6 MB), OCRia-nano (12.4 MB)
+  - PP-OCRv6 Small recommended: 100% exact-line accuracy, 0% CER/WER on synthetic corpus
+  - ADR-0005 created: `docs/decisions/ADR-0005-paddleocr-integration.md`
+  - Benchmark report: `experiments/paddleocr/BENCHMARK_REPORT.md`
+  - Detailed benchmarks: `experiments/paddleocr/docs/BENCHMARKS.md`
 
 **Dependencies added:**
 - `ort` 2.0.0-rc.15 with `load-dynamic` and `ndarray` features
@@ -83,9 +94,14 @@ Branch `research/paddleocr-ecosystem-enhancements` contains initial implementati
 - Code compiles successfully
 - All tests pass (6 lib tests, 2 integration tests)
 - Integration tests require `CLEAROCR_TEST_MODELS` and `ONNXRUNTIME_LIB` environment variables
+- Browser integration tested with PaddleOCR.js 0.4.2 and ONNX Runtime Web 1.31.1
+- Benchmarks completed across 11 slices, 14 documents
+
+**Research conclusion:**
+PP-OCRv6 Small is recommended as the optional neural OCR backend. It provides perfect accuracy on the synthetic corpus with acceptable footprint (31.1 MB) and performance (native ~778ms, browser ~2384ms). The research phase is complete; production integration decision pending real-world corpus validation.
 
 **Next steps:**
-1. Complete browser integration evaluation (Phase 2)
-2. Run benchmarks on real corpora (Phase 4)
-3. Create architecture decision record
-4. Decide on production integration vs research-only status
+1. Validate on real-world corpora with licensed test images
+2. Decide on production integration vs research-only status
+3. Implement production integration into `clearocr-app` service if approved
+4. Evaluate model quantization (INT8, FP16) for reduced footprint

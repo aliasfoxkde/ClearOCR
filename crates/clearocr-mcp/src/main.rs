@@ -348,4 +348,135 @@ mod tests {
         .unwrap();
         assert!(reply["error"].is_object());
     }
+
+    #[test]
+    fn ping_returns_empty_result() {
+        let reply = handle(json!({"jsonrpc":"2.0","id":5,"method":"ping"})).unwrap();
+        assert!(reply["result"].is_object());
+    }
+
+    #[test]
+    fn resources_list_exposes_capabilities() {
+        let reply = handle(json!({"jsonrpc":"2.0","id":6,"method":"resources/list"})).unwrap();
+        assert_eq!(reply["result"]["resources"][0]["uri"], "clearocr://capabilities");
+    }
+
+    #[test]
+    fn unknown_resource_uri_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":7,
+            "method":"resources/read",
+            "params":{"uri":"clearocr://other"}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn unknown_tool_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":8,
+            "method":"tools/call",
+            "params":{"name":"other_tool","arguments":{}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn missing_image_argument_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":9,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn oversized_encoded_image_is_rejected() {
+        let oversized = "a".repeat(16 * 1024 * 1024 + 1);
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":10,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{"image_base64":oversized}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn out_of_range_score_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":11,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{"image_base64":"aGk=","min_score":1.5}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn invalid_base64_is_rejected() {
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":12,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{"image_base64":"not base64"}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn valid_tool_call_returns_text_content() {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        let image = image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(8, 8, image::Luma([255])));
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        let encoded = STANDARD.encode(bytes.into_inner());
+        let reply = handle(json!({
+            "jsonrpc":"2.0",
+            "id":13,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{"image_base64":encoded}}
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        assert!(reply["result"]["content"][0]["text"].is_string());
+    }
+
+    #[test]
+    fn read_bounded_line_returns_none_on_empty_input() {
+        let mut cursor = std::io::Cursor::new(b"");
+        assert!(read_bounded_line(&mut cursor).unwrap().is_none());
+    }
+
+    #[test]
+    fn read_bounded_line_reads_line_without_trailing_newline() {
+        let mut cursor = std::io::Cursor::new(b"{\"a\":1}");
+        let line = read_bounded_line(&mut cursor).unwrap().unwrap();
+        assert_eq!(line, "{\"a\":1}");
+    }
+
+    #[test]
+    fn read_bounded_line_rejects_invalid_utf8() {
+        let mut cursor = std::io::Cursor::new([0xff, 0xfe]);
+        assert!(read_bounded_line(&mut cursor).is_err());
+    }
+
+    #[test]
+    fn read_bounded_line_skips_empty_lines_in_main_loop() {
+        // The main loop skips blank lines; verify read_bounded_line returns the
+        // empty line so the caller can decide to skip it.
+        let mut cursor = std::io::Cursor::new(b"\n\n");
+        let first = read_bounded_line(&mut cursor).unwrap().unwrap();
+        assert!(first.trim().is_empty());
+    }
 }

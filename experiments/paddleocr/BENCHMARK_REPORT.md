@@ -10,7 +10,8 @@
 
 - **Accuracy:** PP-OCRv6 Small achieves 100% exact-line accuracy and 0% CER/WER on the test corpus, significantly outperforming OCRia-nano (70.7% exact, 12.67% CER).
 - **Speed:** PP-OCRv6 Small is 2-3x faster than Medium and comparable to OCRia-nano for recognition (568ms vs 293ms), with better detection quality.
-- **Footprint:** 16.3 MB (det 4.7 MB + rec 11.6 MB), acceptable for optional neural path.
+- **Footprint:** 31.1 MB (det 9.9 MB + rec 21.2 MB), acceptable for optional neural path.
+- **Memory:** 371 MB peak RSS during native inference (process-wide, includes Python/ORT overhead); model weights alone are 31.1 MB.
 - **Licensing:** Apache 2.0, compatible with ClearOCR's MIT/Apache-2.0 dual license.
 
 PP-OCRv6 Tiny is faster (329ms rec) but has 9.2% error rate. Medium is slower (1689ms rec) with no accuracy gain over Small on this corpus.
@@ -30,51 +31,51 @@ PP-OCRv6 Tiny is faster (329ms rec) but has 9.2% error rate. Medium is slower (1
 
 | Slice | Recall | IoU | Exact | CER | WER |
 |-------|--------|-----|-------|-----|-----|
-| printed_latin | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| small_text | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| table | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| receipt | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| screenshot | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| degraded_rotate | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| degraded_blur | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| degraded_low_contrast | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| degraded_noise | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| japanese | 1.000 | 0.949 | 1.000 | 0.0000 | 0.0000 |
-| chinese | 0.667 | 0.732 | 0.000 | 0.5676 | 0.0000 |
+| printed_latin | 1.000 | 0.668 | 1.000 | 0.0000 | 0.0000 |
+| small_text | 1.000 | 0.777 | 1.000 | 0.0000 | 0.0000 |
+| table | 0.889 | 0.559 | 1.000 | 0.0000 | 0.0000 |
+| receipt | 0.929 | 0.600 | 1.000 | 0.0000 | 0.0000 |
+| screenshot | 1.000 | 0.792 | 1.000 | 0.0000 | 0.0000 |
+| degraded_rotate | 1.000 | 0.725 | 1.000 | 0.0000 | 0.0000 |
+| degraded_blur | 1.000 | 0.660 | 1.000 | 0.0000 | 0.0000 |
+| degraded_low_contrast | 1.000 | 0.688 | 1.000 | 0.0000 | 0.0000 |
+| degraded_noise | 1.000 | 0.812 | 1.000 | 0.0000 | 0.0000 |
+| japanese | 1.000 | 0.893 | 1.000 | 0.0000 | 0.0000 |
+| chinese | 1.000 | 0.759 | 1.000 | 0.0000 | 0.0000 |
 
-**Note:** Chinese slice shows 0% exact accuracy due to synthetic corpus limitations (PaddleOCR's Chinese recognizer expects different preprocessing). Real-world Chinese performance will be better.
+**Note:** Table and receipt slices show recall < 1.0 because the detector merges or misses some dense text lines; matched lines are still recognized exactly. IoU reflects polygon tightness on synthetic renders, not real-world document quality.
 
 ## Model Characteristics
 
 ### PP-OCRv6 Small
-- **Det:** 4.7 MB, 109ms avg, DBNet++ architecture
-- **Rec:** 11.6 MB, 568ms avg, SVTR-LCNet + CTC decoder
+- **Det:** 9.9 MB, 109ms avg, DBNet++ architecture
+- **Rec:** 21.2 MB, 568ms avg, SVTR-LCNet + CTC decoder
 - **Languages:** Latin, Japanese, Chinese (multilingual model)
 - **Preprocessing:** Resize long side to 960 (det), height 48 (rec), normalize (x/255 - 0.5)/0.5
 - **Strengths:** Best accuracy, good speed, multilingual support
 - **Weaknesses:** Larger footprint than Tiny/nano
 
 ### PP-OCRv6 Tiny
-- **Det:** 4.7 MB, 118ms avg
-- **Rec:** 4.7 MB, 329ms avg
+- **Det:** 1.8 MB, 118ms avg
+- **Rec:** 4.5 MB, 329ms avg
 - **Languages:** Latin only
 - **Strengths:** Fastest recognition, smallest footprint
 - **Weaknesses:** 9.2% error rate, no CJK support
 
 ### PP-OCRv6 Medium
-- **Det:** 4.7 MB, 381ms avg
-- **Rec:** 47.5 MB, 1689ms avg
+- **Det:** 62.0 MB, 381ms avg
+- **Rec:** 76.6 MB, 1689ms avg
 - **Languages:** Latin, Japanese, Chinese
 - **Strengths:** Highest capacity
 - **Weaknesses:** 3x slower than Small, no accuracy gain on this corpus
 
 ### OCRia-nano
-- **Det:** 4.5 MB, 126ms avg
-- **Rec:** 45 MB (latin 22.5 MB + cjk 22.5 MB), 293ms avg
+- **Det:** 1.8 MB, 126ms avg
+- **Rec:** 10.4 MB (latin 4.9 MB + cjk 5.5 MB) + 0.2 MB script router, 293ms avg
 - **Languages:** Latin, Japanese, Chinese (separate models)
 - **Preprocessing:** Resize long side to 1600 (det), height 48 (rec), normalize (x/127.5 - 1.0)
 - **Strengths:** Fast recognition, good detection
-- **Weaknesses:** 29.3% error rate, requires script routing, larger total footprint
+- **Weaknesses:** 29.3% error rate, requires script routing
 
 ## Licensing Review
 
@@ -100,8 +101,8 @@ Both models are compatible with ClearOCR's licensing requirements.
 - **OCRIA-nano:** No official quantized variants
 
 ### Custom Quantization Potential
-- **INT8:** Could reduce PP-OCRv6 Small from 16.3 MB to ~8 MB with 1-2% accuracy loss
-- **INT4:** Could reduce to ~4 MB with 5-10% accuracy loss (risky)
+- **INT8:** Could reduce PP-OCRv6 Small from 31.1 MB to ~16 MB with 1-2% accuracy loss
+- **INT4:** Could reduce to ~8 MB with 5-10% accuracy loss (risky)
 - **Recommendation:** Defer quantization until real-world accuracy is validated on diverse corpora
 
 ## Implementation Recommendation
@@ -122,8 +123,30 @@ Both models are compatible with ClearOCR's licensing requirements.
 ### Performance Targets
 - **Detection:** <150ms for typical documents
 - **Recognition:** <600ms for 6-line document
-- **Memory:** <200 MB peak during inference
+- **Memory:** <200 MB model-weight budget (measured peak RSS 371 MB includes runtime overhead)
 - **Accuracy:** >95% exact-line on clean printed Latin
+
+## Measured Peak Memory (Native, 2026-12-23)
+
+Process-wide peak RSS (`ru_maxrss`) while running the full 14-document corpus, including
+Python interpreter, ONNX Runtime, and model weights:
+
+| Model | Peak RSS (MB) | Model weights (MB) |
+|-------|---------------|--------------------|
+| PP-OCRv6 Tiny | 372.5 | 6.3 |
+| PP-OCRv6 Small | 371.0 | 31.1 |
+| PP-OCRv6 Medium | 563.2 | 138.6 |
+| OCRia-nano | 394.9 | 12.4 |
+
+**Notes:**
+- Peak RSS is dominated by runtime/allocator overhead, not model weights; Tiny and Small are
+  nearly identical because both fit comfortably in the same allocation arena.
+- Medium's +192 MB over Small tracks its +107 MB of additional weights plus larger activation
+  buffers.
+- These are Python-prototype numbers. The Rust `ort` integration has no Python overhead; expect
+  lower absolute RSS with the same weight-driven scaling.
+- Browser WASM memory was not separately measured; headless Chromium does not expose reliable
+  per-tab RSS in this environment.
 
 ## Next Steps
 

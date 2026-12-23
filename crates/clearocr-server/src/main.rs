@@ -302,4 +302,75 @@ mod tests {
             .unwrap();
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
     }
+
+    #[test]
+    fn from_impl_maps_glyph_fields() {
+        let result = OcrResult {
+            text: "AB".to_owned(),
+            threshold: 128,
+            accepted: true,
+            glyphs: vec![GlyphResult {
+                character: 'A',
+                score: 0.9,
+                x: 1,
+                y: 2,
+                width: 3,
+                height: 4,
+                accepted: true,
+            }],
+        };
+        let response: OcrResponse = result.into();
+        assert_eq!(response.text, "AB");
+        assert_eq!(response.threshold, 128);
+        assert!(response.accepted);
+        assert_eq!(response.glyphs.len(), 1);
+        let glyph = &response.glyphs[0];
+        assert_eq!(glyph.character, "A");
+        assert_eq!(glyph.score, 0.9);
+        assert_eq!((glyph.x, glyph.y, glyph.width, glyph.height), (1, 2, 3, 4));
+        assert!(glyph.accepted);
+    }
+
+    #[tokio::test]
+    async fn non_finite_min_score_is_rejected() {
+        // JSON cannot express NaN/Infinity directly; use a huge value that is
+        // finite but out of range, plus a string that fails deserialization.
+        let response = post_ocr(format!(
+            r#"{{"image_base64":"{}","min_score":1e400}}"#,
+            png_base64()
+        ))
+        .await;
+        // 1e400 overflows to infinity in f32, which is non-finite -> 400.
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn negative_min_score_is_rejected() {
+        let response = post_ocr(format!(
+            r#"{{"image_base64":"{}","min_score":-0.5}}"#,
+            png_base64()
+        ))
+        .await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn zero_min_score_is_accepted() {
+        let response = post_ocr(format!(
+            r#"{{"image_base64":"{}","min_score":0.0}}"#,
+            png_base64()
+        ))
+        .await;
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn one_min_score_is_accepted() {
+        let response = post_ocr(format!(
+            r#"{{"image_base64":"{}","min_score":1.0}}"#,
+            png_base64()
+        ))
+        .await;
+        assert_eq!(response.status(), StatusCode::OK);
+    }
 }

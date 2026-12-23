@@ -1,12 +1,19 @@
-//! Model acquisition with checksum verification.
+//! Model acquisition metadata and integrity verification.
 //!
-//! Downloads PP-OCRv6 models from Hugging Face with SHA256 verification.
-//! Models are not bundled; users must explicitly acquire them.
+//! This module describes the PP-OCRv6 Small model artifacts and provides the
+//! primitives needed to verify a downloaded file's integrity. It deliberately
+//! does **not** download anything: model acquisition is an explicit,
+//! user-initiated step (see `docs/tasks/P5-model-runtime.md`, MOD-005) and the
+//! project must never fetch weights automatically.
+//!
+//! The download transport itself is not implemented here. When it lands it must
+//! use a real HTTP client with timeout, retry, atomic write, and disk quota;
+//! until then no placeholder or synthetic file is produced.
 
 use crate::ModelError;
 use sha2::{Digest, Sha256};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::Path;
 
 /// Model manifest entry with URL and expected SHA256.
@@ -24,15 +31,17 @@ pub struct ModelFile {
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx>
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx>
 ///
-/// Licenses: Apache 2.0 (detection), Apache 2.0 (recognition)
+/// Licenses: Apache 2.0 (detection), Apache 2.0 (recognition).
+///
+/// The `sha256` fields are empty until the artifacts are pinned from a release;
+/// verification is only meaningful once a known-good digest is recorded.
 pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
     vec![
         ModelFile {
             filename: "ppocrv6_det.onnx".to_string(),
             url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/main/model.onnx".to_string(),
-            // SHA256 will be computed after download for verification
             sha256: String::new(),
-            size_bytes: 4_500_000, // Approximate; will be verified
+            size_bytes: 4_500_000,
         },
         ModelFile {
             filename: "ppocrv6_rec.onnx".to_string(),
@@ -49,8 +58,8 @@ pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
     ]
 }
 
-/// Compute SHA256 hash of a file.
-fn compute_sha256(path: &Path) -> Result<String, ModelError> {
+/// Compute the SHA256 hash of a file as lowercase hex.
+pub fn compute_sha256(path: &Path) -> Result<String, ModelError> {
     let mut file = fs::File::open(path).map_err(|e| {
         ModelError::DirectoryNotFound(format!("Failed to open {}: {}", path.display(), e))
     })?;
@@ -70,70 +79,16 @@ fn compute_sha256(path: &Path) -> Result<String, ModelError> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
-/// Download a file from a URL to a local path.
+/// Verify that a local file matches the manifest entry's expected SHA256.
 ///
-/// This is a placeholder implementation. In production, use a proper HTTP client
-/// with timeout, retry, and progress reporting.
-fn download_file(url: &str, dest: &Path) -> Result<(), ModelError> {
-    // Placeholder: in real implementation, use reqwest or similar
-    // For now, we'll just create a placeholder file to demonstrate the API
-    eprintln!("WARNING: download_file is a placeholder. Real implementation needed.");
-    eprintln!("Would download: {} -> {}", url, dest.display());
-
-    // Create a placeholder file for testing
-    let mut file = fs::File::create(dest).map_err(|e| {
-        ModelError::DirectoryNotFound(format!("Failed to create {}: {}", dest.display(), e))
-    })?;
-    file.write_all(b"placeholder").map_err(|e| {
-        ModelError::DirectoryNotFound(format!("Failed to write {}: {}", dest.display(), e))
-    })?;
-
-    Ok(())
-}
-
-/// Acquire PP-OCRv6 Small models with checksum verification.
-///
-/// Downloads models to the specified directory and verifies their integrity.
-/// Returns the directory path on success.
-pub fn acquire_ppocrv6_small(model_dir: &Path) -> Result<(), ModelError> {
-    // Create model directory if it doesn't exist
-    if !model_dir.exists() {
-        fs::create_dir_all(model_dir).map_err(|e| {
-            ModelError::DirectoryNotFound(format!("Failed to create directory: {}", e))
-        })?;
+/// Returns `Ok(true)` when the digest matches, `Ok(false)` when it does not,
+/// and `Ok(true)` when no expected digest is recorded yet (nothing to check).
+pub fn verify_manifest_entry(entry: &ModelFile, path: &Path) -> Result<bool, ModelError> {
+    if entry.sha256.is_empty() {
+        return Ok(true);
     }
-
-    let manifest = ppocrv6_small_manifest();
-
-    for file in &manifest {
-        let dest_path = model_dir.join(&file.filename);
-
-        // Skip if already exists and (optionally) verify checksum
-        if dest_path.exists() {
-            eprintln!("Model file already exists: {}", dest_path.display());
-            // In production, verify checksum here
-            continue;
-        }
-
-        eprintln!("Downloading {} ...", file.filename);
-        download_file(&file.url, &dest_path)?;
-
-        // Verify checksum if provided
-        if !file.sha256.is_empty() {
-            let actual_hash = compute_sha256(&dest_path)?;
-            if actual_hash != file.sha256 {
-                // Remove corrupted file
-                let _ = fs::remove_file(&dest_path);
-                return Err(ModelError::InvalidModel(format!(
-                    "Checksum mismatch for {}: expected {}, got {}",
-                    file.filename, file.sha256, actual_hash
-                )));
-            }
-            eprintln!("Checksum verified: {}", file.filename);
-        }
-    }
-
-    Ok(())
+    let actual = compute_sha256(path)?;
+    Ok(actual == entry.sha256)
 }
 
 #[cfg(test)]
@@ -162,8 +117,57 @@ mod tests {
 
         let hash = compute_sha256(&test_file).unwrap();
         assert_eq!(hash.len(), 64, "SHA256 hash should be 64 hex characters");
-        // Verify hash is consistent
         let hash2 = compute_sha256(&test_file).unwrap();
         assert_eq!(hash, hash2, "Hash should be deterministic");
+    }
+
+    #[test]
+    fn test_compute_sha256_missing_file() {
+        let temp_dir = TempDir::new().unwrap();
+        let missing = temp_dir.path().join("nope.txt");
+        assert!(compute_sha256(&missing).is_err());
+    }
+
+    #[test]
+    fn test_verify_entry_without_digest_passes() {
+        let temp_dir = TempDir::new().unwrap();
+        let file = temp_dir.path().join("model.onnx");
+        fs::write(&file, b"anything").unwrap();
+        let entry = ModelFile {
+            filename: "model.onnx".to_string(),
+            url: "https://example.invalid/model.onnx".to_string(),
+            sha256: String::new(),
+            size_bytes: 8,
+        };
+        assert!(verify_manifest_entry(&entry, &file).unwrap());
+    }
+
+    #[test]
+    fn test_verify_entry_with_matching_digest() {
+        let temp_dir = TempDir::new().unwrap();
+        let file = temp_dir.path().join("model.onnx");
+        fs::write(&file, b"known").unwrap();
+        let digest = compute_sha256(&file).unwrap();
+        let entry = ModelFile {
+            filename: "model.onnx".to_string(),
+            url: "https://example.invalid/model.onnx".to_string(),
+            sha256: digest,
+            size_bytes: 5,
+        };
+        assert!(verify_manifest_entry(&entry, &file).unwrap());
+    }
+
+    #[test]
+    fn test_verify_entry_with_mismatched_digest() {
+        let temp_dir = TempDir::new().unwrap();
+        let file = temp_dir.path().join("model.onnx");
+        fs::write(&file, b"known").unwrap();
+        let entry = ModelFile {
+            filename: "model.onnx".to_string(),
+            url: "https://example.invalid/model.onnx".to_string(),
+            sha256: "0".repeat(64),
+            size_bytes: 5,
+        };
+        assert!(!verify_manifest_entry(&entry, &file).unwrap());
     }
 }
