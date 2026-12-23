@@ -35,9 +35,9 @@ pub struct ModelFile {
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx>
 /// - <https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx>
 ///
-/// Publisher: PaddlePaddle. License: Apache-2.0 (detection and recognition).
-/// Format: ONNX exported from PaddlePaddle, plus a YAML recognition config
-/// carrying the character dictionary.
+/// Publisher: `PaddlePaddle`. License: Apache-2.0 (detection and recognition).
+/// Format: `ONNX` exported from `PaddlePaddle`, plus a `YAML` recognition
+/// config carrying the character dictionary.
 ///
 /// Each URL pins the immutable Hugging Face commit revision and targets the
 /// `inference.onnx` / `inference.yml` artifacts (these repositories do not ship
@@ -147,8 +147,10 @@ mod tests {
                 "URL must pin a revision: {}",
                 entry.url
             );
+            let path = std::path::Path::new(&entry.url);
+            let ext = path.extension().and_then(|e| e.to_str());
             assert!(
-                entry.url.ends_with(".onnx") || entry.url.ends_with(".yml"),
+                ext.is_some_and(|e| e.eq_ignore_ascii_case("onnx") || e.eq_ignore_ascii_case("yml")),
                 "URL must target a concrete artifact: {}",
                 entry.url
             );
