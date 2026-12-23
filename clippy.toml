@@ -19,7 +19,6 @@ single-char-binding-names-threshold = 4
 # Maximum function/trait size before warning.
 max-fn-params-bools = 3
 max-trait-bounds = 3
-max-suggested-fragmentations = 4
 
 # Disallow `todo!`/`unimplemented!` in shipped code.
 disallowed-macros = [
