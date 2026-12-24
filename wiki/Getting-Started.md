@@ -18,7 +18,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo run -p clearocr-cli -- image.png
 cargo run -p clearocr-cli -- image.png --json
 ```
-The CLI currently reads one local raster image and emits text or structured JSON. PDF input is not yet supported in the current build. The classical recognizer is experimental and narrowly scoped; inspect [[Supported Inputs and Limits]] before relying on output.
+The CLI reads local raster input and emits text or structured JSON. The browser provides experimental local PDF inspection, but does not connect PDF pages to OCR. The classical recognizer is experimental and narrowly scoped; inspect [[Supported Inputs and Limits]] before relying on output.
 
 ## HTTP
 ```sh
@@ -33,4 +33,4 @@ cargo run -p clearocr-mcp
 The MCP server communicates over stdio. See [[MCP Server]] for the initial tool and resource definitions.
 
 ## Browser
-The WASM binding is an initial foundation. The public `/app/` route is an interactive interface preview, not a working OCR/PDF application yet. Follow the project roadmap for implementation status.
+The WASM binding is an initial foundation. The public `/app/` route hosts the developer-preview Studio library and experimental PDF inspector. Studio organizes Markdown/text records with editable classification, tags and revision history. Browser OCR is not connected. For packaged CLI/MCP and WASM assets, use the [v0.1.0-beta.1 release](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1).
