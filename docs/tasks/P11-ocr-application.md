@@ -1,13 +1,13 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001 (capability matrix) and APP-002 (shared versioned OCR result/engine contract) are implemented and wired through CLI/HTTP/MCP/WASM with tests. The interactive UI shell preview remains design-only; OCR execution is not connected to the browser app yet.  
+**Status:** In progress. APP-001/002 are merged and tested. The browser shell remains a static preview; OCR and PDF execution are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app. PDF is now a first-class v1 input target, with implementation decisions in ADR-0006 and the PDF architecture/research documents.  
 **Priority:** Product-critical.
 
-Authority: [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md).
+Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Entry conditions
 
-Start implementation from current main, not the diverged research PR. Read README, ARCHITECTURE, core/application contracts, docs/design, P11 docs and APP-DEVELOPMENT-HANDOFF. Current recognizer is experimental for clean uppercase Latin/digits. clearocr-model has no ONNX inference. PP-OCRv6 Small is only a candidate. Do not port/use OCRia-nano or licensed derivatives without separate written license.
+Start from this branch and preserve current main as the stable base. Read the release plan, PDF architecture/ADR/research, APP product/UX/PWA specs, core/application contracts and release handoff. The classical recognizer remains experimental. PP-OCRv6 inference prototype exists in clearocr-model but is not integrated or production-validated; model acquisition transport is incomplete. Do not port/use OCRia-nano or licensed derivatives without separate written license.
 
 ## P11.0 — Product contract
 
@@ -44,13 +44,13 @@ Start implementation from current main, not the diverged research PR. Read READM
 
 ### APP-005 — Local file intake and queue
 - P0 · L · Depends APP-004
-- Picker/drop/paste/camera-gallery fallback/multi-select; content sniffing, bounds, reorder/remove, preview and URL lifecycle.
+- Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
 
 ### APP-006 — Image/PDF preparation
-- P1 · L · Depends APP-005
-- Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable original and transform/source mapping. PDF is separately gated.
+- P0 · L · Depends APP-005/019
+- Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable source and typed transform mapping. PDF pages preserve MediaBox/CropBox, rotation, raster size, render scale and reversible raster-pixel-to-PDF-point mapping.
 - Tests: transform properties, coordinate round trip, PDF bounds, undo/reset.
 - Acceptance: boxes map to original source; transforms never overwrite source.
 
@@ -64,7 +64,7 @@ Start implementation from current main, not the diverged research PR. Read READM
 
 ### APP-008 — Production OCR engine decision/integration
 - P0 · XL · Depends APP-001/002/007
-- Build licensed real-world corpus. Compare deterministic and license-cleared candidates. PP-OCRv6 Small only after revision/dictionary/runtime/licence review. Implement full detector/preprocess/crop/recognizer/decode. Models opt-in/checksummed.
+- Build licensed real-world corpus. Compare deterministic and license-cleared candidates. Integrate existing PP-OCRv6 Small prototype only after revision/dictionary/runtime/licence review and full application-service integration. Implement full detector/preprocess/crop/recognizer/decode. Models opt-in/checksummed.
 - Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency.
 - Acceptance: thresholds declared before tuning; no quality claim without real data; no restricted model/code.
 
@@ -82,7 +82,7 @@ Start implementation from current main, not the diverged research PR. Read READM
 
 ### APP-011 — Copy/export
 - P1 · M · Depends APP-010
-- Whole/selection/page export; TXT/Markdown/versioned JSON; searchable PDF/CSV separately gated.
+- Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
 
@@ -131,6 +131,38 @@ Start implementation from current main, not the diverged research PR. Read READM
 - Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes and rollback.
 - Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility.
 - Acceptance: no planned capability appears available; exact SHA passes CI/platform QA.
+
+## P11.5 — First-class PDF support
+
+### APP-019 — Shared document/page source contract — TODO
+- P0 · L · Depends APP-002
+- Add format-neutral document and page source metadata, page IDs/order, page dimensions, page boxes, rotation, pixel-space geometry and validated reversible source transforms. Add typed text origin/provenance so embedded text is not confused with OCR. Bump serialized schema when required and provide v1 compatibility/migration tests.
+- Tests: raster identity transform; PDF points-to-pixels and inverse round trip; CropBox/MediaBox/rotation; mixed page sizes; schema v1 migration; invalid/singular transform rejection.
+- Acceptance: one page input contract serves raster, PDF.js and PDFium; PDF parser/runtime types never leak into core domain types.
+
+### APP-020 — Browser PDF.js adapter — TODO
+- P0 · L · Depends APP-003/004/019
+- Add pinned/self-hosted PDF.js display API and worker; support import, metadata, lazy thumbnails/page virtualization, page selection/ranges, render-to-bounded-raster and embedded text extraction. Resolve all worker/support asset paths under the GitHub Pages /ClearOCR/app/ subpath.
+- Tests: digital/text PDF, image-only scan, mixed pages, Unicode text, rotated/cropped/mixed-size pages, worker cancellation/cleanup, offline asset availability, no remote document egress.
+- Acceptance: browser PDF pages feed the shared page/OCR service locally; no parser/render work on main UI thread; no CDN dependency.
+
+### APP-021 — Native PDFium adapter — TODO
+- P0 · L · Depends APP-019
+- Add optional clearocr-pdf crate using pinned pdfium-render and an explicitly resolved PDFium shared library. Expose page metadata, text extraction and bounded rasterization. Package pinned PDFium binaries for Windows/Linux with hashes and notices; no runtime download.
+- Tests: Windows/Linux load, missing-library error, page raster, text extraction, crop/rotation, corrupted file, password handling, limits and shutdown.
+- Acceptance: native CLI/desktop PDF processing uses the same page contract; image-only operation remains usable when PDF support is unavailable.
+
+### APP-022 — Embedded-text extraction and per-page routing — TODO
+- P1 · M · Depends APP-020/021
+- Offer Extract embedded text and Run OCR separately. Mixed documents choose per page; preserve extraction source, positions, reading order and warnings. Re-OCR is explicit and does not silently duplicate existing text. Scores remain absent for embedded text.
+- Tests: valid ToUnicode mappings, missing/bad mappings, reversed or column reading order, empty/bad hidden layers, duplicate prevention and OCR fallback.
+- Acceptance: text provenance is explicit and no extracted text is falsely represented as OCR confidence.
+
+### APP-023 — Searchable PDF export — TODO
+- P1 · XL · Depends APP-010/011/019/020/021/022
+- Produce a new PDF with original visual page content preserved and reviewed OCR text as an invisible/searchable layer, aligned through the validated PDF-point transform. Support mixed embedded-text/OCR pages without duplication. Do not overwrite source.
+- Tests: searchable text, Unicode/font coverage, page size/order/rotation preservation, geometry alignment, text edits, mixed pages and visual regression in at least two independent PDF readers.
+- Acceptance: export is searchable, visually unchanged within agreed tolerance, uses reviewed text by default, and clearly discloses that original digital-signature validity is not retained. No PDF/A or PDF/UA claim without separate conformance validation.
 
 ## Execution order
 
