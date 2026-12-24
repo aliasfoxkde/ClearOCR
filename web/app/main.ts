@@ -1,4 +1,5 @@
 import { initializeLocalQueue } from "./features/local-queue";
+import { initializePdfIntake } from "./features/pdf-intake";
 import { initializeShell, element } from "./shell";
 
 initializeShell(() => {
@@ -6,3 +7,4 @@ initializeShell(() => {
   if (!runButton.disabled) runButton.click();
 });
 initializeLocalQueue();
+initializePdfIntake();

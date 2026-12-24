@@ -16,7 +16,7 @@
 
 Recommended: TypeScript, Vite, lightweight semantic components/web components unless a larger framework proves necessary. Bind existing Rust WASM API through generated wasm-bindgen JS. Run decode/OCR in a worker; evaluate OffscreenCanvas/transferable buffers and provide a tested single-thread fallback. Avoid CDN-only dependencies; pin/self-host after license review.
 
-The current `/app/` route is built from the TypeScript/Vite shell under `web/app/`. OCR, PDF integration, WASM execution and PWA behavior remain planned and are not implied by the shell.
+The current `/app/` route is built from the TypeScript/Vite app under `web/app/`. A bounded PDF.js browser inspection slice is experimental: it can open local files, render a selected page and extract embedded text, but does not hand pages to OCR. WASM OCR integration and PWA behavior remain planned.
 
 ## PDF platform adapters
 

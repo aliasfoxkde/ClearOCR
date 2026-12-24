@@ -5,7 +5,7 @@
 **Branch head at start of audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`
 **Audit date:** 2026-12-23 (America/Chicago)
 **Audit checkpoint after plan/task consolidation:** `023a69766c7cc258f4588fa92980d7c889a38f1d` (61 commits ahead of `main`, 0 behind, before this final metadata reconciliation).
-**Status:** Implementation in progress. APP-003/004 and APP-019 are complete. OCR engine integration, PDF runtimes, review/export and release packaging remain open. The earlier pre-consolidation Rust/WASM CI passed in run `51504888686`; check current branch Actions before release.
+**Status:** Implementation in progress. APP-003/004 and APP-019 are complete; APP-020 has an experimental browser inspection slice. PDF-to-OCR integration, native PDFium, OCR engine validation, review/export and release packaging remain open.
 
 ## Copy/paste instructions for the same agent
 
@@ -106,7 +106,7 @@ Also add:
 
 ### 6. Public release and deployment requirements
 
-At the initial audit, `site/index.html` was early-project marketing copy and `site/app/` was a static interface preview with no OCR, PDF or PWA. APP-003/004 now build the responsive TypeScript/Vite shell to `site/app/`; its Run OCR action remains disconnected, PDF is not accepted and there is no PWA. Preserve truthful language until those capabilities pass their gates.
+At the initial audit, `site/index.html` was early-project marketing copy and `site/app/` was a static interface preview with no OCR, PDF or PWA. APP-003/004 now build the responsive TypeScript/Vite app to `site/app/`; its Run OCR action remains disconnected, and there is no PWA. APP-020 adds experimental local PDF inspection, preview rendering and embedded-text extraction, but does not hand PDF pages to OCR. Preserve truthful language until capabilities pass their gates.
 
 The Pages workflow now runs the locked Vite build before deploying `site/` on pushes to `main`; ensure website and production `site/app/` assets are part of the final PR. After merge:
 - confirm Pages workflow success and inspect the live root, docs hub and `/ClearOCR/app/`;
@@ -118,11 +118,13 @@ The Pages workflow now runs the locked Vite build before deploying `site/` on pu
 
 ### Current truth
 
-The browser app is a production-built responsive shell, but it does not run OCR, import PDF, persist history or install as a PWA. PDF runtime support remains architecture-only. The deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
+The browser app is a production-built responsive shell with an experimental PDF.js inspection slice. It does not run OCR, persist history or install as a PWA. PDF pages are not connected to the shared OCR service; native PDFium, exact PDF box metadata, worker cancellation and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
 
 ## Implementation progress — 2026-12-23
 
 - **Branch reconciliation:** the local worktree began at `8ad6dab` while `origin/release/pdf-application-prep` advanced by 46 documentation/research commits. Preserved those updates in a merge and kept `main` unchanged. The existing `feat/image-understanding` worktree was not modified; P9 remains out of scope.
+- **PR #24 / main reconciliation:** merged `origin/main` at `50ee9db81d959d8ce9c4a22cbe52b05c2a7d36dc` into this branch as `e94f943`, retaining the corrected Small FP32 reference and Medium INT8 research-only limitations. Current local ancestry check is `0 84` for `origin/main...HEAD`. Historical release CI `51514111466` and main CI `51515055525` succeeded; the current local implementation has not yet run on CI.
 - **APP-003/004:** added a strict TypeScript/Vite shell with separate shell and local-queue modules, ESLint, lockfile, production Pages build and CI verification. `npm ci && npm run verify` passes. Playwright checked subpath loading, 320/360/768/1280-pixel layouts, navigation, visible focus and no browser console errors.
 - **APP-019:** core schema v2 adds raster/PDF page metadata, bounded reversible transforms and explicit OCR/embedded-text provenance. Schema-v1 JSON migration preserves raster coordinate meaning. Core and downstream app/CLI/server/MCP/WASM tests, core Clippy/docs, WASM target check and workspace formatting pass.
-- **Remaining validation:** the full workspace Clippy/test/doc commands have not run; the managed job queue currently rejects this repository path as outside its allowlist. Run those gates before release. APP-020/021 (PDF.js and PDFium adapters) are next; APP-027 corpus/benchmark and the APP-024/025/026 OCR pipeline gates remain required before production engine selection.
+- **APP-020 progress:** pinned PDF.js 6.5.438 and self-hosted parser/renderer workers plus CMaps, fonts and WASM assets under `/ClearOCR/app/`. Local PDFs are limited to 64 MiB/500 pages; previews to 2 MP with per-page geometry bounds. A synthetic two-page rotated/Unicode PDF loaded, rendered and extracted text on both pages in Chromium with zero console errors and no external requests. This is not full APP-020 acceptance: no PDF-to-OCR handoff, representative corpus, cancellation, adversarial resource tests, worker-only proof or exact MediaBox/CropBox pair. The public PDF.js page API exposes only its effective visible rectangle, so schema geometry is not fabricated.
+- **Remaining validation:** the full workspace Clippy/test/doc commands have not run; the managed job queue currently rejects this repository path as outside its allowlist. Run those gates before release. APP-020/021/022 and PDF intake/geometry work remain incomplete; APP-027 corpus/benchmark and the APP-024/025/026 OCR pipeline gates remain required before production engine selection.

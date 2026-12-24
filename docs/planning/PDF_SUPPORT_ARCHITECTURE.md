@@ -1,6 +1,6 @@
 # PDF Support Architecture
 
-**Status:** Accepted implementation direction; no PDF runtime is integrated yet.  
+**Status:** Accepted implementation direction. A bounded browser inspection slice using PDF.js 6.5.438 exists; PDF-to-OCR, shared-service handoff and native PDFium integration remain incomplete.
 **Related:** [Product spec](APP_PRODUCT_SPEC.md), [PWA/platform architecture](PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF research](../knowledge/PDF_SUPPORT_RESEARCH.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Goals
@@ -75,6 +75,7 @@ Preserve text reading order and source boxes. Native text extraction may have im
 - Convert canvas pixels to bounded transferable raster representation. Pass it through established WASM adapter, preserving the PDF-to-raster transform.
 - Release canvases, ImageBitmaps, transfer buffers, PDF.js page/document proxies and worker resources at page completion, cancellation and document removal.
 - Browser text extraction uses PDF.js text APIs; retain per-item positions and provenance.
+- Current implementation can open local bytes, navigate a selected page, render a 2 MP-bounded preview and explicitly extract embedded text under byte/page/geometry limits. PDF.js `PDFPageProxy.view` exposes the effective visible rectangle; it does not publicly expose the exact MediaBox and CropBox independently. Preserve that limitation in adapter metadata until an approved source for exact boxes is established; do not infer or duplicate box values. See APP-020 progress for the remaining browser acceptance gaps.
 
 ### Native Windows/Linux
 

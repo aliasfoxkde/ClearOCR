@@ -28,7 +28,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 ### PDF-first release preparation
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); implementation remains TODO.
-- [ ] APP-020 — self-hosted PDF.js browser/PWA adapter and page virtualization.
+- [ ] APP-020 — browser PDF.js adapter (in progress: pinned self-hosted parser/renderer assets, bounded local page inspection/rendering and embedded-text extraction; OCR handoff, representative acceptance and strict worker/resource tests remain open).
 - [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.

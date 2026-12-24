@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite application shell is available at [the app entry point](site/app/index.html). It includes Workspace, History, Models and Settings views plus a local-only preview queue. OCR execution, PDF import, PWA installation and history persistence are not connected yet.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, History, Models and Settings views plus a local-only raster queue. PDF inspection is experimental: local files can be paged through, previewed and checked for embedded text. PDF pages are not connected to OCR; OCR execution, PWA installation and history persistence are not connected yet.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)

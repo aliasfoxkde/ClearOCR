@@ -2,13 +2,13 @@
 
 The current decoder targets PNG, JPEG, BMP, TIFF, and WebP raster images. CLI and HTTP apply a 12 MiB input/decoded-image bound; HTTP also limits the encoded request body.
 
-**PDF:** planned as a first-class v1 multi-page input. The browser/PWA adapter is planned around self-hosted PDF.js; native Windows/Linux is planned around PDFium. PDF parsing, page rendering, embedded-text extraction and OCR are not available in the current build. The PDF-specific limits will be published only after they are implemented and tested.
+**PDF:** browser inspection is experimental. Self-hosted PDF.js opens local files up to 64 MiB and 500 pages, allows page navigation, renders a selected preview capped at 2 MP, and separately extracts embedded text. PDF-to-OCR, native PDFium, exact source-box mapping and representative acceptance remain planned. The limits are initial browser safeguards, not a release validation result.
 
 ## Recognition scope
 The current deterministic recognizer is an experimental fixed 5×7 template baseline for clean, high-contrast printed uppercase Latin letters and digits. It uses connected components and simple line grouping.
 
 ## Not supported or not validated
-- PDF input in the current released build (implementation is planned; see the release-preparation branch for architecture and research).
+- PDF-to-OCR workflow in the current build; the browser inspection slice is experimental and not connected to OCR.
 - Handwriting, cursive, lowercase distinctions, broad punctuation, detached marks, or touching glyphs.
 - Arbitrary fonts, stylized text, multilingual scripts, or general documents.
 - Tables, columns, forms, reading-order inference, or document structure.

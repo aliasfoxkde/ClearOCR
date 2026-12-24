@@ -29,7 +29,8 @@ guarantee of correctness.
 | BMP | Available | Decoded and bounded; regression-tested. |
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
-| PDF | Planned | First-class v1 multi-page input; PDF.js browser and PDFium native adapters are selected but not yet implemented. Embedded-text vs OCR policy is defined in ADR-0006. |
+| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. Not connected to OCR or the shared page service; native PDFium is not implemented. See APP-020 evidence and its remaining gates. |
+| PDF-to-OCR workflow | Planned | Multi-page source selection, exact source boxes/transforms, PDFium native integration, bounded OCR handoff and mixed-page policy remain incomplete. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
 
