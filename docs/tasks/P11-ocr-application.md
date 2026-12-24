@@ -171,19 +171,19 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: every candidate is evaluated on identical frozen inputs; validation-only tuning and held-out test protocol is reproducible; reports include corpus/version/runtime/model hashes and provenance. Synthetic-only results are never presented as production accuracy.
 
 ### APP-024 — Deterministic fast-path quality upgrade — TODO
-- P0 · L · Depends APP-005/006
+- P0 · L · Depends APP-005/006/027
 - Add bounded image diagnostics, adaptive preprocessing selection, deskew/morphology where justified, improved line/word segmentation, glyph normalization/features and limited split/merge hypotheses. Preserve source geometry and raw alternatives. Keep the 5×7 recognizer narrow until corpus evidence expands its scope.
 - Tests: deterministic repeatability, quality slices, geometry round trips, malformed/resource limits, ablation of preprocessing stages, CER/WER and false acceptance.
 - Acceptance: reproducible held-out benefit without regressions on unaffected inputs; no broad OCR claim.
 
 ### APP-025 — Pure-Rust general OCR feasibility spike — TODO
-- P0 · L · Depends APP-007
+- P0 · L · Depends APP-007/027
 - Compare `tesseract-core` 5.5.3-0, `tesseroxide` 0.1.0 and `ocrs` 0.14.0 with PP-OCRv6 Small. Verify Cargo registry resolution, code/model licences, Linux/Windows builds, wasm32/browser support, language coverage, region geometry, memory, cold/warm latency and model/runtime sizes. Select at most one general Rust fallback or record a no-go.
 - Tests: identical licensed corpus, clean offline builds after explicit model acquisition, native/browser parity, no unintended C/C++ dependency, no silent network/model requests.
 - Acceptance: source-backed comparison and a recorded selection/rejection; no dependency is integrated solely because it compiles.
 
 ### APP-026 — Calibrated region confidence and selective router — TODO
-- P0 · L · Depends APP-008/024/025
+- P0 · L · Depends APP-008/024/025/027
 - Add structured confidence evidence, calibration metadata, engine-attempt provenance and route reasons. Route only uncertain regions to the selected fallback; allow no-model abstention. Keep raw scores and score types separate; do not average incomparable engine scores.
 - Tests: held-out calibration, false fast-path acceptance vs coverage, disagreement cases, deterministic routing, fallback cancellation, source geometry and no silent acceptance.
 - Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
@@ -200,7 +200,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 2. Implement APP-019 shared document/page contract and schema migration before exposing PDF geometry.
 3. Implement APP-005 bounded intake/queue, then APP-020 browser PDF.js and APP-021 native PDFium adapters; add APP-022 embedded-text policy.
 4. Complete APP-006 reversible image/PDF preparation and APP-007 engine registry.
-5. Run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility; select at most one general fallback.
+5. Complete APP-027 corpus/benchmark baseline, then run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility; select at most one general fallback.
 6. Complete APP-008 selected engine integration, then APP-026 confidence calibration and region routing.
 7. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
 8. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
