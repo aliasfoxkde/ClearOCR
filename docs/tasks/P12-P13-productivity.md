@@ -188,7 +188,7 @@
 - Acceptance: documented measured benefit and license/dependency plan; no runtime coupling unless spike passes.
 
 ### P13-014 — Structured extraction security, QA and release gate
-- Priority: P0 · Size: L · Dependencies: P13-003 through P13-015 as adopted.
+- Priority: P0 · Size: L · Dependencies: P13-003 through P13-013 and P13-015 as adopted.
 - Fuzz structured JSON, validate URLs/assets, resource budgets and malformed tables; verify source geometry and provenance.
 - Acceptance: every shipped capability has licensed fixture corpus, tests and explicit status in capability matrix.
 
