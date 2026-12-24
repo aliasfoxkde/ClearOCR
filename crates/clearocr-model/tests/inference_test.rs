@@ -9,7 +9,11 @@
 //! - `CLEAROCR_TEST_MODELS`: directory containing det.onnx and rec.onnx
 //!
 //! Tests are skipped if these are not available.
+//!
+//! The whole file is gated behind the `inference` feature (off by default), so
+//! it compiles to nothing in lean builds that do not enable neural inference.
 
+#![cfg(feature = "inference")]
 #![allow(
     clippy::print_stdout,
     clippy::print_stderr,
