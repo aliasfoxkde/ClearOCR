@@ -170,3 +170,19 @@ Python interpreter, ONNX Runtime, and model weights:
 - No handwriting, complex layouts, or low-quality scans
 
 **Real-world validation required** before production deployment.
+
+## Baseline Re-verification and Follow-up (2026-12-23)
+
+**FP32 Small baseline re-verified:** native pipeline re-run against the corpus
+(`native/pipeline.py --tier small`, scored with `corpus/score.py`) confirms
+**100% exact-line accuracy and 0.0000 CER/WER across all 11 slices**
+(peak RSS 341.0 MB). Results: `results/native_small_test.json`,
+`results/native_small_test.scored.json`.
+
+**Follow-up plan:** replace the Small FP32 baseline with **PP-OCRv6 Medium
+INT8** (static quantization with calibration data) — expected ~35 MB footprint
+(marginal increase over Small FP32's 31.1 MB) with potentially better
+real-world accuracy and faster INT8 inference. Blocked on calibration dataset
+and static quantization tooling (dynamic INT8 quantization failed with Resize
+shape-mismatch errors; see `docs/QUANTIZATION_EVALUATION.md`). Full plan in
+`docs/tasks/P10-paddleocr-integration-spike.md` and ADR-0005.

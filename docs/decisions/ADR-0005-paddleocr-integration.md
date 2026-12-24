@@ -121,6 +121,51 @@ PP-OCRv6 Small has been validated on a synthetic corpus with 100% exact-line acc
 **References:**
 - Validation constraints: `experiments/paddleocr/docs/REAL_WORLD_VALIDATION_CONSTRAINTS.md`
 
+## Baseline Verification (2026-12-23)
+
+FP32 PP-OCRv6 Small re-validated on the synthetic corpus via the native
+pipeline (`experiments/paddleocr/native/pipeline.py --tier small`) and scored
+with `corpus/score.py`:
+
+- **100% exact-line accuracy across all 11 slices**
+- **0.0000 CER and 0.0000 WER across all slices**
+- Peak RSS: 341.0 MB
+- Results: `experiments/paddleocr/results/native_small_test.json`,
+  `native_small_test.scored.json`
+
+This confirms the benchmark numbers recorded in ADR-0005 and the benchmark
+reports.
+
+## Follow-up plan: PP-OCRv6 Medium INT8 (2026-12-23)
+
+**Decision:** Replace the Small FP32 baseline with **PP-OCRv6 Medium INT8**
+(static quantization with calibration data) as the target production backend.
+
+**Rationale:**
+- Quantizing the best v6 tier should offer the best size/accuracy tradeoff.
+- Expected footprint ~35 MB (Medium 138.6 MB × ~0.25): a marginal increase
+  over Small FP32 (31.1 MB) with potentially better real-world accuracy.
+- INT8 inference may be faster than the Small FP32 baseline on CPU.
+
+**Prerequisites (blocking):**
+1. Static quantization with representative calibration data (dynamic INT8
+   quantization failed with Resize shape-mismatch errors — see
+   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`)
+2. Calibration dataset covering production input shape distribution
+3. Shape-compatibility validation for dynamic Resize dimensions
+4. Accuracy gate: quantized Medium must match or beat the Small FP32
+   baseline (100% exact-line, 0% CER/WER on synthetic corpus)
+
+**Acceptance criteria:**
+- Quantized Medium models load and infer without shape errors
+- Footprint ≤ ~40 MB total (det + rec)
+- Accuracy ≥ Small FP32 baseline on the synthetic corpus
+- Latency measured against Small FP32 baseline (778 ms native total)
+
+**Status:** Planned; not started. Blocked on calibration dataset and static
+quantization tooling. Full plan: `docs/tasks/P10-paddleocr-integration-spike.md`
+(follow-up plan section).
+
 ## Validation Requirements
 
 Before production deployment:
