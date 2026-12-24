@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "preview": "vite preview --config vite.config.ts",
-    "lint": "eslint web/app vite.config.ts scripts/verify-web-build.mjs",
+    "lint": "eslint web/app vite.config.ts playwright.config.ts scripts/verify-web-build.mjs",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build --config vite.config.ts",
-    "verify": "npm run lint && npm run build && node scripts/verify-web-build.mjs"
+    "test:e2e": "playwright test",
+    "verify": "npm run lint && npm run build && node scripts/verify-web-build.mjs && npm run test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
