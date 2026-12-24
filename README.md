@@ -36,12 +36,12 @@ Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio u
 |---|---|---|
 | clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
 | clearocr-core | Shared domain API and bounded image decoding | Initial implementation |
-| clearocr-app | Shared OCR service and reducer-based job state | Initial implementation |
+| clearocr-app | Shared OCR service, engine registry and reducer-based job state | Initial implementation |
 | clearocr-model | Optional neural backend | PP-OCRv6 inference prototype; not integrated into clearocr-app |
 | clearocr-cli | Command-line interface | Initial implementation |
 | clearocr-server | Local HTTP API and generated interactive docs | Initial implementation |
 | clearocr-mcp | MCP stdio adapter | Initial implementation; client interoperability pending |
-| clearocr-wasm | Browser WebAssembly binding | Initial implementation; browser QA pending |
+| clearocr-wasm | Browser WebAssembly binding | Experimental deterministic raster path exercised in Chromium through the shared application service |
 
 ## Limitations
 

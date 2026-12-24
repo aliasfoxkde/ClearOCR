@@ -1,6 +1,6 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001/002, APP-003/004 and APP-019 are complete. The TypeScript/Vite browser shell is responsive, but OCR, PDF execution and PWA behavior are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app; model acquisition transport is not implemented. PDF is a first-class v1 input target. This plan also includes deterministic fast-path improvements, pure-Rust LSTM feasibility, confidence-gated region routing and public website/app publication.
+**Status:** In progress; release blocked. APP-001/002/003/004/019 are complete. Raster OCR now runs experimentally through the shared Rust service in a browser worker with session review and text/JSON export. PDF.js inspection and an optional native PDFium adapter exist, but neither feeds the shared OCR workflow; PWA lifecycle and production OCR validation are incomplete. PP-OCRv6 remains a native prototype and acquisition transport is incomplete. P11 is not release-ready while its P0 engine, corpus, PDF workflow and release acceptance gates remain open.
 **Priority:** Product-critical.
 
 Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
@@ -49,7 +49,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
-- **Progress/evidence:** raster input checks PNG/JPEG/BMP/WebP/TIFF signatures and header dimensions before queueing; each image is limited to 12 MiB and 20 megapixels, and the queue to 20 files/48 MiB. Invalid neighboring files do not discard valid selections. Queue removal, ordering controls, lazy thumbnail loading and object-URL cleanup are present. Chromium coverage verifies content sniffing despite a generic MIME, dimension rejection and reordering. Camera/paste, TIFF browser fallback, PDF integration into the same job queue, queue-boundary cases and mobile/browser coverage remain open.
+- **Progress/evidence:** raster input checks PNG/JPEG/BMP/WebP/TIFF signatures and header dimensions before queueing; each image is limited to 12 MiB and 20 megapixels, and the queue to 20 files/48 MiB. Invalid neighboring files do not discard valid selections. Queue removal, ordering controls, lazy thumbnail loading and object-URL cleanup are present. Camera/gallery capture and clipboard image intake route through the same bounded validation path. `npm run build:web` passed and two Chromium production-preview cases passed for generic-MIME content sniffing, dimension rejection, invalid/truncated neighbors, queue reorder and pasted-image intake/camera affordance. TIFF browser fallback, PDF integration into the same job queue, queue-boundary cases and mobile/browser coverage remain open.
 
 ### APP-006 — Image/PDF preparation
 - P0 · L · Depends APP-005/019
@@ -76,21 +76,21 @@ Start from this branch and preserve current main as the stable base. Read the re
 - WASM in worker, transferable buffers, progress/cancel and teardown.
 - Tests: UI responsiveness, cancel cleanup, crash recovery, memory leak regression.
 - Acceptance: OCR does not block UI on supported browsers; tested fallback.
-- **Progress/evidence:** raster queue items now call the existing shared WASM service in a module worker; image buffers transfer to the worker and files are processed sequentially with per-file progress and cancellation. A production-preview Chromium test recognizes a synthetic uppercase `A` and confirms only same-origin WASM asset requests; a separate test cancels a queued job. `npm run typecheck`, `npm run build:web` and the two focused Playwright scenarios pass. Full job history, page-level failures, crash recovery, memory regression and supported-browser QA remain open. The engine remains experimental and no PDF OCR handoff is claimed.
+- **Progress/evidence:** raster queue items call the existing shared WASM service in a module worker; image buffers transfer to the worker and files are processed sequentially with per-file progress and cancellation. The production build path check passed, and all 9 Chromium production-preview scenarios passed, including synthetic uppercase `A` recognition, same-origin-only WASM requests and cancellation. Full job history, page-level failures, crash recovery, memory regression and supported-browser QA remain open. The engine remains experimental and no PDF OCR handoff is claimed.
 
 ### APP-010 — Region overlay and editor
 - P1 · L · Depends APP-002/008 · IN PROGRESS
 - Synchronized polygon/text selection; accepted/uncertain/rejected/edited states; edit/split/merge/delete/reorder/accept/reject; preserve raw output.
 - Tests: pointer/keyboard parity, transforms, edit persistence and rerun conflicts.
 - Acceptance: text maps to source geometry; edits not silently overwritten.
-- **Progress/evidence:** raster OCR results show line regions over the source image, link region/line selection, expose current text editing, display an explicit review state and retain the original OCR text with a restore action. Chromium verifies recognized glyph geometry, edited state and raw-text preservation. Polygon transforms, durable session edits, per-region decisions, line split/merge/delete/reorder, keyboard/touch parity and rerun conflict handling remain open.
+- **Progress/evidence:** raster OCR results show line regions over the source image, link region/line selection, expose current text editing, display an explicit review state and retain the original OCR text with a restore action. A rerun prompts before replacing edited text; Chromium verifies the user can cancel and keep edits. The complete 9-scenario Chromium production-preview suite passed. Polygon transforms, durable session edits, per-region decisions, line split/merge/delete/reorder and full keyboard/touch parity remain open.
 
 ### APP-011 — Copy/export
 - P1 · M · Depends APP-010 · IN PROGRESS
 - Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
-- **Progress/evidence:** the Web review workspace can copy reviewed text and download TXT or versioned `clearocr.review-export` JSON containing the canonical OCR document plus raw/current line text and review state. Filenames are normalized before download. Chromium verifies the edited text, original text, review state and JSON export. Selection/page/Markdown export, Unicode/long-text/rerun cases and export parity through other adapters remain open.
+- **Progress/evidence:** the Web review workspace can copy reviewed text and download TXT or versioned `clearocr.review-export` JSON containing the canonical OCR document plus raw/current line text and review state. Filenames are normalized before download. The complete 9-scenario Chromium production-preview suite passed, including edited text, original text, review state and JSON export checks. Selection/page/Markdown export, Unicode/long-text/rerun cases and export parity through other adapters remain open.
 
 ## P11.3 — Local data/offline
 

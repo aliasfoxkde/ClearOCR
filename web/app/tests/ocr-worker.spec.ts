@@ -29,6 +29,10 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   await expect(page.locator(".recognition-result > details > summary")).toContainText("classical-template-baseline");
   await page.getByRole("textbox", { name: "Edit line 1" }).fill("R");
   await expect(page.locator(".review-state")).toHaveText("Edited");
+  page.once("dialog", async (dialog) => { await dialog.dismiss(); });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Rerun cancelled");
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue("R");
   await page.locator(".review-line details summary").click();
   await expect(page.locator(".review-line details p")).toHaveText("A");
   await page.getByRole("button", { name: "Accept", exact: true }).click();

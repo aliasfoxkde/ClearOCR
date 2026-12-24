@@ -24,6 +24,7 @@ const resultUrls: string[] = [];
 const reviewedDocuments: ReviewedDocument[] = [];
 
 const fileInput = element<HTMLInputElement>("file-input");
+const cameraInput = element<HTMLInputElement>("camera-input");
 const dropzone = element<HTMLElement>("dropzone");
 const fileList = element<HTMLUListElement>("file-list");
 const emptyState = element<HTMLLIElement>("empty-file-state");
@@ -143,8 +144,9 @@ function inspectImageHeader(extension: string, bytes: Uint8Array): { width: numb
   if (extension === "png" && bytes.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)) {
     return { width: view.getUint32(16), height: view.getUint32(20) };
   }
-  if (extension === "bmp" && bytes.length >= 26 && matches(0, "BM")) {
+  if (extension === "bmp" && bytes.length >= 22 && matches(0, "BM")) {
     const dibSize = view.getUint32(14, true);
+    if (dibSize !== 12 && bytes.length < 26) return undefined;
     const width = dibSize === 12 ? view.getUint16(18, true) : view.getInt32(18, true);
     const height = dibSize === 12 ? view.getUint16(20, true) : Math.abs(view.getInt32(22, true));
     return { width, height };
@@ -226,7 +228,12 @@ async function addFiles(files: FileList | readonly File[] | null): Promise<void>
     }
     const extension = file.name.toLowerCase().split(".").pop() ?? "";
     const header = new Uint8Array(await file.slice(0, Math.min(file.size, 1024 * 1024)).arrayBuffer());
-    const dimensions = inspectImageHeader(extension, header);
+    let dimensions: { width: number; height: number } | undefined;
+    try {
+      dimensions = inspectImageHeader(extension, header);
+    } catch {
+      dimensions = undefined;
+    }
     if (!dimensions) {
       notify(`${file.name}: file contents do not match the selected image format.`);
       continue;
@@ -452,6 +459,11 @@ function selectReviewLine(article: HTMLElement, index: number): void {
 async function recognizeQueue(): Promise<void> {
   const files = queue.map(({ file }) => file);
   if (!files.length || activeWorker) return;
+  if (reviewedDocuments.some((documentResult) => documentResult.lines.some((line) => line.currentText !== line.rawText))
+    && !window.confirm("Rerunning OCR will replace edited text in the current results. Continue?")) {
+    recognitionStatus.textContent = "Rerun cancelled. Your current edits are still available.";
+    return;
+  }
   cancelled = false;
   const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
   activeWorker = worker;
@@ -495,6 +507,7 @@ async function recognizeQueue(): Promise<void> {
 
 export function initializeLocalQueue(): void {
   element<HTMLButtonElement>("browse-files").addEventListener("click", () => fileInput.click());
+  element<HTMLButtonElement>("capture-image").addEventListener("click", () => cameraInput.click());
   dropzone.addEventListener("click", (event) => {
     if (event.target instanceof Element && !event.target.closest("button")) fileInput.click();
   });
@@ -505,6 +518,17 @@ export function initializeLocalQueue(): void {
     }
   });
   fileInput.addEventListener("change", () => { void addFiles(fileInput.files); });
+  cameraInput.addEventListener("change", () => { void addFiles(cameraInput.files); });
+  window.addEventListener("paste", (event) => {
+    const images = Array.from(event.clipboardData?.items ?? [])
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item, index) => {
+        const file = item.getAsFile();
+        return file ? new File([file], `pasted-image-${index + 1}.${file.type.split("/")[1] || "bin"}`, { type: file.type, lastModified: Date.now() }) : undefined;
+      })
+      .filter((file): file is File => file !== undefined);
+    if (images.length) void addFiles(images);
+  });
   for (const name of ["dragenter", "dragover"]) dropzone.addEventListener(name, (event) => {
     event.preventDefault();
     dropzone.classList.add("dragging");
