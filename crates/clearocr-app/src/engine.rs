@@ -9,8 +9,8 @@
 //! not claim production quality for it.
 
 use clearocr_core::{
-    decode_image, from_classical_result, recognize, ContractError, EngineDescriptor, OcrDocument,
-    OcrError, OcrOptions, OcrResult,
+    decode_image, from_classical_result, recognize, ContractError, OcrDocument, OcrError,
+    OcrOptions,
 };
 use image::DynamicImage;
 use thiserror::Error;
@@ -19,7 +19,8 @@ use thiserror::Error;
 ///
 /// These are capability *claims*, not quality guarantees. The deterministic
 /// engine is experimental and must not be presented as production OCR.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct EngineCapabilities {
     /// Whether the engine can abstain on uncertain regions.
     pub abstention: bool,
@@ -31,18 +32,6 @@ pub struct EngineCapabilities {
     pub wasm: bool,
     /// Whether the engine requires neural model assets.
     pub requires_model: bool,
-}
-
-impl Default for EngineCapabilities {
-    fn default() -> Self {
-        Self {
-            abstention: false,
-            calibrated: false,
-            multilingual: false,
-            wasm: false,
-            requires_model: false,
-        }
-    }
 }
 
 /// A request to run an engine on a decoded image.
@@ -79,7 +68,7 @@ pub enum EngineError {
 /// An OCR engine provider registered in the [`EngineRegistry`].
 ///
 /// Implementations must be deterministic and must not perform network access.
-pub trait EngineProvider: Send + Sync {
+pub trait EngineProvider: Send + Sync + std::fmt::Debug {
     /// Stable engine identifier, e.g. `classical-template-baseline`.
     fn id(&self) -> &'static str;
 
@@ -136,9 +125,20 @@ impl EngineProvider for ClassicalEngine {
 }
 
 /// A registry of engine providers keyed by id.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct EngineRegistry {
     providers: Vec<Box<dyn EngineProvider>>,
+}
+
+impl std::fmt::Debug for EngineRegistry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EngineRegistry")
+            .field(
+                "providers",
+                &self.providers.iter().map(|p| p.id()).collect::<Vec<_>>(),
+            )
+            .finish()
+    }
 }
 
 impl EngineRegistry {
@@ -238,12 +238,14 @@ pub fn default_registry() -> EngineRegistry {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use image::{GrayImage, Luma};
 
     /// A test-only fake provider. Not a real engine; used to exercise the
     /// registry without network access or model assets.
+    #[derive(Debug)]
     struct FakeEngine {
         id: &'static str,
         available: bool,
@@ -275,12 +277,12 @@ mod tests {
         }
     }
 
-    fn fake(id: &'static str, available: bool, caps: EngineCapabilities) -> Box<FakeEngine> {
-        Box::new(FakeEngine {
+    fn fake(id: &'static str, available: bool, caps: EngineCapabilities) -> FakeEngine {
+        FakeEngine {
             id,
             available,
             capabilities: caps,
-        })
+        }
     }
 
     fn blank_image() -> DynamicImage {
@@ -306,7 +308,11 @@ mod tests {
     #[test]
     fn unavailable_provider_is_rejected() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("offline", false, EngineCapabilities::default()));
+        registry.register(Box::new(fake(
+            "offline",
+            false,
+            EngineCapabilities::default(),
+        )));
         let err = registry.select("offline").unwrap_err();
         assert!(matches!(err, EngineError::Unavailable(id) if id == "offline"));
     }
@@ -314,15 +320,15 @@ mod tests {
     #[test]
     fn capability_selection_picks_first_match() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("plain", true, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake("plain", true, EngineCapabilities::default())));
+        registry.register(Box::new(fake(
             "calibrated",
             true,
             EngineCapabilities {
                 calibrated: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         let provider = registry
             .select_by_capability(EngineCapabilities {
                 calibrated: true,
@@ -335,15 +341,19 @@ mod tests {
     #[test]
     fn capability_selection_skips_unavailable() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("offline", false, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake(
+            "offline",
+            false,
+            EngineCapabilities::default(),
+        )));
+        registry.register(Box::new(fake(
             "online",
             true,
             EngineCapabilities {
                 abstention: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         let provider = registry
             .select_by_capability(EngineCapabilities {
                 abstention: true,
@@ -356,7 +366,7 @@ mod tests {
     #[test]
     fn capability_selection_without_match_is_error() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("plain", true, EngineCapabilities::default()));
+        registry.register(Box::new(fake("plain", true, EngineCapabilities::default())));
         let err = registry
             .select_by_capability(EngineCapabilities {
                 multilingual: true,
@@ -369,6 +379,7 @@ mod tests {
     #[test]
     fn error_isolation_between_providers() {
         // A provider that always fails must not affect other providers.
+        #[derive(Debug)]
         struct FailingEngine;
         impl EngineProvider for FailingEngine {
             fn id(&self) -> &'static str {
@@ -418,9 +429,7 @@ mod tests {
         let registry = default_registry();
         let image = blank_image();
         let mut bytes = std::io::Cursor::new(Vec::new());
-        image
-            .write_to(&mut bytes, image::ImageFormat::Png)
-            .unwrap();
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
         let doc = registry
             .recognize_bytes(
                 "classical-template-baseline",
@@ -449,15 +458,15 @@ mod tests {
     #[test]
     fn registration_replaces_same_id() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("dup", true, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake("dup", true, EngineCapabilities::default())));
+        registry.register(Box::new(fake(
             "dup",
             true,
             EngineCapabilities {
                 calibrated: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         assert_eq!(registry.ids().len(), 1);
         assert!(registry.select("dup").unwrap().capabilities().calibrated);
     }
