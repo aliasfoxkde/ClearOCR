@@ -44,7 +44,7 @@ Exit: confidence thresholds selected on validation data; false acceptance and fa
 
 ## Phase 5 — Optional neural model runtime
 
-**Outcome:** optional OCRia-nano pipeline adapter with reproducible component inventory and measured quantization.
+**Outcome:** optional neural OCR provider integrated through the engine registry, with reproducible PP-OCRv6 Small artifact inventory and measured runtime/quality.
 
 Work: license audit, exact PP-OCRv6 artifact manifest, ONNX compatibility, runtime adapter, native/browser parity, explicit model acquisition, supplied quantized models and INT8 experiments only when supported.
 
