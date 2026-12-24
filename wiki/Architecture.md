@@ -22,3 +22,10 @@ PDF is a first-class v1 input target but is not implemented in the current build
 
 ## Planned pipeline
 Decode and validate; assess image quality; preprocess; segment lines/words/glyphs; run deterministic recognition; abstain on uncertain regions; optionally route difficult regions to a separately licensed ONNX model; assemble output with geometry and provenance. This full pipeline is not implemented yet.
+
+
+## OCR routing direction
+
+The planned shared pipeline is embedded PDF text (separately attributed) → bounded diagnostics → deterministic fast path → confidence gate → selected pure-Rust LSTM fallback → optional PP-OCRv6 provider → review/abstention. No general engine is yet approved for production. The current classical templates remain an experimental narrow recognizer. See the release branch [OCR pipeline and routing plan](../docs/planning/OCR_PIPELINE_AND_ROUTING.md) and [engine research](../docs/knowledge/OCR_ENGINE_CANDIDATES.md).
+
+Confidence values preserve raw score semantics; calibrated probabilities require held-out data. Routing should happen per region when geometry is reliable, and the shared Rust application service owns the policy.
