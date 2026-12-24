@@ -104,7 +104,12 @@ pub fn sniff_format(bytes: &[u8]) -> Option<String> {
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assert_is_empty,
+    clippy::redundant_closure_for_method_calls
+)]
 mod tests {
     use super::*;
     use image::{GrayImage, ImageFormat, Luma, RgbaImage};

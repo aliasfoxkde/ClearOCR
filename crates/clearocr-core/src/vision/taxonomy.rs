@@ -125,7 +125,12 @@ pub fn is_known_label(id: &str) -> bool {
 pub const UNKNOWN_LABEL_ID: &str = "unknown";
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::assert_is_empty,
+    clippy::redundant_closure_for_method_calls
+)]
 mod tests {
     use super::*;
 
