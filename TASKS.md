@@ -18,7 +18,7 @@
 - [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks; OCR, PDF and PWA remain disconnected.
 - [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
-- [ ] APP-007/008 — engine registry and license-cleared OCR engine.
+- [ ] APP-007/008 — engine registry and license-cleared OCR engine. (APP-007 registry merged to main 2026-12-24 via PR #29: `EngineProvider` trait, capability-based selection, typed errors, error isolation; APP-008 engine decision remains gated on licensed corpus.)
 - [ ] APP-009/010/011 — worker, region review/editor and exports.
 - [ ] APP-012/013/014 — opt-in local history, PWA/offline and model manager.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
@@ -35,7 +35,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure; diagnostics/preprocessing remain open.)
 - [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
 - [ ] APP-026 — calibrated region-level confidence and selective fallback router.
-- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness.
+- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness. (Scoring + manifest validation merged to main 2026-12-24 via PR #29: deterministic CER/WER/exact-line/IoU/detection-recall scoring and family-isolated OCR corpus manifest contract in `clearocr-core`; licensed corpus acquisition remains gated on rights.)
 - [ ] APP-028 — public website/docs hub and production app launch refresh.
 - [ ] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
