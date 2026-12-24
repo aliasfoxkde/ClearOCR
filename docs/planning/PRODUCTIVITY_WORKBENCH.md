@@ -359,6 +359,86 @@ Exit: a recurring workflow can produce validated machine-readable content with t
 - Optional semantic extraction provider.
 - External document-store integrations only if demand is demonstrated.
 
+## 8.1 P11/P12/P13 boundary — avoid rebuilding shipped foundations
+
+P11 remains the source of truth for the v1 product and implementation state. The capability matrix in APP-001 is a frozen v1 contract; do not repurpose it as a wish list or mark proposed P12/P13 work as available.
+
+| Existing P11 item | P11 responsibility | P12/P13 extension |
+|---|---|---|
+| APP-010 region overlay/editor | Basic synchronized OCR result viewing and text correction, with raw text/edit state. | P12 adds a focused review queue, uncertainty prioritization, issue filters, keyboard-first navigation, magnifier and review-completion summary. Do not rebuild the editor. |
+| APP-011 copy/export | Baseline text, selection and versioned JSON export; searchable PDF remains separately gated by APP-023. | P12 adds repeatable export presets, cleanup transforms and safe filename templates. P13 adds structured/table/field projections only when represented. |
+| APP-012 local history | Opt-in retention, inspect/export/delete/clear and quota handling. | P12 adds full-text retrieval, source locators, filters and saved searches; do not introduce mandatory document archiving. |
+| APP-009 worker/progress/cancel | Browser worker lifecycle and bounded execution. | P12 workflows compose existing job operations and improve resumability; do not create a second job runner. |
+| APP-016/017 desktop and packaging | Decide and package a native shell/CLI/server/MCP baseline. | P13 extends existing installed tools with shared profile/job operations and optional folder integration; it does not create a second desktop architecture. |
+| Existing CLI / HTTP / MCP | Current basic image recognition adapters. HTTP currently exposes the narrow local /v1/ocr surface; MCP has the OCR tool baseline. | P13 adds selected document/profile/history tools through the shared application service. Do not imply those richer operations already exist. |
+| APP-002 / APP-019 schemas | Versioned OCR result and multi-page source/page geometry contracts (schema v2). | P13 audits additive structured-document semantics and introduces a new schema only via an explicit migration ADR and fixtures. |
+
+P12/P13 priority labels are **phase-local**. A P0 in the P12/P13 task plan does not supersede P11 or become a v1 release blocker.
+
+## 8.2 End-to-end user workflows
+
+### Workflow A — quick extraction (Web)
+
+1. Open the static app; no account or installation prompt.
+2. Drop/paste/select an image or a bounded PDF.
+3. Inspect the source and choose available processing.
+4. Run locally in a worker; show actual capability, progress and warnings.
+5. Review only the regions that need attention; edit while retaining raw OCR and source links.
+6. Copy text or download TXT/Markdown/JSON/searchable PDF where the feature is available.
+7. Close without retaining a history entry unless the user opted in.
+
+### Workflow B — searchable multi-page PDF (Web)
+
+1. Import PDF and inspect metadata/page count.
+2. Choose pages/ranges and show embedded text versus scanned pages.
+3. Extract embedded text or run OCR per page; never duplicate text silently.
+4. Review/correct text against source page regions.
+5. Export a new searchable PDF and optional sidecar text.
+6. Warn that the generated copy is modified and source digital-signature validity is not retained.
+
+### Workflow C — repeat invoice extraction (Web → Local)
+
+1. User defines an invoice profile/template with field IDs, types, required flags and validation rules.
+2. On the Web version, test it against a user-selected sample and save/export the profile JSON.
+3. Install ClearOCR Local only when recurring filesystem processing or stronger persistence is needed.
+4. Reuse the same profile with the CLI against explicitly selected files/folders.
+5. Inspect invalid/missing candidates and source regions; never silently accept ambiguous values.
+6. Export reviewed JSON/CSV and a job receipt.
+
+### Workflow D — agent integration (Local)
+
+1. User installs/configures the local CLI and optional MCP host integration.
+2. Agent inspects supported capabilities and the input document.
+3. Agent runs an explicitly named profile or OCR operation.
+4. Result is bounded and page/block-locatable; the agent can request particular pages/fields.
+5. User reviews uncertain values and authorizes filesystem writes or destructive actions.
+
+### Workflow E — mixed scan separation
+
+1. Import a combined scan.
+2. Run blank-page/separator/boundary suggestions.
+3. Present a visual boundary review with page thumbnails.
+4. User confirms splits and naming.
+5. Export new files; preserve source input and record the split recipe.
+
+## 8.3 Product validation and success measures
+
+Treat research findings as hypotheses until validated with representative users. Use task-based usability sessions with people who process receipts/forms, multi-page scans, research PDFs and recurring batches.
+
+Measure:
+- **Review efficiency:** time to reach and resolve uncertain items; correction actions per minute; fraction of flagged regions left unresolved. Do not optimize raw speed at the expense of false acceptance.
+- **Review quality:** sampled correction agreement against source; edits later reversed; false-positive/false-negative review flags.
+- **Export usefulness:** successful first-open rate in target readers, text/reading-order checks, source/page mapping and table structure preservation.
+- **Automation reliability:** completed/partial/failed file counts, retry recovery, duplicate suppression and output collision incidents.
+- **Extraction quality:** field-level exact match/normalized match, missing/extra field rates, validation pass rate and source-provenance completeness on a licensed dataset.
+- **Web performance:** import/first-preview/first-result latency, peak memory, worker responsiveness, cancellation latency and browser storage failures.
+- **Privacy:** verify network logs contain no document bytes/text and no implicit local-service requests.
+
+For each release candidate, record corpus composition, language/script, document types, page counts, device/browser, runtime/provider/model revision, configuration, test sample size and failure cases. Do not publish single aggregate accuracy scores without explaining scope and methodology.
+
+Initial qualitative usability gate: a new user should complete quick extraction without reading documentation; a reviewer should correct a small set of injected OCR errors without scanning every page; a developer should run a documented local profile from CLI without using an undocumented server path. Set numeric performance/quality thresholds only after establishing representative baseline data.
+
+
 ## 9. Acceptance criteria
 
 - Web remains static and requires no server-side application runtime.
