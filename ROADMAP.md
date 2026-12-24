@@ -18,10 +18,10 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 ## Current status
 
 - M0 governance/docs is merged.
-- M1 Rust workspace/adapters are merged; Linux/Windows/WASM CI is green on current main (`6375dc8`). M1 gate satisfied.
+- M1 Rust workspace/adapters are merged; Linux/Windows/WASM CI is green on current main (`43e01d6`). M1 gate satisfied.
 - Static marketing/docs are under site/. GitHub Pages is enabled with Actions as the source; the site is live at `https://aliasfoxkde.github.io/ClearOCR/`.
 - site/app is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
-- Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
+- Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits. Segmentation upgraded 2026-12-24 (PR #27): overlap-based line grouping, touching-glyph valley splitting, and line/space structure; 83.7% exact-line on the synthetic baseline.
 - A PP-OCRv6 Small native ONNX inference prototype exists in `clearocr-model`; it is not yet integrated into `clearocr-app`, and model acquisition is incomplete. Production use remains gated on exact artifact/licence/runtime review and real-world corpus validation.
 - PDF is a first-class v1 input target. Browser PDF.js and native PDFium are the selected adapters, but no PDF runtime is currently integrated.
 - P11 is the active productization/release plan. P9 image understanding remains post-v1. P10 PaddleOCR feasibility produced a native inference prototype and browser proof-of-concept; model download transport and application-service integration remain incomplete. APP-001/002 are implemented.
