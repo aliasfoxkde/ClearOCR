@@ -80,6 +80,7 @@ Preserve text reading order and source boxes. Native text extraction may have im
 ### Native Windows/Linux
 
 - Create optional clearocr-pdf around pinned pdfium-render (research snapshot 0.9.8) and a pinned PDFium shared library.
+- **Current adapter progress:** `clearocr-pdf` pins `pdfium-render` 0.9.8 with `pdfium_8179` bindings and requires a caller-provided explicit library path. It implements bounded in-memory open, embedded-text extraction, RGBA rendering and shared source transforms. No PDFium binary or runtime path policy has been packaged or exercised yet; see APP-021.
 - Runtime resolution order: app-bundled library in approved resource directory, then an explicitly configured system library only when the user/admin configured it. Do not search arbitrary writable directories.
 - Package PDFium separately per target/architecture. Preserve PDFium and bundled third-party notices, exact upstream build/revision, byte size and SHA-256.
 - Treat calls into one PDFium instance as serialized. Use one bounded render worker; do not attempt unconstrained multithreaded page rendering through a shared instance.

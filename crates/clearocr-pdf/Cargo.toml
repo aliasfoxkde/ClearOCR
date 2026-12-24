@@ -1,0 +1,18 @@
+[package]
+name = "clearocr-pdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Optional native PDFium page import for ClearOCR"
+
+[dependencies]
+clearocr-core.workspace = true
+image.workspace = true
+pdfium-render = { version = "=0.9.8", default-features = false, features = ["image_025", "pdfium_8179", "thread_safe"] }
+thiserror.workspace = true
+
+[lints]
+workspace = true

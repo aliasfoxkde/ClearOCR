@@ -20,7 +20,7 @@
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
 - [ ] APP-007/008 — engine registry and license-cleared OCR engine. (APP-007 registry merged to main 2026-12-24 via PR #29: `EngineProvider` trait, capability-based selection, typed errors, error isolation; APP-008 engine decision remains gated on licensed corpus.)
 - [ ] APP-009/010/011 — worker, region review/editor and exports.
-- [ ] APP-012/013/014 — opt-in local history, PWA/offline and model manager.
+- [ ] APP-012/013/014 — APP-012 has an opt-in local Markdown library and document revision history; job/OCR-result history remains unimplemented. PWA/offline and model manager remain open.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
@@ -29,7 +29,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); implementation remains TODO.
 - [ ] APP-020 — browser PDF.js adapter (in progress: pinned self-hosted parser/renderer assets, bounded local page inspection/rendering and embedded-text extraction; OCR handoff, representative acceptance and strict worker/resource tests remain open).
-- [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
+- [ ] APP-021 — optional native PDFium adapter (in progress: `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; PDFium runtime binaries, actual native page tests, Windows/Linux packaging and clean-install checks remain open).
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
 - [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure. Diagnostics wired into contract via PR #30: image quality signals now available in `PageResult`. Preprocessing remains open, gated on APP-005/006 web intake.)

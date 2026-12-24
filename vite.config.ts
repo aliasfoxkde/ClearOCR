@@ -10,7 +10,10 @@ function copyPdfjsAssets() {
     writeBundle() {
       const packageRoot = resolve(import.meta.dirname, "node_modules/pdfjs-dist");
       const outputRoot = resolve(import.meta.dirname, "site/app/assets/pdfjs");
+      const siteAssets = resolve(import.meta.dirname, "site/assets");
       mkdirSync(outputRoot, { recursive: true });
+      mkdirSync(siteAssets, { recursive: true });
+      copyFileSync(resolve(import.meta.dirname, "web/shared/site-chrome.js"), resolve(siteAssets, "site-chrome.js"));
       copyFileSync(resolve(packageRoot, "LICENSE"), resolve(outputRoot, "LICENSE"));
       for (const asset of pdfjsAssets) {
         cpSync(resolve(packageRoot, asset), resolve(outputRoot, asset), { recursive: true });

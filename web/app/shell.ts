@@ -1,4 +1,4 @@
-export type View = "workspace" | "history" | "models" | "settings";
+export type View = "workspace" | "documents" | "history" | "models" | "settings";
 
 let activeView: View = "workspace";
 
@@ -9,7 +9,7 @@ export function element<T extends HTMLElement>(id: string): T {
 }
 
 function isView(value: string | undefined): value is View {
-  return value === "workspace" || value === "history" || value === "models" || value === "settings";
+  return value === "workspace" || value === "documents" || value === "history" || value === "models" || value === "settings";
 }
 
 function setView(view: View): void {

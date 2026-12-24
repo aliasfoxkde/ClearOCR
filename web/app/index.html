@@ -12,25 +12,25 @@
 </head>
 <body>
 <div class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="../" aria-label="ClearOCR home"><span class="brand-mark">C</span><span>ClearOCR</span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">
+  <clearocr-site-nav mode="app" base="../" current="app">
+    <nav slot="product-nav" class="desktop-nav" aria-label="Application navigation">
       <button class="nav-item active" data-view="workspace" aria-current="page">Workspace</button>
+      <button class="nav-item" data-view="documents">Studio</button>
       <button class="nav-item" data-view="history">History</button>
       <button class="nav-item" data-view="models">Models</button>
       <button class="nav-item" data-view="settings">Settings</button>
     </nav>
-    <div class="top-actions">
+    <div slot="actions" class="top-actions">
       <span class="local-status"><i></i> Local only</span>
-      <a class="icon-link" href="../docs/" aria-label="Documentation" title="Documentation">?</a>
       <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
     </div>
-  </header>
+  </clearocr-site-nav>
 
   <div class="page-layout">
     <aside class="side-rail" aria-label="Workspace navigation">
       <div class="rail-caption">WORKSPACE</div>
       <button class="rail-item active" data-view="workspace"><span class="rail-icon">▦</span>New job</button>
+      <button class="rail-item" data-view="documents"><span class="rail-icon">▤</span>Studio</button>
       <button class="rail-item" data-view="history"><span class="rail-icon">◷</span>History</button>
       <div class="rail-caption rail-spaced">CONFIGURATION</div>
       <button class="rail-item" data-view="models"><span class="rail-icon">◈</span>OCR engines</button>
@@ -49,7 +49,7 @@
 
       <section class="view active" id="view-workspace" data-view-panel="workspace">
         <div class="page-heading">
-          <div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Ready when you are.</h1><p>Bring in a scan, screenshot or document. Review and refine every result.</p></div>
+          <div><h1>Ready when you are.</h1><p>Bring in a scan, screenshot or document. Review and refine every result.</p></div>
           <span class="engine-badge"><span class="tiny-dot"></span> Experimental engine</span>
         </div>
 
@@ -114,32 +114,43 @@
       </section>
 
       <section class="view" id="view-history" data-view-panel="history" hidden>
-        <div class="page-heading"><div><div class="eyebrow">YOUR DOCUMENTS</div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this app shell.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
-        <div class="empty-view-card"><span class="large-empty-icon">◷</span><h2>No saved jobs</h2><p>When local history is implemented, you will be able to reopen, export and delete previous jobs on this device.</p><button class="secondary-button" data-go="workspace" type="button">Start a new job</button></div>
+        <div class="page-heading"><div><h1>History</h1><p>Review saved document revisions on this device.</p></div><span class="status-pill muted-pill" id="history-count">Local only</span></div>
+        <section class="library-consent" id="history-consent" hidden><h2>Enable local document history</h2><p>Saved Markdown and labels stay in this browser’s IndexedDB. Browser storage can be cleared or evicted and is not encrypted.</p><button class="primary-button" id="enable-history" type="button">Enable local library</button></section>
+        <div class="history-list" id="history-list"></div>
+        <div class="empty-view-card" id="history-empty"><span class="large-empty-icon">◷</span><h2>No saved changes yet</h2><p>Save a document in the library to create a local revision history.</p><button class="secondary-button" data-go="documents" type="button">Open documents</button></div>
+      </section>
+
+      <section class="view" id="view-documents" data-view-panel="documents" hidden>
+        <div class="page-heading"><div><h1>Studio</h1><p>Review source references, edit text, and organize local documents with editable classifications and tags.</p></div><div class="library-actions"><label class="secondary-button" for="markdown-import">Import Markdown or text</label><input id="markdown-import" type="file" accept="text/markdown,.md,text/plain,.txt" hidden><button class="primary-button" id="new-document" type="button">New document</button></div></div>
+        <section class="library-consent" id="library-consent"><span class="status-pill warning">Opt-in storage</span><h2>Keep a local working library</h2><p>Enable IndexedDB to save your Markdown, labels and revisions in this browser. Source images and PDFs are never copied into this library. Browser storage can be evicted and is not an encrypted vault.</p><button class="primary-button" id="enable-library" type="button">Enable local library</button></section>
+        <div class="library-layout" id="library-layout" hidden>
+          <aside class="document-list-panel" aria-label="Saved documents"><div class="document-list-header"><label for="document-search">Find a document</label><input id="document-search" type="search" placeholder="Title, source, category, or tag"><button class="secondary-button" id="add-source-reference" type="button">Add a source reference</button><input id="source-reference-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff,application/pdf,.pdf,.tif,.tiff" hidden><button class="text-button danger-text" id="clear-library" type="button">Delete all saved documents</button></div><div class="document-list" id="document-list"></div></aside>
+          <section class="document-editor" aria-label="Document editor"><div class="editor-empty" id="editor-empty"><span class="large-empty-icon">▤</span><h2>Choose a document</h2><p>Create a Markdown note, import a text file, or add a filename-only source reference.</p></div><div id="editor-form" hidden><div class="editor-header"><div><span class="editor-kicker">LOCAL DOCUMENT</span><input id="document-title" class="document-title-input" maxlength="180" aria-label="Document title" value="Untitled document"></div><button class="text-button danger-text" id="delete-document" type="button">Delete</button></div><div class="editor-meta studio-metadata"><div class="classification-field"><label for="document-category">Classification<select id="document-category"></select></label><span class="metadata-help" id="category-origin"></span></div><div class="tag-editor"><label for="tag-input">Tags</label><div class="tag-entry"><input id="tag-input" type="text" maxlength="32" placeholder="Add a tag" autocomplete="off"><button class="secondary-button" id="add-tag" type="button">Add tag</button><span id="tag-count">0/12</span></div><ul id="document-tags" class="document-tags" aria-label="Document tags" aria-live="polite"></ul></div><dl class="source-metadata"><div><dt>Source</dt><dd id="filename-label"></dd></div><div><dt>Created</dt><dd id="created-at"></dd></div><div><dt>Updated</dt><dd id="updated-at"></dd></div></dl><span class="editor-save-state" id="editor-save-state" role="status">Unsaved changes</span></div><div class="markdown-toolbar" aria-label="Markdown formatting"><button type="button" data-markdown="heading">Heading</button><button type="button" data-markdown="bold"><strong>B</strong></button><button type="button" data-markdown="italic"><em>I</em></button><button type="button" data-markdown="list">List</button><button type="button" data-markdown="code">Code</button></div><div class="editor-workspace"><label class="markdown-input-label" for="markdown-editor">Markdown text</label><textarea id="markdown-editor" spellcheck="true" maxlength="1000000" placeholder="# Document title&#10;&#10;Write or paste text here. Markdown stays editable and exports as plain text.&#10;&#10;OCR is not connected, so image and PDF source references do not contain generated text."></textarea><section class="markdown-preview" aria-label="Markdown preview"><div class="preview-label">PREVIEW</div><div id="markdown-preview-content"></div></section></div><div class="editor-footer"><span id="editor-provenance">Edits save only when you choose Save.</span><div><button class="secondary-button" id="export-markdown" type="button">Export .md</button><button class="secondary-button" id="export-text" type="button">Export .txt</button><button class="primary-button" id="save-document" type="button">Save document</button></div></div></div></section>
+        </div>
       </section>
 
       <section class="view" id="view-models" data-view-panel="models" hidden>
-        <div class="page-heading"><div><div class="eyebrow">RECOGNITION BACKENDS</div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
+        <div class="page-heading"><div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
         <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 uppercase/digit template set. It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
         <div class="model-card planned"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">EVALUATION CANDIDATE</span><h2>PP-OCRv6 Small</h2><p>Detector and recognizer artifacts are under evaluation. A complete pipeline, exact license/dependency review, real-world corpus and native/browser parity are still required.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span>Not installed</span></div></div><span class="mini-state planned-state">Planned</span></div>
         <p class="model-disclaimer">No model is downloaded automatically. Do not use an engine for important documents until its supported scope and accuracy have been validated.</p>
       </section>
 
       <section class="view" id="view-settings" data-view-panel="settings" hidden>
-        <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
+        <div class="page-heading"><div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
         <div class="settings-grid">
-          <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Save job history</strong><small>Opt-in local history will be added later.</small></div><span class="setting-value off">Not implemented</span></div></section>
+          <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Local document library</strong><small>Opt-in Markdown and revision history in IndexedDB.</small></div><button class="secondary-button compact" data-go="documents" type="button">Manage library</button></div><div class="setting-row"><div><strong>Erase local library</strong><small>Delete saved text and revision history from this browser.</small></div><button class="secondary-button compact danger-button" id="disable-library" type="button">Erase library</button></div></section>
           <section class="settings-card"><h2>Appearance</h2><p>Adjust the interface theme.</p><div class="setting-row"><div><strong>Color theme</strong><small>Switch between dark and light surfaces.</small></div><button class="secondary-button compact" id="theme-toggle-settings" type="button">Toggle theme</button></div></section>
           <section class="settings-card"><h2>Application status</h2><p>Current preview capability.</p><div class="setting-row"><div><strong>OCR execution</strong><small>Shared WASM engine integration.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Offline PWA</strong><small>Manifest and service worker.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Mobile camera flow</strong><small>Camera/gallery integration and QA.</small></div><span class="setting-value off">Planned</span></div></section>
         </div>
       </section>
 
-      <footer class="app-footer"><span>ClearOCR · Open source · Local-first</span><span><a href="../">Project site</a><a href="../docs/">Documentation</a><a href="https://github.com/aliasfoxkde/ClearOCR">GitHub</a></span></footer>
+      <clearocr-site-footer mode="app" base="../"></clearocr-site-footer>
     </main>
   </div>
 
   <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="active" data-view="workspace"><span>▦</span>Workspace</button><button data-view="history"><span>◷</span>History</button><button data-view="models"><span>◈</span>Models</button><button data-view="settings"><span>⚙</span>Settings</button>
+    <button class="active" data-view="workspace"><span>▦</span>Workspace</button><button data-view="documents"><span>▤</span>Studio</button><button data-view="history"><span>◷</span>History</button><button data-view="models"><span>◈</span>Models</button><button data-view="settings"><span>⚙</span>Settings</button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
