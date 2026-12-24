@@ -41,8 +41,10 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Engine | v1 status | Evidence / scope |
 |---|---|---|
-| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Clean, high-contrast uppercase Latin letters and digits only. Abstains on uncertain glyphs. Not general OCR. No corpus-validated accuracy claim. |
-| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code exists in clearocr-model; it is not connected to clearocr-app, model acquisition transport is incomplete, and real-world quality/licence/runtime gates remain open. Not approved for release. |
+| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast uppercase Latin and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
+| Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
+| Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
+| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code exists in clearocr-model; it is not connected to clearocr-app. Manifest/hash primitives exist, but model download transport and real-world quality/licence/runtime gates remain open. Not approved for release. |
 | OCRia-nano and licensed derivatives | Unsupported | Excluded without separate written licensing; its model licence restricts competing OCR/document-parsing service use. |
 
 ## Scripts and languages
