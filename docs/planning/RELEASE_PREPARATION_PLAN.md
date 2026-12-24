@@ -47,7 +47,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 ### Phase 0.5 — Cross-branch consolidation and OCR engine feasibility
 
-- Inventory remote branches, open/closed PRs, local branches and worktrees before modifying or deleting anything.
+- Inventory remote branches, open/closed PRs, local branches and worktrees before modifying or deleting anything. At the final audit, PR #24 from `docs/medium-int8-followup` to `main` was open and overlaps ADR-0005, P10, benchmark report and raw/scored result files now selectively consolidated here; verify the final diff and prevent a double merge.
 - Complete APP-027: versioned corpus manifests, source rights/provenance, source-family split hygiene, ground-truth geometry and a reproducible benchmark/scoring harness. Keep the existing synthetic set as regression evidence, not production quality proof.
 - Carry forward the `docs/medium-int8-followup` FP32 Small benchmark re-run and raw/scored artifacts. Do not adopt its proposed Medium INT8 target: dynamic INT8 Small has shape failures, and static INT8 Medium has no working inference or measured accuracy yet.
 - Preserve local-only P9/image-understanding work, but keep it post-v1 unless a concrete release dependency is demonstrated.
