@@ -1,0 +1,127 @@
+# PDF Support Research — ClearOCR
+
+**Research checked:** 2026-12-23  
+**Purpose:** Select a maintainable PDF stack for first-class multi-page import, local rendering, embedded-text extraction, OCR, and searchable-PDF export.  
+**Decision status:** Recommended architecture recorded in [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
+
+## Executive recommendation
+
+Use two rendering adapters behind one document/page contract:
+
+- **Browser/PWA:** Mozilla PDF.js, pinned and self-hosted with its worker. Render pages and inspect the embedded text layer in the browser; pass bounded page rasters through the existing WASM OCR boundary.
+- **Native Windows/Linux:** PDFium through the Rust pdfium-render wrapper, isolated in a new optional clearocr-pdf crate. Load a separately packaged, pinned PDFium dynamic library at runtime. Use the same page/job/result contract as the browser.
+- **Embedded text:** expose text-layer extraction as a distinct source operation, not as OCR and not as an invisible automatic confidence boost. Permit page-level selection between embedded text and OCR; mixed PDFs must be handled page by page.
+- **Output:** after OCR review/editing exists, add searchable PDF export as a separate gated feature. Keep original files immutable.
+
+Do not embed PDFium WASM into ClearOCR's browser build. PDF.js is designed for browser display/rendering and avoids a second large native/WASM runtime path. Do not make lopdf the rendering engine: it parses/manipulates PDF objects but does not provide the page rasterization needed for scanned PDFs.
+
+## Candidate evaluation
+
+### Mozilla PDF.js — selected for browser/PWA
+
+- Official documentation distinguishes its core parser, display API and viewer. The display layer exposes rendering and document information; the core runs in the worker. Build ClearOCR's own UX around the display API rather than embedding an unmodified viewer.
+- The checked stable prebuilt release was **6.5.438** on 2026-12-23. Pin the npm package and lockfile to the release actually validated by implementation; do not rely on CDN or floating latest.
+- Self-host the display module, worker, required character maps and standard-font assets. Resolve worker URLs from the built application so GitHub Pages /ClearOCR/app/ subpath deployments work.
+- PDF.js is Apache-2.0 licensed. Preserve its license and third-party notices in the browser distribution.
+- Run PDF parsing/rendering and OCR orchestration in a worker. Render thumbnails lazily and OCR one bounded page at a time. Keep the source PDF in memory/session state unless the user opts into local history.
+- Use PDF.js text APIs as an explicit embedded-text extraction source. Keep extracted text and OCR results distinguishable in provenance.
+
+Sources:
+- https://mozilla.github.io/pdf.js/getting_started/
+- https://github.com/mozilla/pdf.js
+- https://github.com/mozilla/pdf.js/blob/master/LICENSE
+
+### PDFium + pdfium-render — selected for native adapters
+
+- pdfium-render is an idiomatic Rust wrapper around PDFium, the C++ PDF library used by Chromium. It supports PDF page rasterization, text/image extraction and PDF document manipulation.
+- The docs.rs latest release checked was **0.9.8**. Pin a tested exact version in Cargo.lock; do not float it. Confirm the effective feature set and transitive advisory status before enabling it.
+- The Rust wrapper is MIT OR Apache-2.0. PDFium has a BSD-style license; the binary distribution and its bundled third-party components still require their own notices and inventory.
+- The crate does **not** contain PDFium. It binds at runtime to a system-provided or separately packaged dynamic library. For ClearOCR desktop/CLI release assets, ship a known compatible PDFium build beside the application, with exact upstream revision, platform/architecture, SHA-256 and notices recorded. Do not download native libraries at application runtime.
+- PDFium does not guarantee thread safety. pdfium-render protects calls with a mutex; calls are effectively serialized. Use a bounded single PDFium worker/queue and overlap only downstream image preprocessing/OCR where memory and engine behavior allow. Do not design for concurrent calls into one PDFium instance.
+- Treat PDFium as optional: image-only workflows should remain buildable where feasible. Give a clear runtime error when the PDFium shared library is absent.
+
+Sources:
+- https://docs.rs/pdfium-render/latest/pdfium_render/
+- https://github.com/ajrcarey/pdfium-render
+- https://github.com/chromium/pdfium/blob/main/LICENSE
+- https://github.com/bblanchon/pdfium-binaries
+
+### lopdf — useful but not the primary renderer
+
+- The checked current release was lopdf 0.48.0, MIT licensed, with Rust 1.85 minimum.
+- It parses/manipulates PDF objects and can extract text via PDF text operators/ToUnicode mappings; it does not provide the page rasterizer required for scanned PDFs.
+- It may be evaluated for searchable-PDF writing only if a focused spike shows a clear advantage over PDFium. Avoid adding it as a mandatory dependency just to render or preview pages.
+- Its documented 256 MiB per-stream decompression default is not a substitute for ClearOCR's own input/page/render/memory budgets.
+
+Sources:
+- https://docs.rs/lopdf/latest/lopdf/
+- https://docs.rs/crate/lopdf/latest
+
+### Not selected for the first implementation
+
+- **PDFium WASM:** possible, but adds a second large browser/WASM engine and runtime-management surface. pdfium-render documentation calls out heap limitations in one published WASM distribution for larger documents. Reconsider only if PDF.js has a proven capability gap.
+- **MuPDF:** do not introduce without a specific feature need and a dedicated review of its AGPL/commercial licensing route.
+- **Apache PDFBox:** capable Apache-2.0 Java PDF library, but adds a JVM runtime and separate service/process boundary unnecessary for the current Rust/TypeScript stack.
+- **lopdf-only:** cannot render image-only/scanned pages, so it is insufficient for OCR input.
+
+## Product behavior decisions
+
+### PDF ingestion
+
+- PDF is a first-class document input, not a single image. Preserve page count, page order, page dimensions, page rotation and crop box.
+- Import supports page thumbnails, page-range selection, reorder/rotate for the working copy, per-page validation and partial success. Never require all pages to be rasterized in memory at once.
+- The original PDF remains immutable. Page rotation, crop, deskew and rasterization are derived page transforms with reversible coordinate mapping.
+- Browser PDF.js and native PDFium may render differently. The shared contract is semantic and geometric, not a promise of pixel-identical bitmaps. Compare OCR outputs and source-coordinate mapping on the same corpus.
+- PDFs with an embedded text layer can offer **Extract existing text** and **Run OCR** as distinct actions. For mixed documents, decide per page. Do not assign OCR confidence scores to embedded text.
+- User chooses page ranges or selected pages before a batch run. Process incrementally, report page-level progress/errors and preserve successful pages when another page fails.
+
+### Rendering and coordinate geometry
+
+PDF page coordinates are usually expressed in points and commonly use a lower-left origin; raster coordinates use pixels and a top-left origin. The adapter must account for MediaBox/CropBox, page rotation, scale/DPI and crop/deskew transforms.
+
+- Store raster result boxes in the page-raster pixel coordinate frame already used by OCR.
+- Persist the exact reversible transform from raster pixels to source PDF page coordinates, along with page box, rotation and render scale/DPI.
+- Map overlays, edits and export placements through that transform. Never reconstruct geometry from a zoomed canvas.
+- Use one bounded page raster at a time initially. Render small thumbnails separately from full-resolution OCR rasters.
+- Benchmark 150/200/300 DPI on representative scanned pages and small text before choosing defaults. Adapt render scale to page pixel/long-side caps; avoid one unbounded DPI setting.
+
+### Security and resource policy
+
+PDF is complex, untrusted input. Treat it at least as strictly as image decoding.
+
+- Check magic/content, not extension or browser MIME alone.
+- Bound file bytes, page count, page dimensions, raster pixels, total decoded bytes, render time, worker memory, queue concurrency and cancellation cleanup.
+- Parse/render in a worker or isolated process boundary where practical. Do not expose a PDF renderer through a public network endpoint.
+- Do not execute JavaScript/actions, launch URLs, submit forms, load remote resources, extract attachments or follow embedded links during OCR.
+- Password-protected PDFs: prompt for a password, keep it in memory only, and rely on the renderer's supported authorization path. Do not bypass security or attempt password recovery.
+- Reject malformed, unsupported-encryption, pathological or over-budget documents with actionable per-file/per-page errors.
+- Drop references to source bytes, rendered pages, object URLs, worker tasks and temporary buffers on removal/cancel/failure.
+- Fuzz parser/render boundaries and test malformed xref tables, object streams, recursive forms, huge page dimensions, image bombs and page-count abuse.
+
+Initial default budgets are to be measured and tuned during implementation. Do not publish limits until tested on supported Windows/Linux hardware and browser/mobile targets.
+
+### Searchable PDF export
+
+Searchable PDF is a later P11 deliverable, not a prerequisite for enabling PDF input.
+
+- Produce a **new output PDF** with original page appearance preserved and OCR text overlaid invisibly/for search, aligned to source PDF coordinates.
+- Preserve page size/order/rotation and original visual content; do not mutate the uploaded source.
+- Keep OCR text and user edits in the shared result contract; exports should use reviewed text by default and offer raw OCR only as an explicit choice.
+- Define behavior for source PDFs that already contain text, mixed pages, annotations, forms, embedded fonts and encryption.
+- Adding an OCR layer changes the file and invalidates existing digital signatures. State this clearly; never claim the exported copy retains original signature validity.
+- Do not claim PDF/A or PDF/UA compliance until a separate conformance validator and test corpus prove it.
+
+## Validation corpus and gates
+
+Create a rights-cleared corpus with synthetic fixtures plus licensed real-world material. Cover:
+- Digital/text PDFs, image-only scans, mixed text/scan pages and intentionally bad hidden text layers.
+- One-page, long multi-page, landscape, rotated, non-default CropBox, mixed page sizes and blank pages.
+- Receipts, invoices, forms, tables, books, small fonts, multi-column layouts, low contrast, skew, blur and compression artifacts.
+- Unicode, CJK and right-to-left samples only when the selected recognizer dictionary/runtime is independently verified.
+- Encrypted PDFs with authorized passwords, invalid passwords, malformed PDFs and unsupported features.
+
+Measure PDF open time, thumbnail time, first-page render, page render latency, OCR end-to-end latency, peak RSS/JS heap, bytes/page, cancellation latency, page ordering, geometry round-trip error, embedded-text extraction accuracy, CER/WER and detection recall. Separate synthetic benchmark results from real-world quality claims.
+
+## Implementation status at research time
+
+No PDF parser/renderer is integrated into ClearOCR at this point. This document records the selected direction and required implementation/verification work; it does not make PDF support an available feature claim.
