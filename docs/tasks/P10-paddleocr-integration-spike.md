@@ -95,7 +95,7 @@ The current `crates/clearocr-model/src/acquisition.rs` intentionally has no down
 ## Acceptance criteria
 
 1. ✅ Native Rust inference pipeline compiles and passes tests
-2. ✅ Model acquisition API with checksum verification implemented
+2. ◐ Model manifest and SHA256 verification primitives implemented; actual downloader, progress/cancellation and atomic installation remain TODO
 3. ✅ Browser integration evaluated (PaddleOCR.js with custom ONNX archives)
 4. ✅ Performance benchmarks completed (Tiny, Small, Medium, OCRia-nano)
 5. ✅ Architecture decision record created (ADR-0005)
