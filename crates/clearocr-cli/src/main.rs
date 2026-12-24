@@ -1,10 +1,16 @@
 //! `ClearOCR` command-line interface.
 //!
-//! Provides local deterministic OCR for clean printed Latin text.
+//! Provides local deterministic OCR for clean printed Latin text, plus an
+//! explicit model manager for the optional neural backend.
+//!
+//! The default invocation (`clearocr <image>`) performs deterministic OCR and
+//! is unchanged for backward compatibility. The `model` subcommand manages
+//! neural model acquisition (MOD-005): it never downloads automatically and
+//! verifies every artifact against its pinned checksum.
 
 #![deny(missing_docs)]
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
 use std::path::PathBuf;
@@ -16,14 +22,63 @@ use std::path::PathBuf;
     about = "Local deterministic OCR for clean printed Latin text"
 )]
 struct Args {
+    #[command(subcommand)]
+    command: Option<Command>,
     /// Input image (PNG, JPEG, BMP, TIFF, or WebP).
-    input: PathBuf,
+    input: Option<PathBuf>,
     /// Minimum template similarity in [0, 1]; not a calibrated probability.
     #[arg(long, default_value_t = 0.66)]
     min_score: f32,
     /// Emit complete structured output as JSON.
     #[arg(long)]
     json: bool,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Manage optional neural model artifacts (explicit, checksum-verified).
+    Model {
+        #[command(subcommand)]
+        action: ModelAction,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum ModelAction {
+    /// Download and verify the PP-OCRv6 Small detector and recognizer.
+    ///
+    /// This is an explicit, user-initiated download. Nothing is fetched
+    /// automatically. Each artifact is verified against its pinned SHA-256 and
+    /// written atomically; an interrupted or corrupt download is safely
+    /// recoverable.
+    Fetch {
+        /// Directory to store model files.
+        #[arg(long, default_value = "models")]
+        dir: PathBuf,
+        /// Maximum retries per file after the first attempt.
+        #[arg(long, default_value_t = 2)]
+        retries: u32,
+        /// Per-request timeout in seconds.
+        #[arg(long, default_value_t = 60)]
+        timeout_secs: u64,
+        /// Maximum total bytes allowed in the target directory (0 = unlimited).
+        #[arg(long, default_value_t = 536_870_912)]
+        max_bytes: u64,
+    },
+    /// Show the availability and integrity status of configured models.
+    Status {
+        /// Directory to inspect.
+        #[arg(long, default_value = "models")]
+        dir: PathBuf,
+    },
+    /// Remove downloaded model files from the target directory.
+    Clear {
+        /// Directory to clear.
+        #[arg(long, default_value = "models")]
+        dir: PathBuf,
+    },
+    /// Show the license and provenance of the configured models.
+    License,
 }
 
 #[allow(clippy::print_stdout, clippy::print_stderr)]
@@ -37,23 +92,38 @@ fn main() {
 #[allow(clippy::print_stdout, clippy::print_stderr)]
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
-    if !args.min_score.is_finite() || !(0.0..=1.0).contains(&args.min_score) {
+    match args.command {
+        Some(Command::Model { action }) => run_model(action),
+        None => run_ocr(args.input, args.min_score, args.json),
+    }
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_ocr(
+    input: Option<PathBuf>,
+    min_score: f32,
+    json: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(input) = input else {
+        return Err("an input image is required (or use `clearocr model <action>`)".into());
+    };
+    if !min_score.is_finite() || !(0.0..=1.0).contains(&min_score) {
         return Err("--min-score must be a finite number between 0 and 1".into());
     }
 
-    let metadata = std::fs::metadata(&args.input)?;
+    let metadata = std::fs::metadata(&input)?;
     if metadata.len() > 12 * 1024 * 1024 {
         return Err("input file exceeds the 12 MiB limit".into());
     }
 
-    let bytes = std::fs::read(&args.input)?;
+    let bytes = std::fs::read(&input)?;
     let service = OcrService::new(OcrOptions {
-        min_glyph_score: args.min_score,
+        min_glyph_score: min_score,
         ..Default::default()
     });
     let document = service.recognize_document(&bytes, "cli-document")?;
 
-    if args.json {
+    if json {
         println!("{}", serde_json::to_string_pretty(&document)?);
     } else {
         println!("{}", document.text());
@@ -64,5 +134,99 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    Ok(())
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_model(action: ModelAction) -> Result<(), Box<dyn std::error::Error>> {
+    match action {
+        ModelAction::Fetch {
+            dir,
+            retries,
+            timeout_secs,
+            max_bytes,
+        } => {
+            let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+            let options = clearocr_model::transport::FetchOptions {
+                target_dir: dir.clone(),
+                max_retries: retries,
+                timeout: std::time::Duration::from_secs(timeout_secs),
+                retry_delay: std::time::Duration::from_millis(500),
+                max_total_bytes: max_bytes,
+            };
+            let fetcher = clearocr_model::transport::UreqFetcher {
+                timeout: options.timeout,
+            };
+            let report = clearocr_model::transport::fetch_models(&fetcher, &manifest, &options)?;
+            println!(
+                "PP-OCRv6 Small models verified in {} ({} downloaded, {} already present).",
+                dir.display(),
+                report.downloaded.len(),
+                report.skipped.len()
+            );
+            for name in &report.downloaded {
+                println!("  downloaded {name}");
+            }
+            for name in &report.skipped {
+                println!("  already present {name}");
+            }
+        }
+        ModelAction::Status { dir } => {
+            let status = clearocr_model::status_with_models(&dir);
+            println!(
+                "neural backend: {} ({})",
+                if status.available {
+                    "available"
+                } else {
+                    "unavailable"
+                },
+                status.backend
+            );
+            println!("  {}", status.reason);
+            let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+            for entry in &manifest {
+                let path = dir.join(&entry.filename);
+                if !path.exists() {
+                    println!("  {} missing", entry.filename);
+                    continue;
+                }
+                match clearocr_model::acquisition::verify_manifest_entry(entry, &path) {
+                    Ok(true) => println!("  {} verified", entry.filename),
+                    Ok(false) => println!("  {} CHECKSUM MISMATCH", entry.filename),
+                    Err(e) => println!("  {} error: {e}", entry.filename),
+                }
+            }
+        }
+        ModelAction::Clear { dir } => {
+            let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+            let mut removed = 0;
+            for entry in &manifest {
+                let path = dir.join(&entry.filename);
+                match std::fs::remove_file(&path) {
+                    Ok(()) => {
+                        println!("  removed {}", entry.filename);
+                        removed += 1;
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(e) => {
+                        return Err(format!("failed to remove {}: {e}", entry.filename).into())
+                    }
+                }
+            }
+            if removed == 0 {
+                println!("No model files present in {}.", dir.display());
+            } else {
+                println!("Removed {removed} model file(s) from {}.", dir.display());
+            }
+        }
+        ModelAction::License => {
+            let license = clearocr_model::acquisition::ppocrv6_small_license();
+            println!("PP-OCRv6 Small model license");
+            println!("  SPDX:      {}", license.spdx);
+            println!("  Publisher: {}", license.publisher);
+            println!("  Source:    {}", license.source);
+            println!("  Notice:    {}", license.notice);
+        }
+    }
     Ok(())
 }

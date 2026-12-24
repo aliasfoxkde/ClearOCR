@@ -7,13 +7,22 @@ rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
 description = "Optional neural OCR backend boundary; no weights are bundled"
+
+[features]
+default = []
+# Neural inference pipeline (ONNX Runtime). Off by default so lean consumers
+# (e.g. the CLI model manager) do not pull in the ONNX runtime or image crates;
+# enable it explicitly where neural OCR is needed.
+inference = ["dep:ort", "dep:ndarray", "dep:image"]
+
 [dependencies]
 serde.workspace = true
-ort = { workspace = true, features = ["ndarray"] }
 thiserror.workspace = true
-image = { workspace = true }
-ndarray = "0.17"
 sha2 = "0.10"
+ureq = { version = "2.12", default-features = false, features = ["tls"] }
+ort = { workspace = true, features = ["ndarray"], optional = true }
+image = { workspace = true, optional = true }
+ndarray = { version = "0.17", optional = true }
 
 [dev-dependencies]
 tempfile = "3"
