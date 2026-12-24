@@ -2,9 +2,10 @@
 
 **Branch:** `release/pdf-application-prep`  
 **Base:** `main` at `c87b0d043d67882d6f46602707daaa7db940b6ca`  
-**Branch head at audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`  
+**Branch head at start of audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`  
 **Audit date:** 2026-12-23 (America/Chicago)  
-**Status:** Release plan and research branch; functional app, OCR engine integration and PDF runtime are not implemented.
+**Current branch head after documentation consolidation:** `72b13e549303457cdd101c298d1fcc3ad8b083e7` (59 commits ahead of `main`, 0 behind).  
+**Status:** Release plan and research branch; functional app, OCR engine integration and PDF runtime are not implemented. Latest recorded successful CI run was `51504888686` on the pre-consolidation head; no status checks were returned for the final documentation-only head at audit close.
 
 ## Copy/paste instructions for the same agent
 
@@ -37,7 +38,7 @@ The remote audit found only:
 - `release/pdf-application-prep`;
 - `docs/medium-int8-followup`.
 
-There are no open PRs. The release branch is 35 commits ahead of main and 0 behind; latest branch CI (run `51504888686`) passed Rust quality and WASM compile jobs.
+There are no open PRs. At audit close, the release branch is 59 commits ahead of main and 0 behind. The earlier pre-consolidation head passed Rust quality/WASM CI in run `51504888686`; the final docs-only head has no returned status-check record.
 
 The one-commit `docs/medium-int8-followup` branch contains the re-run FP32 Small synthetic benchmark and raw/scored result JSON. Its useful results are copied into this branch. Do not merge its whole commit blindly: it describes Medium INT8 as a future target, but no working static-quantized model or quality result exists. Dynamic INT8 Small has a detector Resize shape mismatch. Keep Small FP32 as the current comparison reference; keep Medium INT8 as optional future research, not a release dependency.
 
