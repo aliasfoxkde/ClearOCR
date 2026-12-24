@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c1118">
+  <meta name="description" content="ClearOCR's local-first OCR application workspace shell.">
+  <title>Workspace — ClearOCR</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="ClearOCR home"><span class="brand-mark">C</span><span>ClearOCR</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="workspace" aria-current="page">Workspace</button>
+      <button class="nav-item" data-view="history">History</button>
+      <button class="nav-item" data-view="models">Models</button>
+      <button class="nav-item" data-view="settings">Settings</button>
+    </nav>
+    <div class="top-actions">
+      <span class="local-status"><i></i> Local only</span>
+      <a class="icon-link" href="../docs/" aria-label="Documentation" title="Documentation">?</a>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="side-rail" aria-label="Workspace navigation">
+      <div class="rail-caption">WORKSPACE</div>
+      <button class="rail-item active" data-view="workspace"><span class="rail-icon">▦</span>New job</button>
+      <button class="rail-item" data-view="history"><span class="rail-icon">◷</span>History</button>
+      <div class="rail-caption rail-spaced">CONFIGURATION</div>
+      <button class="rail-item" data-view="models"><span class="rail-icon">◈</span>OCR engines</button>
+      <button class="rail-item" data-view="settings"><span class="rail-icon">⚙</span>Settings</button>
+      <div class="rail-spacer"></div>
+      <div class="rail-note"><span class="tiny-dot"></span><div><strong>Private by default</strong><p>Files stay in this browser session. No OCR request is sent.</p></div></div>
+      <a class="rail-help" href="https://github.com/aliasfoxkde/ClearOCR">Open source ↗</a>
+    </aside>
+
+    <main class="main-content">
+      <div class="preview-banner">
+        <span class="status-pill warning"><i></i> Application shell</span>
+        <span>OCR, PDF import and PWA install support are not connected yet.</span>
+        <a href="https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/tasks/P11-ocr-application.md">Phase plan ↗</a>
+      </div>
+
+      <section class="view active" id="view-workspace" data-view-panel="workspace">
+        <div class="page-heading">
+          <div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Ready when you are.</h1><p>Bring in a scan, screenshot or document. Review and refine every result.</p></div>
+          <span class="engine-badge"><span class="tiny-dot"></span> Experimental engine</span>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="panel source-panel" aria-labelledby="source-title">
+            <div class="panel-heading">
+              <div><h2 id="source-title">Source files</h2><p>Add one or more images to your job queue.</p></div>
+              <button class="text-button" id="clear-files" type="button" disabled>Clear all</button>
+            </div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="group" aria-label="Add image files">
+              <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff,.tif,.tiff" multiple hidden>
+              <span class="upload-mark" aria-hidden="true">↑</span>
+              <strong>Drop files here</strong>
+              <span class="drop-support">or <button class="inline-link" id="browse-files" type="button">browse your device</button></span>
+              <small>PNG · JPEG · WebP · BMP · TIFF</small>
+              <small class="subtle">12 MiB per file in this preview · PDF import is planned</small>
+            </div>
+            <div class="queue-heading"><span>QUEUE <b id="queue-count">0</b></span><span id="queue-size">No files selected</span></div>
+            <ul class="file-list" id="file-list" aria-label="Selected files">
+              <li class="empty-file-state" id="empty-file-state"><span class="empty-file-icon">▧</span><span><strong>Your queue is empty</strong><small>Choose files to see local previews and details.</small></span></li>
+            </ul>
+            <div class="privacy-note"><span class="lock-icon">⌑</span><p><strong>Your files remain local.</strong> This app shell does not upload or persist document contents. OCR is not connected yet.</p></div>
+          </section>
+
+          <section class="panel result-panel" aria-labelledby="result-title">
+            <div class="panel-heading">
+              <div><h2 id="result-title">Recognition</h2><p>Engine selection and results preview.</p></div>
+              <span class="status-pill muted-pill">Not connected</span>
+            </div>
+            <div class="engine-select">
+              <div class="engine-icon">C</div>
+              <div class="engine-meta"><strong>Experimental deterministic baseline</strong><span>Limited to clean uppercase Latin letters and digits</span></div>
+              <span class="mini-state experimental">Experimental</span>
+            </div>
+            <div class="control-block">
+              <div class="control-label"><label for="threshold">Minimum glyph similarity</label><output id="threshold-output" for="threshold">0.66</output></div>
+              <input id="threshold" type="range" min="0.40" max="1" step="0.01" value="0.66">
+              <div class="range-labels"><span>More permissive</span><span>More selective</span></div>
+            </div>
+            <div class="result-empty" id="result-empty">
+              <span class="result-icon">⌁</span><strong>No recognition result yet</strong>
+              <p>Select files to inspect the queue. OCR execution will be enabled when the production engine is connected.</p>
+              <span class="result-footnote">No simulated text or accuracy score is shown.</span>
+            </div>
+            <div class="result-footer"><span><i class="tiny-dot"></i> On-device design</span><button class="primary-button" id="recognize-button" type="button" disabled>Run OCR <span>→</span></button></div>
+          </section>
+        </div>
+
+        <div class="workflow-row">
+          <div class="workflow-step"><span>01</span><div><strong>Import</strong><small>Images and documents</small></div></div><div class="workflow-arrow">→</div>
+          <div class="workflow-step"><span>02</span><div><strong>Recognize</strong><small>Local OCR engine</small></div></div><div class="workflow-arrow">→</div>
+          <div class="workflow-step"><span>03</span><div><strong>Review & export</strong><small>Edit, copy and download</small></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-history" data-view-panel="history" hidden>
+        <div class="page-heading"><div><div class="eyebrow">YOUR DOCUMENTS</div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this app shell.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
+        <div class="empty-view-card"><span class="large-empty-icon">◷</span><h2>No saved jobs</h2><p>When local history is implemented, you will be able to reopen, export and delete previous jobs on this device.</p><button class="secondary-button" data-go="workspace" type="button">Start a new job</button></div>
+      </section>
+
+      <section class="view" id="view-models" data-view-panel="models" hidden>
+        <div class="page-heading"><div><div class="eyebrow">RECOGNITION BACKENDS</div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
+        <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 uppercase/digit template set. It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
+        <div class="model-card planned"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">EVALUATION CANDIDATE</span><h2>PP-OCRv6 Small</h2><p>Detector and recognizer artifacts are under evaluation. A complete pipeline, exact license/dependency review, real-world corpus and native/browser parity are still required.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span>Not installed</span></div></div><span class="mini-state planned-state">Planned</span></div>
+        <p class="model-disclaimer">No model is downloaded automatically. Do not use an engine for important documents until its supported scope and accuracy have been validated.</p>
+      </section>
+
+      <section class="view" id="view-settings" data-view-panel="settings" hidden>
+        <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
+        <div class="settings-grid">
+          <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Save job history</strong><small>Opt-in local history will be added later.</small></div><span class="setting-value off">Not implemented</span></div></section>
+          <section class="settings-card"><h2>Appearance</h2><p>Adjust the interface theme.</p><div class="setting-row"><div><strong>Color theme</strong><small>Switch between dark and light surfaces.</small></div><button class="secondary-button compact" id="theme-toggle-settings" type="button">Toggle theme</button></div></section>
+          <section class="settings-card"><h2>Application status</h2><p>Current preview capability.</p><div class="setting-row"><div><strong>OCR execution</strong><small>Shared WASM engine integration.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Offline PWA</strong><small>Manifest and service worker.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Mobile camera flow</strong><small>Camera/gallery integration and QA.</small></div><span class="setting-value off">Planned</span></div></section>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span>ClearOCR · Open source · Local-first</span><span><a href="../">Project site</a><a href="../docs/">Documentation</a><a href="https://github.com/aliasfoxkde/ClearOCR">GitHub</a></span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-view="workspace"><span>▦</span>Workspace</button><button data-view="history"><span>◷</span>History</button><button data-view="models"><span>◈</span>Models</button><button data-view="settings"><span>⚙</span>Settings</button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+</body>
+</html>

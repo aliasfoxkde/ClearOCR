@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0c1118">
-  <meta name="description" content="ClearOCR application preview. A local-first OCR workspace under active development.">
+  <meta name="description" content="ClearOCR's local-first OCR application workspace shell.">
   <title>Workspace — ClearOCR</title>
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="icon" href="/ClearOCR/app/assets/favicon-C9VM-oZh.svg" type="image/svg+xml">
+  <script type="module" crossorigin src="/ClearOCR/app/assets/index-BeUtycfW.js"></script>
+  <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-7zFeE9V1.css">
 </head>
 <body>
 <div class="app-shell">
@@ -20,7 +21,7 @@
       <button class="nav-item" data-view="settings">Settings</button>
     </nav>
     <div class="top-actions">
-      <span class="local-status"><i></i> Local preview</span>
+      <span class="local-status"><i></i> Local only</span>
       <a class="icon-link" href="../docs/" aria-label="Documentation" title="Documentation">?</a>
       <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
     </div>
@@ -35,14 +36,14 @@
       <button class="rail-item" data-view="models"><span class="rail-icon">◈</span>OCR engines</button>
       <button class="rail-item" data-view="settings"><span class="rail-icon">⚙</span>Settings</button>
       <div class="rail-spacer"></div>
-      <div class="rail-note"><span class="tiny-dot"></span><div><strong>Private by default</strong><p>Files stay in this browser preview. No OCR request is sent.</p></div></div>
+      <div class="rail-note"><span class="tiny-dot"></span><div><strong>Private by default</strong><p>Files stay in this browser session. No OCR request is sent.</p></div></div>
       <a class="rail-help" href="https://github.com/aliasfoxkde/ClearOCR">Open source ↗</a>
     </aside>
 
     <main class="main-content">
       <div class="preview-banner">
-        <span class="status-pill warning"><i></i> Interface preview</span>
-        <span>OCR engine and PWA install support are not connected in this build.</span>
+        <span class="status-pill warning"><i></i> Application shell</span>
+        <span>OCR, PDF import and PWA install support are not connected yet.</span>
         <a href="https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/tasks/P11-ocr-application.md">Phase plan ↗</a>
       </div>
 
@@ -70,7 +71,7 @@
             <ul class="file-list" id="file-list" aria-label="Selected files">
               <li class="empty-file-state" id="empty-file-state"><span class="empty-file-icon">▧</span><span><strong>Your queue is empty</strong><small>Choose files to see local previews and details.</small></span></li>
             </ul>
-            <div class="privacy-note"><span class="lock-icon">⌑</span><p><strong>Your files remain local.</strong> This interface preview does not upload, store or process document contents on a server.</p></div>
+            <div class="privacy-note"><span class="lock-icon">⌑</span><p><strong>Your files remain local.</strong> This app shell does not upload or persist document contents. OCR is not connected yet.</p></div>
           </section>
 
           <section class="panel result-panel" aria-labelledby="result-title">
@@ -105,7 +106,7 @@
       </section>
 
       <section class="view" id="view-history" data-view-panel="history" hidden>
-        <div class="page-heading"><div><div class="eyebrow">YOUR DOCUMENTS</div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this interface preview.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
+        <div class="page-heading"><div><div class="eyebrow">YOUR DOCUMENTS</div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this app shell.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
         <div class="empty-view-card"><span class="large-empty-icon">◷</span><h2>No saved jobs</h2><p>When local history is implemented, you will be able to reopen, export and delete previous jobs on this device.</p><button class="secondary-button" data-go="workspace" type="button">Start a new job</button></div>
       </section>
 
@@ -134,6 +135,5 @@
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
-<script src="./app.js" defer></script>
 </body>
 </html>

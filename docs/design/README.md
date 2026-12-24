@@ -11,4 +11,4 @@
 
 Retain the ClearOCR identity: charcoal surfaces, restrained borders, clear typography and a focused lime accent. The product should feel like a professional document utility, not a marketing dashboard. The reference is directional; semantic responsive components and the interaction spec are authoritative.
 
-Use explicit capability labels: **Available**, **Experimental**, **Planned**, and **Unavailable**. The current /app/ route is an interactive UI preview only; it does not execute OCR.
+Use explicit capability labels: **Available**, **Experimental**, **Planned**, and **Unavailable**. The current `/app/` route is the responsive TypeScript/Vite shell; it does not execute OCR or import PDFs.

@@ -1,6 +1,6 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001/002 are merged and tested. The browser shell remains a static preview; OCR and PDF execution are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app. PDF is now a first-class v1 input target, with implementation decisions in ADR-0006 and the PDF architecture/research documents.  
+**Status:** In progress. APP-001/002 and APP-003/004 are complete. The TypeScript/Vite browser shell is responsive, but OCR, PDF and PWA execution are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app. PDF is now a first-class v1 input target, with implementation decisions in ADR-0006 and the PDF architecture/research documents.
 **Priority:** Product-critical.
 
 Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
@@ -35,12 +35,14 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Introduce TypeScript/Vite with lockfile; lightweight components; separate shell/features/state/worker/WASM adapter; preserve static Pages site.
 - Tests: typecheck/lint/reproducible build/root-subpath smoke.
 - Acceptance: production bundle loads at /app/ with correct paths and no CDN-only dependency.
+- **Evidence:** strict TypeScript check and locked Vite production build pass; emitted scripts/styles resolve under `/ClearOCR/app/`; generated HTML has no CDN dependency. Pages now builds the app before upload, and CI runs the same verification.
 
 ### APP-004 — Responsive app shell
 - P1 · M · Depends APP-003
 - Workspace/history/models/settings/help; desktop side rail/mobile bottom nav; design tokens/theme/empty/loading/error states.
 - Tests: component, keyboard and 320px/360px/tablet/desktop screenshots.
 - Acceptance: no horizontal overflow, visible focus, no hover-only actions.
+- **Evidence:** Playwright CLI opened the Vite app at `/ClearOCR/app/`; checked 320×760, 360×800, 768×1024 and 1280×900 with no horizontal overflow; verified mobile/desktop navigation states, mobile Settings navigation and a visible 2px keyboard focus outline. OCR/PDF/PWA and persistence remain labelled unavailable/planned.
 
 ### APP-005 — Local file intake and queue
 - P0 · L · Depends APP-004
@@ -134,11 +136,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## P11.5 — First-class PDF support
 
-### APP-019 — Shared document/page source contract — TODO
+### APP-019 — Shared document/page source contract — DONE
 - P0 · L · Depends APP-002
 - Add format-neutral document and page source metadata, page IDs/order, page dimensions, page boxes, rotation, pixel-space geometry and validated reversible source transforms. Add typed text origin/provenance so embedded text is not confused with OCR. Bump serialized schema when required and provide v1 compatibility/migration tests.
 - Tests: raster identity transform; PDF points-to-pixels and inverse round trip; CropBox/MediaBox/rotation; mixed page sizes; schema v1 migration; invalid/singular transform rejection.
 - Acceptance: one page input contract serves raster, PDF.js and PDFium; PDF parser/runtime types never leak into core domain types.
+- **Evidence:** schema v2 carries raster/PDF source geometry, validated invertible raster-to-source transforms and explicit OCR/embedded-text origin. `read_document_json` migrates v1 raster documents without changing their pixel-box meaning. Tests cover v1 migration, identity and rotated PDF round trips, mixed raster page dimensions, invalid crop/singular transforms and embedded-text OCR-score rejection. Tests passed for core, app, CLI, server, MCP and WASM; core Clippy, core docs, WASM target check and workspace formatting passed.
 
 ### APP-020 — Browser PDF.js adapter — TODO
 - P0 · L · Depends APP-003/004/019

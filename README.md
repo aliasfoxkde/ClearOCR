@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The browser workspace preview is available under [the app entry point](site/app/index.html). It currently provides a responsive interface preview and local file queue; OCR execution, PDF import and PWA installation are not yet connected.
+The responsive TypeScript/Vite application shell is available at [the app entry point](site/app/index.html). It includes Workspace, History, Models and Settings views plus a local-only preview queue. OCR execution, PDF import, PWA installation and history persistence are not connected yet.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)

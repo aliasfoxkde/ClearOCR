@@ -7,7 +7,7 @@
 
 - APP-001/002 are complete on main: capability matrix and shared schema-v1 `OcrDocument` contract.
 - CLI, HTTP, MCP and WASM adapters use the shared result contract.
-- The browser `/app/` route is a static UI preview; it does not run OCR or PDF parsing.
+- The browser `/app/` route is now a responsive TypeScript/Vite shell; it does not run OCR or PDF parsing. See the current [release preparation handoff](RELEASE-PREPARATION-HANDOFF.md) for branch-specific progress and next tasks.
 - The classical 5×7 recognizer is experimental and narrowly scoped.
 - PP-OCRv6 Small native inference code exists in `clearocr-model`, but is not wired into `clearocr-app`; model acquisition transport is still incomplete.
 - PDF rendering/import is not implemented. PDF is now a first-class v1 target, with PDF.js for browser/PWA and PDFium via `pdfium-render` for native Windows/Linux.

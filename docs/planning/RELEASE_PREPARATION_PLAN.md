@@ -1,6 +1,6 @@
 # ClearOCR — PDF Application and Release Preparation Plan
 
-**Status:** Branch plan; implementation not started by this documentation branch.  
+**Status:** Implementation in progress. APP-003/004 and APP-019 are complete; APP-020/021 are next.
 **Baseline:** main at c87b0d043d67882d6f46602707daaa7db940b6ca (PR #23 merged).  
 **Branch:** release/pdf-application-prep  
 **Scope:** first-party functional application, first-class multi-page PDF input, OCR engine integration, review/export, web/PWA and Windows/Linux distribution.

@@ -56,7 +56,7 @@ PP-OCRv6 Small is the leading neural candidate. The current Rust prototype imple
 
 PDF is a first-class v1 input target, not an image decoder format. Browser/PWA uses a self-hosted PDF.js worker; native Windows/Linux uses an optional clearocr-pdf adapter over PDFium. Both produce a format-neutral page input for clearocr-app. PDF-specific handles and parser objects remain outside core result types.
 
-The OCR contract continues to use page-raster pixel coordinates for region geometry. PDF page metadata must additionally preserve MediaBox/CropBox, rotation, effective render scale and a reversible mapping between raster pixels and PDF points. Version the serialized contract and test v1 migration before adding typed metadata. Embedded text extraction is a separate source from OCR and must never receive fabricated OCR scores.
+The OCR contract uses page-raster pixel coordinates for region geometry. Schema v2 adds typed raster/PDF source metadata, MediaBox/CropBox, rotation, render DPI and a reversible mapping between raster pixels and PDF points. `read_document_json` migrates v1 raster results with an explicit identity transform and preserves their existing pixel-box meaning. Embedded text extraction is a separate line origin and cannot carry OCR glyph scores.
 
 The original PDF is immutable. Process pages incrementally with page-level progress, cancellation and partial recovery. Bound bytes, page count, dimensions, pixel area, in-flight memory and render time. Do not execute PDF actions, fetch remote resources or extract attachments. Searchable PDF export creates a new file only after review/editing and coordinate transforms are stable.
 

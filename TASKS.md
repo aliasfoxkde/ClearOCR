@@ -15,7 +15,8 @@
 ## Productization phase — P11
 
 - [x] APP-001/002 — capability matrix and shared engine/result contracts. APP-001 frozen v1 scope with evidence labels in `docs/planning/APP_CAPABILITY_MATRIX.md`; APP-002 versioned `OcrDocument` contract in `clearocr-core` wired through CLI/HTTP/MCP/WASM with round-trip, invalid-geometry and acceptance tests.
-- [ ] APP-003/004 — production TypeScript app structure and responsive shell.
+- [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks; OCR, PDF and PWA remain disconnected.
+- [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
 - [ ] APP-007/008 — engine registry and license-cleared OCR engine.
 - [ ] APP-009/010/011 — worker, region review/editor and exports.
@@ -27,12 +28,11 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 ### PDF-first release preparation
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); implementation remains TODO.
-- [ ] APP-019 — shared multi-page document/page source contract and schema migration.
 - [ ] APP-020 — self-hosted PDF.js browser/PWA adapter and page virtualization.
 - [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
-- [ ] Complete APP-003 through APP-018 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
+- [ ] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
 See [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
 

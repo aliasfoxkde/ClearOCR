@@ -1,6 +1,16 @@
-# Browser app
+# Browser integration
 
-The browser UI runs the shared Rust OCR core through WebAssembly. From the repository root:
+The production application shell is in `web/app/` and builds with Vite to `site/app/`:
+
+    npm ci
+    npm run dev
+    npm run verify
+
+The Vite base path is `/ClearOCR/app/`, matching the GitHub Pages project route. The current shell provides responsive navigation and local-only preview queue UI; OCR, PDF input, PWA installation and history persistence are not connected.
+
+## WebAssembly OCR boundary
+
+The separate WASM binding can be built from the repository root:
 
     rustup target add wasm32-unknown-unknown
     cargo install wasm-pack

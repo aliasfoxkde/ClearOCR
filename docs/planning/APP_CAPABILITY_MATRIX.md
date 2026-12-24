@@ -76,7 +76,8 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
-| Web/PWA application | Planned | `/app/` is a front-end shell preview only; OCR and PDF import are not connected. |
+| Web application shell | Available | `/app/` is a responsive TypeScript/Vite shell with Workspace, History, Models and Settings views. It does not run OCR, import PDF or persist jobs. |
+| Web/PWA OCR workflow | Planned | OCR engine integration, PDF import, worker execution and PWA lifecycle are not connected. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |
 | macOS | Unsupported | Deferred by standing decision; removed from CI matrix. |

@@ -2,7 +2,7 @@
 
 **Branch:** release/pdf-application-prep  
 **Base:** main at c87b0d043d67882d6f46602707daaa7db940b6ca  
-**Status:** Documentation/research/reference complete; runtime implementation intentionally not included.
+**Status:** Implementation in progress. APP-003/004 are complete; APP-019 is the next atomic task.
 
 ## Copy/paste agent instructions
 
@@ -54,11 +54,18 @@ Existing Rust commands remain mandatory:
 
 Add web typecheck/lint/unit/build/browser tests. PDF tests must include text PDFs, image-only scans, mixed pages, rotated/cropped/mixed-size pages, Unicode, bad passwords, malformed PDFs, huge page boxes, page-count abuse, cancellation, memory bounds, source-coordinate round trips, and searchable-PDF verification in independent readers.
 
-## Current verified state
+## Initial branch baseline
 
 - Main CI run 51476230444 passed on the inspected main head: Ubuntu, Windows and WASM jobs succeeded.
-- APP-001/002 are merged; schema v1 is present.
-- The current /app/ is still a static HTML/CSS/JS preview.
+- APP-001/002 are merged; schema v1 was present before this implementation work.
+- The `/app/` route was a static HTML/CSS/JS preview before this implementation work.
 - PP-OCRv6 inference code exists in clearocr-model, but OcrService still invokes the classical recognizer. Model acquisition transport remains unimplemented.
 - P10's 14-image synthetic benchmark is not sufficient to claim production accuracy.
 - PDF support is not implemented yet. This branch records a researched implementation plan only.
+
+## Progress — 2026-12-23
+
+- **APP-003/004 complete:** added the strict TypeScript/Vite application source under `web/app/`, a locked npm dependency graph, a production build to `site/app/`, CI verification, and Pages build integration for `/ClearOCR/app/`.
+- Browser shell verification: `npm ci && npm run verify` passed. Playwright CLI checked `/ClearOCR/app/` at 320×760, 360×800, 768×1024 and 1280×900 with no horizontal overflow, verified mobile and desktop navigation, and confirmed visible keyboard focus. The generated app HTML has no CDN dependencies.
+- Capability boundary: the shell and local-only preview queue work. OCR, PDF import, WASM execution, PWA installation and history persistence remain disconnected/planned. No OCR capability is marked available.
+- **APP-019 complete:** core schema v2 has raster/PDF source metadata, validated affine mapping and explicit OCR/embedded-text origin. Tests cover v1 migration, mixed-size pages, identity/rotated transforms, invalid crop geometry and embedded-text score exclusion. `cargo test -p clearocr-core -p clearocr-app -p clearocr-cli -p clearocr-server -p clearocr-mcp -p clearocr-wasm`, core Clippy, core docs, WASM target check and `cargo fmt --all -- --check` passed. Full-workspace CI remains required before release. Next: APP-020/021 PDF adapters.
