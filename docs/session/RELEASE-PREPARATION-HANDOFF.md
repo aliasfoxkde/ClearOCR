@@ -24,13 +24,13 @@ The end goal is a working local-first OCR product, not just a Rust library or a 
 1. `docs/planning/RELEASE_PREPARATION_PLAN.md` — release phases, dependencies and publication gates.
 2. `docs/planning/OCR_PIPELINE_AND_ROUTING.md` — deterministic fast path, confidence contract and selective fallback.
 3. `docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md` — licensed corpus, split policy, scoring and benchmark evidence.
-3. `docs/knowledge/OCR_ENGINE_CANDIDATES.md` — Tesseract/ocrs/PP-OCR candidate comparison and feasibility gates.
-4. `docs/planning/PDF_SUPPORT_ARCHITECTURE.md` and `docs/decisions/ADR-0006-pdf-support-architecture.md` — mandatory PDF design.
-5. `docs/knowledge/PDF_SUPPORT_RESEARCH.md` — PDF.js/PDFium research.
-6. `docs/tasks/P11-ocr-application.md` — APP IDs, dependencies and acceptance tests.
-7. `docs/planning/APP_PRODUCT_SPEC.md`, `APP_UX_AND_INTERACTION.md`, `PWA_AND_PLATFORM_ARCHITECTURE.md`, `APP_CAPABILITY_MATRIX.md`, `RELEASE_CRITERIA.md`.
-8. `docs/decisions/ADR-0005-paddleocr-integration.md`, `docs/tasks/P10-paddleocr-integration-spike.md`, and `experiments/paddleocr/BENCHMARK_REPORT.md`.
-9. Inspect `crates/clearocr-core`, `clearocr-app`, `clearocr-classical`, `clearocr-model`, CLI/HTTP/MCP/WASM adapters, `site/`, CI and Pages workflows.
+4. `docs/knowledge/OCR_ENGINE_CANDIDATES.md` — Tesseract/ocrs/PP-OCR candidate comparison and feasibility gates.
+5. `docs/planning/PDF_SUPPORT_ARCHITECTURE.md` and `docs/decisions/ADR-0006-pdf-support-architecture.md` — mandatory PDF design.
+6. `docs/knowledge/PDF_SUPPORT_RESEARCH.md` — PDF.js/PDFium research.
+7. `docs/tasks/P11-ocr-application.md` — APP IDs, dependencies and acceptance tests.
+8. `docs/planning/APP_PRODUCT_SPEC.md`, `APP_UX_AND_INTERACTION.md`, `PWA_AND_PLATFORM_ARCHITECTURE.md`, `APP_CAPABILITY_MATRIX.md`, `RELEASE_CRITERIA.md`.
+9. `docs/decisions/ADR-0005-paddleocr-integration.md`, `docs/tasks/P10-paddleocr-integration-spike.md`, and `experiments/paddleocr/BENCHMARK_REPORT.md`.
+10. Inspect `crates/clearocr-core`, `clearocr-app`, `clearocr-classical`, `clearocr-model`, CLI/HTTP/MCP/WASM adapters, `site/`, CI and Pages workflows.
 
 ### 2. Reconcile branches/worktrees before coding
 
