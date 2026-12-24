@@ -74,6 +74,7 @@ The browser workspace preview is available under [the app entry point](site/app/
 - [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md)
 - [OCR engine candidate research](docs/knowledge/OCR_ENGINE_CANDIDATES.md)
 - [OCR pipeline and confidence routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md)
+- [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md)
 - [Release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md)
 - [Agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md)
 - [Product UI reference](docs/design/clearocr-product-reference.svg)
