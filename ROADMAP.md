@@ -18,10 +18,10 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 ## Current status
 
 - M0 governance/docs is merged.
-- M1 Rust workspace/adapters are merged; Linux/Windows/WASM CI is green on current main (`6375dc8`). M1 gate satisfied.
+- M1 Rust workspace/adapters are merged; Linux/Windows/WASM CI is green on current main (`43e01d6`). M1 gate satisfied.
 - Static marketing/docs are under site/. GitHub Pages is enabled with Actions as the source; the site is live at `https://aliasfoxkde.github.io/ClearOCR/`.
 - site/app is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
-- Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
+- Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits. Segmentation upgraded 2026-12-24 (PR #27): overlap-based line grouping, touching-glyph valley splitting, and line/space structure; 83.7% exact-line on the synthetic baseline.
 - A PP-OCRv6 Small native ONNX inference prototype exists in `clearocr-model`; it is not yet integrated into `clearocr-app`, and model acquisition is incomplete. Production use remains gated on exact artifact/licence/runtime review and real-world corpus validation.
 - PDF is a first-class v1 input target. Browser PDF.js and native PDFium are the selected adapters, but no PDF runtime is currently integrated.
 - P11 is the active productization/release plan. P9 image understanding remains post-v1. P10 PaddleOCR feasibility produced a native inference prototype and browser proof-of-concept; model download transport and application-service integration remain incomplete. APP-001/002 are implemented.
@@ -43,6 +43,16 @@ P9 is an optional extension, not a new dependency for M0–M8. Its detailed desi
 | P10 — PaddleOCR ecosystem | Establish whether PP-OCRv6, PaddleOCR.js and selected document-analysis components are a good fit for native CPU and browser use | Verified artifacts/licenses, representative corpus, native/browser proof-of-concepts and comparative benchmark |
 
 P10 does not make PaddleOCR a dependency and does not delay M0–M8. See [ecosystem research](docs/knowledge/PADDLEOCR_ECOSYSTEM.md), [atomic tasks](docs/tasks/P10-paddleocr-integration-spike.md), and [agent handoff](docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md).
+
+## Proposed post-MVP extensions (not release gates)
+
+| Track | Outcome | Entry criteria |
+|---|---|---|
+| P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
+
+P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
+
+**P9 status (2026-12-22):** the deterministic path is implemented and verified — image metadata, quality diagnostics, attribute tags, a bounded taxonomy, an optional (disabled) classifier boundary, shared analysis service across CLI/HTTP/MCP/WASM, browser label presentation with local user annotations, bounded batch analysis, and a security/performance/release gate. Learned classification remains **disabled** pending a licensed corpus and a candidate that passes the quality/license/runtime gates; layout/region detection is **design-only**. Evidence: [VISION_BENCHMARK.md](docs/knowledge/VISION_BENCHMARK.md), [VISION_RELEASE_GATE.md](docs/knowledge/VISION_RELEASE_GATE.md).
 
 ## Constraints
 

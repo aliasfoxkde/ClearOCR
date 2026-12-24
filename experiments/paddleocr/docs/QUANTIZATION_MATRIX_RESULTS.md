@@ -73,6 +73,50 @@ Tested six quantization schemes through the full OCR pipeline (detection + recog
 - **Workaround attempted:** Uniform-shape calibration (required for Distribution method) — det works, rec still fails
 - **Verdict:** Blocked by ORT bug. Not viable in current environment.
 
+## Hybrid Combinations: Mixed det/rec Schemes (2026-12-24)
+
+Question: can recognition size be reduced below FP16 (10.6 MB)? Tested mixed
+det/rec scheme combinations (`hybrid_matrix.py`), scored with `corpus/score.py`.
+
+| Combo | Size | Exact | CER | WER | det_ms | rec_ms | Verdict |
+|-------|------|-------|-----|-----|--------|--------|---------|
+| fp16 + fp16 | 15.6 MB | 1.000 | 0.0000 | 0.0000 | 156 | 696 | Baseline |
+| **int8_dyn det + fp16 rec** | **13.3 MB** | **1.000** | **0.0000** | **0.0000** | 281 | 657 | **✅ Zero-loss option** |
+| fp16 det + int8_dyn rec | 10.5 MB | 0.964 | 0.0070 | 0.0551 | 126 | 741 | ⚠️ Space dropout |
+| fp16 det + int8_static rec | 10.5 MB | 0.637 | 0.0212 | 0.0983 | 128 | 1188 | ❌ Poor |
+| int8_dyn + int8_dyn | 8.2 MB | 0.963 | 0.0069 | 0.0675 | 226 | 720 | ⚠️ Space dropout |
+
+### Key findings
+
+1. **Detection tolerates INT8 dynamic perfectly; recognition does not.**
+   `int8_dyn det + fp16 rec` = 13.3 MB (-15%) with **zero accuracy loss**.
+   The reverse (`fp16 det + int8_dyn rec`) loses 3.6% exact-line.
+
+2. **The rec INT8 dynamic degradation is specifically space-character dropout.**
+   On noisy/complex images the quantized rec model drops spaces between words:
+   - GT: `Invoice number 2026-1148 total due 1,204.50 EUR`
+   - PRED: `Invoice number 2026-1148 total due1,204.50 EUR`
+   All characters are correct (CER 0.0000 on whitespace-stripped text); only
+   word boundaries are lost. This inflates WER (5.5% aggregate, 24.5% on
+   degraded_noise) while exact-line (whitespace-stripped) stays high.
+
+3. **INT8 static rec is bad regardless of det scheme** (63.7% exact with FP16 det).
+
+4. **Latency:** INT8 dynamic det is ~1.8x slower than FP16 det (281 vs 156 ms
+   in-run); INT8 dynamic rec is comparable to FP16 rec (~740 vs ~700 ms).
+
+### Recommendation refinement
+
+- **Zero-loss size reduction:** `int8_dyn det + fp16 rec` (13.3 MB) if the
+  ~1.8x det latency cost is acceptable.
+- **Smallest viable:** `fp16 det + int8_dyn rec` (10.5 MB, -33%) if space
+  dropout on noisy inputs is acceptable for the target use case. Character
+  content is preserved; only word segmentation degrades.
+- **Default:** `fp16 + fp16` (15.6 MB) remains the recommended baseline.
+
+Reproduce: `.venv/bin/python hybrid_matrix.py --tier small` then
+`.venv/bin/python corpus/score.py --pred results/hybrid_<combo>.json --corpus corpus`
+
 ## Analysis: User-Requested Schemes
 
 The user asked about "Q4F16" and "Q4F8" (4-bit weights with FP16/FP8 activations). These mixed-precision schemes are **not supported** in ONNX Runtime 1.32 for CNN models:

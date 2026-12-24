@@ -4,6 +4,11 @@ This directory contains source-backed technical research. Each document should s
 
 - [OCR evaluation](OCR_EVALUATION.md)
 - [Image inputs and preprocessing](IMAGE_INPUTS.md)
+- [Image-understanding taxonomy and corpus feasibility](VISION_TAXONOMY.md)
+- [Image-understanding benchmark protocol and baseline](VISION_BENCHMARK.md)
+- [Classifier candidate evaluation](VISION_CLASSIFIER_EVALUATION.md)
+- [Layout analysis and region detection (design only)](VISION_LAYOUT_DETECTION.md)
+- [Security, performance and release gate](VISION_RELEASE_GATE.md)
 - [ONNX Runtime and browser execution](ONNX_RUNTIME_WEB.md)
 - [OCRia-nano component notes](OCRIA_NANO.md)
 - [PaddleOCR ecosystem and integration research](PADDLEOCR_ECOSYSTEM.md)

@@ -626,10 +626,10 @@ pub enum ContractMigrationError {
 
 /// Convert a classical `OcrResult` into the shared [`OcrDocument`] contract.
 ///
-/// Glyphs are grouped into lines by vertical proximity (matching the classical
-/// recognizer's line heuristic) and emitted in reading order. Source geometry
-/// is preserved verbatim; scores are carried through unchanged and remain
-/// uncalibrated.
+/// Glyphs are grouped into lines by the line index the classical recognizer
+/// assigned and emitted in reading order; inter-glyph spaces recorded by the
+/// recognizer are preserved in each line's text. Source geometry is preserved
+/// verbatim; scores are carried through unchanged and remain uncalibrated.
 ///
 /// # Errors
 ///
@@ -643,37 +643,15 @@ pub fn from_classical_result(
 ) -> Result<OcrDocument, ContractError> {
     let mut doc = OcrDocument::new(document_id);
 
-    // Group glyphs into lines by vertical center proximity.
+    // Group glyphs by the line index the classical recognizer assigned. The
+    // recognizer emits glyphs in reading order (line by line, left to right),
+    // so grouping by `line` preserves that order without re-deriving it.
     let mut lines: Vec<Vec<&clearocr_classical::GlyphResult>> = Vec::new();
-    let mut centers: Vec<f32> = Vec::new();
-    let mut sorted: Vec<&clearocr_classical::GlyphResult> = result.glyphs.iter().collect();
-    sorted.sort_by(|a, b| {
-        let ca = (a.y + a.height / 2) as f32;
-        let cb = (b.y + b.height / 2) as f32;
-        ca.total_cmp(&cb)
-    });
-
-    let median_height = {
-        let mut heights: Vec<f32> = result.glyphs.iter().map(|g| g.height as f32).collect();
-        if heights.is_empty() {
-            0.0
-        } else {
-            heights.sort_by(f32::total_cmp);
-            heights[heights.len() / 2]
+    for glyph in &result.glyphs {
+        while lines.len() <= glyph.line {
+            lines.push(Vec::new());
         }
-    };
-    let tolerance = (median_height * 0.65).max(3.0);
-
-    for glyph in sorted {
-        let center = (glyph.y + glyph.height / 2) as f32;
-        if let Some(index) = centers.iter().position(|c| (center - c).abs() <= tolerance) {
-            lines[index].push(glyph);
-            let count = lines[index].len() as f32;
-            centers[index] += (center - centers[index]) / count;
-        } else {
-            centers.push(center);
-            lines.push(vec![glyph]);
-        }
+        lines[glyph.line].push(glyph);
     }
 
     let mut page_lines = Vec::new();
@@ -688,6 +666,9 @@ pub fn from_classical_result(
         for (index, glyph) in line_glyphs.into_iter().enumerate() {
             if glyph.width == 0 || glyph.height == 0 {
                 return Err(ContractError::InvalidGeometry);
+            }
+            if glyph.space_before {
+                line_text.push(' ');
             }
             line_text.push(glyph.character);
             glyphs.push(GlyphRegion {
@@ -1094,6 +1075,8 @@ mod tests {
             width: 5,
             height: 7,
             accepted,
+            line: 0,
+            space_before: false,
         }
     }
 
@@ -1125,13 +1108,43 @@ mod tests {
             accepted: true,
             glyphs: vec![
                 classical_glyph('A', 0.9, 0, 0, true),
-                classical_glyph('B', 0.9, 0, 20, true),
+                clearocr_classical::GlyphResult {
+                    line: 1,
+                    ..classical_glyph('B', 0.9, 0, 20, true)
+                },
             ],
         };
         let doc = from_classical_result(&result, 100, 50, "doc-lines").unwrap();
         assert_eq!(doc.pages[0].lines.len(), 2);
         assert_eq!(doc.pages[0].lines[0].text, "A");
         assert_eq!(doc.pages[0].lines[1].text, "B");
+    }
+
+    #[test]
+    fn classical_result_preserves_spaces_and_line_indices() {
+        // The recognizer records a space before the second glyph and places
+        // the third on a new line; the contract must reproduce both.
+        let result = clearocr_classical::OcrResult {
+            text: "A B\nC".to_owned(),
+            threshold: 128,
+            accepted: true,
+            glyphs: vec![
+                classical_glyph('A', 0.9, 0, 0, true),
+                clearocr_classical::GlyphResult {
+                    space_before: true,
+                    ..classical_glyph('B', 0.9, 6, 0, true)
+                },
+                clearocr_classical::GlyphResult {
+                    line: 1,
+                    ..classical_glyph('C', 0.9, 0, 20, true)
+                },
+            ],
+        };
+        let doc = from_classical_result(&result, 100, 50, "doc-spaces").unwrap();
+        assert_eq!(doc.pages[0].lines.len(), 2);
+        assert_eq!(doc.pages[0].lines[0].text, "A B");
+        assert_eq!(doc.pages[0].lines[1].text, "C");
+        assert_eq!(doc.text(), "A B\nC");
     }
 
     #[test]
@@ -1162,6 +1175,8 @@ mod tests {
                 width: 0,
                 height: 7,
                 accepted: true,
+                line: 0,
+                space_before: false,
             }],
         };
         let error = from_classical_result(&result, 100, 50, "doc-bad").unwrap_err();

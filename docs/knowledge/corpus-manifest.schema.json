@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clearocr.dev/schemas/corpus-manifest.schema.json",
+  "title": "ClearOCR image-understanding evaluation corpus manifest",
+  "description": "Records provenance, license, splits and hashes for a fixed evaluation corpus. No corpus is bundled; this schema describes the manifest a licensed corpus must ship with.",
+  "type": "object",
+  "required": ["corpus_id", "taxonomy_version", "license", "splits", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "corpus_id": {
+      "type": "string",
+      "description": "Stable identifier for this corpus revision."
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "description": "Taxonomy version the corpus is annotated against (e.g. clearocr-vision/1)."
+    },
+    "license": {
+      "type": "object",
+      "required": ["spdx", "redistributable"],
+      "additionalProperties": false,
+      "properties": {
+        "spdx": {
+          "type": "string",
+          "description": "SPDX license identifier, or a permissioned-corpus reference."
+        },
+        "redistributable": {
+          "type": "boolean",
+          "description": "Whether the corpus may be redistributed with ClearOCR."
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Canonical acquisition source."
+        },
+        "acquisition_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "splits": {
+      "type": "object",
+      "required": ["train", "validation", "test"],
+      "additionalProperties": false,
+      "properties": {
+        "train": { "type": "integer", "minimum": 0 },
+        "validation": { "type": "integer", "minimum": 0 },
+        "test": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules_document": {
+          "type": "string",
+          "description": "Path/URL to the annotation rules used."
+        },
+        "inter_annotator_agreement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "e.g. Cohen's kappa on ambiguous classes, if measured."
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "labels", "split"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Repository-relative path to the image."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Lowercase hex SHA-256 of the image bytes."
+          },
+          "labels": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" },
+            "description": "Taxonomy label IDs; multi-label allowed."
+          },
+          "split": {
+            "type": "string",
+            "enum": ["train", "validation", "test"]
+          },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
