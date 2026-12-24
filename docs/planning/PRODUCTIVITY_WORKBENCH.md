@@ -473,6 +473,8 @@ Initial qualitative usability gate: a new user should complete quick extraction 
 - [Web/PWA architecture](PWA_AND_PLATFORM_ARCHITECTURE.md)
 - [Structured document IR plan](DOCUMENT_IR_AND_EXTRACTION.md)
 - [Web vs Local architecture](WEB_AND_LOCAL_AUTOMATION.md)
+- [Proposed capability matrix](PRODUCTIVITY_CAPABILITY_MATRIX.md)
+- [Product validation protocol](PRODUCTIVITY_VALIDATION.md)
 - [Competitive research](../knowledge/PRODUCTIVITY_RESEARCH.md)
 - [P12/P13 atomic tasks](../tasks/P12-P13-productivity.md)
 - [P11 current release plan](RELEASE_PREPARATION_PLAN.md)
