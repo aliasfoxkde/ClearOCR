@@ -52,12 +52,14 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 - Worker mode tested; no speedup in single-threaded environment
 - Caching strategies documented; offline operation validated
 
-### Phase 3: Model acquisition with checksum verification ✅
+### Phase 3: Model manifest and checksum primitives — PARTIAL
 
-- [x] Implement model manifest with URLs and expected checksums
-- [x] Add SHA256 verification for downloaded models
-- [x] Create acquisition API for explicit model download
-- [x] Add tests for manifest and checksum computation
+- [x] Add pinned model manifest URLs, expected sizes and SHA256 digests.
+- [x] Add local SHA256 computation and manifest-entry verification.
+- [ ] Implement explicit model download transport with timeout, bounded streaming/progress, cancellation, temporary files and atomic install.
+- [ ] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
+
+The current `crates/clearocr-model/src/acquisition.rs` intentionally has no downloader. Do not describe acquisition as complete until transport and lifecycle are implemented.
 
 **Implementation:**
 - `crates/clearocr-model/src/acquisition.rs`: Model acquisition with SHA256 verification
@@ -119,3 +121,13 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 - 2026-12-23: Comprehensive benchmarking across all tiers (Tiny, Small, Medium, OCRia-nano)
 - 2026-12-23: Memory measurements and per-slice accuracy analysis
 - 2026-12-23: Research phase complete; ready for production integration decision
+
+## Consolidated benchmark follow-up — 2026-12-23
+
+The remote branch `docs/medium-int8-followup` added a re-run of the FP32 PP-OCRv6 Small synthetic baseline and raw/scored outputs retained at `experiments/paddleocr/results/native_small_test.json` and `native_small_test.scored.json`.
+
+The re-run reports 100% exact-line and 0 CER/WER across included synthetic slices. This is reproducibility evidence only; it does not replace licensed real-world validation. Keep recall/IoU, timing and memory limitations visible.
+
+Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
+
+The project has manifest/hash primitives but no actual model download transport. Model acquisition is not complete.
