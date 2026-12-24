@@ -15,3 +15,11 @@ The current deterministic recognizer is an experimental fixed 5×7 template base
 - Skewed, blurred, noisy, low-resolution, or photographed documents.
 
 Template similarity is not a calibrated probability. A positive acceptance flag is not a guarantee of correctness. Evaluation must report CER, WER, exact-line accuracy, false acceptance, and abstention on a representative corpus.
+
+
+## Engine evaluation (not yet available)
+
+- Deterministic fast-path improvements are planned; the current 5×7 templates remain narrow and experimental.
+- Pure-Rust Tesseract LSTM ports and `ocrs` are under evaluation, not integrated.
+- PP-OCRv6 Small is a native inference prototype, not connected to the application service. Model download transport is not implemented.
+- Scores are not calibrated probabilities. No general accuracy or language claim is made without a representative licensed corpus.
