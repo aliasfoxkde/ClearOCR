@@ -7,6 +7,7 @@ This directory contains source-backed technical research. Each document should s
 - [ONNX Runtime and browser execution](ONNX_RUNTIME_WEB.md)
 - [OCRia-nano component notes](OCRIA_NANO.md)
 - [PaddleOCR ecosystem and integration research](PADDLEOCR_ECOSYSTEM.md)
+- [PDF.js/PDFium support research](PDF_SUPPORT_RESEARCH.md)
 - [Hugging Face PP-OCRv6 artifact inventory](HUGGINGFACE_PP_OCRV6.md)
 - [Classical OCR methods](CLASSICAL_OCR.md)
 - [Reference projects and practices](REFERENCE_PROJECTS.md)
