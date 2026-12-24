@@ -10,6 +10,8 @@ Planning documents define what ClearOCR should become and in what order. They do
 - [Productivity workbench plan (P12+)](PRODUCTIVITY_WORKBENCH.md) — proposed, post-P11 expansion
 - [Structured document IR and extraction](DOCUMENT_IR_AND_EXTRACTION.md) — MinerU/Docling-inspired Rust-native contract
 - [Static Web and Local automation architecture](WEB_AND_LOCAL_AUTOMATION.md) — free client-side Web/WASM vs installed Local
+- [Proposed productivity capability matrix](PRODUCTIVITY_CAPABILITY_MATRIX.md) — post-P11 platform capability map; APP_CAPABILITY_MATRIX remains v1 authority
+- [Productivity validation plan](PRODUCTIVITY_VALIDATION.md) — user testing, metrics, corpus and release gates
 - [Image understanding extension plan](IMAGE_UNDERSTANDING.md)
 - [MVP and release criteria](RELEASE_CRITERIA.md)
 - [Risk register](RISK_REGISTER.md)
