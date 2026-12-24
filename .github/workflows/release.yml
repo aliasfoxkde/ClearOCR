@@ -187,7 +187,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [validate, rust-binaries, wasm, web]
-    if: github.event_name == 'push' || inputs.publish_release
+    if: always() && (github.event_name == 'push' || inputs.publish_release) && needs.validate.result == 'success' && needs.wasm.result == 'success' && needs.web.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -202,6 +202,8 @@ jobs:
           pattern: clearocr-assets-*
           path: dist
           merge-multiple: true
+      - name: Require at least one native CLI/MCP package
+        run: find dist -maxdepth 1 -type f \( -name 'clearocr-preview-*-linux-*' -o -name 'clearocr-preview-*-windows-*' -o -name 'clearocr-preview-*-macos-*' \) -print -quit | grep -q .
       - name: Add checksums
         run: |
           cd dist
