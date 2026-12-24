@@ -52,6 +52,8 @@ git log --all --oneline --decorate --graph -40
 ```
 Inspect the local-only P9/image-understanding worktree if it exists. Preserve its work; P9 remains post-v1 and must not be merged unless a concrete release dependency is proven. Do not delete worktrees or branches with uncommitted or unique commits. Record disposition of every unique change.
 
+During implementation, the separate `/nas/Temp/repos/ClearOCR` worktree moved from the `main` checkout to `docs/quantization-matrix-results` at `11843a517eb39d334d605cfb2464a0ad3eaa6f38` (`exp: quantization matrix results — FP16 recommended for PP-OCRv6 Small`). It was clean when inspected and has not been modified or merged here. Keep that unique experiment intact and evaluate it only through its own evidence/review path. The P9 worktree remains `feat/image-understanding` at `0baa043` and is unchanged.
+
 ### 3. Non-negotiable technical decisions
 
 - Keep one shared Rust application/OCR policy layer; adapters must not implement independent recognition or routing logic.
