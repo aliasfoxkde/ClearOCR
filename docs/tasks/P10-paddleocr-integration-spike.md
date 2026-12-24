@@ -114,6 +114,47 @@ The current `crates/clearocr-model/src/acquisition.rs` intentionally has no down
 3. Implement production integration into `clearocr-app` service if approved
 4. Evaluate model quantization (INT8, FP16) for reduced footprint
 
+## Optional research note: PP-OCRv6 Medium INT8 (2026-12-23)
+
+**Baseline verified:** FP32 PP-OCRv6 Small re-validated on the synthetic corpus
+(`experiments/paddleocr/native/pipeline.py --tier small`, scored via
+`corpus/score.py`): 100% exact-line accuracy and 0.0000 CER/WER across all 11
+slices, peak RSS 341.0 MB. Results: `experiments/paddleocr/results/native_small_test.json`
+and `native_small_test.scored.json`.
+
+**Status:** PP-OCRv6 Small FP32 remains the comparison reference. Medium INT8
+is research-only and is not a replacement target or release dependency. Any
+future investigation would use static quantization with calibration data.
+
+**Rationale:**
+- Medium has higher model capacity, but its advantage is not established on a
+  representative corpus.
+- An estimated ~35 MB footprint and CPU speed improvement are hypotheses only;
+  neither has been measured for a working static-quantized Medium model.
+
+**Prerequisites (blocking):**
+1. **Static quantization, not dynamic:** Dynamic INT8 quantization of Small
+   failed with Resize shape-mismatch errors (see
+   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`). Static quantization
+   with representative calibration data is required.
+2. **Calibration dataset:** Build a calibration set from the synthetic corpus
+   (or an expanded corpus mimicking real-world variation) covering the input
+   shape distribution the models see in production.
+3. **Shape-compatibility validation:** Verify quantized Medium models handle
+   dynamic Resize dimensions before integration.
+4. **Accuracy gate:** Quantized Medium must match or beat the Small FP32
+   baseline (100% exact-line, 0% CER/WER on synthetic; thresholds for
+   real-world corpus to be defined during production validation).
+
+**Research gates:**
+- Quantized Medium models load and infer without shape errors.
+- Measure detector/recognizer footprint, latency and memory against Small FP32.
+- Compare on the same synthetic and licensed real-world corpus before any
+  selection decision.
+
+**Status:** Research-only; not started. Blocked on calibration data and static
+quantization tooling. Dynamic INT8 Small remains shape-incompatible.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
