@@ -1,8 +1,8 @@
 # ClearOCR Wiki
 
-ClearOCR is a local-first OCR project built around deterministic recognition, explicit uncertainty, and shared Rust application logic.
+ClearOCR is a local-first OCR project for images and multi-page documents, built around shared Rust application logic, explicit uncertainty and local processing.
 
-> **Status:** early implementation. The current recognizer is an experimental fixed 5×7 template baseline for clean, high-contrast uppercase Latin letters and digits. It is not general-purpose OCR. The browser UI and ONNX fallback are not yet implemented.
+> **Status:** early implementation. The classical recognizer is an experimental fixed 5×7 template baseline for clean, high-contrast uppercase Latin letters and digits. A PP-OCRv6 Small native ONNX inference prototype exists but is not integrated into the application. The browser UI is a static preview; PDF support is planned, not implemented.
 
 ## Start here
 - [[Getting Started]]
@@ -13,6 +13,7 @@ ClearOCR is a local-first OCR project built around deterministic recognition, ex
 - [[Privacy and Security]]
 - [[Development and Roadmap]]
 - [Project website](https://aliasfoxkde.github.io/ClearOCR/)
+- [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/release/pdf-application-prep)
 - [Source repository](https://github.com/aliasfoxkde/ClearOCR)
 
 ## Principles
