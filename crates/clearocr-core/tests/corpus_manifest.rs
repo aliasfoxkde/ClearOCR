@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used)]
 //! Validates a corpus manifest against the taxonomy contract (VIS-003).
 //!
 //! No corpus is bundled. This test proves the manifest *contract* is enforceable:

@@ -58,6 +58,10 @@ pub fn validate_annotation(
 }
 
 /// Validate a set of annotations: each label known, no duplicates.
+///
+/// # Errors
+///
+/// Returns [`AnnotationError`] if any annotation is invalid or duplicates exist.
 pub fn validate_annotations(annotations: &[UserAnnotation]) -> Result<(), AnnotationError> {
     let mut seen = std::collections::BTreeSet::new();
     for annotation in annotations {
@@ -116,6 +120,10 @@ pub fn export_annotations(annotations: &[UserAnnotation]) -> String {
 ///
 /// Rejects malformed JSON, unknown labels, oversized notes and duplicates.
 /// Never mutates or merges with predictions.
+///
+/// # Errors
+///
+/// Returns [`AnnotationError`] if the JSON is malformed or any annotation fails validation.
 pub fn import_annotations(json: &str) -> Result<Vec<UserAnnotation>, AnnotationError> {
     let records: Vec<AnnotationRecord> =
         serde_json::from_str(json).map_err(|e| AnnotationError::Malformed(e.to_string()))?;
@@ -125,7 +133,7 @@ pub fn import_annotations(json: &str) -> Result<Vec<UserAnnotation>, AnnotationE
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls)]
 mod tests {
     use super::*;
 

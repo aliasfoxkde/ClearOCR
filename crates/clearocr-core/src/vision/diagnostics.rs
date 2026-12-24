@@ -286,6 +286,7 @@ fn estimate_text_scale(binary: &[bool], width: u32, height: u32) -> Option<f32> 
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls)]
 mod tests {
     use super::*;
     use image::Luma;

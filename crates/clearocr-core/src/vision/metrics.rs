@@ -85,9 +85,9 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
     }
 
     let mut per_class = Vec::new();
-    let mut sum_tp = 0usize;
-    let mut sum_fp = 0usize;
-    let mut sum_fn = 0usize;
+    let mut agg_tp = 0usize;
+    let mut agg_fp = 0usize;
+    let mut agg_fn = 0usize;
 
     for label in &labels {
         let mut class_tp = 0;
@@ -103,9 +103,9 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
                 (false, false) => {}
             }
         }
-        sum_tp += class_tp;
-        sum_fp += class_fp;
-        sum_fn += class_fn;
+        agg_tp += class_tp;
+        agg_fp += class_fp;
+        agg_fn += class_fn;
         per_class.push((
             label.clone(),
             ClassCounts {
@@ -123,15 +123,15 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
         Some(f1s.iter().sum::<f64>() / f1s.len() as f64)
     };
 
-    let micro_precision = if sum_tp + sum_fp == 0 {
+    let micro_precision = if agg_tp + agg_fp == 0 {
         None
     } else {
-        Some(sum_tp as f64 / (sum_tp + sum_fp) as f64)
+        Some(agg_tp as f64 / (agg_tp + agg_fp) as f64)
     };
-    let micro_recall = if sum_tp + sum_fn == 0 {
+    let micro_recall = if agg_tp + agg_fn == 0 {
         None
     } else {
-        Some(sum_tp as f64 / (sum_tp + sum_fn) as f64)
+        Some(agg_tp as f64 / (agg_tp + agg_fn) as f64)
     };
     let micro_f1 = match (micro_precision, micro_recall) {
         (Some(p), Some(r)) if p + r > 0.0 => Some(2.0 * p * r / (p + r)),
@@ -153,6 +153,7 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls)]
 mod tests {
     use super::*;
 

@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::assert_is_empty, clippy::redundant_closure_for_method_calls, clippy::similar_names)]
 //! Image-understanding contracts and deterministic analysis.
 //!
 //! This module is model-agnostic. It defines the taxonomy, metadata, quality

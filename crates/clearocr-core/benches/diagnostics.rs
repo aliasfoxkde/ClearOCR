@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 //! Deterministic diagnostics baseline benchmark (VIS-004).
 //!
 //! Measures the cost of the deterministic metadata + quality-diagnostics path on
