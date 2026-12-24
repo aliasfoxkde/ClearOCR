@@ -90,11 +90,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## P11.3 — Local data/offline
 
-### APP-012 — Local history/storage controls
+### APP-012 — Local history/storage controls — IN PROGRESS
 - P1 · L · Depends APP-005/010
 - Memory-only default; explicit history opt-in; inspect/export/delete/clear and storage quota behavior.
 - Tests: reload, eviction, partial writes, migration, cascade delete, quota, no log leakage.
 - Acceptance: no persistence without consent; delete removes derived objects.
+- **Progress/evidence:** added a responsive local document library with explicit IndexedDB opt-in, create/import Markdown/plain-text, filename-derived category suggestions with user override, safe Markdown preview/editor, Markdown and TXT export, per-document version history/restore, delete and clear controls, plus filename-only image/PDF source references. Storage is local and not encrypted; OCR output and source bytes are not created or persisted. `npm run verify` passes five Chromium browser scenarios for opt-in, editing, reload persistence, revision restore, filename classification, filename-only source references, PDF intake and cancellation. Eviction/quota behavior, IndexedDB migration, and integration with actual OCR job/result history remain open.
 
 ### APP-013 — PWA/service worker/update lifecycle
 - P1 · L · Depends APP-003/009
@@ -193,11 +194,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: held-out calibration, false fast-path acceptance vs coverage, disagreement cases, deterministic routing, fallback cancellation, source geometry and no silent acceptance.
 - Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
 
-### APP-028 — Public website, docs hub and app launch refresh — TODO
+### APP-028 — Public website, docs hub and app launch refresh — IN PROGRESS
 - P1 · M · Depends APP-003/004/009/010/011
 - Refresh `site/index.html`, `site/docs/`, `site/app/`, screenshots, support matrix, install/help links and project copy. Replace preview/coming-soon labels only after production OCR/PDF workflow passes acceptance. Confirm the production app and assets work at the GitHub Pages `/ClearOCR/app/` subpath.
 - Tests: mobile/desktop browser checks, broken links, root/subpath asset resolution, clean reload, no CDN-only dependencies, truthful-copy review.
 - Acceptance: public site, docs and app accurately reflect the shipped build and Pages deployment is verified after merge.
+- **Progress/evidence:** extracted a shared site navigation/footer web component used by the landing page, docs hub, and app; app and docs include consistent Home/Docs/GitHub links, and footers now expose project, use, contribution, roadmap, license and release links. Landing status now identifies the browser app as an experimental local preview. App output is rebuilt at the `/ClearOCR/app/` subpath. Static served-route checks confirmed landing/docs relative links and common footer rendering. Release-readiness copy review and Pages deployment verification remain open.
 
 ## Execution order
 

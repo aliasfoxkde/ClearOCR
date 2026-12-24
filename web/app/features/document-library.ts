@@ -1,0 +1,215 @@
+export const DOCUMENTS_DATABASE = "clearocr-local-library";
+export const DOCUMENTS_OBJECT_STORE = "documents";
+export const MAX_MARKDOWN_BYTES = 1_000_000;
+const MAX_REVISIONS = 20;
+
+export const DOCUMENT_CATEGORIES = [
+  "Uncategorized",
+  "Invoice",
+  "Receipt",
+  "Contract",
+  "Form",
+  "Letter",
+  "Report",
+  "Notes",
+] as const;
+
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+export type CategoryOrigin = "filename" | "manual";
+
+export interface DocumentRevision {
+  id: string;
+  savedAt: string;
+  title: string;
+  category: DocumentCategory;
+  markdown: string;
+}
+
+export interface LocalDocument {
+  id: string;
+  title: string;
+  sourceFilename: string | null;
+  category: DocumentCategory;
+  categoryOrigin: CategoryOrigin;
+  createdAt: string;
+  updatedAt: string;
+  markdown: string;
+  revisions: DocumentRevision[];
+}
+
+export interface DocumentDraft {
+  id?: string;
+  title: string;
+  sourceFilename: string | null;
+  category: DocumentCategory;
+  categoryOrigin: CategoryOrigin;
+  markdown: string;
+}
+
+const OPT_IN_KEY = "clearocr-local-library-enabled";
+
+export function isLibraryEnabled(): boolean {
+  try {
+    return window.localStorage.getItem(OPT_IN_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+export function setLibraryEnabled(enabled: boolean): void {
+  if (enabled) window.localStorage.setItem(OPT_IN_KEY, "yes");
+  else window.localStorage.removeItem(OPT_IN_KEY);
+}
+
+export function suggestCategory(filename: string): DocumentCategory {
+  const name = filename.toLocaleLowerCase().replace(/[._-]+/g, " ");
+  const rules: ReadonlyArray<[DocumentCategory, RegExp]> = [
+    ["Invoice", /\b(invoice|inv|billing|bill)\b/],
+    ["Receipt", /\b(receipt|purchase|transaction|pos)\b/],
+    ["Contract", /\b(contract|agreement|nda|lease)\b/],
+    ["Form", /\b(form|application|registration|intake)\b/],
+    ["Letter", /\b(letter|correspondence|memo)\b/],
+    ["Report", /\b(report|summary|analysis|statement)\b/],
+    ["Notes", /\b(notes?|meeting|minutes|draft)\b/],
+  ];
+  return rules.find(([, pattern]) => pattern.test(name))?.[0] ?? "Uncategorized";
+}
+
+export function titleFromFilename(filename: string): string {
+  const basename = filename.split(/[\\/]/).pop() ?? filename;
+  const title = basename.replace(/\.[^.]+$/, "").replace(/[._-]+/g, " ").trim();
+  return title || "Untitled document";
+}
+
+export function createDocumentId(): string {
+  return crypto.randomUUID();
+}
+
+export function createRevision(document: LocalDocument): DocumentRevision {
+  return {
+    id: createDocumentId(),
+    savedAt: new Date().toISOString(),
+    title: document.title,
+    category: document.category,
+    markdown: document.markdown,
+  };
+}
+
+export function validateDocumentDraft(draft: DocumentDraft): string | null {
+  if (!draft.title.trim()) return "Give this document a title before saving.";
+  if (new TextEncoder().encode(draft.markdown).byteLength > MAX_MARKDOWN_BYTES) {
+    return "Markdown is larger than the 1 MB local document limit.";
+  }
+  if (!DOCUMENT_CATEGORIES.includes(draft.category)) return "Choose a supported document category.";
+  return null;
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Local library request failed."));
+  });
+}
+
+function transactionDone(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error ?? new Error("Local library transaction was aborted."));
+    transaction.onerror = () => reject(transaction.error ?? new Error("Local library transaction failed."));
+  });
+}
+
+export class LocalDocumentLibrary {
+  private database: IDBDatabase | null = null;
+
+  close(): void {
+    this.database?.close();
+    this.database = null;
+  }
+
+  async open(): Promise<void> {
+    if (!isLibraryEnabled()) throw new Error("Local document saving is not enabled.");
+    if (!("indexedDB" in window)) throw new Error("This browser does not provide local document storage.");
+    if (this.database) return;
+    const request = indexedDB.open(DOCUMENTS_DATABASE, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(DOCUMENTS_OBJECT_STORE)) {
+        request.result.createObjectStore(DOCUMENTS_OBJECT_STORE, { keyPath: "id" });
+      }
+    };
+    this.database = await requestResult(request);
+    this.database.onversionchange = () => {
+      this.database?.close();
+      this.database = null;
+    };
+  }
+
+  async list(): Promise<LocalDocument[]> {
+    await this.open();
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readonly");
+    const documents = await requestResult(transaction.objectStore(DOCUMENTS_OBJECT_STORE).getAll()) as LocalDocument[];
+    await transactionDone(transaction);
+    return documents.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  }
+
+  async get(id: string): Promise<LocalDocument | undefined> {
+    await this.open();
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readonly");
+    const document = await requestResult(transaction.objectStore(DOCUMENTS_OBJECT_STORE).get(id)) as LocalDocument | undefined;
+    await transactionDone(transaction);
+    return document;
+  }
+
+  async save(draft: DocumentDraft): Promise<LocalDocument> {
+    await this.open();
+    const validation = validateDocumentDraft(draft);
+    if (validation) throw new Error(validation);
+    const now = new Date().toISOString();
+    const current = draft.id ? await this.get(draft.id) : undefined;
+    const changed = Boolean(current && (current.title !== draft.title.trim() || current.category !== draft.category || current.markdown !== draft.markdown));
+    const revision = current && changed ? createRevision(current) : undefined;
+    const document: LocalDocument = {
+      id: current?.id ?? draft.id ?? createDocumentId(),
+      title: draft.title.trim(),
+      sourceFilename: draft.sourceFilename?.trim() || null,
+      category: draft.category,
+      categoryOrigin: draft.categoryOrigin,
+      createdAt: current?.createdAt ?? now,
+      updatedAt: now,
+      markdown: draft.markdown,
+      revisions: current && revision ? [...current.revisions, revision].slice(-MAX_REVISIONS) : (current?.revisions ?? []),
+    };
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
+    transaction.objectStore(DOCUMENTS_OBJECT_STORE).put(document);
+    await transactionDone(transaction);
+    return document;
+  }
+
+  async restore(id: string, revisionId: string): Promise<LocalDocument> {
+    const document = await this.get(id);
+    const revision = document?.revisions.find((item) => item.id === revisionId);
+    if (!document || !revision) throw new Error("That saved version is no longer available.");
+    return this.save({
+      id: document.id,
+      title: revision.title,
+      sourceFilename: document.sourceFilename,
+      category: revision.category,
+      categoryOrigin: document.categoryOrigin,
+      markdown: revision.markdown,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.open();
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
+    transaction.objectStore(DOCUMENTS_OBJECT_STORE).delete(id);
+    await transactionDone(transaction);
+  }
+
+  async clear(): Promise<void> {
+    await this.open();
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
+    transaction.objectStore(DOCUMENTS_OBJECT_STORE).clear();
+    await transactionDone(transaction);
+  }
+}

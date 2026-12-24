@@ -20,7 +20,7 @@
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
 - [ ] APP-007/008 — engine registry and license-cleared OCR engine.
 - [ ] APP-009/010/011 — worker, region review/editor and exports.
-- [ ] APP-012/013/014 — opt-in local history, PWA/offline and model manager.
+- [ ] APP-012/013/014 — APP-012 has an opt-in local Markdown library and document revision history; job/OCR-result history remains unimplemented. PWA/offline and model manager remain open.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).

@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. PDF import/rendering is planned; it is not implemented in the current build.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. The web preview has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
 
 ## Current foundation
 
@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, History, Models and Settings views plus a local-only raster queue. PDF inspection is experimental: local files can be paged through, previewed and checked for embedded text. PDF pages are not connected to OCR; OCR execution, PWA installation and history persistence are not connected yet.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only; OCR is not connected, so no recognized text is generated. PDF inspection remains experimental. PWA installation and OCR job/result history are not implemented.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)
