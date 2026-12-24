@@ -32,9 +32,13 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
-- [ ] Complete APP-003 through APP-018 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
+- [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade.
+- [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
+- [ ] APP-026 — calibrated region-level confidence and selective fallback router.
+- [ ] APP-028 — public website/docs hub and production app launch refresh.
+- [ ] Complete APP-003 through APP-018 and APP-024/025/026/028 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
-See [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
+See [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
 
 ## Other tracks
 
@@ -43,6 +47,15 @@ See [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](d
 ## Proposed research and integration track
 
 - [x] P10 — PaddleOCR integration feasibility: **research phase complete** 2026-12-23. PP-OCRv6 Small recommended (100% exact-line accuracy, 0% CER/WER on synthetic corpus, 31.1 MB footprint). Native Rust ONNX Runtime pipeline implemented; browser PaddleOCR.js integration validated. See [benchmark report](experiments/paddleocr/BENCHMARK_REPORT.md), [detailed benchmarks](experiments/paddleocr/docs/BENCHMARKS.md), and [ADR-0005](docs/decisions/ADR-0005-paddleocr-integration.md). Remaining: validate on real-world corpora with licensed test images, decide on production integration. See [P10 task specification](docs/tasks/P10-paddleocr-integration-spike.md) and [PP-OCRv6 knowledge](docs/knowledge/PP_OCRV6.md).
+
+## Consolidation and publication audit
+
+- [x] Remote branch audit: `main`, `release/pdf-application-prep`, `docs/medium-int8-followup`; no open PRs at audit time.
+- [x] Latest release branch Rust/WASM CI verified green (run `51504888686`).
+- [ ] Carry the verified FP32 Small benchmark artifacts from `docs/medium-int8-followup` into the release branch; keep Medium INT8 exploratory until a working static-quantized model passes.
+- [ ] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1.
+- [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass.
+- [ ] Add web build/test/browser CI; merge release PR; verify Pages deploy; sync separate GitHub Wiki; publish versioned release assets.
 
 ## Outstanding validation
 
