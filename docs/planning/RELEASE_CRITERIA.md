@@ -28,4 +28,4 @@ Malformed PDF crashes or unbounded resource use; silent URL/resource fetch; PDF 
 
 ## Post-MVP
 
-Additional scripts/languages, arbitrary font generalization, handwriting, PDF multipage support, table/layout extraction, native mobile wrappers, GPU execution providers, advanced model quantization. These require separate evidence and scope decisions.
+Additional scripts/languages, arbitrary font generalization, handwriting, table/layout extraction, native mobile wrappers, PDF/A or PDF/UA conformance, GPU execution providers, advanced model quantization. These require separate evidence and scope decisions.
