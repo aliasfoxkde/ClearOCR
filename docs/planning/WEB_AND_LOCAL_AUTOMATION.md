@@ -54,6 +54,33 @@ The local tier is not a cloud service. No account, hosted database or external p
 
 The browser's File System Access API is an enhancement, not a baseline dependency. Browser support, permission persistence and file-handle behavior vary. A regular file-picker/download path must always work.
 
+## 2.1 Existing ClearOCR baseline versus proposed extension
+
+At the reviewed branch state:
+- The Rust workspace already has the shared core/application service and CLI, local HTTP, MCP and WASM adapters.
+- The current CLI processes local raster images; current HTTP surface is the loopback server with /health and /v1/ocr; the current MCP baseline exposes OCR, not profile automation.
+- The TypeScript/Vite shell exists, but the app OCR execution and production PDF-to-OCR workflow remain disconnected/incomplete.
+- PDF.js browser inspection is experimental; native PDFium integration remains planned.
+- P11 APP-016/017 already owns the desktop-host decision and native packaging work.
+
+Therefore "ClearOCR Local" is a product/deployment label for extending the existing native tooling and planned desktop package—not a claim that a separate installer/service currently exists. P13 should add use cases to the existing adapters rather than introduce parallel CLI/server/MCP implementations.
+
+For endpoint and package changes, inspect current code and API contracts before editing. Preserve /v1/ocr, loopback defaults and existing wire fixtures. New job/profile operations should be additive and only implemented when there is a concrete consumer.
+
+## 2.2 Browser deployment is static hosting, not serverless document processing
+
+The web host serves versioned HTML, CSS, JS, WASM, worker and optional model assets. It does not execute user documents, persist jobs or proxy OCR requests. Hosting a static app still involves ordinary asset requests; the privacy promise concerns user document contents and processing behavior.
+
+The public web app must not:
+- send source files, extracted text or thumbnails to analytics, error reporting or a ClearOCR backend;
+- probe localhost automatically or scan the local network;
+- treat service workers as a background OCR runtime;
+- claim browser history is durable or encrypted;
+- silently fetch a model or route to a remote provider.
+
+The Web app may explicitly fetch static model artifacts from a documented source after user selection/consent, with version, size, license, integrity and storage behavior shown. Browser runtime limits and model caching behavior must be visible.
+
+
 ## 3. Architecture layers
 
 1. **clearocr-core:** canonical document/result contracts, geometry, provenance, validation and errors.
