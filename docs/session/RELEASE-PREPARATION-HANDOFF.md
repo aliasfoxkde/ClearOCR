@@ -1,64 +1,118 @@
-# ClearOCR — Release / PDF Application Handoff
+# ClearOCR — Consolidated Release and Publication Handoff
 
-**Branch:** release/pdf-application-prep  
-**Base:** main at c87b0d043d67882d6f46602707daaa7db940b6ca  
-**Status:** Documentation/research/reference complete; runtime implementation intentionally not included.
+**Branch:** `release/pdf-application-prep`  
+**Base:** `main` at `c87b0d043d67882d6f46602707daaa7db940b6ca`  
+**Branch head at audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`  
+**Audit date:** 2026-12-23 (America/Chicago)  
+**Status:** Release plan and research branch; functional app, OCR engine integration and PDF runtime are not implemented.
 
-## Copy/paste agent instructions
+## Copy/paste instructions for the same agent
 
-Implement the ClearOCR release plan on this branch. First read, in order:
+Continue on `release/pdf-application-prep`. Treat this as the consolidated delivery branch for the next ClearOCR release. Do not start a competing branch or rewrite completed design work.
 
-1. docs/planning/RELEASE_PREPARATION_PLAN.md — authoritative phases, priorities and release gates.
-2. docs/planning/PDF_SUPPORT_ARCHITECTURE.md and docs/decisions/ADR-0006-pdf-support-architecture.md — mandatory PDF design decisions.
-3. docs/knowledge/PDF_SUPPORT_RESEARCH.md — source-backed library, version, licensing and security research.
-4. docs/tasks/P11-ocr-application.md — atomic APP task IDs and acceptance tests.
-5. docs/planning/APP_PRODUCT_SPEC.md, APP_UX_AND_INTERACTION.md, PWA_AND_PLATFORM_ARCHITECTURE.md, APP_CAPABILITY_MATRIX.md and RELEASE_CRITERIA.md.
-6. docs/ARCHITECTURE.md, crates/clearocr-core/src/contract.rs, crates/clearocr-app/src/lib.rs, crates/clearocr-model/src/, current CI and site preview.
+The end goal is a working local-first OCR product, not just a Rust library or a polished mockup:
+- real OCR in the web app, CLI, HTTP and MCP through one shared application service;
+- first-class multi-page PDF import and page-level source/text handling;
+- fast deterministic path plus confidence-gated general OCR fallback;
+- editable/reviewable results, TXT/JSON and searchable-PDF output;
+- Windows/Linux distribution and a production web app under GitHub Pages;
+- refreshed public website, docs, wiki, release notes and downloadable artifacts.
 
-### Non-negotiable decisions
+### 1. Read the authoritative documents
 
-- PDF is first-class v1 input, multi-page and page-selectable.
-- Browser: self-hosted PDF.js display API + worker. Native Windows/Linux: optional clearocr-pdf crate using pinned pdfium-render + pinned PDFium shared libraries.
-- One shared document/page orchestration and versioned OcrDocument output. PDF parser types remain in adapters, not core result types.
-- Preserve a reversible transform from page raster pixels to PDF page points, including CropBox, MediaBox, rotation and render DPI. Bump contract schema with v1 migration tests; do not silently redefine pixel boxes.
-- Embedded PDF text is a distinct source (no fake OCR confidence). Support mixed documents page by page and explicit OCR over existing text.
-- Never rasterize all pages into memory. Lazy thumbnails, one full-size page in flight initially, bounded page/job/byte/pixel/time/memory limits.
-- No PDF JavaScript/actions, remote resources, URL following, attachment extraction or cloud rendering. Passwords are in-memory only; no bypass.
-- Keep uploaded PDFs immutable. Searchable PDF is a new output and must disclose that source digital signatures are not retained/valid on the output.
-- The existing PP-OCRv6 Rust prototype is not yet wired into clearocr-app. Integrate through the engine registry and real-world corpus gates; do not claim the current application already uses it.
-- Preserve raster compatibility, current CLI/API image behavior, local-only defaults and macOS-deferred scope.
-- P9 image understanding is post-v1. No extra framework or abstraction without a task/acceptance requirement.
+1. `docs/planning/RELEASE_PREPARATION_PLAN.md` — release phases, dependencies and publication gates.
+2. `docs/planning/OCR_PIPELINE_AND_ROUTING.md` — deterministic fast path, confidence contract and selective fallback.
+3. `docs/knowledge/OCR_ENGINE_CANDIDATES.md` — Tesseract/ocrs/PP-OCR candidate comparison and feasibility gates.
+4. `docs/planning/PDF_SUPPORT_ARCHITECTURE.md` and `docs/decisions/ADR-0006-pdf-support-architecture.md` — mandatory PDF design.
+5. `docs/knowledge/PDF_SUPPORT_RESEARCH.md` — PDF.js/PDFium research.
+6. `docs/tasks/P11-ocr-application.md` — APP IDs, dependencies and acceptance tests.
+7. `docs/planning/APP_PRODUCT_SPEC.md`, `APP_UX_AND_INTERACTION.md`, `PWA_AND_PLATFORM_ARCHITECTURE.md`, `APP_CAPABILITY_MATRIX.md`, `RELEASE_CRITERIA.md`.
+8. `docs/decisions/ADR-0005-paddleocr-integration.md`, `docs/tasks/P10-paddleocr-integration-spike.md`, and `experiments/paddleocr/BENCHMARK_REPORT.md`.
+9. Inspect `crates/clearocr-core`, `clearocr-app`, `clearocr-classical`, `clearocr-model`, CLI/HTTP/MCP/WASM adapters, `site/`, CI and Pages workflows.
 
-### Execution order
+### 2. Reconcile branches/worktrees before coding
 
-1. Reconcile docs/status and implement APP-003/004 production TypeScript/Vite shell.
-2. Implement APP-019 shared paged-document source contract and schema migration.
-3. Implement APP-020 PDF.js browser adapter and APP-021 native PDFium adapter; add APP-022 embedded text extraction policy.
-4. Add PDF coverage to CLI/HTTP/MCP and complete APP-005/006 import/preparation.
-5. Implement APP-007 engine registry, then APP-008 real PP-OCRv6 integration and corpus validation.
-6. Add APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 exports and APP-023 searchable PDF output.
-7. Complete APP-012/013/014 privacy/history/PWA/model lifecycle, then APP-015/016/017 platform packaging.
-8. Close APP-018 only after clean-install, security, licensing, release artifacts and docs pass.
+The remote audit found only:
+- `main`;
+- `release/pdf-application-prep`;
+- `docs/medium-int8-followup`.
 
-Deliver each smallest coherent vertical slice as a focused PR or commit. Update task evidence and handoff after each completed slice. Do not mark work done merely because it compiles.
+There are no open PRs. The release branch is 35 commits ahead of main and 0 behind; latest branch CI (run `51504888686`) passed Rust quality and WASM compile jobs.
 
-### Validation expectations
+The one-commit `docs/medium-int8-followup` branch contains the re-run FP32 Small synthetic benchmark and raw/scored result JSON. Its useful results are copied into this branch. Do not merge its whole commit blindly: it describes Medium INT8 as a future target, but no working static-quantized model or quality result exists. Dynamic INT8 Small has a detector Resize shape mismatch. Keep Small FP32 as the current comparison reference; keep Medium INT8 as optional future research, not a release dependency.
 
-Existing Rust commands remain mandatory:
+The remote audit cannot see local-only branches/worktrees. Before changing local state run:
+```sh
+git status --short
+git branch -avv
+git worktree list
+git log --all --oneline --decorate --graph -40
+```
+Inspect the local-only P9/image-understanding worktree if it exists. Preserve its work; P9 remains post-v1 and must not be merged unless a concrete release dependency is proven. Do not delete worktrees or branches with uncommitted or unique commits. Record disposition of every unique change.
 
-    cargo fmt --all -- --check
-    cargo clippy --workspace --all-targets -- -D warnings
-    cargo test --workspace
-    cargo doc --workspace --no-deps
-    cargo check -p clearocr-wasm --target wasm32-unknown-unknown
+### 3. Non-negotiable technical decisions
 
-Add web typecheck/lint/unit/build/browser tests. PDF tests must include text PDFs, image-only scans, mixed pages, rotated/cropped/mixed-size pages, Unicode, bad passwords, malformed PDFs, huge page boxes, page-count abuse, cancellation, memory bounds, source-coordinate round trips, and searchable-PDF verification in independent readers.
+- Keep one shared Rust application/OCR policy layer; adapters must not implement independent recognition or routing logic.
+- PDF is first-class v1 input. Browser uses self-hosted PDF.js + worker; native Windows/Linux uses optional `clearocr-pdf` with pinned PDFium/`pdfium-render`.
+- One format-neutral page/document contract. Keep PDF parser/runtime handles outside core result types.
+- Migrate schema v1 compatibly. Preserve raster behavior and add explicit text origin, source geometry, reversible page-pixel-to-PDF-point transforms, engine provenance and confidence semantics. Do not relabel old similarity scores as probabilities.
+- Embedded PDF text is not OCR and receives no OCR confidence. Handle mixed documents per page.
+- Original input remains immutable. Render/process pages incrementally; bound bytes/pages/pixels/memory/time/concurrency. No PDF JavaScript/actions, remote resource fetches, attachment extraction or cloud rendering.
+- Deterministic fast path is an optimization for regions it can prove it handles, not the general engine. Improve diagnostics, adaptive preprocessing, segmentation and glyph features; do not merely add ad-hoc template exceptions.
+- Evaluate pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and `ocrs` against existing PP-OCRv6 Small. Select at most one general fallback based on identical-corpus results and native/WASM viability. No dependency gets added solely because it compiles.
+- PP-OCRv6 Small prototype is not integrated into `clearocr-app`. Model manifest/hash-verification primitives exist, but download transport is explicitly not implemented. No silent model download.
+- Medium INT8 is not the target production model until static quantization, dynamic-shape compatibility, accuracy, latency and memory are measured. Dynamic INT8 Small currently fails shape compatibility.
+- Confidence is a routing signal; use held-out calibration and false-acceptance/coverage analysis. Preserve raw engine scores and route reasons. Disagreement triggers review, not automatic truth selection.
+- P9 image understanding, handwriting, table extraction, PDF/A/PDF-UA and macOS remain out of this release scope.
 
-## Current verified state
+### 4. Implementation sequence
 
-- Main CI run 51476230444 passed on the inspected main head: Ubuntu, Windows and WASM jobs succeeded.
-- APP-001/002 are merged; schema v1 is present.
-- The current /app/ is still a static HTML/CSS/JS preview.
-- PP-OCRv6 inference code exists in clearocr-model, but OcrService still invokes the classical recognizer. Model acquisition transport remains unimplemented.
-- P10's 14-image synthetic benchmark is not sufficient to claim production accuracy.
-- PDF support is not implemented yet. This branch records a researched implementation plan only.
+1. Reconcile local/remote changes and create a short branch inventory in the session notes. Confirm this branch has no uncommitted conflicts and keep main stable.
+2. Complete APP-003/004: production TypeScript/Vite app and responsive shell. Add web lint/typecheck/unit/build/browser CI; ensure the `/ClearOCR/app/` subpath works.
+3. Complete APP-019, then APP-020/021/022: schema migration, browser PDF.js, native PDFium and explicit embedded-text policy. Test raster compatibility and transforms.
+4. Complete APP-005/006 bounded intake, queue, page selection and reversible preprocessing.
+5. Implement APP-007 provider registry. Run APP-024 deterministic fast-path upgrade and APP-025 engine feasibility in parallel where possible. Record benchmark evidence and choose one general fallback.
+6. Implement APP-026 region-level confidence calibration/routing. Integrate only selected engine(s) through the shared service; PP-OCRv6 is optional and explicit.
+7. Complete APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 exports, then APP-023 searchable PDF.
+8. Complete APP-012/013/014 history, PWA/offline and explicit model lifecycle.
+9. Complete APP-015/016/017 accessibility, mobile QA, desktop host decision, Windows/Linux packages and CLI/server/MCP distribution.
+10. Complete APP-028 public-site/docs-hub refresh and production app launch integration. Remove preview/coming-soon messaging only for features that have passed acceptance.
+11. Close APP-018: security/licence/reproducible build gates, changelog/release notes, versioned GitHub Release, checksums/SBOM/provenance, merge this consolidated PR into main, verify GitHub Pages deploy, then sync the separate GitHub Wiki from tracked `wiki/` files.
+
+Implement vertical slices with focused commits/PRs where practical, but keep the canonical release plan and tasks in this branch. Do not report a task complete based on compilation alone.
+
+### 5. Required validation
+
+Rust baseline:
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps
+cargo check -p clearocr-wasm --target wasm32-unknown-unknown
+```
+
+Also add:
+- web package lock, lint, typecheck, unit/component tests, production build and browser E2E;
+- browser tests at root and GitHub Pages subpath, including reload, offline behavior and no hidden network egress;
+- same licensed OCR corpus for deterministic-only, each fallback, and hybrid route;
+- CER/WER, exact-line, recall/IoU, false fast-path acceptance, accepted coverage, fallback/abstention, cold/warm latency, memory and artifact sizes;
+- PDF text/image/mixed pages, rotation/CropBox/MediaBox, Unicode, malformed/encrypted input, page abuse, cancellation, resource caps, geometry round trip and searchable-PDF checks in two independent readers;
+- clean Windows/Linux install, upgrade, uninstall and CLI/desktop smoke tests;
+- no private/copyrighted document fixtures without explicit rights. Keep data provenance and hashes.
+
+### 6. Public release and deployment requirements
+
+The current `site/index.html` is early-project marketing copy. `site/app/index.html` and `app.js` are a static interface preview: the Run OCR action is a no-op, PDF is not accepted, there is no engine, and there is no PWA. Preserve truthful language until the replacement is genuinely functional.
+
+The existing Pages workflow deploys `site/` only on pushes to `main` when `site/**` changes. Ensure website and production `site/app/` assets are part of the final PR. After merge:
+- confirm Pages workflow success and inspect the live root, docs hub and `/ClearOCR/app/`;
+- validate all relative assets and deep links under the repository subpath;
+- verify no CDN-only runtime/model dependencies and no private document egress;
+- sync the separate GitHub Wiki repository from `wiki/` and verify parity;
+- publish release assets and changelog only for completed capabilities;
+- update README, capability matrix, install guides, known limitations and public website to match tested behavior.
+
+### Current truth
+
+At handoff time, the current browser app is a preview, PDF support is architecture-only, the deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
