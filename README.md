@@ -2,9 +2,9 @@
 
 ![ClearOCR logo](assets/clearocr-logo.svg)
 
-**Fast, local-first OCR with a deterministic path first and an optional neural fallback.**
+**Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** initial Rust application foundation. The current deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin letters and digits. It is not a general-purpose OCR engine. Neural inference is not implemented.
+ > **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. PDF import/rendering is planned; it is not implemented in the current build.
 
 ## Current foundation
 
@@ -16,6 +16,7 @@
 - Optional loopback HTTP API. Generated OpenAPI 3.1 JSON and interactive Swagger UI are exposed by the server.
 - Initial MCP stdio server with an OCR tool and a capabilities resource.
 - Browser interface and WASM binding using the shared application service.
+- Experimental PP-OCRv6 Small native ONNX detector/recognizer prototype, pinned model manifest and local SHA-256 verification primitives; model download transport and application engine integration remain outstanding.
 - CI baseline for formatting, Clippy, tests, docs, and WASM compilation.
 
 ## Quick start
@@ -36,7 +37,7 @@ Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio u
 | clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
 | clearocr-core | Shared domain API and bounded image decoding | Initial implementation |
 | clearocr-app | Shared OCR service and reducer-based job state | Initial implementation |
-| clearocr-model | Optional neural backend boundary | Metadata only; ONNX not implemented |
+| clearocr-model | Optional neural backend | PP-OCRv6 inference prototype; not integrated into clearocr-app |
 | clearocr-cli | Command-line interface | Initial implementation |
 | clearocr-server | Local HTTP API and generated interactive docs | Initial implementation |
 | clearocr-mcp | MCP stdio adapter | Initial implementation; client interoperability pending |
@@ -44,7 +45,7 @@ Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio u
 
 ## Limitations
 
-The recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as replacement characters; callers must inspect the accepted flags.
+The classical recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as replacement characters; callers must inspect the accepted flags.
 
 No real-world accuracy or speed claim is made. A licensed representative corpus and CER/WER, exact-line accuracy, false-acceptance, abstention, latency, memory, and artifact-size measurements are required before broadening the supported domain.
 
@@ -62,12 +63,16 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The browser workspace preview is available under [the app entry point](site/app/index.html). It currently provides a responsive interface preview and local file queue; OCR execution and PWA installation are not yet connected.
+The browser workspace preview is available under [the app entry point](site/app/index.html). It currently provides a responsive interface preview and local file queue; OCR execution, PDF import and PWA installation are not yet connected.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)
 - [PWA and cross-platform architecture](docs/planning/PWA_AND_PLATFORM_ARCHITECTURE.md)
 - [P11 implementation tasks](docs/tasks/P11-ocr-application.md)
+- [Release/PDF implementation handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md)
+- [PDF support architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md)
+- [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md)
+- [Release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md)
 - [Agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md)
 - [Product UI reference](docs/design/clearocr-product-reference.svg)
 
