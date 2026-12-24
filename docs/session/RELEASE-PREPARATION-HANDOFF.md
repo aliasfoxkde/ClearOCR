@@ -72,14 +72,15 @@ Inspect the local-only P9/image-understanding worktree if it exists. Preserve it
 1. Reconcile local/remote changes and create a short branch inventory in the session notes. Confirm this branch has no uncommitted conflicts and keep main stable.
 2. Complete APP-003/004: production TypeScript/Vite app and responsive shell. Add web lint/typecheck/unit/build/browser CI; ensure the `/ClearOCR/app/` subpath works.
 3. Complete APP-019, then APP-020/021/022: schema migration, browser PDF.js, native PDFium and explicit embedded-text policy. Test raster compatibility and transforms.
-4. Complete APP-005/006 bounded intake, queue, page selection and reversible preprocessing.
-5. Implement APP-007 provider registry. Run APP-024 deterministic fast-path upgrade and APP-025 engine feasibility in parallel where possible. Record benchmark evidence and choose one general fallback.
-6. Implement APP-026 region-level confidence calibration/routing. Integrate only selected engine(s) through the shared service; PP-OCRv6 is optional and explicit.
-7. Complete APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 exports, then APP-023 searchable PDF.
-8. Complete APP-012/013/014 history, PWA/offline and explicit model lifecycle.
-9. Complete APP-015/016/017 accessibility, mobile QA, desktop host decision, Windows/Linux packages and CLI/server/MCP distribution.
-10. Complete APP-028 public-site/docs-hub refresh and production app launch integration. Remove preview/coming-soon messaging only for features that have passed acceptance.
-11. Close APP-018: security/licence/reproducible build gates, changelog/release notes, versioned GitHub Release, checksums/SBOM/provenance, merge this consolidated PR into main, verify GitHub Pages deploy, then sync the separate GitHub Wiki from tracked `wiki/` files.
+4. Complete APP-005/006 bounded intake, queue, page selection and reversible preprocessing, then APP-007 provider registry.
+5. Complete APP-027 licensed corpus and reproducible benchmark harness. Freeze source-family split manifests and ground-truth geometry before tuning.
+6. Run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility against the same frozen corpus; record the candidate comparison and select at most one general fallback.
+7. Complete APP-008 selected engine integration and APP-026 region-level confidence calibration/routing. Integrate only selected engine(s) through the shared service; PP-OCRv6 is optional and explicit.
+8. Complete APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 exports, then APP-023 searchable PDF.
+9. Complete APP-012/013/014 history, PWA/offline and explicit model lifecycle.
+10. Complete APP-015/016/017 accessibility, mobile QA, desktop host decision, Windows/Linux packages and CLI/server/MCP distribution.
+11. Complete APP-028 public-site/docs-hub refresh and production app launch integration. Remove preview/coming-soon messaging only for features that have passed acceptance.
+12. Close APP-018: security/licence/reproducible build gates, changelog/release notes, versioned GitHub Release, checksums/SBOM/provenance, merge this consolidated PR into main, verify GitHub Pages deploy, then sync the separate GitHub Wiki from tracked `wiki/` files.
 
 Implement vertical slices with focused commits/PRs where practical, but keep the canonical release plan and tasks in this branch. Do not report a task complete based on compilation alone.
 
