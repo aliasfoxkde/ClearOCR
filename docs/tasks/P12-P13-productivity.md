@@ -7,6 +7,9 @@
 ## Program rules
 
 - P11 remains the active release-critical plan. P12/P13 are additive and do not silently change P11 acceptance.
+- Priority labels in this document are phase-local; P12/P13 P0 does not make the work a P11/v1 blocker.
+- Do not duplicate APP-010 editor, APP-011 baseline export, APP-012 opt-in history, APP-009 worker lifecycle or APP-016/017 desktop packaging. Extend those foundations.
+- APP_CAPABILITY_MATRIX.md remains the frozen v1 evidence contract. Use PRODUCTIVITY_CAPABILITY_MATRIX.md for proposed post-v1 surfaces.
 - All tasks use existing shared Rust application/service boundaries.
 - Keep Web/WASM useful without native installation.
 - Local filesystem automation is opt-in and installed-only.
@@ -18,13 +21,16 @@
 
 ### P12-001 — Product behavior and capability matrix
 - Priority: P0 · Size: M · Dependencies: P11 contract.
-- Map every proposed feature to Web, Local, CLI, API and MCP availability.
-- Separate implemented, experimental, planned and unsupported states.
+- Reconcile proposed features against the frozen v1 APP_CAPABILITY_MATRIX.md without editing that contract.
+- Maintain PRODUCTIVITY_CAPABILITY_MATRIX.md with Web/Local/CLI/API/MCP distinctions and explicit current evidence.
+- Separate baseline, P11-in-progress, proposed P12/P13, conditional and not-a-goal states.
 - Acceptance: no UI affordance or website claim promises an unavailable feature.
 
 ### P12-002 — Review Mode state and navigation
 - Priority: P0 · Size: L · Dependencies: APP-010.
+- Extend APP-010's basic editor; do not rebuild source/text synchronization.
 - Define issue list model; status filters; next/previous uncertain region; selection-to-canvas synchronization; per-page review completion.
+- Distinguish low score, engine abstention, warnings and user-created review flags; do not treat every low score as an error.
 - Keep issue ordering deterministic and source-linked.
 - Tests: multi-page, empty/partial result, filtered list, keyboard/touch navigation.
 - Acceptance: users can move through all reviewable issues without manually searching pages.
@@ -50,6 +56,7 @@
 
 ### P12-006 — Page manager productivity
 - Priority: P1 · Size: L · Dependencies: APP-005/006/020.
+- Extend APP-005/006/020 and the P11 page contract; do not rebuild import, page selection or PDF rendering.
 - Page thumbnails; multi-select; rotate/reorder/delete/duplicate; split/merge into new outputs; page labels/status.
 - Tests: mixed page sizes, source identity/order, undo, cancellation and output integrity.
 - Acceptance: original source remains immutable; exported document reflects selected working order.
@@ -70,14 +77,18 @@
 
 ### P12-009 — Local history and retrieval
 - Priority: P1 · Size: XL · Dependencies: APP-012.
-- Opt-in history; search index; result locators; filters; export/delete/clear; browser and native storage capability separation.
+- Extend APP-012 opt-in history; do not introduce required archive ownership or move source files.
+- Search index; result locators; filters; export/delete/clear; browser and native storage capability separation.
+- Web uses quota-bound IndexedDB; native storage choice is benchmarked before SQLite/FTS5 is committed.
 - Benchmark IndexedDB search and SQLite FTS5 for native.
 - Tests: quota/eviction, migration, cascade deletion, source-file retention, partial index.
 - Acceptance: search results locate original page/block and deletion removes ClearOCR-derived records without deleting external originals.
 
 ### P12-010 — Workflow/profile execution baseline
 - Priority: P1 · Size: XL · Dependencies: P12-008, core app service.
-- Implement validated sequential step definitions; capability checks; progress/cancel; bounded per-file/page execution; retry/resume.
+- Implement validated sequential step definitions in the shared application service; compose existing job operations rather than creating a parallel runner.
+- Capability checks; progress/cancel; bounded per-file/page execution; retry/resume.
+- Web executes only bounded foreground work in the active tab; native execution may add explicit paths and headless operation.
 - No user-authored scripts and no arbitrary filesystem operations.
 - Tests: invalid step, unsupported provider, cancellation, partial success, determinism and output collision.
 - Acceptance: one portable profile runs from web and native adapter for common supported steps.
@@ -86,6 +97,12 @@
 - Priority: P0 · Size: M · Dependencies: P12-002 through P12-010.
 - Review 320px mobile, keyboard-only, screen reader, 200% zoom, large document virtualization and low-memory browsers.
 - Acceptance: no feature blocks main thread or hides keyboard actions; P12 performance budgets documented.
+
+### P12-012 — Task-based usability validation
+- Priority: P0 · Size: M · Dependencies: P12-002 through P12-010 as adopted.
+- Run the scenario protocol in docs/planning/PRODUCTIVITY_VALIDATION.md against representative user types and realistic fixtures.
+- Record completion, time, errors, correction reversals, profile reuse and accessibility findings; do not publish unsupported quantitative claims.
+- Acceptance: P12 release notes link measured evidence and unresolved gaps.
 
 ## P13 — Structured Document and Local Automation
 
@@ -132,18 +149,20 @@
 
 ### P13-008 — Native CLI profile execution
 - Priority: P1 · Size: L · Dependencies: P12-010.
-- Add inspect/run/profile validate/profile list/export commands aligned with existing CLI.
+- Extend the existing CLI and shared application service; preserve current image OCR command and exit/wire behavior.
+- Add inspect/run/profile validate/profile list/export commands only where the app service exposes stable use cases.
 - Stable exit codes and JSON output.
 - Acceptance: CLI invokes same application service and produces equivalent fixture outputs.
 
 ### P13-009 — Optional local HTTP job/profile API
 - Priority: P2 · Size: L · Dependencies: P13-008.
-- Add only endpoints required by a concrete consumer; loopback/auth/origin/size controls mandatory.
-- Preserve existing /v1/ocr contract.
+- Extend the existing clearocr-server and /v1 contract only for concrete consumers; retain /v1/ocr compatibility.
+- Loopback/auth/origin/size controls mandatory.
 - Acceptance: security tests, local-only default and CLI/API parity.
 
 ### P13-010 — MCP productivity tools
 - Priority: P2 · Size: M · Dependencies: P13-008.
+- Extend the existing stdio MCP server and OCR tool surface; call the same shared application service as CLI.
 - Inspect, run profile, retrieve job status/result and search history when enabled.
 - Page/block locators and bounded responses; stdio local execution.
 - Acceptance: MCP tools call shared service; no huge full-document result unless requested.
@@ -169,9 +188,33 @@
 - Acceptance: documented measured benefit and license/dependency plan; no runtime coupling unless spike passes.
 
 ### P13-014 — Structured extraction security, QA and release gate
-- Priority: P0 · Size: L · Dependencies: P13-003 through P13-013 as adopted.
+- Priority: P0 · Size: L · Dependencies: P13-003 through P13-015 as adopted.
 - Fuzz structured JSON, validate URLs/assets, resource budgets and malformed tables; verify source geometry and provenance.
 - Acceptance: every shipped capability has licensed fixture corpus, tests and explicit status in capability matrix.
+
+### P13-015 — Cross-adapter contract and profile interoperability
+- Priority: P1 · Size: L · Dependencies: P12-010, P13-003/004/008 and any adopted API/MCP tasks.
+- Run identical versioned fixtures/profiles through supported Web/WASM and native CLI paths.
+- Add byte-locked request/result fixtures for JSON/profile contracts; document runtime-specific provider differences.
+- Acceptance: shared semantics and deterministic error mapping are demonstrated; no native-only dependency leaks into the WASM build.
+
+## Phase exit gates
+
+### P12 exit
+- Review Mode measurably improves a seeded-error review task without increasing residual error.
+- Users can manipulate selected pages without changing source files.
+- Text cleanup is previewable/reversible and preserves raw OCR.
+- A portable profile runs in the browser against bounded foreground inputs.
+- History/search is opt-in, source-linked and recoverable when browser storage is unavailable.
+- Accessibility/performance checks pass for target browsers/devices.
+
+### P13 exit
+- Document IR schema and v2 migration contract are approved and tested.
+- Tables/fields retain source provenance and survive structured JSON round trips.
+- Field review/validation produces correct structured exports on licensed representative fixtures.
+- CLI/MCP/API additions reuse shared application services and existing adapter contracts.
+- Folder automation is opt-in, bounded, recoverable and restricted to configured roots.
+- Provider and model license/resource gates pass; optional parser integrations remain absent from the base product.
 
 ## Cross-cutting completion requirements
 
