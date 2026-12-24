@@ -26,10 +26,11 @@ Primary action changes by state: Add documents when empty; Recognize only when f
 
 - **First use:** show formats, privacy, engine capability. No account or model download requirement. Sample only if genuinely bundled and identified as sample data.
 - **Import:** file picker, drop, paste, camera/gallery; queue, remove/reorder; validate actual content/limits; keep originals; bad file does not discard good ones.
+- **PDF:** show document metadata and page count; lazy page thumbnails/page strip; select all/range/individual pages; reorder/rotate only the working copy; distinguish selectable text from scanned pages; handle encrypted PDFs with an explicit password prompt; show page-specific errors without losing successful pages.
 - **Prepare:** quick auto-orient/rotate/crop/deskew/reset; advanced grayscale/threshold/brightness/contrast/denoise/scale; reversible transform and original/processed switch.
-- **Recognize:** list only available engines; show version/model/languages/size/runtime/licence; statuses Available/Experimental/Requires download/Planned/Unsupported; explicit cancellable acquisition; per-page progress and partial recovery.
+- **Recognize:** list only available engines; show version/model/languages/size/runtime/licence; statuses Available/Experimental/Requires download/Planned/Unsupported; explicit cancellable acquisition; per-page progress and partial recovery. On PDFs, provide separate Extract embedded text and Run OCR actions; mixed PDFs can choose per page.
 - **Review:** overlay/text selection sync; distinct accepted/uncertain/rejected/edited/user-created states; raw text preserved; edit/split/merge/reorder/delete/accept/reject; reruns must not overwrite edits silently.
-- **Export:** whole document/pages/regions; MVP copy all/selection, TXT, Markdown, JSON; searchable PDF/CSV/DOCX separately gated; JSON contains schema, geometry, provenance, warnings and raw/edited text.
+- **Export:** whole document/pages/regions; copy all/selection, TXT, Markdown and versioned JSON; searchable PDF is a gated follow-up after coordinate mapping and review. CSV/DOCX remain separately gated; JSON contains schema, geometry, provenance, warnings and raw/edited text.
 
 ## Required states
 
@@ -48,6 +49,9 @@ Primary action changes by state: Add documents when empty; Recognize only when f
 | Uncertain | Explicit label/reason; never silently accept |
 | Empty result | Say no text detected; offer retry/preprocess |
 | Offline | List exactly which cached capabilities remain |
+| PDF password | Prompt only when needed; keep password in memory and clear it at document close/cancel |
+| PDF page failure | Preserve completed pages, isolate the failed page and offer retry/remove |
+| Existing text layer | Label as embedded text, expose provenance and offer re-OCR without duplication |
 | Storage unavailable | Keep current job in memory; disable history |
 | Fatal error | Preserve input if possible and give recovery action |
 
@@ -55,7 +59,7 @@ No state relies on color alone. Pair icon/badge with text and accessible announc
 
 ## Component set
 
-AppShell, TopBar, SideRail, MobileNav, StatusPill, Dropzone, FileQueue/FileRow, PageStrip, SourceCanvas, RegionOverlay/List, TextEditor, ConfidenceDetails, WarningList, EnginePicker, ModelCard/Manager, ProgressPanel, PreprocessToolbar/Drawer, ExportMenu, ConfirmDialog, Toast/Announcement, EmptyState/ErrorState, SettingsSection, StorageMeter and ShortcutHelp.
+AppShell, TopBar, SideRail, MobileNav, StatusPill, Dropzone, FileQueue/FileRow, PDFPageStrip/PDFPageThumbnail, SourceCanvas, RegionOverlay/List, TextEditor, ConfidenceDetails, WarningList, EnginePicker, ModelCard/Manager, ProgressPanel, PreprocessToolbar/Drawer, ExportMenu, ConfirmDialog, Toast/Announcement, EmptyState/ErrorState, SettingsSection, StorageMeter and ShortcutHelp.
 
 Keep OCR domain state separate from view-only state. Components consume typed versioned contracts, not tensors.
 
@@ -65,7 +69,16 @@ Test 320–360px phones, common tablets and desktop. No horizontal overflow. Con
 
 ## Performance
 
-Previews must not block the main thread. OCR/PDF/heavy transforms run in a worker where supported. Bound batch concurrency to memory. Use indeterminate progress when exact progress is unavailable. Release URLs, workers, WASM memory and sessions on teardown.
+Previews must not block the main thread. PDF parsing/rendering, OCR and heavy transforms run in a worker where supported. Virtualize long page lists and retain at most one full-resolution page raster in flight initially. Bound batch concurrency to memory. Use indeterminate progress when exact progress is unavailable. Release URLs, workers, WASM memory and sessions on teardown.
+
+## PDF interaction rules
+
+- The page strip displays page number, dimensions/orientation and processing state; thumbnails are generated lazily.
+- Page-range and per-page selection are first-class. Reordering/rotation affects the working document view, not the uploaded source bytes.
+- Show the selected content route explicitly: embedded text extraction or raster OCR. Do not label embedded text as OCR or assign it an OCR confidence score.
+- PDF text and OCR results share the review editor, but provenance and score semantics remain visible.
+- For searchable-PDF export, show a warning that the generated copy is modified and will not retain validity of source digital signatures.
+- Reject over-budget documents before allocating all pages. Explain the limit and allow the user to select a smaller range where supported.
 
 ## Entry route
 

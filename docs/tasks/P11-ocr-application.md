@@ -1,13 +1,13 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001 (capability matrix) and APP-002 (shared versioned OCR result/engine contract) are implemented and wired through CLI/HTTP/MCP/WASM with tests. The interactive UI shell preview remains design-only; OCR execution is not connected to the browser app yet.  
+**Status:** In progress. APP-001/002, APP-003/004 and APP-019 are complete. The TypeScript/Vite browser shell is responsive, but OCR, PDF execution and PWA behavior are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app; model acquisition transport is not implemented. PDF is a first-class v1 input target. This plan also includes deterministic fast-path improvements, pure-Rust LSTM feasibility, confidence-gated region routing and public website/app publication.
 **Priority:** Product-critical.
 
-Authority: [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md).
+Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Entry conditions
 
-Start implementation from current main, not the diverged research PR. Read README, ARCHITECTURE, core/application contracts, docs/design, P11 docs and APP-DEVELOPMENT-HANDOFF. Current recognizer is experimental for clean uppercase Latin/digits. clearocr-model has no ONNX inference. PP-OCRv6 Small is only a candidate. Do not port/use OCRia-nano or licensed derivatives without separate written license.
+Start from this branch and preserve current main as the stable base. Read the release plan, PDF architecture/ADR/research, APP product/UX/PWA specs, core/application contracts and release handoff. The classical recognizer remains experimental. PP-OCRv6 inference prototype exists in clearocr-model but is not integrated or production-validated; model acquisition transport is incomplete. Do not port/use OCRia-nano or licensed derivatives without separate written license.
 
 ## P11.0 — Product contract
 
@@ -35,22 +35,24 @@ Start implementation from current main, not the diverged research PR. Read READM
 - Introduce TypeScript/Vite with lockfile; lightweight components; separate shell/features/state/worker/WASM adapter; preserve static Pages site.
 - Tests: typecheck/lint/reproducible build/root-subpath smoke.
 - Acceptance: production bundle loads at /app/ with correct paths and no CDN-only dependency.
+- **Evidence:** strict TypeScript check and locked Vite production build pass; emitted scripts/styles resolve under `/ClearOCR/app/`; generated HTML has no CDN dependency. Pages now builds the app before upload, and CI runs the same verification. Chromium browser E2E runs against the built production preview.
 
 ### APP-004 — Responsive app shell
 - P1 · M · Depends APP-003
 - Workspace/history/models/settings/help; desktop side rail/mobile bottom nav; design tokens/theme/empty/loading/error states.
 - Tests: component, keyboard and 320px/360px/tablet/desktop screenshots.
 - Acceptance: no horizontal overflow, visible focus, no hover-only actions.
+- **Evidence:** Playwright CLI opened the Vite app at `/ClearOCR/app/`; checked 320×760, 360×800, 768×1024 and 1280×900 with no horizontal overflow; verified mobile/desktop navigation states, mobile Settings navigation and a visible 2px keyboard focus outline. OCR/PWA and persistence remain labelled unavailable/planned; PDF inspection is labelled experimental.
 
 ### APP-005 — Local file intake and queue
 - P0 · L · Depends APP-004
-- Picker/drop/paste/camera-gallery fallback/multi-select; content sniffing, bounds, reorder/remove, preview and URL lifecycle.
+- Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
 
 ### APP-006 — Image/PDF preparation
-- P1 · L · Depends APP-005
-- Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable original and transform/source mapping. PDF is separately gated.
+- P0 · L · Depends APP-005/019
+- Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable source and typed transform mapping. PDF pages preserve MediaBox/CropBox, rotation, raster size, render scale and reversible raster-pixel-to-PDF-point mapping.
 - Tests: transform properties, coordinate round trip, PDF bounds, undo/reset.
 - Acceptance: boxes map to original source; transforms never overwrite source.
 
@@ -63,10 +65,10 @@ Start implementation from current main, not the diverged research PR. Read READM
 - Acceptance: explicit, testable selection independent of UI/transport.
 
 ### APP-008 — Production OCR engine decision/integration
-- P0 · XL · Depends APP-001/002/007
-- Build licensed real-world corpus. Compare deterministic and license-cleared candidates. PP-OCRv6 Small only after revision/dictionary/runtime/licence review. Implement full detector/preprocess/crop/recognizer/decode. Models opt-in/checksummed.
-- Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency.
-- Acceptance: thresholds declared before tuning; no quality claim without real data; no restricted model/code.
+- P0 · XL · Depends APP-001/002/007/025
+- Compare the deterministic fast path, selected pure-Rust LSTM candidate(s), PP-OCRv6 Small and optional ocrs on the same licensed corpus. Integrate selected provider(s) only after code/model/dictionary/runtime/licence review. Models remain opt-in and checksum-verified.
+- Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency, bundle/model size and model lifecycle.
+- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code; PP-OCRv6 acquisition transport remains incomplete until implemented.
 
 ### APP-009 — Worker/progress/cancel
 - P1 · L · Depends APP-003/007/008
@@ -82,7 +84,7 @@ Start implementation from current main, not the diverged research PR. Read READM
 
 ### APP-011 — Copy/export
 - P1 · M · Depends APP-010
-- Whole/selection/page export; TXT/Markdown/versioned JSON; searchable PDF/CSV separately gated.
+- Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
 
@@ -126,19 +128,90 @@ Start implementation from current main, not the diverged research PR. Read READM
 - Tests: clean install/upgrade/uninstall, startup/OCR smoke, paths and hashes.
 - Acceptance: artifacts attached to versioned GitHub Release; no macOS artifacts.
 
-### APP-018 — Release gates and docs
+### APP-018 — Release gates, consolidation and publication
 - P0 · L · Depends all prior
-- Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes and rollback.
-- Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility.
-- Acceptance: no planned capability appears available; exact SHA passes CI/platform QA.
+- Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes, changelog and rollback. Consolidate approved remote/local branch work without losing unique changes. Merge the release PR, verify GitHub Pages deployment, sync the separate GitHub Wiki from `wiki/`, and publish versioned artifacts.
+- Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility, Pages/app URL smoke test, wiki source parity and clean-install checks.
+- Acceptance: no planned capability appears available; exact SHA passes CI/platform QA; live site/app/docs/wiki match the release.
+
+## P11.5 — First-class PDF support
+
+### APP-019 — Shared document/page source contract — DONE
+- P0 · L · Depends APP-002
+- Add format-neutral document and page source metadata, page IDs/order, page dimensions, page boxes, rotation, pixel-space geometry and validated reversible source transforms. Add typed text origin/provenance so embedded text is not confused with OCR. Bump serialized schema when required and provide v1 compatibility/migration tests.
+- Tests: raster identity transform; PDF points-to-pixels and inverse round trip; CropBox/MediaBox/rotation; mixed page sizes; schema v1 migration; invalid/singular transform rejection.
+- Acceptance: one page input contract serves raster, PDF.js and PDFium; PDF parser/runtime types never leak into core domain types.
+- **Evidence:** schema v2 carries raster/PDF source geometry, validated invertible raster-to-source transforms and explicit OCR/embedded-text origin. `read_document_json` migrates v1 raster documents without changing their pixel-box meaning. Tests cover v1 migration, identity and rotated PDF round trips, mixed raster page dimensions, invalid crop/singular transforms and embedded-text OCR-score rejection. Tests passed for core, app, CLI, server, MCP and WASM; core Clippy, core docs, WASM target check and workspace formatting passed.
+
+### APP-020 — Browser PDF.js adapter — IN PROGRESS
+- P0 · L · Depends APP-003/004/019
+- Add pinned/self-hosted PDF.js display API and worker; support import, metadata, lazy thumbnails/page virtualization, page selection/ranges, render-to-bounded-raster and embedded text extraction. Resolve all worker/support asset paths under the GitHub Pages /ClearOCR/app/ subpath.
+- Tests: digital/text PDF, image-only scan, mixed pages, Unicode text, rotated/cropped/mixed-size pages, worker cancellation/cleanup, offline asset availability, no remote document egress.
+- Acceptance: browser PDF pages feed the shared page/OCR service locally; no parser/render work on main UI thread; no CDN dependency.
+- **Progress/evidence:** pinned PDF.js 6.5.438 is bundled with self-hosted parser/renderer workers, CMaps, standard fonts and WASM helpers under `/ClearOCR/app/`. The UI opens a local PDF, navigates pages, renders a 2 MP bounded preview and explicitly extracts embedded text; limits are 64 MiB, 500 pages, 20,000 points per side and 40 million square points. Parser receives bytes only; no document URL is passed. `npm run verify` passes, including Chromium E2E against the built production preview at `/ClearOCR/app/`. Tests cover a locally generated two-page fixture with a CropBox, page rotation and Unicode text, page rendering, embedded-text extraction, parser/renderer worker requests, same-origin-only requests, rendering cancellation and malformed PDF rejection. A manual responsive check also passed at 320/360/768/1280px. This is an inspection slice, not OCR input integration. Public PDF.js page metadata exposes the effective visible page rectangle but not an exact public MediaBox/CropBox pair; do not fabricate those values for the shared contract. Representative real-world, image-only, mixed and encrypted PDF coverage, independent resource-limit tests, cross-browser/PWA acceptance and worker-only proof remain open.
+
+### APP-021 — Native PDFium adapter — TODO
+- P0 · L · Depends APP-019
+- Add optional clearocr-pdf crate using pinned pdfium-render and an explicitly resolved PDFium shared library. Expose page metadata, text extraction and bounded rasterization. Package pinned PDFium binaries for Windows/Linux with hashes and notices; no runtime download.
+- Tests: Windows/Linux load, missing-library error, page raster, text extraction, crop/rotation, corrupted file, password handling, limits and shutdown.
+- Acceptance: native CLI/desktop PDF processing uses the same page contract; image-only operation remains usable when PDF support is unavailable.
+
+### APP-022 — Embedded-text extraction and per-page routing — TODO
+- P1 · M · Depends APP-020/021
+- Offer Extract embedded text and Run OCR separately. Mixed documents choose per page; preserve extraction source, positions, reading order and warnings. Re-OCR is explicit and does not silently duplicate existing text. Scores remain absent for embedded text.
+- Tests: valid ToUnicode mappings, missing/bad mappings, reversed or column reading order, empty/bad hidden layers, duplicate prevention and OCR fallback.
+- Acceptance: text provenance is explicit and no extracted text is falsely represented as OCR confidence.
+
+### APP-023 — Searchable PDF export — TODO
+- P1 · XL · Depends APP-010/011/019/020/021/022
+- Produce a new PDF with original visual page content preserved and reviewed OCR text as an invisible/searchable layer, aligned through the validated PDF-point transform. Support mixed embedded-text/OCR pages without duplication. Do not overwrite source.
+- Tests: searchable text, Unicode/font coverage, page size/order/rotation preservation, geometry alignment, text edits, mixed pages and visual regression in at least two independent PDF readers.
+- Acceptance: export is searchable, visually unchanged within agreed tolerance, uses reviewed text by default, and clearly discloses that original digital-signature validity is not retained. No PDF/A or PDF/UA claim without separate conformance validation.
+
+### APP-027 — Licensed OCR corpus and reproducible benchmark harness — TODO
+- P0 · L · Depends APP-001/002
+- Build versioned corpus manifests, source-document-family IDs, SHA256 provenance, licence/permission records, ground-truth text/line geometry, and development/validation/held-out splits. Retain existing synthetic corpus as Tier A; expand controlled synthetic slices and add licensed public-domain/partner material as rights allow. Add deterministic scripts for CER/WER, exact-line, detection/IoU, false fast-path acceptance, accepted coverage, fallback/abstention, latency, memory and artifact measurements.
+- Tests: manifest validation, hash verification, split-family isolation, deterministic generation/scoring, Unicode/raw-vs-normalized scoring, source geometry, and rejection of fixtures lacking rights metadata.
+- Acceptance: every candidate is evaluated on identical frozen inputs; validation-only tuning and held-out test protocol is reproducible; reports include corpus/version/runtime/model hashes and provenance. Synthetic-only results are never presented as production accuracy.
+
+### APP-024 — Deterministic fast-path quality upgrade — TODO
+- P0 · L · Depends APP-005/006/027
+- Add bounded image diagnostics, adaptive preprocessing selection, deskew/morphology where justified, improved line/word segmentation, glyph normalization/features and limited split/merge hypotheses. Preserve source geometry and raw alternatives. Keep the 5×7 recognizer narrow until corpus evidence expands its scope.
+- Tests: deterministic repeatability, quality slices, geometry round trips, malformed/resource limits, ablation of preprocessing stages, CER/WER and false acceptance.
+- Acceptance: reproducible held-out benefit without regressions on unaffected inputs; no broad OCR claim.
+
+### APP-025 — Pure-Rust general OCR feasibility spike — TODO
+- P0 · L · Depends APP-007/027
+- Compare `tesseract-core` 5.5.3-0, `tesseroxide` 0.1.0 and `ocrs` 0.14.0 with PP-OCRv6 Small. Verify Cargo registry resolution, code/model licences, Linux/Windows builds, wasm32/browser support, language coverage, region geometry, memory, cold/warm latency and model/runtime sizes. Select at most one general Rust fallback or record a no-go.
+- Tests: identical licensed corpus, clean offline builds after explicit model acquisition, native/browser parity, no unintended C/C++ dependency, no silent network/model requests.
+- Acceptance: source-backed comparison and a recorded selection/rejection; no dependency is integrated solely because it compiles.
+
+### APP-026 — Calibrated region confidence and selective router — TODO
+- P0 · L · Depends APP-008/024/025/027
+- Add structured confidence evidence, calibration metadata, engine-attempt provenance and route reasons. Route only uncertain regions to the selected fallback; allow no-model abstention. Keep raw scores and score types separate; do not average incomparable engine scores.
+- Tests: held-out calibration, false fast-path acceptance vs coverage, disagreement cases, deterministic routing, fallback cancellation, source geometry and no silent acceptance.
+- Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
+
+### APP-028 — Public website, docs hub and app launch refresh — TODO
+- P1 · M · Depends APP-003/004/009/010/011
+- Refresh `site/index.html`, `site/docs/`, `site/app/`, screenshots, support matrix, install/help links and project copy. Replace preview/coming-soon labels only after production OCR/PDF workflow passes acceptance. Confirm the production app and assets work at the GitHub Pages `/ClearOCR/app/` subpath.
+- Tests: mobile/desktop browser checks, broken links, root/subpath asset resolution, clean reload, no CDN-only dependencies, truthful-copy review.
+- Acceptance: public site, docs and app accurately reflect the shipped build and Pages deployment is verified after merge.
 
 ## Execution order
 
-1. APP-001/002 and APP-003/004.
-2. APP-005/006 import and preparation.
-3. APP-007/008 engine and quality gates.
-4. APP-009/010/011 worker, review and export.
-5. APP-012/013/014 history, PWA and models.
-6. APP-015/016/017/018 mobile, desktop and release.
+1. APP-001/002 are complete; implement APP-003/004 production web foundation and responsive shell.
+2. Implement APP-019 shared document/page contract and schema migration before exposing PDF geometry.
+3. Implement APP-005 bounded intake/queue, then APP-020 browser PDF.js and APP-021 native PDFium adapters; add APP-022 embedded-text policy.
+4. Complete APP-006 reversible image/PDF preparation and APP-007 engine registry.
+5. Complete APP-027 corpus/benchmark baseline, then run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility; select at most one general fallback.
+6. Complete APP-008 selected engine integration, then APP-026 confidence calibration and region routing.
+7. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
+8. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
+9. Complete APP-015/016/017 accessibility, desktop host and Windows/Linux packaging.
+10. Complete APP-028 website/docs/app launch refresh after feature acceptance.
+11. Close APP-018 only after clean-install, security, licensing, release assets, PR merge, Pages deploy and wiki sync pass.
+
+PDF ingestion is P0 first-class v1 scope. Searchable PDF output is P1 in the same release train but is gated on review and geometry evidence. Do not delay useful PDF import to finish PDF authoring/export.
 
 Fake-provider UI fixtures are test-only and visibly labelled. APP-008 remains an independent quality/licensing gate.

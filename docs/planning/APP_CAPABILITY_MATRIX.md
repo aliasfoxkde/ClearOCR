@@ -1,6 +1,6 @@
 # ClearOCR v1 capability matrix
 
-**Status:** Frozen v1 scope and capability contract (APP-001).
+**Status:** v1 capability contract (APP-001); PDF-first release scope expanded in ADR-0006.
 **Authority:** [Product specification](APP_PRODUCT_SPEC.md), [Release criteria](RELEASE_CRITERIA.md), [P11 task specification](../tasks/P11-ocr-application.md).
 
 Every capability below is labelled with its evidence status. A claim is only
@@ -29,7 +29,8 @@ guarantee of correctness.
 | BMP | Available | Decoded and bounded; regression-tested. |
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
-| PDF | Planned | Full-application milestone; multi-page rendering/text-layer policy undecided. |
+| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. Not connected to OCR or the shared page service; native PDFium is not implemented. See APP-020 evidence and its remaining gates. |
+| PDF-to-OCR workflow | Planned | Multi-page source selection, exact source boxes/transforms, PDFium native integration, bounded OCR handoff and mixed-page policy remain incomplete. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
 
@@ -41,8 +42,10 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Engine | v1 status | Evidence / scope |
 |---|---|---|
-| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Clean, high-contrast uppercase Latin letters and digits only. Abstains on uncertain glyphs. Not general OCR. No corpus-validated accuracy claim. |
-| Neural OCR (PP-OCRv6 Small) | Planned | Evaluation candidate only. Not integrated or approved for release. Requires revision/dictionary/runtime/licence review and real-world corpus validation. |
+| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast uppercase Latin and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
+| Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
+| Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
+| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code exists in clearocr-model; it is not connected to clearocr-app. Manifest/hash primitives exist, but model download transport and real-world quality/licence/runtime gates remain open. Not approved for release. |
 | OCRia-nano and licensed derivatives | Unsupported | Excluded without separate written licensing; its model licence restricts competing OCR/document-parsing service use. |
 
 ## Scripts and languages
@@ -65,7 +68,8 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Explicit uncertainty / abstention | Available | Uncertain glyphs are rejected or flagged; replacement characters emitted. |
 | Editable text / region overlay | Planned | P11 review workflow (APP-010). |
 | Copy all / selection, TXT / Markdown / JSON export | Planned | P11 export workflow (APP-011). |
-| Searchable PDF / CSV / DOCX export | Planned | Separately gated; not advertised until implemented. |
+| Searchable PDF export | Planned | New PDF with reviewed text overlay; requires PDF geometry mapping and review editor. Not advertised until implemented and cross-reader tested. |
+| CSV / DOCX export | Planned | CSV depends on validated table structure; DOCX depends on demonstrated layout fidelity. Not v1 baseline. |
 
 ## Platforms and adapters
 
@@ -75,7 +79,8 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
-| Web/PWA application | Planned | `/app/` is a front-end shell preview only; OCR not connected. |
+| Web application shell | Available | `/app/` is a responsive TypeScript/Vite shell with Workspace, History, Models and Settings views. It does not run OCR, import PDF or persist jobs. |
+| Web/PWA OCR workflow | Planned | OCR engine integration, PDF import, worker execution and PWA lifecycle are not connected. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |
 | macOS | Unsupported | Deferred by standing decision; removed from CI matrix. |
@@ -103,19 +108,14 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 ## v1 vs post-v1
 
-**v1 (MVP):** bounded image ingestion, experimental deterministic OCR with
-explicit uncertainty, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local
-processing, and honest capability disclosure.
+**v1 (MVP target):** bounded raster and multi-page PDF ingestion, explicit embedded-text extraction vs OCR, a production-validated OCR engine, page-level review, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local processing, and honest capability disclosure. PDF remains Planned until browser and native acceptance tests pass.
 
-**Post-v1:** production neural engine (after corpus/licence/runtime gates),
-full review/edit workflow, export formats, PWA offline/worker support, mobile
-validation, desktop packaging, image understanding (P9), and broader
-languages/scripts after data/runtime/licence evaluation.
+**Post-v1:** advanced layout/table understanding, handwriting, broader languages/scripts beyond model/corpus evidence, PDF/A or PDF/UA conformance claims, form editing/signatures/attachments, image understanding (P9), cloud processing and macOS. Searchable PDF is a planned v1 release-train feature after review/geometry gates.
 
 ## Audit note
 
 Public copy (README, `site/`, `wiki/`) was audited against this matrix on
 2026-12-23. All user-facing claims are labelled experimental or planned where
 appropriate; no ungrounded accuracy, speed, language, or release-readiness
-claim was found. The recognizer is consistently described as an experimental
-5×7 template baseline for clean uppercase Latin/digits, not general OCR.
+claim was found. The classical recognizer is consistently described as an experimental
+5×7 template baseline; the PP-OCRv6 native prototype is distinguished from application integration and production approval.

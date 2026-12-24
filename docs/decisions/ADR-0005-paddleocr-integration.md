@@ -136,35 +136,22 @@ with `corpus/score.py`:
 This confirms the benchmark numbers recorded in ADR-0005 and the benchmark
 reports.
 
-## Follow-up plan: PP-OCRv6 Medium INT8 (2026-12-23)
+## Medium INT8 research proposal (2026-12-23)
 
-**Decision:** Replace the Small FP32 baseline with **PP-OCRv6 Medium INT8**
-(static quantization with calibration data) as the target production backend.
+Medium INT8 is a research direction only. It is not the selected target,
+release dependency, or production engine. PP-OCRv6 Small FP32 remains the
+comparison reference. The synthetic Small re-run is reproducibility evidence,
+not real-world quality validation.
 
-**Rationale:**
-- Quantizing the best v6 tier should offer the best size/accuracy tradeoff.
-- Expected footprint ~35 MB (Medium 138.6 MB × ~0.25): a marginal increase
-  over Small FP32 (31.1 MB) with potentially better real-world accuracy.
-- INT8 inference may be faster than the Small FP32 baseline on CPU.
+Dynamic INT8 Small currently fails on variable detector Resize shapes, so its
+quantized accuracy is unknown. No working Medium INT8 artifact or measured
+quality, latency, or memory result exists. A future evaluation would need
+working static quantization and representative calibration data, then identical
+corpus quality and resource gates. No result should be inferred from estimated
+quantized model size or synthetic FP32 metrics.
 
-**Prerequisites (blocking):**
-1. Static quantization with representative calibration data (dynamic INT8
-   quantization failed with Resize shape-mismatch errors — see
-   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`)
-2. Calibration dataset covering production input shape distribution
-3. Shape-compatibility validation for dynamic Resize dimensions
-4. Accuracy gate: quantized Medium must match or beat the Small FP32
-   baseline (100% exact-line, 0% CER/WER on synthetic corpus)
-
-**Acceptance criteria:**
-- Quantized Medium models load and infer without shape errors
-- Footprint ≤ ~40 MB total (det + rec)
-- Accuracy ≥ Small FP32 baseline on the synthetic corpus
-- Latency measured against Small FP32 baseline (778 ms native total)
-
-**Status:** Planned; not started. Blocked on calibration dataset and static
-quantization tooling. Full plan: `docs/tasks/P10-paddleocr-integration-spike.md`
-(follow-up plan section).
+See the current limitations and evidence in the [P10 task](../tasks/P10-paddleocr-integration-spike.md)
+and [benchmark report](../../experiments/paddleocr/BENCHMARK_REPORT.md).
 
 ## Validation Requirements
 
@@ -184,3 +171,13 @@ Before production deployment:
 - [Benchmarks](../../experiments/paddleocr/docs/BENCHMARKS.md)
 - [Hugging Face Models](https://huggingface.co/PaddlePaddle)
 - [PaddleOCR.js](https://github.com/PaddlePaddle/PaddleOCR.js)
+
+## Independent FP32 Small re-run and quantization status — 2026-12-23
+
+The one-commit remote branch `docs/medium-int8-followup` added a re-run of the FP32 Small synthetic baseline and raw/scored JSON outputs. These are retained on the release branch for reproducibility. The scored synthetic set reports 100% exact-line and 0 CER/WER, but it remains a small synthetic corpus; it does not establish production OCR accuracy. Detection recall remains below 1.0 on dense receipt/table slices.
+
+Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB total, but the detector fails on variable Resize shapes. Quantized accuracy could not be measured. Medium INT8 static quantization is only a proposal: no working model or quality/latency result exists.
+
+**Decision unchanged:** FP32 Small remains the model comparison reference. Do not select Medium INT8 for production until static quantization loads with dynamic shapes and passes identical-corpus quality, latency, memory and size gates.
+
+The model acquisition module contains a pinned manifest and local SHA256 verification primitives, but no download transport or model installation workflow. Do not describe model download/acquisition as implemented.

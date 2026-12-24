@@ -31,3 +31,10 @@ cargo check -p clearocr-wasm --target wasm32-unknown-unknown
 | P8 | Packaging, security review, release | Not started |
 
 The root ROADMAP.md and TASKS.md remain authoritative.
+
+
+## Consolidated release direction
+
+The active release branch covers a functional web app, first-class multi-page PDF, deterministic fast path, pure-Rust OCR candidate selection, confidence-gated routing, reviewed results, searchable PDF export, Windows/Linux packages, refreshed website/docs, GitHub Pages deployment and Wiki sync. Task IDs, acceptance gates and agent instructions are in `docs/tasks/P11-ocr-application.md` and `docs/session/RELEASE-PREPARATION-HANDOFF.md`.
+
+Do not treat model quantization or P9 image understanding as a release dependency. Medium INT8 remains exploratory; P9 remains post-v1.

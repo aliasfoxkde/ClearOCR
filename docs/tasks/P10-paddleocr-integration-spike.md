@@ -52,12 +52,14 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 - Worker mode tested; no speedup in single-threaded environment
 - Caching strategies documented; offline operation validated
 
-### Phase 3: Model acquisition with checksum verification ✅
+### Phase 3: Model manifest and checksum primitives — PARTIAL
 
-- [x] Implement model manifest with URLs and expected checksums
-- [x] Add SHA256 verification for downloaded models
-- [x] Create acquisition API for explicit model download
-- [x] Add tests for manifest and checksum computation
+- [x] Add pinned model manifest URLs, expected sizes and SHA256 digests.
+- [x] Add local SHA256 computation and manifest-entry verification.
+- [ ] Implement explicit model download transport with timeout, bounded streaming/progress, cancellation, temporary files and atomic install.
+- [ ] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
+
+The current `crates/clearocr-model/src/acquisition.rs` intentionally has no downloader. Do not describe acquisition as complete until transport and lifecycle are implemented.
 
 **Implementation:**
 - `crates/clearocr-model/src/acquisition.rs`: Model acquisition with SHA256 verification
@@ -93,7 +95,7 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 ## Acceptance criteria
 
 1. ✅ Native Rust inference pipeline compiles and passes tests
-2. ✅ Model acquisition API with checksum verification implemented
+2. ◐ Model manifest and SHA256 verification primitives implemented; actual downloader, progress/cancellation and atomic installation remain TODO
 3. ✅ Browser integration evaluated (PaddleOCR.js with custom ONNX archives)
 4. ✅ Performance benchmarks completed (Tiny, Small, Medium, OCRia-nano)
 5. ✅ Architecture decision record created (ADR-0005)
@@ -112,7 +114,7 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 3. Implement production integration into `clearocr-app` service if approved
 4. Evaluate model quantization (INT8, FP16) for reduced footprint
 
-## Follow-up plan: PP-OCRv6 Medium INT8 (2026-12-23)
+## Optional research note: PP-OCRv6 Medium INT8 (2026-12-23)
 
 **Baseline verified:** FP32 PP-OCRv6 Small re-validated on the synthetic corpus
 (`experiments/paddleocr/native/pipeline.py --tier small`, scored via
@@ -120,15 +122,15 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 slices, peak RSS 341.0 MB. Results: `experiments/paddleocr/results/native_small_test.json`
 and `native_small_test.scored.json`.
 
-**Plan:** Replace the Small FP32 baseline with **PP-OCRv6 Medium INT8** using
-static quantization with calibration data.
+**Status:** PP-OCRv6 Small FP32 remains the comparison reference. Medium INT8
+is research-only and is not a replacement target or release dependency. Any
+future investigation would use static quantization with calibration data.
 
 **Rationale:**
-- Medium has the highest accuracy capacity of the v6 tiers; quantizing the best
-  model should offer the best size/accuracy tradeoff.
-- Expected footprint: ~35 MB (Medium 138.6 MB × ~0.25) — a marginal increase
-  over Small FP32 (31.1 MB) with potentially better real-world accuracy.
-- INT8 inference may be faster than the Small FP32 baseline on CPU.
+- Medium has higher model capacity, but its advantage is not established on a
+  representative corpus.
+- An estimated ~35 MB footprint and CPU speed improvement are hypotheses only;
+  neither has been measured for a working static-quantized Medium model.
 
 **Prerequisites (blocking):**
 1. **Static quantization, not dynamic:** Dynamic INT8 quantization of Small
@@ -144,14 +146,14 @@ static quantization with calibration data.
    baseline (100% exact-line, 0% CER/WER on synthetic; thresholds for
    real-world corpus to be defined during production validation).
 
-**Acceptance:**
-- Quantized Medium models load and infer without shape errors
-- Footprint ≤ ~40 MB total (det + rec)
-- Accuracy ≥ Small FP32 baseline on the synthetic corpus
-- Latency measured against Small FP32 baseline (778 ms native total)
+**Research gates:**
+- Quantized Medium models load and infer without shape errors.
+- Measure detector/recognizer footprint, latency and memory against Small FP32.
+- Compare on the same synthetic and licensed real-world corpus before any
+  selection decision.
 
-**Status:** Planned; not started. Blocked on calibration dataset and static
-quantization tooling.
+**Status:** Research-only; not started. Blocked on calibration data and static
+quantization tooling. Dynamic INT8 Small remains shape-incompatible.
 
 ## Change log
 
@@ -160,4 +162,13 @@ quantization tooling.
 - 2026-12-23: Comprehensive benchmarking across all tiers (Tiny, Small, Medium, OCRia-nano)
 - 2026-12-23: Memory measurements and per-slice accuracy analysis
 - 2026-12-23: Research phase complete; ready for production integration decision
-- 2026-12-23: FP32 Small baseline re-verified (100% exact-line, 0% CER/WER); Medium INT8 follow-up plan recorded
+
+## Consolidated benchmark follow-up — 2026-12-23
+
+The remote branch `docs/medium-int8-followup` added a re-run of the FP32 PP-OCRv6 Small synthetic baseline and raw/scored outputs retained at `experiments/paddleocr/results/native_small_test.json` and `native_small_test.scored.json`.
+
+The re-run reports 100% exact-line and 0 CER/WER across 11 synthetic slices, with peak process RSS of 341.0 MB. This is reproducibility evidence only; it does not replace licensed real-world validation. Keep recall/IoU, timing and memory limitations visible.
+
+Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
+
+The project has manifest/hash primitives but no actual model download transport. Model acquisition is not complete.

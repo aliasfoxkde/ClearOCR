@@ -171,18 +171,12 @@ Python interpreter, ONNX Runtime, and model weights:
 
 **Real-world validation required** before production deployment.
 
-## Baseline Re-verification and Follow-up (2026-12-23)
+## Independent FP32 Small re-run — 2026-12-23
 
-**FP32 Small baseline re-verified:** native pipeline re-run against the corpus
-(`native/pipeline.py --tier small`, scored with `corpus/score.py`) confirms
-**100% exact-line accuracy and 0.0000 CER/WER across all 11 slices**
-(peak RSS 341.0 MB). Results: `results/native_small_test.json`,
-`results/native_small_test.scored.json`.
+The `docs/medium-int8-followup` branch recorded a second native FP32 Small run and retained raw predictions plus scored metrics in `results/native_small_test.json` and `results/native_small_test.scored.json`.
 
-**Follow-up plan:** replace the Small FP32 baseline with **PP-OCRv6 Medium
-INT8** (static quantization with calibration data) — expected ~35 MB footprint
-(marginal increase over Small FP32's 31.1 MB) with potentially better
-real-world accuracy and faster INT8 inference. Blocked on calibration dataset
-and static quantization tooling (dynamic INT8 quantization failed with Resize
-shape-mismatch errors; see `docs/QUANTIZATION_EVALUATION.md`). Full plan in
-`docs/tasks/P10-paddleocr-integration-spike.md` and ADR-0005.
+The scored synthetic set reports 100% exact-line accuracy and zero CER/WER across all 11 slices; the re-run reported peak process RSS of 341.0 MB. Detection recall is not perfect for dense receipt/table regions, and the corpus remains synthetic. Do not present these numbers as production or real-world OCR accuracy.
+
+**Confidence caveat:** the raw prediction artifact currently records the same small line `score` value (`0.0001`) across returned lines. Audit score semantics and the scoring/export path before using it for confidence routing. Do not treat it as a recognition probability or feed it to calibration without validation.
+
+Dynamic INT8 Small is not production-usable because detector Resize inputs cause shape mismatches; no quantized accuracy result exists. Medium INT8 static quantization remains future research, not the selected model.

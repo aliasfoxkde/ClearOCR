@@ -39,3 +39,14 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Check browser binding
         run: cargo check -p clearocr-wasm --target wasm32-unknown-unknown
+  web:
+    name: Web application build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Install Chromium for browser acceptance
+        run: npx playwright install --with-deps chromium
+      - name: Typecheck and verify production app paths
+        run: npm run verify

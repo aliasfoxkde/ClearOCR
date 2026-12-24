@@ -8,12 +8,12 @@ This directory contains the static GitHub Pages site.
 - `assets/site.css`: responsive site styling.
 - `assets/favicon.svg`: site icon.
 - `docs/index.html`: documentation hub linking to maintained technical references.
-- `app/index.html`: clearly labeled placeholder; the browser OCR app is not implemented yet.
+- `app/`: generated GitHub Pages build output for the TypeScript/Vite application shell. Edit `web/app/`, then run `npm run build`; the shell has no OCR or PDF execution yet.
 - `.nojekyll`: prevents Jekyll processing of the static artifact.
 
 ## Deployment
 
-The workflow at `.github/workflows/pages.yml` uploads this directory and deploys it on pushes to `main`.
+The workflow at `.github/workflows/pages.yml` runs `npm ci` and `npm run build`, then uploads this directory and deploys it on pushes to `main`.
 
 Before the first deployment, a repository admin must enable Pages and select GitHub Actions:
 

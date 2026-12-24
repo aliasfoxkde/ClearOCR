@@ -2,8 +2,9 @@
 //!
 //! This module defines the stable domain types that CLI, HTTP, MCP, WASM and
 //! native front ends exchange. It is transport-agnostic and contains no
-//! tensors, model sessions, or I/O handles. Original-source pixel coordinates
-//! are authoritative; every transform must map back to them.
+//! tensors, model sessions, or I/O handles. Recognition-raster coordinates
+//! remain explicit; typed affine transforms map them back to source pixels or
+//! PDF page points.
 
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -12,7 +13,7 @@ use utoipa::ToSchema;
 ///
 /// Bump this when the serialized shape changes in a way that requires consumers
 /// to adapt. Round-trip tests pin the value.
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 /// Identifier and revision of the engine that produced a result.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -42,7 +43,7 @@ impl Default for EngineDescriptor {
     }
 }
 
-/// A point in original-source pixel coordinates.
+/// A point in recognition-raster pixel coordinates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 pub struct Point {
     /// X coordinate in source pixels.
@@ -51,7 +52,7 @@ pub struct Point {
     pub y: u32,
 }
 
-/// An axis-aligned bounding box in original-source pixel coordinates.
+/// An axis-aligned bounding box in recognition-raster pixel coordinates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 pub struct BoundingBox {
     /// Top-left corner.
@@ -69,6 +70,257 @@ impl BoundingBox {
     pub fn is_valid(self) -> bool {
         self.width > 0 && self.height > 0
     }
+}
+
+/// A floating-point coordinate in a page's source coordinate space.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct Coordinate {
+    /// Horizontal coordinate.
+    pub x: f64,
+    /// Vertical coordinate.
+    pub y: f64,
+}
+
+/// A source-space rectangle. PDF coordinates are measured in points.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct SourceRect {
+    /// Left edge in source coordinates.
+    pub x: f64,
+    /// Bottom edge in PDF user space, or top edge for raster sources.
+    pub y: f64,
+    /// Rectangle width.
+    pub width: f64,
+    /// Rectangle height.
+    pub height: f64,
+}
+
+impl SourceRect {
+    /// Returns `true` when the rectangle is finite and has positive area.
+    pub fn is_valid(self) -> bool {
+        self.x.is_finite()
+            && self.y.is_finite()
+            && self.width.is_finite()
+            && self.height.is_finite()
+            && self.width > 0.0
+            && self.height > 0.0
+    }
+
+    fn contains(self, other: Self) -> bool {
+        let epsilon = 1e-6;
+        other.x >= self.x - epsilon
+            && other.y >= self.y - epsilon
+            && other.x + other.width <= self.x + self.width + epsilon
+            && other.y + other.height <= self.y + self.height + epsilon
+    }
+
+    fn contains_point(self, point: Coordinate) -> bool {
+        let epsilon = 1e-4;
+        point.x.is_finite()
+            && point.y.is_finite()
+            && point.x >= self.x - epsilon
+            && point.y >= self.y - epsilon
+            && point.x <= self.x + self.width + epsilon
+            && point.y <= self.y + self.height + epsilon
+    }
+}
+
+/// Invertible affine mapping from raster pixel coordinates to source space.
+///
+/// The mapping is `x' = xx*x + xy*y + x0`, `y' = yx*x + yy*y + y0`.
+/// Raster sources use the identity mapping. PDF sources map to PDF points.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct AffineTransform {
+    /// X-to-X scale/rotation coefficient.
+    pub xx: f64,
+    /// Y-to-X scale/rotation coefficient.
+    pub xy: f64,
+    /// X-to-Y scale/rotation coefficient.
+    pub yx: f64,
+    /// Y-to-Y scale/rotation coefficient.
+    pub yy: f64,
+    /// X translation.
+    pub x0: f64,
+    /// Y translation.
+    pub y0: f64,
+}
+
+impl AffineTransform {
+    /// Identity mapping for raster images.
+    pub const fn identity() -> Self {
+        Self {
+            xx: 1.0,
+            xy: 0.0,
+            yx: 0.0,
+            yy: 1.0,
+            x0: 0.0,
+            y0: 0.0,
+        }
+    }
+
+    /// Returns whether coefficients are finite and the mapping is invertible.
+    pub fn is_valid(self) -> bool {
+        let determinant = self.xx * self.yy - self.xy * self.yx;
+        [self.xx, self.xy, self.yx, self.yy, self.x0, self.y0]
+            .into_iter()
+            .all(f64::is_finite)
+            && determinant.is_finite()
+            && determinant.abs() > 1e-12
+    }
+
+    /// Maps a raster pixel coordinate into source coordinates.
+    pub fn map(self, point: Coordinate) -> Option<Coordinate> {
+        self.is_valid().then_some(Coordinate {
+            x: self.xx * point.x + self.xy * point.y + self.x0,
+            y: self.yx * point.x + self.yy * point.y + self.y0,
+        })
+    }
+
+    /// Maps a source coordinate back to raster pixel coordinates.
+    pub fn inverse_map(self, point: Coordinate) -> Option<Coordinate> {
+        if !self.is_valid() {
+            return None;
+        }
+        let determinant = self.xx * self.yy - self.xy * self.yx;
+        let x = point.x - self.x0;
+        let y = point.y - self.y0;
+        Some(Coordinate {
+            x: (self.yy * x - self.xy * y) / determinant,
+            y: (-self.yx * x + self.xx * y) / determinant,
+        })
+    }
+}
+
+/// Format-neutral page source metadata and its geometry mapping.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PageSource {
+    /// A raster image with coordinates preserved in original image pixels.
+    Raster {
+        /// Source image width in pixels.
+        source_width: u32,
+        /// Source image height in pixels.
+        source_height: u32,
+        /// Mapping from result raster pixels to original image pixels.
+        raster_to_source: AffineTransform,
+    },
+    /// A PDF page with source boxes in PDF user-space points.
+    Pdf {
+        /// Full page `MediaBox` in PDF points.
+        media_box: SourceRect,
+        /// Visible `CropBox` in PDF points.
+        crop_box: SourceRect,
+        /// Normalized clockwise rotation in degrees (0, 90, 180 or 270).
+        rotation_degrees: u16,
+        /// Effective render density.
+        render_dpi: u16,
+        /// Mapping from rendered raster pixels to PDF page points.
+        raster_to_pdf: AffineTransform,
+    },
+}
+
+impl PageSource {
+    /// Creates source metadata for an untransformed raster image.
+    pub fn raster(width: u32, height: u32) -> Self {
+        Self::Raster {
+            source_width: width,
+            source_height: height,
+            raster_to_source: AffineTransform::identity(),
+        }
+    }
+
+    /// Validates source dimensions, boxes, rotation, DPI and transform.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ContractError::InvalidSourceMetadata`] for invalid dimensions,
+    /// boxes, rotation, DPI or a singular/out-of-bounds transform.
+    pub fn validate(&self, raster_width: u32, raster_height: u32) -> Result<(), ContractError> {
+        if raster_width == 0 || raster_height == 0 {
+            return Err(ContractError::InvalidSourceMetadata);
+        }
+        match self {
+            Self::Raster {
+                source_width,
+                source_height,
+                raster_to_source,
+            } => {
+                if *source_width == 0 || *source_height == 0 || !raster_to_source.is_valid() {
+                    return Err(ContractError::InvalidSourceMetadata);
+                }
+                let bounds = SourceRect {
+                    x: 0.0,
+                    y: 0.0,
+                    width: f64::from(*source_width),
+                    height: f64::from(*source_height),
+                };
+                if !transform_fits_raster(raster_to_source, raster_width, raster_height, bounds) {
+                    return Err(ContractError::InvalidSourceMetadata);
+                }
+            }
+            Self::Pdf {
+                media_box,
+                crop_box,
+                rotation_degrees,
+                render_dpi,
+                raster_to_pdf,
+            } => {
+                if !media_box.is_valid()
+                    || !crop_box.is_valid()
+                    || !media_box.contains(*crop_box)
+                    || !matches!(*rotation_degrees, 0 | 90 | 180 | 270)
+                    || *render_dpi == 0
+                    || !raster_to_pdf.is_valid()
+                    || !transform_fits_raster(raster_to_pdf, raster_width, raster_height, *crop_box)
+                {
+                    return Err(ContractError::InvalidSourceMetadata);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn transform_fits_raster(
+    transform: &AffineTransform,
+    width: u32,
+    height: u32,
+    source_bounds: SourceRect,
+) -> bool {
+    [
+        Coordinate { x: 0.0, y: 0.0 },
+        Coordinate {
+            x: f64::from(width),
+            y: 0.0,
+        },
+        Coordinate {
+            x: 0.0,
+            y: f64::from(height),
+        },
+        Coordinate {
+            x: f64::from(width),
+            y: f64::from(height),
+        },
+    ]
+    .into_iter()
+    .all(|point| {
+        transform
+            .map(point)
+            .is_some_and(|mapped| source_bounds.contains_point(mapped))
+    })
+}
+
+/// Source of text in a line; embedded text is not an OCR result.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TextOrigin {
+    /// Text was emitted by an OCR engine described in document provenance.
+    #[default]
+    Ocr,
+    /// Text was extracted from an existing document text layer.
+    EmbeddedText {
+        /// Name and version of the local text extractor.
+        extractor: String,
+    },
 }
 
 /// Acceptance state of a recognized region or glyph.
@@ -94,7 +346,7 @@ pub struct GlyphRegion {
     pub character: String,
     /// Template similarity score in `[0, 1]`; not a calibrated probability.
     pub score: f32,
-    /// Source-coordinate bounding box.
+    /// Recognition-raster-coordinate bounding box.
     pub bounds: BoundingBox,
     /// Acceptance state for this glyph.
     pub acceptance: AcceptanceState,
@@ -111,8 +363,11 @@ pub struct TextLine {
     pub order: u32,
     /// Concatenated glyph characters for the line.
     pub text: String,
-    /// Source-coordinate bounding box enclosing the line.
+    /// Recognition-raster-coordinate bounding box enclosing the line.
     pub bounds: BoundingBox,
+    /// Whether line content came from OCR or an embedded text layer.
+    #[serde(default)]
+    pub origin: TextOrigin,
     /// Glyphs belonging to this line, in reading order.
     pub glyphs: Vec<GlyphRegion>,
 }
@@ -124,12 +379,19 @@ pub struct PageResult {
     pub id: String,
     /// Page index within the document.
     pub index: u32,
-    /// Source image width in pixels.
+    /// Recognition raster width in pixels.
     pub width: u32,
-    /// Source image height in pixels.
+    /// Recognition raster height in pixels.
     pub height: u32,
+    /// Original source kind and the reversible raster-to-source mapping.
+    #[serde(default = "default_legacy_page_source")]
+    pub source: PageSource,
     /// Lines recognized on this page, in reading order.
     pub lines: Vec<TextLine>,
+}
+
+fn default_legacy_page_source() -> PageSource {
+    PageSource::raster(1, 1)
 }
 
 /// Provenance metadata describing how a result was produced.
@@ -234,6 +496,132 @@ impl OcrDocument {
         }
         saw_glyph
     }
+
+    /// Validates page source mappings and text provenance invariants.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when schema versions disagree, page geometry is invalid,
+    /// or embedded text contains OCR glyph scores.
+    pub fn validate(&self) -> Result<(), ContractError> {
+        if self.schema_version != SCHEMA_VERSION || self.provenance.schema_version != SCHEMA_VERSION
+        {
+            return Err(ContractError::SchemaVersionMismatch);
+        }
+        for page in &self.pages {
+            page.source.validate(page.width, page.height)?;
+            for line in &page.lines {
+                if matches!(&line.origin, TextOrigin::EmbeddedText { .. })
+                    && !line.glyphs.is_empty()
+                {
+                    return Err(ContractError::EmbeddedTextHasOcrGlyphs);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Reads current result JSON or migrates a schema-v1 raster document to v2.
+///
+/// Version 1 stored page geometry in original raster pixels. Migration keeps
+/// those dimensions and adds an identity transform, so the old coordinate
+/// meaning remains explicit. Embedded-text lines have no glyph scores.
+///
+/// # Errors
+///
+/// Returns an error for malformed JSON, an unsupported schema version, or a
+/// document that violates source geometry or text provenance invariants.
+pub fn read_document_json(json: &str) -> Result<OcrDocument, ContractMigrationError> {
+    let mut value: serde_json::Value = serde_json::from_str(json)?;
+    let version = value
+        .get("schema_version")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|version| u32::try_from(version).ok())
+        .ok_or(ContractMigrationError::InvalidDocument)?;
+    match version {
+        1 => migrate_v1_value(&mut value)?,
+        SCHEMA_VERSION => {}
+        other => return Err(ContractMigrationError::UnsupportedVersion(other)),
+    }
+    let document: OcrDocument = serde_json::from_value(value)?;
+    document.validate()?;
+    Ok(document)
+}
+
+fn migrate_v1_value(value: &mut serde_json::Value) -> Result<(), ContractMigrationError> {
+    let object = value
+        .as_object_mut()
+        .ok_or(ContractMigrationError::InvalidDocument)?;
+    let pages = object
+        .get_mut("pages")
+        .and_then(serde_json::Value::as_array_mut)
+        .ok_or(ContractMigrationError::InvalidDocument)?;
+
+    for page in pages {
+        let page_object = page
+            .as_object_mut()
+            .ok_or(ContractMigrationError::InvalidDocument)?;
+        let width = page_object
+            .get("width")
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|value| u32::try_from(value).ok())
+            .ok_or(ContractMigrationError::InvalidDocument)?;
+        let height = page_object
+            .get("height")
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|value| u32::try_from(value).ok())
+            .ok_or(ContractMigrationError::InvalidDocument)?;
+        page_object.insert(
+            "source".to_owned(),
+            serde_json::json!({
+                "kind": "raster",
+                "source_width": width,
+                "source_height": height,
+                "raster_to_source": AffineTransform::identity(),
+            }),
+        );
+        let lines = page_object
+            .get_mut("lines")
+            .and_then(serde_json::Value::as_array_mut)
+            .ok_or(ContractMigrationError::InvalidDocument)?;
+        for line in lines {
+            line.as_object_mut()
+                .ok_or(ContractMigrationError::InvalidDocument)?
+                .insert("origin".to_owned(), serde_json::json!({ "kind": "ocr" }));
+        }
+    }
+
+    object.insert(
+        "schema_version".to_owned(),
+        serde_json::json!(SCHEMA_VERSION),
+    );
+    let provenance = object
+        .get_mut("provenance")
+        .and_then(serde_json::Value::as_object_mut)
+        .ok_or(ContractMigrationError::InvalidDocument)?;
+    provenance.insert(
+        "schema_version".to_owned(),
+        serde_json::json!(SCHEMA_VERSION),
+    );
+    Ok(())
+}
+
+/// Failure while reading or migrating a serialized OCR document.
+#[derive(Debug, thiserror::Error)]
+pub enum ContractMigrationError {
+    /// Input JSON could not be parsed.
+    #[error("invalid OCR document JSON: {0}")]
+    Json(#[from] serde_json::Error),
+    /// The serialized document shape is incomplete or invalid.
+    #[error("invalid OCR document structure")]
+    InvalidDocument,
+    /// The schema version has no registered migration path.
+    #[error("unsupported OCR document schema version {0}")]
+    UnsupportedVersion(u32),
+    /// The migrated document violates source geometry or provenance invariants.
+    #[error("invalid OCR document contract: {0}")]
+    Contract(#[from] ContractError),
 }
 
 /// Convert a classical `OcrResult` into the shared [`OcrDocument`] contract.
@@ -339,6 +727,7 @@ pub fn from_classical_result(
                 width: max_x.saturating_sub(min_x),
                 height: max_y.saturating_sub(min_y),
             },
+            origin: TextOrigin::Ocr,
             glyphs,
         });
     }
@@ -349,6 +738,7 @@ pub fn from_classical_result(
             index: 0,
             width,
             height,
+            source: PageSource::raster(width, height),
             lines: page_lines,
         });
     }
@@ -362,6 +752,15 @@ pub enum ContractError {
     /// A glyph bounding box has zero area, violating geometry invariants.
     #[error("invalid glyph geometry: bounding box has zero area")]
     InvalidGeometry,
+    /// A source page or coordinate transform is missing, invalid or singular.
+    #[error("invalid page source metadata or coordinate transform")]
+    InvalidSourceMetadata,
+    /// Embedded text must not contain OCR glyph scores.
+    #[error("embedded text lines cannot contain OCR glyphs or scores")]
+    EmbeddedTextHasOcrGlyphs,
+    /// Document and provenance schema versions must match the current schema.
+    #[error("OCR document and provenance schema versions must match the current schema")]
+    SchemaVersionMismatch,
 }
 
 #[cfg(test)]
@@ -376,6 +775,7 @@ mod tests {
             index: 0,
             width: 100,
             height: 50,
+            source: PageSource::raster(100, 50),
             lines: vec![TextLine {
                 id: "line-1".to_owned(),
                 order: 0,
@@ -386,6 +786,7 @@ mod tests {
                     width: 20,
                     height: 10,
                 },
+                origin: TextOrigin::Ocr,
                 glyphs: vec![
                     GlyphRegion {
                         id: "g-1".to_owned(),
@@ -421,7 +822,7 @@ mod tests {
 
     #[test]
     fn schema_version_is_pinned() {
-        assert_eq!(SCHEMA_VERSION, 1);
+        assert_eq!(SCHEMA_VERSION, 2);
         assert_eq!(sample_document().schema_version, SCHEMA_VERSION);
     }
 
@@ -431,6 +832,159 @@ mod tests {
         let json = serde_json::to_string(&doc).unwrap();
         let decoded: OcrDocument = serde_json::from_str(&json).unwrap();
         assert_eq!(decoded, doc);
+    }
+
+    #[test]
+    fn v1_json_migrates_to_explicit_identity_source_geometry() {
+        let json = r#"{
+          "schema_version": 1,
+          "document_id": "legacy",
+          "pages": [{
+            "id": "page-1", "index": 0, "width": 640, "height": 480,
+            "lines": [{
+              "id": "line-1", "order": 0, "text": "A",
+              "bounds": {"x": 3, "y": 4, "width": 5, "height": 7},
+              "glyphs": [{
+                "id": "g-1", "character": "A", "score": 0.8,
+                "bounds": {"x": 3, "y": 4, "width": 5, "height": 7},
+                "acceptance": "accepted", "abstention_reason": null
+              }]
+            }]
+          }],
+          "provenance": {
+            "engine": {"id": "test", "version": "1", "scripts": [], "abstention": true, "calibrated": false},
+            "schema_version": 1, "transforms": []
+          },
+          "warnings": []
+        }"#;
+        let document = read_document_json(json).unwrap();
+        assert_eq!(document.schema_version, 2);
+        assert_eq!(document.provenance.schema_version, 2);
+        assert_eq!(document.pages[0].source, PageSource::raster(640, 480));
+        assert_eq!(document.pages[0].lines[0].origin, TextOrigin::Ocr);
+        assert_eq!(document.pages[0].lines[0].glyphs[0].bounds.x, 3);
+    }
+
+    #[test]
+    fn pdf_affine_transform_round_trips_rotated_cropped_geometry() {
+        let transform = AffineTransform {
+            xx: 0.0,
+            xy: -0.5,
+            yx: 0.5,
+            yy: 0.0,
+            x0: 590.0,
+            y0: 20.0,
+        };
+        let point = Coordinate { x: 120.0, y: 80.0 };
+        let source = transform.map(point).unwrap();
+        let recovered = transform.inverse_map(source).unwrap();
+        assert!((recovered.x - point.x).abs() < 1e-9);
+        assert!((recovered.y - point.y).abs() < 1e-9);
+        let source = PageSource::Pdf {
+            media_box: SourceRect {
+                x: 0.0,
+                y: 0.0,
+                width: 612.0,
+                height: 792.0,
+            },
+            crop_box: SourceRect {
+                x: 10.0,
+                y: 20.0,
+                width: 580.0,
+                height: 740.0,
+            },
+            rotation_degrees: 90,
+            render_dpi: 144,
+            raster_to_pdf: transform,
+        };
+        source.validate(1480, 1160).unwrap();
+    }
+
+    #[test]
+    fn raster_source_uses_identity_mapping_and_accepts_mixed_dimensions() {
+        let first = PageSource::raster(100, 60);
+        let second = PageSource::raster(240, 180);
+        first.validate(100, 60).unwrap();
+        second.validate(240, 180).unwrap();
+        let mut document = OcrDocument::new("mixed-raster-pages");
+        document.pages = vec![
+            PageResult {
+                id: "page-1".to_owned(),
+                index: 0,
+                width: 100,
+                height: 60,
+                source: first,
+                lines: Vec::new(),
+            },
+            PageResult {
+                id: "page-2".to_owned(),
+                index: 1,
+                width: 240,
+                height: 180,
+                source: second,
+                lines: Vec::new(),
+            },
+        ];
+        document.validate().unwrap();
+        let point = Coordinate { x: 37.5, y: 19.25 };
+        assert_eq!(AffineTransform::identity().map(point), Some(point));
+    }
+
+    #[test]
+    fn rejects_singular_transform_and_crop_outside_media_box() {
+        let singular = AffineTransform {
+            xx: 1.0,
+            xy: 2.0,
+            yx: 2.0,
+            yy: 4.0,
+            x0: 0.0,
+            y0: 0.0,
+        };
+        assert!(!singular.is_valid());
+        let source = PageSource::Pdf {
+            media_box: SourceRect {
+                x: 0.0,
+                y: 0.0,
+                width: 100.0,
+                height: 100.0,
+            },
+            crop_box: SourceRect {
+                x: 10.0,
+                y: 10.0,
+                width: 100.0,
+                height: 80.0,
+            },
+            rotation_degrees: 0,
+            render_dpi: 144,
+            raster_to_pdf: AffineTransform::identity(),
+        };
+        assert_eq!(
+            source.validate(20, 20),
+            Err(ContractError::InvalidSourceMetadata)
+        );
+    }
+
+    #[test]
+    fn embedded_text_has_explicit_origin_and_cannot_carry_ocr_scores() {
+        let mut document = sample_document();
+        document.pages[0].lines[0].origin = TextOrigin::EmbeddedText {
+            extractor: "pdfjs 6".to_owned(),
+        };
+        assert_eq!(
+            document.validate(),
+            Err(ContractError::EmbeddedTextHasOcrGlyphs)
+        );
+        document.pages[0].lines[0].glyphs.clear();
+        document.validate().unwrap();
+    }
+
+    #[test]
+    fn rejects_unavailable_schema_versions() {
+        let error = read_document_json(r#"{"schema_version":99}"#).unwrap_err();
+        assert!(matches!(
+            error,
+            ContractMigrationError::UnsupportedVersion(99)
+        ));
     }
 
     #[test]

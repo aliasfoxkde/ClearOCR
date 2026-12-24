@@ -9,6 +9,24 @@ This is an engineering checklist, not legal advice. The ClearOCR-authored applic
 - Generate a dependency license report and SBOM for releases.
 - Keep source and binary notices aligned with the actual dependency versions shipped.
 
+## PDF dependencies (planned)
+
+### Mozilla PDF.js
+
+- Browser PDF parser/display renderer and worker.
+- Upstream repository license: Apache-2.0. Preserve the license and review notices for every shipped worker/support asset.
+- Pin the exact npm package and lockfile revision; self-host assets and do not rely on CDN delivery.
+- Source: https://github.com/mozilla/pdf.js and https://github.com/mozilla/pdf.js/blob/master/LICENSE.
+
+### pdfium-render and PDFium
+
+- pdfium-render Rust wrapper is MIT OR Apache-2.0; it does not bundle PDFium.
+- PDFium has its own BSD-style license and bundled third-party dependencies. A prebuilt binary distributor's repository license does not replace PDFium or dependency notices.
+- Pin the wrapper version and each PDFium archive revision/hash per OS/architecture. Bundle libraries only after notice closure, compatibility and security review; never fetch the native runtime from an application session.
+- Sources: https://docs.rs/pdfium-render/latest/pdfium_render/, https://github.com/chromium/pdfium/blob/main/LICENSE and https://github.com/bblanchon/pdfium-binaries.
+
+See [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md) and [ADR-0006](decisions/ADR-0006-pdf-support-architecture.md).
+
 ## Model artifacts
 
 ### OCRia-nano (existing baseline)

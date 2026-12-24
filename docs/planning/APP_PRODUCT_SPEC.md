@@ -1,7 +1,7 @@
 # ClearOCR OCR application — Product specification
 
 **Status:** Product direction and implementation contract. **Phase:** P11.  
-**Targets:** Web/PWA, Windows x64 and Linux x64. macOS deferred.
+**Targets:** Web/PWA, Windows x64 and Linux x64. PDF is a first-class v1 input. macOS deferred.
 
 ## Product definition
 
@@ -25,7 +25,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 
 ## End-to-end workflow
 
-1. Import via drag/drop, file picker, clipboard, camera/gallery and bounded batch selection.
+1. Import via drag/drop, file picker, clipboard, camera/gallery and bounded batch selection of raster images and multi-page PDFs.
 2. Inspect name/type/page count/dimensions/size and safe preview; reject invalid inputs clearly.
 3. Prepare with rotate/crop/deskew/resize/contrast/grayscale/binarize/denoise. Preserve original; make transforms reversible.
 4. Configure engine and supported language/script; expose thresholds without implying calibration.
@@ -39,6 +39,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 
 - Responsive desktop two-pane and mobile single-column/tabbed workspace.
 - PNG, JPEG, WebP, BMP and TIFF where decoder parity is verified.
+- Multi-page PDF import in browser/PWA and native adapters, with page count/metadata, page selection/ranges, lazy thumbnails and page-level validation.
 - Bounded queue, validation, file metadata and local preview.
 - Shared Rust/WASM engine contract, progress/errors and explicit uncertainty.
 - Editable text, line list, source preview and region overlay.
@@ -48,7 +49,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 
 ## Full application features
 
-- Multi-page PDF import, page reorder/rotate, page-level OCR and searchable PDF export.
+- Advanced PDF workflow: page reorder/rotate, page-level OCR, embedded-text extraction as a distinct source, and searchable PDF export after review/editing and coordinate mapping are validated. Multi-page PDF import/page selection is part of the v1 baseline above.
 - Camera capture, gallery and clipboard flow.
 - Before/after preprocessing with undo/reset.
 - Batch queue with bounded concurrency, pause/resume/cancel and page-level errors.
@@ -67,17 +68,29 @@ Post-MVP: table structure, layout regions, handwriting, semantic extraction, doc
 |---|---|
 | PNG/JPEG/BMP/WebP | MVP |
 | TIFF | MVP after browser/native parity; define multi-frame behavior |
-| PDF | Full application milestone; multi-page rendering/text-layer policy |
+| PDF | First-class v1 input; multi-page rendering, embedded-text extraction policy and page-level OCR |
 | HEIC/HEIF | Later, platform decoder/licensing review |
 | SVG | Excluded initially; consider sanitized rasterization only |
 
-Central safeguards: bound bytes, decoded dimensions/pixels, pages, memory, time and concurrency; reject decompression bombs/malformed headers; validate contents, not extension alone; release object URLs/images/tensors/workers/sessions; never render OCR output as HTML.
+Central safeguards: bound bytes, decoded dimensions/pixels, PDF page count/page boxes/rendered pixels, memory, time and concurrency; reject decompression bombs/malformed headers/xref structures; validate contents, not extension alone; release object URLs/images/tensors/workers/sessions; never render OCR output as HTML. Do not execute PDF actions, fetch remote resources or extract attachments. Password-protected PDFs use an explicit in-memory password prompt; no password bypass.
 
 Existing byte/dimension/pixel tests are a starting point, not final resource policy. Measure desktop and mobile-class memory.
 
 ## Engine strategy
 
-The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Add an engine capability contract: ID/version, scripts/languages, input types, geometry, runtime, model size, calibration and feature flags. PP-OCRv6 Small is an evaluation candidate, not integrated or approved for release. Do not use OCRia-nano or licensed derivatives without separate written licensing; its model licence restricts competing OCR/document-parsing service use. Scores are not probabilities unless calibrated; preserve raw score, threshold, provenance and abstention reason.
+The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
+
+A PP-OCRv6 Small native ONNX prototype exists in clearocr-model but is not connected to clearocr-app. Its manifest/hash verification primitives exist, but actual download transport and real-world quality validation remain open. Compare it with pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and the learned Rust `ocrs` engine before selecting the general fallback. Do not add all engines by default. Engine selection must consider language/model coverage, native and WASM build/runtime, model/data licences, quality, cold/warm latency, memory and artifacts.
+
+The engine capability contract must include ID/version, scripts/languages validated, input types, geometry, runtime, model identity/hash, calibration semantics and feature flags. Do not use OCRia-nano or licensed derivatives without separate written licensing. Raw scores are not probabilities unless calibrated; preserve score type, route provenance, abstention reason and user edits.
+
+## Document and PDF behavior
+
+PDF is treated as a multi-page document, not a single image. Page-level source metadata includes page index/number, MediaBox/CropBox, rotation, raster dimensions, render scale and a reversible pixel-to-PDF-point transform. Browser PDF.js and native PDFium adapters feed the same page/job orchestration contract. Do not place PDF.js/PDFium objects in domain state.
+
+A page may use embedded PDF text extraction or raster OCR. These origins must remain distinguishable; embedded text has no OCR score. Mixed documents make this decision per page. Re-OCR is explicit and must not silently duplicate an existing text layer. Page errors do not discard successful pages. The original PDF remains immutable.
+
+Searchable PDF export creates a new output with reviewed text positioned through the recorded transform. It must disclose that modified output does not retain validity of source digital signatures. PDF/A and PDF/UA are not v1 claims.
 
 ## Versioned result schema
 
