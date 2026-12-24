@@ -48,6 +48,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 ### Phase 0.5 — Cross-branch consolidation and OCR engine feasibility
 
 - Inventory remote branches, open/closed PRs, local branches and worktrees before modifying or deleting anything.
+- Complete APP-027: versioned corpus manifests, source rights/provenance, source-family split hygiene, ground-truth geometry and a reproducible benchmark/scoring harness. Keep the existing synthetic set as regression evidence, not production quality proof.
 - Carry forward the `docs/medium-int8-followup` FP32 Small benchmark re-run and raw/scored artifacts. Do not adopt its proposed Medium INT8 target: dynamic INT8 Small has shape failures, and static INT8 Medium has no working inference or measured accuracy yet.
 - Preserve local-only P9/image-understanding work, but keep it post-v1 unless a concrete release dependency is demonstrated.
 - Evaluate `tesseract-core`, `tesseroxide` and `ocrs` against PP-OCRv6 Small on the same corpus. Decide on at most one pure-Rust LSTM/general fallback based on native and WASM viability, quality, size, memory, latency and licence evidence.
@@ -80,7 +81,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 - Upgrade the deterministic path: image diagnostics, adaptive thresholding, deskew/morphology where useful, line/word segmentation, split/merge hypotheses, glyph normalization/features, bounded contextual validation and measurable abstention.
 - Add engine registry provider interfaces and lifecycle to clearocr-app.
-- Benchmark `tesseract-core`, `tesseroxide` and `ocrs` against PP-OCRv6 Small. Select one general CPU fallback only if it clears native/WASM, quality, licence and resource gates.
+- Use APP-027's identical licensed corpus to benchmark `tesseract-core`, `tesseroxide` and `ocrs` against PP-OCRv6 Small. Select one general CPU fallback only if it clears native/WASM, quality, licence and resource gates.
 - Integrate PP-OCRv6 Small through the same provider contract when justified by corpus evidence; keep the model optional.
 - Implement a region-level router with explicit confidence evidence, calibration version, route reason and engine provenance. Bundle schema-v1 migration with PDF/source geometry changes where practical.
 - The PP-OCRv6 prototype is not integrated; verify pinned artifacts, dictionary/pre/postprocessing, runtime versions, licence and dependency notices before integration.
@@ -160,6 +161,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 - Product behavior: [APP_PRODUCT_SPEC](APP_PRODUCT_SPEC.md), [UX](APP_UX_AND_INTERACTION.md)
 - PDF implementation: [PDF architecture](PDF_SUPPORT_ARCHITECTURE.md), [PDF research](../knowledge/PDF_SUPPORT_RESEARCH.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md)
+- OCR corpus/benchmark: [corpus and benchmark plan](OCR_CORPUS_AND_BENCHMARK_PLAN.md)
 - Atomic work: [P11 task plan](../tasks/P11-ocr-application.md)
 - Release evidence: [Release criteria](RELEASE_CRITERIA.md), [phase exits](PHASES.md)
 - Visual direction: [PDF workflow reference](../design/clearocr-pdf-workflow.svg)
