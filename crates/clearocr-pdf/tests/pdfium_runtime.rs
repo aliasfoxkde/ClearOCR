@@ -1,4 +1,4 @@
-//! Native PDFium integration test for an explicitly configured runtime binary.
+//! Native `PDFium` integration test for an explicitly configured runtime binary.
 
 use std::path::Path;
 
