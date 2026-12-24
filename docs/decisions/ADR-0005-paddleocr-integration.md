@@ -222,4 +222,32 @@ Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB 
 
 **Decision unchanged:** FP32 Small remains the model comparison reference. Do not select Medium INT8 for production until static quantization loads with dynamic shapes and passes identical-corpus quality, latency, memory and size gates.
 
-The model acquisition module contains a pinned manifest and local SHA256 verification primitives, but no download transport or model installation workflow. Do not describe model download/acquisition as implemented.
+## Model acquisition transport — implemented 2026-12-24
+
+The model acquisition module now contains a pinned manifest, local SHA-256
+verification primitives, **and** an explicit download transport
+(`crates/clearocr-model/src/transport.rs`). The transport implements MOD-005:
+
+- **Explicit, user-initiated download only.** Nothing is fetched automatically;
+  the CLI `model fetch` command is the sole trigger.
+- **Pinned revisions.** Each URL pins an immutable Hugging Face commit.
+- **SHA-256 verification.** Every artifact is verified against its recorded
+  digest before it is accepted.
+- **Atomic writes.** Files are written to a `.part` temporary path and renamed
+  onto the final path only after verification succeeds.
+- **Disk quota.** A configurable total-bytes cap is enforced before fetching.
+- **Bounded retries.** Per-file retries with a small delay; an interrupted or
+  corrupt download is safely recoverable (the `.part` file is overwritten on the
+  next attempt, and a corrupt final file is re-downloaded).
+- **Clear/remove and license display.** `clearocr model clear` removes downloaded
+  files; `clearocr model license` shows the Apache-2.0 provenance.
+
+The transport is exercised by unit tests with an in-memory fake fetcher
+(checksum mismatch, truncation, interruption, quota, retry, idempotent skip) and
+validated end-to-end against the real Hugging Face artifacts: all three PP-OCRv6
+Small files download, verify, and re-fetch idempotently.
+
+**Remaining production gap:** the transport is implemented and tested, but the
+neural path is not yet wired into the `clearocr-app` shared service, and
+real-world licensed-corpus validation is still required before production
+integration (see the validation constraints above).

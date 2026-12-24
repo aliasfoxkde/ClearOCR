@@ -7,6 +7,13 @@ rust-version.workspace = true
 authors.workspace = true
 repository.workspace = true
 description = "ClearOCR command-line interface"
+
+[features]
+default = ["neural"]
+# Neural inference for the `ocr` path. Disable to build a lean CLI that only
+# offers deterministic OCR and the `model` manager (no ONNX runtime).
+neural = ["clearocr-model/inference"]
+
 [[bin]]
 name = "clearocr"
 path = "src/main.rs"
@@ -15,6 +22,7 @@ clap.workspace = true
 serde_json.workspace = true
 clearocr-app.workspace = true
 clearocr-core.workspace = true
+clearocr-model.workspace = true
 [dev-dependencies]
 image.workspace = true
 

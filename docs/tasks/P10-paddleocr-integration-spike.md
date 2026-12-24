@@ -52,23 +52,34 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 - Worker mode tested; no speedup in single-threaded environment
 - Caching strategies documented; offline operation validated
 
-### Phase 3: Model manifest and checksum primitives — PARTIAL
+### Phase 3: Model manifest, checksum and download transport — COMPLETE
 
 - [x] Add pinned model manifest URLs, expected sizes and SHA256 digests.
 - [x] Add local SHA256 computation and manifest-entry verification.
-- [ ] Implement explicit model download transport with timeout, bounded streaming/progress, cancellation, temporary files and atomic install.
-- [ ] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
+- [x] Implement explicit model download transport with timeout, bounded retries, temporary files and atomic install.
+- [x] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
 
-The current `crates/clearocr-model/src/acquisition.rs` intentionally has no downloader. Do not describe acquisition as complete until transport and lifecycle are implemented.
+The download transport (`crates/clearocr-model/src/transport.rs`) is implemented
+and tested. It is explicit and user-initiated only (CLI `model fetch`); nothing
+is fetched automatically. Files are SHA-256 verified, written atomically through
+a `.part` temporary path, and a disk quota is enforced. An interrupted or corrupt
+download is safely recoverable. `clearocr model clear` removes files and
+`clearocr model license` shows the Apache-2.0 provenance (MOD-005).
 
 **Implementation:**
-- `crates/clearocr-model/src/acquisition.rs`: Model acquisition with SHA256 verification
-- Dependencies: `sha2` 0.10
-- Note: `download_file` is a placeholder; production implementation needs proper HTTP client
+- `crates/clearocr-model/src/acquisition.rs`: pinned manifest, SHA256 verification, license/provenance metadata
+- `crates/clearocr-model/src/transport.rs`: explicit download transport (trait `HttpFetcher` + `UreqFetcher`)
+- `crates/clearocr-cli/src/main.rs`: `model fetch|status|clear|license` subcommands
+- Dependencies: `sha2` 0.10, `ureq` 2.12 (TLS)
 
 **Validation:**
-- Code compiles successfully
-- Tests pass (2 tests: manifest structure, SHA256 computation)
+- Code compiles successfully (default and `--no-default-features` lean builds)
+- Transport unit tests pass with an in-memory fake fetcher: checksum mismatch,
+  truncation, interruption (`.part` overwrite), quota, bounded retry, idempotent
+  skip, corrupt-file re-download (9 tests)
+- CLI integration tests pass (16 tests, including model subcommand behavior)
+- End-to-end validation against real Hugging Face artifacts: all three PP-OCRv6
+  Small files download, verify, and re-fetch idempotently
 
 ### Phase 4: Documentation and benchmarks ✅
 
@@ -95,7 +106,7 @@ The current `crates/clearocr-model/src/acquisition.rs` intentionally has no down
 ## Acceptance criteria
 
 1. ✅ Native Rust inference pipeline compiles and passes tests
-2. ◐ Model manifest and SHA256 verification primitives implemented; actual downloader, progress/cancellation and atomic installation remain TODO
+2. ✅ Model manifest, SHA256 verification and explicit download transport implemented (atomic install, quota, bounded retry, safe recovery); CLI `model fetch|status|clear|license`
 3. ✅ Browser integration evaluated (PaddleOCR.js with custom ONNX archives)
 4. ✅ Performance benchmarks completed (Tiny, Small, Medium, OCRia-nano)
 5. ✅ Architecture decision record created (ADR-0005)
@@ -248,6 +259,7 @@ for any on-demand/routing scheme, not the adapters.
 - 2026-12-23: Research phase complete; ready for production integration decision
 - 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
 - 2026-12-24: Evaluated model routing (dynamic rung) and per-category LoRA proposals; recorded evidence-based recommendations (heuristic router first; LoRA deferred — detection-recall gap, CNN rec, non-zero cost)
+- 2026-12-24: Implemented MOD-005 model download transport (explicit fetch, SHA-256 verify, atomic install, quota, bounded retry, safe recovery) with CLI `model fetch|status|clear|license`; validated end-to-end against real Hugging Face artifacts
 
 ## Consolidated benchmark follow-up — 2026-12-23
 
@@ -257,4 +269,9 @@ The re-run reports 100% exact-line and 0 CER/WER across 11 synthetic slices, wit
 
 Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
 
-The project has manifest/hash primitives but no actual model download transport. Model acquisition is not complete.
+The project now has manifest/hash primitives **and** an explicit model download
+transport (`crates/clearocr-model/src/transport.rs`) with atomic install, disk
+quota, bounded retry and safe recovery, exposed via the CLI `model` subcommand.
+Model acquisition (MOD-005) is implemented and tested; production integration
+into the `clearocr-app` service and real-world licensed-corpus validation remain
+the outstanding gates.

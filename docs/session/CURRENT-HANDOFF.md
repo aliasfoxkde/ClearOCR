@@ -111,10 +111,11 @@ Branch `research/paddleocr-ecosystem-enhancements` contains complete PP-OCRv6 ne
   - Latency: ~2384ms total, ~3x slower than native
   - Worker mode tested; caching strategies documented
 
-- **Phase 3 complete:** Model acquisition with checksum verification in `crates/clearocr-model/src/acquisition.rs`
-  - Model manifest with URLs
-  - SHA256 verification
-  - Note: `download_file` is placeholder; needs production HTTP client
+- **Phase 3 complete:** Model acquisition with checksum verification and download transport
+  - `crates/clearocr-model/src/acquisition.rs`: pinned manifest, SHA256 verification, license/provenance metadata
+  - `crates/clearocr-model/src/transport.rs`: explicit download transport (MOD-005) — SHA-256 verify, atomic `.part` install, disk quota, bounded retry, safe recovery
+  - CLI `model fetch|status|clear|license` subcommands
+  - Validated end-to-end against real Hugging Face artifacts (2026-12-24)
 
 - **Phase 4 complete:** Benchmarks, ADR, and documentation
   - Comprehensive benchmarks: Tiny (6.3 MB), Small (31.1 MB), Medium (138.6 MB), OCRia-nano (12.4 MB)
@@ -124,9 +125,10 @@ Branch `research/paddleocr-ecosystem-enhancements` contains complete PP-OCRv6 ne
   - Detailed benchmarks: `experiments/paddleocr/docs/BENCHMARKS.md`
 
 **Dependencies added:**
-- `ort` 2.0.0-rc.15 with `load-dynamic` and `ndarray` features
+- `ort` 2.0.0-rc.15 with `load-dynamic` and `ndarray` features (feature-gated behind `inference`)
 - `ndarray` 0.17
 - `sha2` 0.10
+- `ureq` 2.12 (TLS) for the model download transport
 - `image` workspace dependency
 
 **Validation status:**
@@ -140,7 +142,7 @@ Branch `research/paddleocr-ecosystem-enhancements` contains complete PP-OCRv6 ne
 PP-OCRv6 Small is recommended as the optional neural OCR backend. It provides perfect accuracy on the synthetic corpus with acceptable footprint (31.1 MB) and performance (native ~778ms, browser ~2384ms). The research phase is complete; production integration decision pending real-world corpus validation.
 
 **Next steps:**
-1. Validate on real-world corpora with licensed test images
-2. Decide on production integration vs research-only status
-3. Implement production integration into `clearocr-app` service if approved
+1. Wire the PP-OCRv6 Small neural path into the `clearocr-app` shared engine registry (behind the `inference` feature and explicit model acquisition)
+2. Validate on real-world corpora with licensed test images (APP-027; rights clearance pending)
+3. Decide on production integration vs research-only status
 4. Evaluate model quantization (INT8, FP16) for reduced footprint
