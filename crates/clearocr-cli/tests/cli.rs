@@ -113,7 +113,7 @@ fn cli_oversized_file_is_rejected() {
 #[test]
 fn cli_missing_file_exits_nonzero() {
     let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
-        .arg("ocr")
+        
         .arg("/nonexistent/clearocr-missing-image.png")
         .output()
         .unwrap();
@@ -128,7 +128,7 @@ fn cli_non_image_file_exits_nonzero() {
     let path = fixture_path();
     std::fs::write(&path, b"this is not an image").unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
-        .arg("ocr")
+        
         .arg(&path)
         .output()
         .unwrap();
@@ -146,7 +146,7 @@ fn cli_oversized_input_exits_nonzero() {
     let huge = vec![0u8; 13 * 1024 * 1024];
     std::fs::write(&path, &huge).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
-        .arg("ocr")
+        
         .arg(&path)
         .output()
         .unwrap();
