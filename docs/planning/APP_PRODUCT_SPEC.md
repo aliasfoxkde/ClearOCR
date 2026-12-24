@@ -49,7 +49,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 
 ## Full application features
 
-- Multi-page PDF import, page reorder/rotate, page-level OCR, embedded-text extraction as a distinct source, and searchable PDF export after review/editing and coordinate mapping are validated.
+- Advanced PDF workflow: page reorder/rotate, page-level OCR, embedded-text extraction as a distinct source, and searchable PDF export after review/editing and coordinate mapping are validated. Multi-page PDF import/page selection is part of the v1 baseline above.
 - Camera capture, gallery and clipboard flow.
 - Before/after preprocessing with undo/reset.
 - Batch queue with bounded concurrency, pause/resume/cancel and page-level errors.
