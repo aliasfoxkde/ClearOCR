@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-24T19:32:25.616Z",
+        "reason": "Project design consistency: site/assets/site.css and web/app/app.css both use Inter; retain the established ClearOCR typeface."
+      }
+    ]
+  }
+}
