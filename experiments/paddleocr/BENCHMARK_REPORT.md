@@ -170,3 +170,13 @@ Python interpreter, ONNX Runtime, and model weights:
 - No handwriting, complex layouts, or low-quality scans
 
 **Real-world validation required** before production deployment.
+
+## Independent FP32 Small re-run — 2026-12-23
+
+The `docs/medium-int8-followup` branch recorded a second native FP32 Small run and retained raw predictions plus scored metrics in `results/native_small_test.json` and `results/native_small_test.scored.json`.
+
+The scored synthetic set reports 100% exact-line accuracy and zero CER/WER on its included slices. Detection recall is not perfect for dense receipt/table regions, and the corpus remains synthetic. Do not present these numbers as production or real-world OCR accuracy.
+
+**Confidence caveat:** the raw prediction artifact currently records the same small detection score value (`0.0001`) across returned lines. Audit score semantics and the scoring/export path before using it for confidence routing. Do not treat it as a recognition probability or feed it to calibration without validation.
+
+Dynamic INT8 Small is not production-usable because detector Resize inputs cause shape mismatches; no quantized accuracy result exists. Medium INT8 static quantization remains future research, not the selected model.
