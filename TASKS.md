@@ -15,11 +15,11 @@
 ## Productization phase — P11
 
 - [x] APP-001/002 — capability matrix and shared engine/result contracts. APP-001 frozen v1 scope with evidence labels in `docs/planning/APP_CAPABILITY_MATRIX.md`; APP-002 versioned `OcrDocument` contract in `clearocr-core` wired through CLI/HTTP/MCP/WASM with round-trip, invalid-geometry and acceptance tests.
-- [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks; OCR, PDF and PWA remain disconnected.
+- [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks. P11 worker OCR is now an experimental separate increment; PDF-to-OCR and PWA remain disconnected.
 - [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
 - [ ] APP-007/008 — engine registry and license-cleared OCR engine. (APP-007 registry merged to main 2026-12-24 via PR #29: `EngineProvider` trait, capability-based selection, typed errors, error isolation; APP-008 engine decision remains gated on licensed corpus.)
-- [ ] APP-009/010/011 — worker, region review/editor and exports.
+- [ ] APP-009/010/011 — APP-009 now runs the experimental classical WASM engine in a browser worker with transfer, progress and cancel; APP-010 review/editor and APP-011 exports remain open.
 - [ ] APP-012/013/014 — APP-012 has an opt-in local Markdown library and document revision history; job/OCR-result history remains unimplemented. PWA/offline and model manager remain open.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
 

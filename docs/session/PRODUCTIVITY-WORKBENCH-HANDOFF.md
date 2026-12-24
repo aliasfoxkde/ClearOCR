@@ -1,7 +1,7 @@
 # ClearOCR Productivity Workbench — Agent Handoff
 
 **Branch:** feat/productivity-workbench-plan  
-**Scope:** Documentation/planning only. Do not start implementation without reconciling P11 status and dependencies.
+**Scope:** Continue P11 implementation to its release gates, then enter P12/P13 in dependency order. Keep the v1 capability matrix authoritative and preserve schema-v2 compatibility until the P13 migration ADR.
 
 ## Branch and P11 audit — 2026-12-24
 

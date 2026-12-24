@@ -45,10 +45,11 @@ Start from this branch and preserve current main as the stable base. Read the re
 - **Evidence:** Playwright CLI opened the Vite app at `/ClearOCR/app/`; checked 320×760, 360×800, 768×1024 and 1280×900 with no horizontal overflow; verified mobile/desktop navigation states, mobile Settings navigation and a visible 2px keyboard focus outline. OCR/PWA and persistence remain labelled unavailable/planned; PDF inspection is labelled experimental.
 
 ### APP-005 — Local file intake and queue
-- P0 · L · Depends APP-004
+- P0 · L · Depends APP-004 · IN PROGRESS
 - Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
+- **Progress/evidence:** raster input now checks PNG/JPEG/BMP/WebP/TIFF signatures before queueing; each image is limited to 12 MiB, the queue to 20 files/48 MiB, and invalid neighboring files do not discard valid selections. Queue removal, ordering controls, lazy thumbnail loading and object-URL cleanup are present. Chromium coverage verifies signature rejection and reordering. Dimension-header limits, camera/paste, TIFF browser fallback, PDF integration into the same job queue, oversized/queue-boundary cases and mobile/browser coverage remain open.
 
 ### APP-006 — Image/PDF preparation
 - P0 · L · Depends APP-005/019
@@ -71,16 +72,18 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code; PP-OCRv6 acquisition transport remains incomplete until implemented.
 
 ### APP-009 — Worker/progress/cancel
-- P1 · L · Depends APP-003/007/008
+- P1 · L · Depends APP-003/007/008 · IN PROGRESS
 - WASM in worker, transferable buffers, progress/cancel and teardown.
 - Tests: UI responsiveness, cancel cleanup, crash recovery, memory leak regression.
 - Acceptance: OCR does not block UI on supported browsers; tested fallback.
+- **Progress/evidence:** raster queue items now call the existing shared WASM service in a module worker; image buffers transfer to the worker and files are processed sequentially with per-file progress and cancellation. A production-preview Chromium test recognizes a synthetic uppercase `A` and confirms only same-origin WASM asset requests; a separate test cancels a queued job. `npm run typecheck`, `npm run build:web` and the two focused Playwright scenarios pass. Full job history, page-level failures, crash recovery, memory regression and supported-browser QA remain open. The engine remains experimental and no PDF OCR handoff is claimed.
 
 ### APP-010 — Region overlay and editor
-- P1 · L · Depends APP-002/008
+- P1 · L · Depends APP-002/008 · IN PROGRESS
 - Synchronized polygon/text selection; accepted/uncertain/rejected/edited states; edit/split/merge/delete/reorder/accept/reject; preserve raw output.
 - Tests: pointer/keyboard parity, transforms, edit persistence and rerun conflicts.
 - Acceptance: text maps to source geometry; edits not silently overwritten.
+- **Progress/evidence:** raster OCR results show line regions over the source image, link region/line selection, expose current text editing, display an explicit review state and retain the original OCR text with a restore action. Chromium verifies recognized glyph geometry, edited state and raw-text preservation. Polygon transforms, durable session edits, per-region decisions, line split/merge/delete/reorder, keyboard/touch parity and rerun conflict handling remain open.
 
 ### APP-011 — Copy/export
 - P1 · M · Depends APP-010

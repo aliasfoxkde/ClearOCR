@@ -1,12 +1,23 @@
 import { element } from "../shell";
 
 type QueuedFile = { file: File; url: string };
+type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
+type OcrLine = { order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
+type OcrPage = { width: number; height: number; lines: OcrLine[] };
+type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
+type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 
 const maxBytes = 12 * 1024 * 1024;
+const maxQueueBytes = 48 * 1024 * 1024;
 const maxFiles = 20;
 const supportedExtensions = new Set(["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]);
 const queue: QueuedFile[] = [];
 let toastTimer = 0;
+let activeWorker: Worker | undefined;
+let cancelPendingRecognition: (() => void) | undefined;
+let cancelled = false;
+let requestId = 0;
+const resultUrls: string[] = [];
 
 const fileInput = element<HTMLInputElement>("file-input");
 const dropzone = element<HTMLElement>("dropzone");
@@ -17,6 +28,11 @@ const queueSize = element<HTMLElement>("queue-size");
 const clearButton = element<HTMLButtonElement>("clear-files");
 const runButton = element<HTMLButtonElement>("recognize-button");
 const toast = element<HTMLDivElement>("toast");
+const cancelButton = element<HTMLButtonElement>("cancel-recognition-button");
+const resultEmpty = element<HTMLDivElement>("result-empty");
+const resultContent = element<HTMLDivElement>("result-content");
+const recognitionStatus = element<HTMLElement>("recognition-status");
+const thresholdInput = element<HTMLInputElement>("threshold");
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -67,6 +83,28 @@ function makeRow(item: QueuedFile, index: number): HTMLLIElement {
   const status = document.createElement("span");
   status.className = "file-status";
   status.textContent = "LOCAL";
+  const moveUp = document.createElement("button");
+  moveUp.type = "button";
+  moveUp.className = "remove-file queue-order-button";
+  moveUp.textContent = "↑";
+  moveUp.disabled = index === 0;
+  moveUp.setAttribute("aria-label", `Move ${item.file.name} up`);
+  moveUp.addEventListener("click", () => {
+    if (index < 1) return;
+    [queue[index - 1], queue[index]] = [queue[index], queue[index - 1]];
+    renderQueue();
+  });
+  const moveDown = document.createElement("button");
+  moveDown.type = "button";
+  moveDown.className = "remove-file queue-order-button";
+  moveDown.textContent = "↓";
+  moveDown.disabled = index >= queue.length - 1;
+  moveDown.setAttribute("aria-label", `Move ${item.file.name} down`);
+  moveDown.addEventListener("click", () => {
+    if (index >= queue.length - 1) return;
+    [queue[index], queue[index + 1]] = [queue[index + 1], queue[index]];
+    renderQueue();
+  });
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "remove-file";
@@ -78,7 +116,7 @@ function makeRow(item: QueuedFile, index: number): HTMLLIElement {
     renderQueue();
     notify(`Removed ${item.file.name} from this local preview.`);
   });
-  row.append(thumbnail, info, status, remove);
+  row.append(thumbnail, info, status, moveUp, moveDown, remove);
   return row;
 }
 
@@ -93,7 +131,82 @@ function renderQueue(): void {
   runButton.disabled = queue.length === 0;
 }
 
-function addFiles(files: FileList | readonly File[] | null): void {
+function inspectImageHeader(extension: string, bytes: Uint8Array): { width: number; height: number } | undefined {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const matches = (offset: number, expected: string): boolean =>
+    String.fromCharCode(...bytes.slice(offset, offset + expected.length)) === expected;
+  if (extension === "png" && bytes.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)) {
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+  if (extension === "bmp" && bytes.length >= 26 && matches(0, "BM")) {
+    const dibSize = view.getUint32(14, true);
+    const width = dibSize === 12 ? view.getUint16(18, true) : view.getInt32(18, true);
+    const height = dibSize === 12 ? view.getUint16(20, true) : Math.abs(view.getInt32(22, true));
+    return { width, height };
+  }
+  if (extension === "webp" && bytes.length >= 30 && matches(0, "RIFF") && matches(8, "WEBP")) {
+    if (matches(12, "VP8X")) {
+      const width = 1 + bytes[24] + (bytes[25] << 8) + (bytes[26] << 16);
+      const height = 1 + bytes[27] + (bytes[28] << 8) + (bytes[29] << 16);
+      return { width, height };
+    }
+    if (matches(12, "VP8L") && bytes[20] === 0x2f) {
+      return {
+        width: 1 + ((bytes[22] & 0x3f) << 8) + bytes[21],
+        height: 1 + ((bytes[24] & 0x0f) << 10) + (bytes[23] << 2) + ((bytes[22] & 0xc0) >> 6),
+      };
+    }
+    if (matches(12, "VP8 ") && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return { width: (bytes[27] & 0x3f) << 8 | bytes[26], height: (bytes[29] & 0x3f) << 8 | bytes[28] };
+    }
+    return undefined;
+  }
+  if ((extension === "jpg" || extension === "jpeg") && bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 4 < bytes.length) {
+      if (bytes[offset] !== 0xff) return undefined;
+      while (bytes[offset] === 0xff) offset += 1;
+      const marker = bytes[offset++];
+      if (marker === 0xd9 || marker === 0xda) return undefined;
+      if (marker === 0x01 || marker >= 0xd0 && marker <= 0xd7) continue;
+      const length = view.getUint16(offset);
+      if (length < 2 || offset + length > bytes.length) return undefined;
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+        return { height: view.getUint16(offset + 3), width: view.getUint16(offset + 5) };
+      }
+      offset += length;
+    }
+    return undefined;
+  }
+  if ((extension === "tif" || extension === "tiff") && bytes.length >= 8) {
+    const littleEndian = bytes[0] === 0x49 && bytes[1] === 0x49 && view.getUint16(2, true) === 42;
+    const bigEndian = bytes[0] === 0x4d && bytes[1] === 0x4d && view.getUint16(2) === 42;
+    if (!littleEndian && !bigEndian) return undefined;
+    const read16 = (offset: number): number => view.getUint16(offset, littleEndian);
+    const read32 = (offset: number): number => view.getUint32(offset, littleEndian);
+    const directory = read32(4);
+    if (directory + 2 > bytes.length) return undefined;
+    const count = Math.min(read16(directory), 4096);
+    let width: number | undefined;
+    let height: number | undefined;
+    for (let index = 0; index < count; index += 1) {
+      const entry = directory + 2 + index * 12;
+      if (entry + 12 > bytes.length) return undefined;
+      const tag = read16(entry);
+      if (tag !== 256 && tag !== 257) continue;
+      const type = read16(entry + 2);
+      const valueCount = read32(entry + 4);
+      if ((type !== 3 && type !== 4) || valueCount !== 1) return undefined;
+      const value = type === 3 ? read16(entry + 8) : read32(entry + 8);
+      if (tag === 256) width = value;
+      else height = value;
+    }
+    return width !== undefined && height !== undefined ? { width, height } : undefined;
+  }
+  return undefined;
+}
+
+async function addFiles(files: FileList | readonly File[] | null): Promise<void> {
   if (!files?.length) return;
   let added = 0;
   for (const file of Array.from(files)) {
@@ -106,13 +219,234 @@ function addFiles(files: FileList | readonly File[] | null): void {
       notify(`${file.name}: ${error}`);
       continue;
     }
+    const extension = file.name.toLowerCase().split(".").pop() ?? "";
+    const header = new Uint8Array(await file.slice(0, Math.min(file.size, 1024 * 1024)).arrayBuffer());
+    const dimensions = inspectImageHeader(extension, header);
+    if (!dimensions) {
+      notify(`${file.name}: file contents do not match the selected image format.`);
+      continue;
+    }
+    if (dimensions.width <= 0 || dimensions.height <= 0 || dimensions.width > 20_000 || dimensions.height > 20_000 || dimensions.width * dimensions.height > 20_000_000) {
+      notify(`${file.name}: image dimensions exceed the 20 megapixel browser limit.`);
+      continue;
+    }
     if (queue.some(({ file: existing }) => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) continue;
+    const queuedBytes = queue.reduce((sum, item) => sum + item.file.size, 0);
+    if (queuedBytes + file.size > maxQueueBytes) {
+      notify(`The preview queue is limited to ${formatBytes(maxQueueBytes)} total.`);
+      continue;
+    }
     queue.push({ file, url: URL.createObjectURL(file) });
     added += 1;
   }
   renderQueue();
   if (added) notify(`${added} file${added === 1 ? "" : "s"} added. Contents remain in this browser preview.`);
   fileInput.value = "";
+}
+
+function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number): Promise<OcrDocument> {
+  const id = ++requestId;
+  return new Promise((resolve, reject) => {
+    const cleanup = (): void => {
+      worker.removeEventListener("message", onMessage);
+      worker.removeEventListener("error", onError);
+      cancelPendingRecognition = undefined;
+    };
+    const onMessage = (event: MessageEvent<OcrWorkerResponse>): void => {
+      if (event.data.id !== id) return;
+      cleanup();
+      if (event.data.document) resolve(event.data.document);
+      else reject(new Error(event.data.error ?? "OCR failed."));
+    };
+    const onError = (event: ErrorEvent): void => {
+      cleanup();
+      reject(new Error(event.message || "The OCR worker stopped unexpectedly."));
+    };
+    cancelPendingRecognition = (): void => {
+      cleanup();
+      reject(new DOMException("Recognition was cancelled.", "AbortError"));
+    };
+    worker.addEventListener("message", onMessage);
+    worker.addEventListener("error", onError);
+    worker.postMessage({ id, bytes, minScore }, [bytes]);
+  });
+}
+
+function clearResults(): void {
+  resultUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
+  resultContent.replaceChildren();
+}
+
+function renderDocument(file: File, documentResult: OcrDocument): void {
+  const article = document.createElement("article");
+  article.className = "recognition-result";
+  const heading = document.createElement("h3");
+  heading.textContent = file.name;
+  article.append(heading);
+  const imageUrl = URL.createObjectURL(file);
+  resultUrls.push(imageUrl);
+  for (const page of documentResult.pages) {
+    const figure = document.createElement("figure");
+    figure.className = "review-page";
+    const imageFrame = document.createElement("div");
+    imageFrame.className = "source-image-frame";
+    const sourceImage = document.createElement("img");
+    sourceImage.src = imageUrl;
+    sourceImage.alt = `Source image for ${file.name}`;
+    const overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    overlay.setAttribute("viewBox", `0 0 ${page.width} ${page.height}`);
+    overlay.setAttribute("role", "img");
+    overlay.setAttribute("aria-label", "Recognized source regions");
+    page.lines.forEach((line, index) => {
+      const region = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      region.setAttribute("x", String(line.bounds.x));
+      region.setAttribute("y", String(line.bounds.y));
+      region.setAttribute("width", String(line.bounds.width));
+      region.setAttribute("height", String(line.bounds.height));
+      region.setAttribute("class", `source-region ${line.glyphs.some((glyph) => glyph.acceptance !== "accepted") ? "uncertain" : "accepted"}`);
+      region.dataset.lineIndex = String(index);
+      region.setAttribute("tabindex", "0");
+      region.setAttribute("role", "button");
+      region.setAttribute("aria-label", `Select recognized line ${index + 1}: ${line.text || "empty"}`);
+      region.addEventListener("click", () => selectReviewLine(article, index));
+      region.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectReviewLine(article, index);
+        }
+      });
+      overlay.append(region);
+    });
+    imageFrame.append(sourceImage, overlay);
+    figure.append(imageFrame);
+    article.append(figure);
+  }
+  const reviewList = document.createElement("div");
+  reviewList.className = "review-lines";
+  const allLines = documentResult.pages.flatMap((page) => page.lines);
+  allLines.forEach((line, index) => {
+    const row = document.createElement("section");
+    row.className = "review-line";
+    row.dataset.lineIndex = String(index);
+    const label = document.createElement("label");
+    label.textContent = `Line ${line.order + 1}`;
+    const editor = document.createElement("textarea");
+    editor.value = line.text;
+    editor.setAttribute("aria-label", `Edit line ${line.order + 1}`);
+    const state = document.createElement("span");
+    state.className = "review-state";
+    const initialState = line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review";
+    const setState = (value: string): void => {
+      state.textContent = value;
+      state.dataset.state = value;
+      const region = article.querySelector<SVGRectElement>(`.source-region[data-line-index="${index}"]`);
+      region?.classList.toggle("uncertain", value !== "Accepted");
+      region?.classList.toggle("accepted", value === "Accepted");
+    };
+    setState(initialState);
+    editor.addEventListener("input", () => setState("Edited"));
+    const raw = document.createElement("details");
+    const rawSummary = document.createElement("summary");
+    rawSummary.textContent = "Original OCR text";
+    const rawText = document.createElement("p");
+    rawText.textContent = line.text;
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.textContent = "Restore original OCR text";
+    restore.addEventListener("click", () => {
+      editor.value = line.text;
+      setState(initialState);
+    });
+    raw.append(rawSummary, rawText, restore);
+    const decisions = document.createElement("div");
+    decisions.className = "review-decisions";
+    const accept = document.createElement("button");
+    accept.type = "button";
+    accept.textContent = "Accept";
+    accept.addEventListener("click", () => setState("Accepted"));
+    const reject = document.createElement("button");
+    reject.type = "button";
+    reject.textContent = "Needs correction";
+    reject.addEventListener("click", () => setState("Needs correction"));
+    decisions.append(accept, reject);
+    label.append(state);
+    row.append(label, editor, decisions, raw);
+    row.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
+      selectReviewLine(article, index);
+    });
+    reviewList.append(row);
+  });
+  article.append(reviewList);
+  if (allLines.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "No text regions were recognized.";
+    article.append(empty);
+  }
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = `Recognition details · ${documentResult.provenance.engine.id}`;
+  const glyphs = document.createElement("p");
+  const allGlyphs = allLines.flatMap((line) => line.glyphs);
+  const uncertain = allGlyphs.filter((glyph) => glyph.acceptance !== "accepted").length;
+  glyphs.textContent = `${allGlyphs.length} glyph regions · ${uncertain} uncertain · scores are uncalibrated similarity values.`;
+  details.append(summary, glyphs);
+  article.append(details);
+  resultContent.append(article);
+}
+
+function selectReviewLine(article: HTMLElement, index: number): void {
+  article.querySelectorAll<SVGRectElement>(".source-region").forEach((region) => {
+    region.classList.toggle("active", Number(region.dataset.lineIndex) === index);
+  });
+  article.querySelectorAll<HTMLElement>(".review-line").forEach((line) => {
+    line.classList.toggle("active", Number(line.dataset.lineIndex) === index);
+  });
+  article.querySelector<HTMLElement>(`.review-line[data-line-index="${index}"] textarea`)?.focus({ preventScroll: true });
+}
+
+async function recognizeQueue(): Promise<void> {
+  const files = queue.map(({ file }) => file);
+  if (!files.length || activeWorker) return;
+  cancelled = false;
+  const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
+  activeWorker = worker;
+  clearResults();
+  resultContent.hidden = false;
+  resultEmpty.hidden = true;
+  runButton.disabled = true;
+  clearButton.disabled = true;
+  cancelButton.hidden = false;
+  let completed = 0;
+  const minimumScore = Number(thresholdInput.value);
+  try {
+    for (const file of files) {
+      if (cancelled) break;
+      recognitionStatus.textContent = `Recognizing ${completed + 1} of ${files.length}: ${file.name}`;
+      try {
+        const bytes = await file.arrayBuffer();
+        if (cancelled) break;
+        const result = await waitForRecognition(worker, bytes, minimumScore);
+        renderDocument(file, result);
+      } catch (error) {
+        if (cancelled) break;
+        const failure = document.createElement("p");
+        failure.className = "recognition-error";
+        failure.textContent = `${file.name}: ${error instanceof Error ? error.message : "OCR failed."}`;
+        resultContent.append(failure);
+      }
+      completed += 1;
+    }
+    recognitionStatus.textContent = cancelled
+      ? `Recognition cancelled after ${completed} of ${files.length} file(s).`
+      : `Finished ${completed} of ${files.length} file(s). The deterministic template engine is experimental.`;
+  } finally {
+    activeWorker?.terminate();
+    activeWorker = undefined;
+    cancelButton.hidden = true;
+    clearButton.disabled = queue.length === 0;
+    runButton.disabled = queue.length === 0;
+  }
 }
 
 export function initializeLocalQueue(): void {
@@ -126,7 +460,7 @@ export function initializeLocalQueue(): void {
       fileInput.click();
     }
   });
-  fileInput.addEventListener("change", () => addFiles(fileInput.files));
+  fileInput.addEventListener("change", () => { void addFiles(fileInput.files); });
   for (const name of ["dragenter", "dragover"]) dropzone.addEventListener(name, (event) => {
     event.preventDefault();
     dropzone.classList.add("dragging");
@@ -136,7 +470,7 @@ export function initializeLocalQueue(): void {
     dropzone.classList.remove("dragging");
   });
   dropzone.addEventListener("drop", (event) => {
-    if (event instanceof DragEvent) addFiles(event.dataTransfer?.files ?? null);
+    if (event instanceof DragEvent) void addFiles(event.dataTransfer?.files ?? null);
   });
   clearButton.addEventListener("click", () => {
     queue.forEach(releaseFile);
@@ -144,7 +478,23 @@ export function initializeLocalQueue(): void {
     renderQueue();
     notify("The preview queue has been cleared.");
   });
-  runButton.addEventListener("click", () => notify("OCR is not connected in this interface preview. No recognition was run and no files were uploaded."));
-  window.addEventListener("pagehide", () => queue.forEach(releaseFile));
+  runButton.addEventListener("click", () => { void recognizeQueue(); });
+  cancelButton.addEventListener("click", () => {
+    cancelled = true;
+    cancelPendingRecognition?.();
+    activeWorker?.terminate();
+    activeWorker = undefined;
+    cancelButton.hidden = true;
+    runButton.disabled = queue.length === 0;
+    clearButton.disabled = queue.length === 0;
+  });
+  window.addEventListener("pagehide", () => {
+    cancelled = true;
+    cancelPendingRecognition?.();
+    activeWorker?.terminate();
+    activeWorker = undefined;
+    queue.forEach(releaseFile);
+    clearResults();
+  });
   renderQueue();
 }

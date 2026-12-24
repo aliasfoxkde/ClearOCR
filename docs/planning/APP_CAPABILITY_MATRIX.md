@@ -64,9 +64,10 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Capability | v1 status | Evidence / scope |
 |---|---|---|
+| Browser raster OCR through WASM worker | Experimental | Selected raster images run through the shared Rust application service in a browser worker. Synthetic fixture coverage verifies local WASM loading, result provenance, progress and cancellation. The deterministic 5×7 recognizer is limited to clean high-contrast uppercase Latin letters and digits; no representative real-world accuracy claim. |
 | Text output with per-glyph diagnostics | Available | CLI/HTTP/MCP/WASM return text, threshold, acceptance flag, and per-glyph boxes/scores. |
 | Explicit uncertainty / abstention | Available | Uncertain glyphs are rejected or flagged; replacement characters emitted. |
-| Editable text / region overlay | Planned | P11 review workflow (APP-010). |
+| Editable text / region overlay | Experimental | Browser raster results show line bounding regions over the selected source, support source/text selection and text correction, and expose original OCR text. Full page transforms and split/merge/reorder/undo workflows remain incomplete (APP-010). |
 | Copy all / selection, TXT / Markdown / JSON export | Planned | P11 export workflow (APP-011). |
 | Searchable PDF export | Planned | New PDF with reviewed text overlay; requires PDF geometry mapping and review editor. Not advertised until implemented and cross-reader tested. |
 | CSV / DOCX export | Planned | CSV depends on validated table structure; DOCX depends on demonstrated layout fidelity. Not v1 baseline. |
@@ -78,9 +79,9 @@ policy. Desktop and mobile-class memory measurement is pending.
 | CLI | Available | JSON output and exit codes; integration-tested. |
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
-| WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
-| Web application shell | Available | `/app/` is a responsive TypeScript/Vite shell with Workspace, History, Models and Settings views. It does not run OCR, import PDF or persist jobs. |
-| Web/PWA OCR workflow | Planned | OCR engine integration, PDF import, worker execution and PWA lifecycle are not connected. |
+| WASM binding | Available | The browser app loads the shared Rust service through a local worker; contract serialization is tested in native and browser E2E paths. |
+| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. PDF inspection remains separate; PDF OCR, full review operations, export, PWA lifecycle and OCR job/result history are incomplete. |
+| Web/PWA production OCR workflow | Planned | Production engine decision, representative corpus gates, PDF-to-OCR, review/export and PWA lifecycle remain incomplete. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |
 | macOS | Unsupported | Deferred by standing decision; removed from CI matrix. |
