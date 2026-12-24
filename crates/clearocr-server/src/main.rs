@@ -316,4 +316,54 @@ mod tests {
         .await;
         assert_eq!(response.status(), StatusCode::OK);
     }
+
+    /// Encode a uniform grayscale PNG of the given size as base64.
+    fn png_base64_sized(width: u32, height: u32) -> String {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        use image::{DynamicImage, ImageFormat, Luma};
+        use std::io::Cursor;
+
+        let image =
+            DynamicImage::ImageLuma8(image::GrayImage::from_pixel(width, height, Luma([200])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        STANDARD.encode(bytes.into_inner())
+    }
+
+    async fn post_json(uri: &str, body: String) -> (StatusCode, serde_json::Value) {
+        let request = Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header("content-type", "application/json")
+            .body(Body::from(body))
+            .unwrap();
+        let response = app().oneshot(request).await.unwrap();
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let value = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+        (status, value)
+    }
+
+    #[tokio::test]
+    async fn ocr_rejects_out_of_range_score() {
+        let encoded = png_base64_sized(8, 8);
+        let (status, _) = post_json(
+            "/v1/ocr",
+            format!(r#"{{"image_base64":"{encoded}","min_score":1.5}}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn ocr_rejects_non_image_bytes() {
+        let (status, _) = post_json(
+            "/v1/ocr",
+            r#"{"image_base64":"bm90IGFuIGltYWdl"}"#.to_string(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
 }

@@ -109,3 +109,62 @@ fn cli_oversized_file_is_rejected() {
     assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("12 MiB"));
 }
+
+#[test]
+fn cli_missing_file_exits_nonzero() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("/nonexistent/clearocr-missing-image.png")
+        .output()
+        .unwrap();
+
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("clearocr:"));
+}
+
+#[test]
+fn cli_non_image_file_exits_nonzero() {
+    let path = fixture_path();
+    std::fs::write(&path, b"this is not an image").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("clearocr:"));
+}
+
+#[test]
+fn cli_oversized_input_exits_nonzero() {
+    // A file larger than the 12 MiB input limit must be rejected before reading.
+    let path = fixture_path();
+    let huge = vec![0u8; 13 * 1024 * 1024];
+    std::fs::write(&path, &huge).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("12 MiB"));
+}
+
+#[test]
+fn cli_analyze_non_image_exits_nonzero() {
+    let path = fixture_path();
+    std::fs::write(&path, b"not an image").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("analyze")
+        .arg(&path)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(!output.status.success());
+    assert_eq!(output.status.code(), Some(2));
+}

@@ -14,6 +14,8 @@ pub use contract::{
 use image::{DynamicImage, ImageReader};
 use thiserror::Error;
 
+pub mod vision;
+
 const MAX_IMAGE_PIXELS: u64 = 20_000_000;
 const MAX_IMAGE_SIDE: u32 = 20_000;
 
