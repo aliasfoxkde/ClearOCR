@@ -1,8 +1,8 @@
 [
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/latin_0.png",
-    "det_ms": 198.6,
-    "rec_ms": 1198.2,
+    "det_ms": 144.1,
+    "rec_ms": 708.9,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -142,8 +142,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/latin_1.png",
-    "det_ms": 167.7,
-    "rec_ms": 790.3,
+    "det_ms": 119.9,
+    "rec_ms": 622.6,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -283,8 +283,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/latin_2.png",
-    "det_ms": 149.9,
-    "rec_ms": 1135.6,
+    "det_ms": 147.6,
+    "rec_ms": 934.9,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -424,8 +424,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/latin_3.png",
-    "det_ms": 234.7,
-    "rec_ms": 840.7,
+    "det_ms": 183.7,
+    "rec_ms": 925.2,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -565,8 +565,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/latin_small.png",
-    "det_ms": 60.3,
-    "rec_ms": 762.6,
+    "det_ms": 32.4,
+    "rec_ms": 688.9,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -684,8 +684,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/receipt.png",
-    "det_ms": 72.3,
-    "rec_ms": 541.8,
+    "det_ms": 92.2,
+    "rec_ms": 399.6,
     "lines": [
       {
         "text": "123 MAIN ST",
@@ -1045,8 +1045,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/invoice_table.png",
-    "det_ms": 106.1,
-    "rec_ms": 417.6,
+    "det_ms": 65.4,
+    "rec_ms": 248.4,
     "lines": [
       {
         "text": "QTY",
@@ -1450,8 +1450,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/screenshot.png",
-    "det_ms": 99.5,
-    "rec_ms": 256.6,
+    "det_ms": 33.6,
+    "rec_ms": 163.1,
     "lines": [
       {
         "text": "Settings > Language",
@@ -1525,8 +1525,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/degraded_rotate.png",
-    "det_ms": 259.6,
-    "rec_ms": 844.7,
+    "det_ms": 129.5,
+    "rec_ms": 497.3,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -1666,8 +1666,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/degraded_blur.png",
-    "det_ms": 205.9,
-    "rec_ms": 768.9,
+    "det_ms": 141.1,
+    "rec_ms": 423.6,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -1807,8 +1807,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/degraded_low_contrast.png",
-    "det_ms": 256.2,
-    "rec_ms": 907.5,
+    "det_ms": 124.2,
+    "rec_ms": 642.0,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -1948,8 +1948,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/degraded_noise.png",
-    "det_ms": 210.3,
-    "rec_ms": 746.9,
+    "det_ms": 116.0,
+    "rec_ms": 465.6,
     "lines": [
       {
         "text": "The quick brown fox jumps over the lazy dog",
@@ -2089,8 +2089,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/japanese.png",
-    "det_ms": 66.4,
-    "rec_ms": 283.1,
+    "det_ms": 55.4,
+    "rec_ms": 190.6,
     "lines": [
       {
         "text": "こんにちは、お世話になっております",
@@ -2164,8 +2164,8 @@
   },
   {
     "image": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/corpus/images/chinese.png",
-    "det_ms": 89.9,
-    "rec_ms": 243.3,
+    "det_ms": 50.4,
+    "rec_ms": 149.3,
     "lines": [
       {
         "text": "感谢贵公司的支持与配合",
