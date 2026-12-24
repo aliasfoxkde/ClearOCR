@@ -24,6 +24,18 @@
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
 
+### PDF-first release preparation
+
+- [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); implementation remains TODO.
+- [ ] APP-019 — shared multi-page document/page source contract and schema migration.
+- [ ] APP-020 — self-hosted PDF.js browser/PWA adapter and page virtualization.
+- [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
+- [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
+- [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
+- [ ] Complete APP-003 through APP-018 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
+
+See [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
+
 ## Other tracks
 
 - [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
@@ -40,6 +52,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] Complete external MCP SDK interoperability test.
 - [ ] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits.
 - [ ] Build a licensed real-image OCR corpus.
-- [ ] Decide neural runtime only after P10/P11 licence, compatibility and quality gates.
+- [ ] Integrate the existing PP-OCRv6 inference prototype through the shared engine registry only after P10/P11 licence, compatibility and real-world quality gates.
+- [ ] Implement PDF ingestion/rendering and page-level orchestration; PDF support is a v1 product requirement, not available in the current build.
 
 P9 image understanding is optional post-MVP. P10 PaddleOCR research is separate. Neither replaces or blocks P11.
