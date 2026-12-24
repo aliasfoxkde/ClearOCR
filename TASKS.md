@@ -45,6 +45,7 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 
 - [ ] P12 — Review Mode, uncertainty navigation, page-manager productivity, text cleanup, export profiles, local search and portable workflow profiles. See [workbench plan](docs/planning/PRODUCTIVITY_WORKBENCH.md) and [atomic tasks](docs/tasks/P12-P13-productivity.md).
 - [ ] P13 — Structured document IR, tables/forms/field templates, source-linked validation, native CLI/profile execution, optional API/MCP and installed-only folder automation. See [document IR plan](docs/planning/DOCUMENT_IR_AND_EXTRACTION.md) and [Web/Local architecture](docs/planning/WEB_AND_LOCAL_AUTOMATION.md).
+- [ ] Maintain proposed post-v1 surface and evidence gates in [productivity capability matrix](docs/planning/PRODUCTIVITY_CAPABILITY_MATRIX.md) and [validation plan](docs/planning/PRODUCTIVITY_VALIDATION.md); do not alter the frozen v1 matrix for proposals.
 - [ ] OpenCodifier integration spike — optional; evaluate deterministic routing/policy/trace patterns only. No dependency or integration approved.
 
 **Sequencing:** P11 remains the active release-critical workstream. P12/P13 are proposed post-P11 extensions and must not be treated as implemented or release blockers.
