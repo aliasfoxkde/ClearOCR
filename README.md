@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
- > **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. PDF import/rendering is planned; it is not implemented in the current build.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. PDF import/rendering is planned; it is not implemented in the current build.
 
 ## Current foundation
 
