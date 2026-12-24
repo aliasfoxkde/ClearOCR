@@ -1,6 +1,6 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001/002 are merged and tested. The browser shell remains a static preview; OCR and PDF execution are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app. PDF is now a first-class v1 input target, with implementation decisions in ADR-0006 and the PDF architecture/research documents.  
+**Status:** In progress. APP-001/002 are merged and tested. The browser shell remains a static preview; OCR and PDF execution are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app. Model acquisition transport is not implemented. PDF is a first-class v1 input target. This plan also includes deterministic fast-path improvements, pure-Rust LSTM feasibility, confidence-gated region routing and public website/app publication.  
 **Priority:** Product-critical.
 
 Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
@@ -63,10 +63,10 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: explicit, testable selection independent of UI/transport.
 
 ### APP-008 — Production OCR engine decision/integration
-- P0 · XL · Depends APP-001/002/007
-- Build licensed real-world corpus. Compare deterministic and license-cleared candidates. Integrate existing PP-OCRv6 Small prototype only after revision/dictionary/runtime/licence review and full application-service integration. Implement full detector/preprocess/crop/recognizer/decode. Models opt-in/checksummed.
-- Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency.
-- Acceptance: thresholds declared before tuning; no quality claim without real data; no restricted model/code.
+- P0 · XL · Depends APP-001/002/007/025
+- Compare the deterministic fast path, selected pure-Rust LSTM candidate(s), PP-OCRv6 Small and optional ocrs on the same licensed corpus. Integrate selected provider(s) only after code/model/dictionary/runtime/licence review. Models remain opt-in and checksum-verified.
+- Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency, bundle/model size and model lifecycle.
+- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code; PP-OCRv6 acquisition transport remains incomplete until implemented.
 
 ### APP-009 — Worker/progress/cancel
 - P1 · L · Depends APP-003/007/008
@@ -126,11 +126,11 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: clean install/upgrade/uninstall, startup/OCR smoke, paths and hashes.
 - Acceptance: artifacts attached to versioned GitHub Release; no macOS artifacts.
 
-### APP-018 — Release gates and docs
+### APP-018 — Release gates, consolidation and publication
 - P0 · L · Depends all prior
-- Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes and rollback.
-- Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility.
-- Acceptance: no planned capability appears available; exact SHA passes CI/platform QA.
+- Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes, changelog and rollback. Consolidate approved remote/local branch work without losing unique changes. Merge the release PR, verify GitHub Pages deployment, sync the separate GitHub Wiki from `wiki/`, and publish versioned artifacts.
+- Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility, Pages/app URL smoke test, wiki source parity and clean-install checks.
+- Acceptance: no planned capability appears available; exact SHA passes CI/platform QA; live site/app/docs/wiki match the release.
 
 ## P11.5 — First-class PDF support
 
@@ -164,6 +164,30 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: searchable text, Unicode/font coverage, page size/order/rotation preservation, geometry alignment, text edits, mixed pages and visual regression in at least two independent PDF readers.
 - Acceptance: export is searchable, visually unchanged within agreed tolerance, uses reviewed text by default, and clearly discloses that original digital-signature validity is not retained. No PDF/A or PDF/UA claim without separate conformance validation.
 
+### APP-024 — Deterministic fast-path quality upgrade — TODO
+- P0 · L · Depends APP-005/006
+- Add bounded image diagnostics, adaptive preprocessing selection, deskew/morphology where justified, improved line/word segmentation, glyph normalization/features and limited split/merge hypotheses. Preserve source geometry and raw alternatives. Keep the 5×7 recognizer narrow until corpus evidence expands its scope.
+- Tests: deterministic repeatability, quality slices, geometry round trips, malformed/resource limits, ablation of preprocessing stages, CER/WER and false acceptance.
+- Acceptance: reproducible held-out benefit without regressions on unaffected inputs; no broad OCR claim.
+
+### APP-025 — Pure-Rust general OCR feasibility spike — TODO
+- P0 · L · Depends APP-007
+- Compare `tesseract-core` 5.5.3-0, `tesseroxide` 0.1.0 and `ocrs` 0.14.0 with PP-OCRv6 Small. Verify Cargo registry resolution, code/model licences, Linux/Windows builds, wasm32/browser support, language coverage, region geometry, memory, cold/warm latency and model/runtime sizes. Select at most one general Rust fallback or record a no-go.
+- Tests: identical licensed corpus, clean offline builds after explicit model acquisition, native/browser parity, no unintended C/C++ dependency, no silent network/model requests.
+- Acceptance: source-backed comparison and a recorded selection/rejection; no dependency is integrated solely because it compiles.
+
+### APP-026 — Calibrated region confidence and selective router — TODO
+- P0 · L · Depends APP-008/024/025
+- Add structured confidence evidence, calibration metadata, engine-attempt provenance and route reasons. Route only uncertain regions to the selected fallback; allow no-model abstention. Keep raw scores and score types separate; do not average incomparable engine scores.
+- Tests: held-out calibration, false fast-path acceptance vs coverage, disagreement cases, deterministic routing, fallback cancellation, source geometry and no silent acceptance.
+- Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
+
+### APP-028 — Public website, docs hub and app launch refresh — TODO
+- P1 · M · Depends APP-003/004/009/010/011/018
+- Refresh `site/index.html`, `site/docs/`, `site/app/`, screenshots, support matrix, install/help links and project copy. Replace preview/coming-soon labels only after production OCR/PDF workflow passes acceptance. Confirm the production app and assets work at the GitHub Pages `/ClearOCR/app/` subpath.
+- Tests: mobile/desktop browser checks, broken links, root/subpath asset resolution, clean reload, no CDN-only dependencies, truthful-copy review.
+- Acceptance: public site, docs and app accurately reflect the shipped build and Pages deployment is verified after merge.
+
 ## Execution order
 
 1. APP-001/002 are complete; implement APP-003/004 production web foundation and responsive shell.
@@ -172,7 +196,9 @@ Start from this branch and preserve current main as the stable base. Read the re
 4. Complete APP-006 reversible image/PDF preparation, then APP-007 engine registry and APP-008 validated PP-OCRv6 application integration.
 5. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
 6. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
-7. Complete APP-015/016/017/018 accessibility, desktop host, Windows/Linux packaging and final release gates.
+7. Complete APP-015/016/017 accessibility, desktop host and Windows/Linux packaging.
+8. Complete APP-028 website/docs/app launch refresh after feature acceptance.
+9. Close APP-018 only after clean-install, security, licensing, release assets, PR merge, Pages deploy and wiki sync pass.
 
 PDF ingestion is P0 first-class v1 scope. Searchable PDF output is P1 in the same release train but is gated on review and geometry evidence. Do not delay useful PDF import to finish PDF authoring/export.
 
