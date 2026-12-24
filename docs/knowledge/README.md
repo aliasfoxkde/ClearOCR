@@ -17,6 +17,7 @@ This directory contains source-backed technical research. Each document should s
 - [Classical OCR methods](CLASSICAL_OCR.md)
 - [OCR engine candidate review](OCR_ENGINE_CANDIDATES.md)
 - [Reference projects and practices](REFERENCE_PROJECTS.md)
+- [OCR productivity and document parsing research](PRODUCTIVITY_RESEARCH.md) — ABBYY, NAPS2, Stirling PDF, Paperless-ngx, MinerU, Docling and OpenCodifier
 - [Third-party/model licensing](../THIRD_PARTY_AND_MODEL_LICENSES.md)
 
 Research is not an implementation guarantee. Revalidate fast-changing runtime support and model versions before release.
