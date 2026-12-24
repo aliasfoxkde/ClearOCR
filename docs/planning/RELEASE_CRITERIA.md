@@ -7,7 +7,10 @@
 - OCR returns text plus structured diagnostics and can abstain; engine/model provenance and calibration semantics are preserved.
 - PDF pages preserve order, MediaBox/CropBox, rotation, raster geometry and reversible page-pixel-to-PDF-point mapping.
 - Embedded PDF text extraction is distinguishable from OCR and never receives fabricated OCR confidence.
-- CER/WER, false fast-path acceptance, fallback rate, latency, memory and throughput are measured.
+- CER/WER, exact-line accuracy, detection recall/IoU, false fast-path acceptance, accepted coverage, fallback/abstention rate, cold/warm latency, memory, throughput and artifact sizes are measured on a licensed representative corpus.
+- The deterministic fast path is evaluated separately from each fallback; thresholds are selected on validation data and evaluated once on a held-out test set.
+- The selected general OCR provider has verified Linux/Windows builds and a working browser/WASM path if advertised for web. Model/language support matches tested artifacts, not upstream marketing lists.
+- Confidence metadata preserves raw score semantics and is calibrated before any probability claim; disagreement and low-confidence outputs can abstain or request review.
 - Optional model path can be disabled completely.
 - CLI works from a clean install with raster and PDF inputs; PDFium runtime availability is checked and clearly reported.
 - Browser/PWA imports PDFs locally through a self-hosted PDF.js worker; native Windows/Linux adapters use the same page/result contract.
@@ -16,7 +19,10 @@
 - Malformed/oversized images and PDFs fail within documented byte/page/geometry/pixel/time/memory limits. PDF page rendering is incremental and cancellable.
 - MIT application license and complete third-party/model/PDF.js/PDFium dependency notices ship with artifacts.
 - Searchable PDF export, when enabled, uses reviewed text, is geometrically aligned in independent readers, does not overwrite the source, and discloses digital-signature invalidation.
-- README, install instructions, support matrix and known limitations match tested behavior.
+- README, install instructions, support matrix, public landing page, docs hub, web app and known limitations match tested behavior.
+- Production browser app is functional under the GitHub Pages `/ClearOCR/app/` subpath; the Run OCR action is real and end-to-end tested, not a preview no-op.
+- Web lint/typecheck/unit/build/browser CI passes in addition to Rust/WASM jobs.
+- Tracked `wiki/` matches the separately published GitHub Wiki after the release merge.
 
 ## Release blockers
 

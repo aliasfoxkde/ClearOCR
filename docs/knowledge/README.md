@@ -10,6 +10,7 @@ This directory contains source-backed technical research. Each document should s
 - [PDF.js/PDFium support research](PDF_SUPPORT_RESEARCH.md)
 - [Hugging Face PP-OCRv6 artifact inventory](HUGGINGFACE_PP_OCRV6.md)
 - [Classical OCR methods](CLASSICAL_OCR.md)
+- [OCR engine candidate review](OCR_ENGINE_CANDIDATES.md)
 - [Reference projects and practices](REFERENCE_PROJECTS.md)
 - [Third-party/model licensing](../THIRD_PARTY_AND_MODEL_LICENSES.md)
 

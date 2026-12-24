@@ -13,8 +13,10 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - PDFium + pdfium-render behind optional clearocr-pdf for native targets.
 - One format-neutral page/job interface and one versioned OCR result contract.
 - Embedded PDF text extraction is separate from OCR and explicitly attributed.
-- PP-OCRv6 Small is the leading neural engine integration candidate, but only after real-world corpus, license, runtime and parity gates.
-- Existing classical template engine remains available as a clearly experimental fallback/baseline; it is not the reason to delay proper OCR integration.
+- PP-OCRv6 Small remains the leading existing model-based candidate, subject to real-world corpus, licence, runtime and parity gates.
+- Evaluate pure-Rust Tesseract LSTM ports (`tesseract-core`, `tesseroxide`) and `ocrs` as general CPU fallbacks; do not adopt overlapping engines without measured benefit.
+- Improve the deterministic path as a narrow fast path with diagnostics, adaptive preprocessing, better segmentation and explicit abstention; it is not general OCR.
+- Route uncertain regions through a confidence-gated provider pipeline. Raw engine scores are not directly comparable or calibrated probabilities.
 - Searchable-PDF export comes after OCR review and source-coordinate transforms.
 - P9 image classification and advanced document understanding are not release blockers.
 
@@ -43,6 +45,17 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 **Exit:** all docs agree; each planned capability has one implementation owner/task and measurable acceptance gate.
 
+### Phase 0.5 — Cross-branch consolidation and OCR engine feasibility
+
+- Inventory remote branches, open/closed PRs, local branches and worktrees before modifying or deleting anything. At the final audit, PR #24 from `docs/medium-int8-followup` to `main` was open and overlaps ADR-0005, P10, benchmark report and raw/scored result files now selectively consolidated here; verify the final diff and prevent a double merge.
+- Complete APP-027: versioned corpus manifests, source rights/provenance, source-family split hygiene, ground-truth geometry and a reproducible benchmark/scoring harness. Keep the existing synthetic set as regression evidence, not production quality proof.
+- Carry forward the `docs/medium-int8-followup` FP32 Small benchmark re-run and raw/scored artifacts. Do not adopt its proposed Medium INT8 target: dynamic INT8 Small has shape failures, and static INT8 Medium has no working inference or measured accuracy yet.
+- Preserve local-only P9/image-understanding work, but keep it post-v1 unless a concrete release dependency is demonstrated.
+- Evaluate `tesseract-core`, `tesseroxide` and `ocrs` against PP-OCRv6 Small on the same corpus. Decide on at most one pure-Rust LSTM/general fallback based on native and WASM viability, quality, size, memory, latency and licence evidence.
+- Define the deterministic fast path, confidence evidence, region router and abstention semantics before wiring UI controls to scores.
+
+**Exit:** no unique relevant work is lost; benchmark artifacts are reproducible; engine candidates have a pass/fail comparison; no model or language support is claimed without evidence.
+
 ### Phase 1 — Production app foundation and shared document pipeline
 
 - Implement TypeScript/Vite app structure, responsive shell and browser test harness.
@@ -64,10 +77,14 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 **Exit:** same fixtures recognized through web and native adapters; stable page order; geometry round-trip under tolerance; no document network egress; per-page cancellation/recovery; no unbounded all-page rasterization.
 
-### Phase 3 — Production OCR engine integration and quality
+### Phase 3 — OCR fast path, engine integration and quality
 
+- Upgrade the deterministic path: image diagnostics, adaptive thresholding, deskew/morphology where useful, line/word segmentation, split/merge hypotheses, glyph normalization/features, bounded contextual validation and measurable abstention.
 - Add engine registry provider interfaces and lifecycle to clearocr-app.
-- Integrate the existing PP-OCRv6 Small prototype only after verifying pinned model artifacts, dictionary/pre/postprocessing, ONNX Runtime versions, model license and dependency notices.
+- Use APP-027's identical licensed corpus to benchmark `tesseract-core`, `tesseroxide` and `ocrs` against PP-OCRv6 Small. Select one general CPU fallback only if it clears native/WASM, quality, licence and resource gates.
+- Integrate PP-OCRv6 Small through the same provider contract when justified by corpus evidence; keep the model optional.
+- Implement a region-level router with explicit confidence evidence, calibration version, route reason and engine provenance. Bundle schema-v1 migration with PDF/source geometry changes where practical.
+- The PP-OCRv6 prototype is not integrated; verify pinned artifacts, dictionary/pre/postprocessing, runtime versions, licence and dependency notices before integration.
 - Implement explicit model acquisition transport with timeout, size caps, streaming progress/cancel, temp files, hash verification and atomic install. No hidden downloads.
 - Establish a licensed real-world corpus and measure CER/WER, exact-line accuracy, detection recall/IoU, false acceptance/abstention, latency, throughput, cold start and peak memory.
 - Keep experimental status for any engine or language not passing thresholds; use the same engine APIs from CLI/HTTP/MCP/WASM.
@@ -103,13 +120,18 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 
 **Exit:** clean install/upgrade/uninstall and end-to-end OCR/PDF smoke tests on clean Windows/Linux environments.
 
-### Phase 7 — Release candidate and publication
+### Phase 7 — Website, application launch, release candidate and publication
 
-- Exact commit/tag CI, browser tests, Windows/Linux builds, SBOM, checksums, provenance, dependency/model notices.
-- Security/resource-exhaustion review, supported-format matrix, fresh-user walkthrough, release notes and rollback procedure.
-- Publish web app and attach versioned release assets only after every required gate is evidenced.
+- Refresh the public landing page and docs hub against the final capability matrix. Preserve the current visual identity, but replace early-project copy only with tested feature claims.
+- Replace the static `site/app/` preview with the production application. Ensure OCR is wired, PDF import/page handling work, worker/model states are truthful, and assets resolve under `/ClearOCR/app/`.
+- Add web lint/typecheck/unit/build/browser CI; the current workflow validates Rust and WASM compilation only.
+- Run exact commit/tag CI, browser tests, Windows/Linux builds, SBOM, checksums, provenance and dependency/model notices.
+- Complete security/resource-exhaustion review, supported-format matrix, fresh-user walkthrough, release notes and rollback procedure.
+- Merge the consolidated release PR to `main`; confirm Pages deploys `site/` (the existing workflow deploys on main pushes affecting `site/**`).
+- Sync the separate GitHub Wiki from tracked `wiki/` source and verify parity.
+- Publish a versioned GitHub Release and assets only after required gates are evidenced.
 
-**Exit:** no P0/P1 release blockers; exact source commit maps to all artifacts; published feature matrix reflects tested behavior.
+**Exit:** no P0/P1 release blockers; exact source commit maps to all artifacts; live website, app, docs and wiki match tested behavior.
 
 ## Prioritization calls
 
@@ -130,12 +152,16 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - Every model/runtime/library has pinned versions, hashes where applicable, license and notices.
 - Tests cover cross-browser/native PDF rendering, malformed/encrypted documents, page limits, raster limits, cancellation, memory, text extraction and searchable output.
 - Public docs never claim a feature until its acceptance criteria have evidence.
+- The release PR must include the refreshed website and production `site/app/`; verify Pages deployment after merge.
+- Update the separate published GitHub Wiki only after tracked `wiki/` source is merged to main.
+- Keep branch/worktree cleanup separate from delivery: never delete unique local work to make the branch list look clean.
 - The tracked `wiki/` source is updated on this branch; sync the separate published GitHub Wiki after this branch is merged.
 
 ## Reference map
 
 - Product behavior: [APP_PRODUCT_SPEC](APP_PRODUCT_SPEC.md), [UX](APP_UX_AND_INTERACTION.md)
 - PDF implementation: [PDF architecture](PDF_SUPPORT_ARCHITECTURE.md), [PDF research](../knowledge/PDF_SUPPORT_RESEARCH.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md)
+- OCR corpus/benchmark: [corpus and benchmark plan](OCR_CORPUS_AND_BENCHMARK_PLAN.md)
 - Atomic work: [P11 task plan](../tasks/P11-ocr-application.md)
 - Release evidence: [Release criteria](RELEASE_CRITERIA.md), [phase exits](PHASES.md)
 - Visual direction: [PDF workflow reference](../design/clearocr-pdf-workflow.svg)

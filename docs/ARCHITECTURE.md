@@ -44,13 +44,17 @@ Keep this deliberately small:
 
 ## Confidence and routing
 
-Confidence is a routing signal, not a calibrated probability by default. Evaluate false fast-path acceptance separately from false fallback. Route at region level so a difficult word does not force the entire page through the model.
+Confidence is a routing signal, not a calibrated probability by default. Preserve engine-specific raw scores and meanings. Calibrate on held-out data, measure false fast-path acceptance against accepted coverage, and route at region level where geometry permits. Engine agreement is not independent proof. The route must support fallback, abstention and human review.
 
-Keep provenance per region: classical, ocria-nano, or merged.
+The target stages are: trusted PDF text extraction (separately attributed), bounded diagnostics, deterministic fast path, confidence gate, selected pure-Rust LSTM fallback, optional PP-OCRv6 provider for unresolved/out-of-envelope cases, and review. Do not run every engine on every page. Keep region provenance and ordered engine attempts.
+
+Detailed algorithm and contract requirements are in [OCR pipeline and routing](planning/OCR_PIPELINE_AND_ROUTING.md); candidate status is in [OCR engine research](knowledge/OCR_ENGINE_CANDIDATES.md).
 
 ## Runtime strategy
 
-PP-OCRv6 Small is the leading neural candidate. The current Rust prototype implements detection/recognition and postprocessing, but application integration, explicit acquisition transport and real-world quality validation remain outstanding. Preserve exact model revisions, dictionary, preprocessing, checksums and license notices.
+PP-OCRv6 Small is the leading existing model-based candidate. The current Rust prototype implements detection/recognition and postprocessing, but application integration and real-world quality validation remain outstanding. Its model manifest and hash-verification primitives exist; the download transport is deliberately not implemented. Preserve exact model revisions, dictionary, preprocessing, checksums and licence notices. Model acquisition remains explicit.
+
+Pure-Rust LSTM candidates `tesseract-core` and `tesseroxide`, plus `ocrs`, are feasibility candidates, not dependencies selected for release. Verify actual supported models/languages, WASM target, memory and build dependencies before selection. Do not treat a pure-Rust implementation as model-free.
 
 ## PDF and multi-page documents
 

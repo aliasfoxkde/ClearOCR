@@ -26,21 +26,21 @@ Work: decode supported raster formats and multi-page PDFs; validate bytes, metad
 
 Exit: fixtures produce stable normalized output; malformed and oversized files fail safely; preprocessing benchmark and image-quality matrix exist.
 
-## Phase 3 — Classical segmentation and glyph recognition
+## Phase 3 — Deterministic fast path and segmentation
 
-**Outcome:** useful classical OCR in a deliberately constrained domain.
+**Outcome:** a useful bounded fast path for a measured narrow domain, with explicit abstention outside it.
 
-Work: connected components, line/word segmentation, glyph extraction, normalized bitmap/features, templates or interpretable classifiers, spacing, punctuation and reading order.
+Work: image diagnostics, adaptive thresholding, deskew/morphology where useful, connected components, projection profiles, line/word segmentation, split/merge hypotheses, glyph normalization, interpretable features/templates, spacing and reading order.
 
-Exit: golden corpus meets predeclared CER/WER and segmentation thresholds; every unsupported/ambiguous case can abstain; supported domain documented.
+Exit: deterministic-only corpus meets predeclared slice-specific CER/WER, segmentation and false-acceptance thresholds; ambiguous/unsupported cases abstain; performance and accepted coverage are measured.
 
-## Phase 4 — Confidence and selective fallback
+## Phase 4 — General OCR provider and selective routing
 
-**Outcome:** route only uncertain regions to fallback and quantify routing behavior.
+**Outcome:** a selected general CPU/WASM fallback and a calibrated region-level router.
 
-Work: per-region result contract, confidence features, calibration, false-fast-path-acceptance analysis, deterministic-first router, fallback reason codes.
+Work: compare pure-Rust LSTM candidates and model-backed alternatives on an identical corpus; provider lifecycle; confidence evidence; held-out calibration; false-fast-path-acceptance/coverage analysis; route reason codes; abstention.
 
-Exit: confidence thresholds selected on validation data; false acceptance and fallback rate reported separately; router never silently upgrades uncertain output to accepted text.
+Exit: one engine decision is documented; thresholds are selected on validation data; false acceptance, coverage, fallback and abstention are separately reported; router never silently upgrades uncertainty to accepted text.
 
 ## Phase 5 — Optional neural model runtime
 

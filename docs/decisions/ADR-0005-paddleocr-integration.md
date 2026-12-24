@@ -139,3 +139,13 @@ Before production deployment:
 - [Benchmarks](../../experiments/paddleocr/docs/BENCHMARKS.md)
 - [Hugging Face Models](https://huggingface.co/PaddlePaddle)
 - [PaddleOCR.js](https://github.com/PaddlePaddle/PaddleOCR.js)
+
+## Independent FP32 Small re-run and quantization status — 2026-12-23
+
+The one-commit remote branch `docs/medium-int8-followup` added a re-run of the FP32 Small synthetic baseline and raw/scored JSON outputs. These are retained on the release branch for reproducibility. The scored synthetic set reports 100% exact-line and 0 CER/WER, but it remains a small synthetic corpus; it does not establish production OCR accuracy. Detection recall remains below 1.0 on dense receipt/table slices.
+
+Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB total, but the detector fails on variable Resize shapes. Quantized accuracy could not be measured. Medium INT8 static quantization is only a proposal: no working model or quality/latency result exists.
+
+**Decision unchanged:** FP32 Small remains the model comparison reference. Do not select Medium INT8 for production until static quantization loads with dynamic shapes and passes identical-corpus quality, latency, memory and size gates.
+
+The model acquisition module contains a pinned manifest and local SHA256 verification primitives, but no download transport or model installation workflow. Do not describe model download/acquisition as implemented.
