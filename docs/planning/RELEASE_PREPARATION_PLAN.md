@@ -130,6 +130,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - Every model/runtime/library has pinned versions, hashes where applicable, license and notices.
 - Tests cover cross-browser/native PDF rendering, malformed/encrypted documents, page limits, raster limits, cancellation, memory, text extraction and searchable output.
 - Public docs never claim a feature until its acceptance criteria have evidence.
+- The tracked `wiki/` source is updated on this branch; sync the separate published GitHub Wiki after this branch is merged.
 
 ## Reference map
 
