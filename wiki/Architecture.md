@@ -4,17 +4,21 @@
 - `clearocr-classical`: experimental segmentation and deterministic template recognition.
 - `clearocr-core`: domain contracts, decoding, and input validation.
 - `clearocr-app`: shared OCR service and pure job lifecycle reducer.
-- `clearocr-model`: optional model capability boundary; ONNX execution is not implemented.
+- `clearocr-model`: PP-OCRv6 Small native ONNX inference prototype, model manifest and checksum verification; not integrated into `clearocr-app` and not production-validated.
 - `clearocr-cli`, `clearocr-server`, `clearocr-mcp`, `clearocr-wasm`: thin adapters over the shared application service.
 
 ## Data flow
 ```text
-Image bytes -> Adapter -> clearocr-app -> clearocr-core
-           -> clearocr-classical -> structured result
+Raster bytes -> Adapter -> clearocr-app -> clearocr-core
+                       -> selected OCR engine -> OcrDocument
+PDF source -> PDF.js (browser) or PDFium (native) -> normalized page -> same OCR service
 ```
 
 ## Reducer
 The reducer stores only small job metadata: queued, decoding, recognizing, completed, failed, and cancelled. Transitions are pure and invalid transitions are explicit errors. Image buffers, tensors, model sessions, and I/O handles do not belong in reducer state. A general async effect runner is deferred until real asynchronous stages require it.
+
+## PDF direction
+PDF is a first-class v1 input target but is not implemented in the current build. Browser/PWA uses self-hosted PDF.js; native Windows/Linux uses optional PDFium via `pdfium-render`. Both feed a shared page/document contract. Embedded PDF text is a separately attributed source, not OCR. Keep PDF parser objects outside core domain types, preserve reversible raster-pixel-to-PDF-point geometry, process pages incrementally, and keep the original PDF immutable. See [PDF support architecture](https://github.com/aliasfoxkde/ClearOCR/blob/release/pdf-application-prep/docs/planning/PDF_SUPPORT_ARCHITECTURE.md).
 
 ## Planned pipeline
 Decode and validate; assess image quality; preprocess; segment lines/words/glyphs; run deterministic recognition; abstain on uncertain regions; optionally route difficult regions to a separately licensed ONNX model; assemble output with geometry and provenance. This full pipeline is not implemented yet.
