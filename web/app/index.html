@@ -49,7 +49,7 @@
 
       <section class="view active" id="view-workspace" data-view-panel="workspace">
         <div class="page-heading">
-          <div><div class="eyebrow">DOCUMENT WORKSPACE</div><h1>Ready when you are.</h1><p>Bring in a scan, screenshot or document. Review and refine every result.</p></div>
+          <div><h1>Ready when you are.</h1><p>Bring in a scan, screenshot or document. Review and refine every result.</p></div>
           <span class="engine-badge"><span class="tiny-dot"></span> Experimental engine</span>
         </div>
 
@@ -114,19 +114,19 @@
       </section>
 
       <section class="view" id="view-history" data-view-panel="history" hidden>
-        <div class="page-heading"><div><div class="eyebrow">YOUR DOCUMENTS</div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this app shell.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
+        <div class="page-heading"><div><h1>History</h1><p>Local job history will be optional. Nothing is saved by this app shell.</p></div><span class="status-pill muted-pill">Not enabled</span></div>
         <div class="empty-view-card"><span class="large-empty-icon">◷</span><h2>No saved jobs</h2><p>When local history is implemented, you will be able to reopen, export and delete previous jobs on this device.</p><button class="secondary-button" data-go="workspace" type="button">Start a new job</button></div>
       </section>
 
       <section class="view" id="view-models" data-view-panel="models" hidden>
-        <div class="page-heading"><div><div class="eyebrow">RECOGNITION BACKENDS</div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
+        <div class="page-heading"><div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
         <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 uppercase/digit template set. It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
         <div class="model-card planned"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">EVALUATION CANDIDATE</span><h2>PP-OCRv6 Small</h2><p>Detector and recognizer artifacts are under evaluation. A complete pipeline, exact license/dependency review, real-world corpus and native/browser parity are still required.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span>Not installed</span></div></div><span class="mini-state planned-state">Planned</span></div>
         <p class="model-disclaimer">No model is downloaded automatically. Do not use an engine for important documents until its supported scope and accuracy have been validated.</p>
       </section>
 
       <section class="view" id="view-settings" data-view-panel="settings" hidden>
-        <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
+        <div class="page-heading"><div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
         <div class="settings-grid">
           <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Save job history</strong><small>Opt-in local history will be added later.</small></div><span class="setting-value off">Not implemented</span></div></section>
           <section class="settings-card"><h2>Appearance</h2><p>Adjust the interface theme.</p><div class="setting-row"><div><strong>Color theme</strong><small>Switch between dark and light surfaces.</small></div><button class="secondary-button compact" id="theme-toggle-settings" type="button">Toggle theme</button></div></section>
