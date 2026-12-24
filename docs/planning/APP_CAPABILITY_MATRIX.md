@@ -45,7 +45,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast uppercase Latin and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
 | Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
 | Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
-| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code exists in clearocr-model; it is not connected to clearocr-app. Manifest/hash primitives exist, but model download transport and real-world quality/licence/runtime gates remain open. Not approved for release. |
+| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code and explicit checksum-verified CLI model acquisition exist in clearocr-model/clearocr. It is not connected to clearocr-app; real-world quality, licence, runtime, and routing gates remain open. Not approved for OCR use in the release. |
 | OCRia-nano and licensed derivatives | Unsupported | Excluded without separate written licensing; its model licence restricts competing OCR/document-parsing service use. |
 
 ## Scripts and languages
@@ -81,9 +81,9 @@ policy. Desktop and mobile-class memory measurement is pending.
 | WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
 | Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite preview with Workspace, Studio, History, Models and Settings. It supports local PDF inspection and an opt-in Markdown Studio library with editable filename classification, tags and revision history. OCR is not connected; source image/PDF references retain the filename only. |
 | Web/PWA OCR workflow | Planned | Browser OCR handoff, worker execution and PWA lifecycle are not connected. |
-| Windows x64 | Available | CI-validated. |
-| Linux x64 | Available | CI-validated. |
-| macOS CLI/MCP binaries | Planned | Release builds and install validation are not yet published. |
+| Windows x64 CLI/MCP | Available | Published in v0.1.0-beta.1; release asset checksum verified. |
+| Linux x64/arm64 CLI/MCP | Available | Published in v0.1.0-beta.1; x64 CLI and MCP launch smoke passed. |
+| macOS CLI/MCP binaries | Planned | Not included in v0.1.0-beta.1: Intel package build did not complete in the hosted runner window and ARM did not acquire a runner. |
 | macOS desktop GUI | Unsupported | No native desktop shell is implemented or release-ready. |
 | Mobile (iOS/Android) | Planned | Touch-first review and PWA validation pending (APP-015). |
 | Desktop host (Tauri) | Planned | Decision/prototype pending (APP-016). |

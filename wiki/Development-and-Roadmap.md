@@ -27,8 +27,8 @@ cargo check -p clearocr-wasm --target wasm32-unknown-unknown
 | P4 | Confidence, abstention, selective fallback | Partial baseline; evaluation incomplete |
 | P5 | Optional ONNX fallback | Not implemented |
 | P6 | CLI, HTTP, MCP | Initial source; interoperability/validation pending |
-| P7 | Browser CSR/WASM app | WASM binding only; UI not implemented |
-| P8 | Packaging, security review, release | Not started |
+| P7 | Browser CSR/WASM app | WASM package and developer-preview Studio/PDF inspector are published; OCR workflow and PWA remain incomplete |
+| P8 | Packaging, security review, release | Developer-preview Linux x64/arm64 and Windows x64 CLI/MCP, WASM and web preview published; macOS unavailable; production gates remain open |
 
 The root ROADMAP.md and TASKS.md remain authoritative.
 

@@ -16,7 +16,7 @@
 - Optional loopback HTTP API. Generated OpenAPI 3.1 JSON and interactive Swagger UI are exposed by the server.
 - Initial MCP stdio server with an OCR tool and a capabilities resource.
 - Browser interface and WASM binding using the shared application service.
-- Experimental PP-OCRv6 Small native ONNX detector/recognizer prototype, pinned model manifest and local SHA-256 verification primitives; model download transport and application engine integration remain outstanding.
+- Experimental PP-OCRv6 Small native ONNX detector/recognizer prototype and explicit checksum-verified CLI model acquisition (`clearocr model fetch|status|clear|license`). The model is not connected to `clearocr-app` or approved for production.
 - CI baseline for formatting, Clippy, tests, docs, and WASM compilation.
 
 ## Quick start
