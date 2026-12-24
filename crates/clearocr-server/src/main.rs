@@ -346,7 +346,6 @@ mod tests {
         (status, value)
     }
 
-
     #[tokio::test]
     async fn ocr_rejects_out_of_range_score() {
         let encoded = png_base64_sized(8, 8);
@@ -367,5 +366,4 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
     }
-
 }

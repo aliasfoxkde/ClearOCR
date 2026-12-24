@@ -17,12 +17,16 @@ pub const MAX_NOTE_CHARS: usize = 500;
 /// Errors surfaced when validating or importing user annotations.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum AnnotationError {
+    /// The annotation label is not in the known taxonomy.
     #[error("annotation label '{0}' is not a known taxonomy label")]
     UnknownLabel(String),
+    /// The annotation note exceeds the maximum allowed length.
     #[error("annotation note exceeds {MAX_NOTE_CHARS} characters")]
     NoteTooLong,
+    /// The same label appears more than once in the annotation set.
     #[error("duplicate annotation label '{0}'")]
     DuplicateLabel(String),
+    /// The annotation payload could not be parsed as valid JSON.
     #[error("annotation payload is not valid JSON: {0}")]
     Malformed(String),
 }
@@ -31,6 +35,10 @@ pub enum AnnotationError {
 ///
 /// Returns the normalized annotation. The label must be a known taxonomy ID;
 /// the note is optional and length-bounded.
+///
+/// # Errors
+///
+/// Returns [`AnnotationError`] if the label is unknown or the note is too long.
 pub fn validate_annotation(
     label_id: &str,
     note: Option<String>,
@@ -117,6 +125,7 @@ pub fn import_annotations(json: &str) -> Result<Vec<UserAnnotation>, AnnotationE
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 

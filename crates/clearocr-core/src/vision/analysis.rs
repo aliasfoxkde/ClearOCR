@@ -26,7 +26,9 @@ pub enum PredictionSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CalibrationStatus {
+    /// Model has not been calibrated on a held-out corpus.
     Uncalibrated,
+    /// Model calibration is complete and confidence is meaningful.
     Calibrated,
 }
 
@@ -149,6 +151,7 @@ impl ImageAnalysis {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use crate::vision::diagnostics::QualityDiagnostics;

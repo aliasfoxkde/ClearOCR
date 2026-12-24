@@ -19,8 +19,11 @@ pub struct Sample {
 /// Per-class confusion counts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ClassCounts {
+    /// True positives: class correctly predicted.
     pub true_positive: usize,
+    /// False positives: class predicted but not in ground truth.
     pub false_positive: usize,
+    /// False negatives: class in ground truth but not predicted.
     pub false_negative: usize,
 }
 
@@ -82,33 +85,33 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
     }
 
     let mut per_class = Vec::new();
-    let mut total_tp = 0usize;
-    let mut total_fp = 0usize;
-    let mut total_fn = 0usize;
+    let mut sum_tp = 0usize;
+    let mut sum_fp = 0usize;
+    let mut sum_fn = 0usize;
 
     for label in &labels {
-        let mut tp = 0;
-        let mut fp = 0;
-        let mut fn_ = 0;
+        let mut class_tp = 0;
+        let mut class_fp = 0;
+        let mut class_fn = 0;
         for sample in samples {
             let in_true = sample.true_labels.contains(label);
             let in_pred = sample.predicted_labels.contains(label);
             match (in_true, in_pred) {
-                (true, true) => tp += 1,
-                (false, true) => fp += 1,
-                (true, false) => fn_ += 1,
+                (true, true) => class_tp += 1,
+                (false, true) => class_fp += 1,
+                (true, false) => class_fn += 1,
                 (false, false) => {}
             }
         }
-        total_tp += tp;
-        total_fp += fp;
-        total_fn += fn_;
+        sum_tp += class_tp;
+        sum_fp += class_fp;
+        sum_fn += class_fn;
         per_class.push((
             label.clone(),
             ClassCounts {
-                true_positive: tp,
-                false_positive: fp,
-                false_negative: fn_,
+                true_positive: class_tp,
+                false_positive: class_fp,
+                false_negative: class_fn,
             },
         ));
     }
@@ -120,15 +123,15 @@ pub fn evaluate(samples: &[Sample]) -> Metrics {
         Some(f1s.iter().sum::<f64>() / f1s.len() as f64)
     };
 
-    let micro_precision = if total_tp + total_fp == 0 {
+    let micro_precision = if sum_tp + sum_fp == 0 {
         None
     } else {
-        Some(total_tp as f64 / (total_tp + total_fp) as f64)
+        Some(sum_tp as f64 / (sum_tp + sum_fp) as f64)
     };
-    let micro_recall = if total_tp + total_fn == 0 {
+    let micro_recall = if sum_tp + sum_fn == 0 {
         None
     } else {
-        Some(total_tp as f64 / (total_tp + total_fn) as f64)
+        Some(sum_tp as f64 / (sum_tp + sum_fn) as f64)
     };
     let micro_f1 = match (micro_precision, micro_recall) {
         (Some(p), Some(r)) if p + r > 0.0 => Some(2.0 * p * r / (p + r)),

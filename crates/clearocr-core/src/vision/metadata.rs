@@ -104,6 +104,7 @@ pub fn sniff_format(bytes: &[u8]) -> Option<String> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use image::{GrayImage, ImageFormat, Luma, RgbaImage};
