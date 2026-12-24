@@ -166,11 +166,14 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## Execution order
 
-1. APP-001/002 and APP-003/004.
-2. APP-005/006 import and preparation.
-3. APP-007/008 engine and quality gates.
-4. APP-009/010/011 worker, review and export.
-5. APP-012/013/014 history, PWA and models.
-6. APP-015/016/017/018 mobile, desktop and release.
+1. APP-001/002 are complete; implement APP-003/004 production web foundation and responsive shell.
+2. Implement APP-019 shared document/page contract and schema migration before exposing PDF geometry.
+3. Implement APP-005 bounded intake/queue, then APP-020 browser PDF.js and APP-021 native PDFium adapters; add APP-022 embedded-text policy.
+4. Complete APP-006 reversible image/PDF preparation, then APP-007 engine registry and APP-008 validated PP-OCRv6 application integration.
+5. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
+6. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
+7. Complete APP-015/016/017/018 accessibility, desktop host, Windows/Linux packaging and final release gates.
+
+PDF ingestion is P0 first-class v1 scope. Searchable PDF output is P1 in the same release train but is gated on review and geometry evidence. Do not delay useful PDF import to finish PDF authoring/export.
 
 Fake-provider UI fixtures are test-only and visibly labelled. APP-008 remains an independent quality/licensing gate.
