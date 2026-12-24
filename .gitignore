@@ -25,3 +25,5 @@ Thumbs.db
 /experiments/paddleocr/browser/assets/
 /experiments/paddleocr/ocria/*.onnx
 __pycache__/
+experiments/paddleocr/results/quant_models/
+experiments/paddleocr/results/quant_probe/

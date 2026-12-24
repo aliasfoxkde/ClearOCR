@@ -152,8 +152,17 @@ future investigation would use static quantization with calibration data.
 - Compare on the same synthetic and licensed real-world corpus before any
   selection decision.
 
-**Status:** Research-only; not started. Blocked on calibration data and static
-quantization tooling. Dynamic INT8 Small remains shape-incompatible.
+**Status:** Quantization matrix completed 2026-12-23. Results:
+- FP16 recommended: 50% size reduction, zero accuracy loss
+- INT8 dynamic: ~96% exact-line, degraded on complex slices
+- INT8 static: ~60% exact-line, severe degradation
+- INT4 static: 0% recall, completely broken
+- FP8 static: blocked by ORT 1.32 bug
+- Q4F16/Q4F8 (mixed 4-bit/FP16/FP8): not supported by ORT for CNNs
+
+Medium INT8 plan revised: FP16 is the immediate win for Small. Medium INT8
+still planned but requires solving ORT FP8/INT4 bugs or waiting for ORT updates.
+Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 
 ## Change log
 

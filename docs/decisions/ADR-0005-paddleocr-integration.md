@@ -78,26 +78,42 @@ Integrate **PP-OCRv6 Small** as the primary neural OCR backend with:
 ### Completed (2026-12-23)
 - ✅ Model quantization evaluation (INT8 dynamic quantization)
 
-## Quantization Evaluation (2026-12-23)
+## Quantization Evaluation (2026-12-23, updated)
 
-Dynamic INT8 quantization of PP-OCRv6 Small models was evaluated for footprint reduction:
+Full quantization matrix tested through the complete OCR pipeline (det + rec + CTC)
+on the synthetic corpus. See `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`.
 
-**Results:**
-- Detection model: 9.9 MB → 2.6 MB (73.2% reduction)
-- Recognition model: 21.2 MB → 5.5 MB (73.9% reduction)
-- **Total: 31.0 MB → 8.2 MB (73.7% reduction)**
+**Results summary:**
 
-**Limitations:**
-- Quantized detection model has shape compatibility issues with dynamic Resize operations
-- Dynamic quantization does not preserve dynamic shape compatibility for all operations
-- Static quantization with calibration data would be required for production use
-- Accuracy impact could not be measured due to compatibility issues
+| Scheme | Size | Reduction | Exact-line | CER | WER | Verdict |
+|--------|------|-----------|------------|-----|-----|---------|
+| FP32 | 31.0 MB | — | 1.000 | 0.0000 | 0.0000 | Baseline |
+| **FP16** | **15.6 MB** | **50%** | **1.000** | **0.0000** | **0.0000** | **✅ Recommended** |
+| INT8 dynamic | 8.2 MB | 74% | ~0.96 | ~0.008 | ~0.06 | ⚠️ Degraded |
+| INT8 static | 8.3 MB | 73% | ~0.60 | ~0.023 | ~0.10 | ❌ Poor |
+| INT4 static | 4.8 MB | 85% | 0.000 | — | — | ❌ Broken |
+| FP8 static | — | — | — | — | — | ❌ ORT bug |
 
-**Conclusion:** Dynamic INT8 quantization shows promise for footprint reduction but requires additional engineering work for production use. Production integration should proceed with original FP32 models until quantization is properly validated.
+**Key findings:**
+- **FP16 is the clear winner:** 50% size reduction with zero accuracy loss
+- INT8 dynamic preserves ~96% exact-line but degrades on complex slices (receipt, table, noise)
+- INT8 static causes severe accuracy loss (~60% exact) and 4x memory overhead
+- INT4 static completely breaks detection (0% recall)
+- FP8 static blocked by ORT 1.32 Distribution calibration bug
+- Mixed-precision schemes (Q4F16, Q4F8) not supported by ORT for CNN models
+- All quantized schemes are slower than FP32 on CPU (QDQ overhead, missing fused kernels)
+
+**Correction:** Earlier evaluation reported dynamic INT8 "shape compatibility issues."
+Root cause was a preprocessing bug in the benchmark script (missing det_resize to
+multiples of 32), not a quantization problem. Dynamic INT8 works correctly with
+proper preprocessing.
+
+**Decision:** Use FP16 for production integration. FP32 remains the fallback.
 
 **References:**
-- Quantization evaluation: `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`
-- Quantization script: `experiments/paddleocr/quantize_int8.py`
+- Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
+- Matrix script: `experiments/paddleocr/quant_matrix.py`
+- Earlier evaluation (superseded): `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`
 
 ## Real-World Validation Constraints (2026-12-23)
 
