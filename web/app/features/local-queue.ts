@@ -2,10 +2,13 @@ import { element } from "../shell";
 
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
-type OcrLine = { order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
+type OcrLine = { id: string; order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
 type OcrPage = { width: number; height: number; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
+type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState };
+type ReviewedDocument = { fileName: string; document: OcrDocument; lines: ReviewedLine[] };
 
 const maxBytes = 12 * 1024 * 1024;
 const maxQueueBytes = 48 * 1024 * 1024;
@@ -18,6 +21,7 @@ let cancelPendingRecognition: (() => void) | undefined;
 let cancelled = false;
 let requestId = 0;
 const resultUrls: string[] = [];
+const reviewedDocuments: ReviewedDocument[] = [];
 
 const fileInput = element<HTMLInputElement>("file-input");
 const dropzone = element<HTMLElement>("dropzone");
@@ -33,6 +37,7 @@ const resultEmpty = element<HTMLDivElement>("result-empty");
 const resultContent = element<HTMLDivElement>("result-content");
 const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
+const exportControls = element<HTMLDivElement>("recognition-export");
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -275,6 +280,8 @@ function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number
 function clearResults(): void {
   resultUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
   resultContent.replaceChildren();
+  reviewedDocuments.length = 0;
+  exportControls.hidden = true;
 }
 
 function renderDocument(file: File, documentResult: OcrDocument): void {
@@ -283,6 +290,8 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
+  const reviewed: ReviewedDocument = { fileName: file.name, document: documentResult, lines: [] };
+  reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   resultUrls.push(imageUrl);
   for (const page of documentResult.pages) {
@@ -335,16 +344,29 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     editor.setAttribute("aria-label", `Edit line ${line.order + 1}`);
     const state = document.createElement("span");
     state.className = "review-state";
-    const initialState = line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review";
+    const pageIndex = documentResult.pages.findIndex((page) => page.lines.includes(line));
+    const review: ReviewedLine = {
+      pageIndex,
+      lineId: line.id,
+      rawText: line.text,
+      currentText: line.text,
+      state: line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review",
+    };
+    reviewed.lines.push(review);
+    const initialState = review.state;
     const setState = (value: string): void => {
       state.textContent = value;
       state.dataset.state = value;
+      review.state = value as ReviewState;
       const region = article.querySelector<SVGRectElement>(`.source-region[data-line-index="${index}"]`);
       region?.classList.toggle("uncertain", value !== "Accepted");
       region?.classList.toggle("accepted", value === "Accepted");
     };
     setState(initialState);
-    editor.addEventListener("input", () => setState("Edited"));
+    editor.addEventListener("input", () => {
+      review.currentText = editor.value;
+      setState("Edited");
+    });
     const raw = document.createElement("details");
     const rawSummary = document.createElement("summary");
     rawSummary.textContent = "Original OCR text";
@@ -355,6 +377,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     restore.textContent = "Restore original OCR text";
     restore.addEventListener("click", () => {
       editor.value = line.text;
+      review.currentText = line.text;
       setState(initialState);
     });
     raw.append(rawSummary, rawText, restore);
@@ -393,6 +416,27 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
   details.append(summary, glyphs);
   article.append(details);
   resultContent.append(article);
+  exportControls.hidden = false;
+}
+
+function textProjection(): string {
+  return reviewedDocuments.map((documentResult) => {
+    const pages = documentResult.document.pages.map((_, pageIndex) => documentResult.lines
+      .filter((line) => line.pageIndex === pageIndex)
+      .map((line) => line.currentText)
+      .join("\n"));
+    return `${documentResult.fileName}\n${pages.join("\n\n")}`;
+  }).join("\n\n");
+}
+
+function downloadFile(name: string, contents: string, type: string): void {
+  const safeName = name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
+  const url = URL.createObjectURL(new Blob([contents], { type }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = safeName;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function selectReviewLine(article: HTMLElement, index: number): void {
@@ -477,6 +521,33 @@ export function initializeLocalQueue(): void {
     queue.length = 0;
     renderQueue();
     notify("The preview queue has been cleared.");
+  });
+  element<HTMLButtonElement>("copy-recognized-text").addEventListener("click", () => {
+    void navigator.clipboard.writeText(textProjection()).then(
+      () => notify("Reviewed text copied."),
+      () => notify("Clipboard access was denied by the browser."),
+    );
+  });
+  element<HTMLButtonElement>("download-recognized-text").addEventListener("click", () => {
+    downloadFile("clearocr-results.txt", textProjection(), "text/plain;charset=utf-8");
+  });
+  element<HTMLButtonElement>("download-recognized-json").addEventListener("click", () => {
+    const output = {
+      export_schema: "clearocr.review-export",
+      export_version: 1,
+      documents: reviewedDocuments.map((documentResult) => ({
+        file_name: documentResult.fileName,
+        ocr_document: documentResult.document,
+        reviewed_lines: documentResult.lines.map((line) => ({
+          page_index: line.pageIndex,
+          line_id: line.lineId,
+          raw_text: line.rawText,
+          current_text: line.currentText,
+          review_state: line.state.toLowerCase().replaceAll(" ", "_"),
+        })),
+      })),
+    };
+    downloadFile("clearocr-results.json", JSON.stringify(output, null, 2), "application/json;charset=utf-8");
   });
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {

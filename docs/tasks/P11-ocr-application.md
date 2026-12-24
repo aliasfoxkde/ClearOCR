@@ -49,7 +49,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
-- **Progress/evidence:** raster input now checks PNG/JPEG/BMP/WebP/TIFF signatures before queueing; each image is limited to 12 MiB, the queue to 20 files/48 MiB, and invalid neighboring files do not discard valid selections. Queue removal, ordering controls, lazy thumbnail loading and object-URL cleanup are present. Chromium coverage verifies signature rejection and reordering. Dimension-header limits, camera/paste, TIFF browser fallback, PDF integration into the same job queue, oversized/queue-boundary cases and mobile/browser coverage remain open.
+- **Progress/evidence:** raster input checks PNG/JPEG/BMP/WebP/TIFF signatures and header dimensions before queueing; each image is limited to 12 MiB and 20 megapixels, and the queue to 20 files/48 MiB. Invalid neighboring files do not discard valid selections. Queue removal, ordering controls, lazy thumbnail loading and object-URL cleanup are present. Chromium coverage verifies content sniffing despite a generic MIME, dimension rejection and reordering. Camera/paste, TIFF browser fallback, PDF integration into the same job queue, queue-boundary cases and mobile/browser coverage remain open.
 
 ### APP-006 — Image/PDF preparation
 - P0 · L · Depends APP-005/019
@@ -86,10 +86,11 @@ Start from this branch and preserve current main as the stable base. Read the re
 - **Progress/evidence:** raster OCR results show line regions over the source image, link region/line selection, expose current text editing, display an explicit review state and retain the original OCR text with a restore action. Chromium verifies recognized glyph geometry, edited state and raw-text preservation. Polygon transforms, durable session edits, per-region decisions, line split/merge/delete/reorder, keyboard/touch parity and rerun conflict handling remain open.
 
 ### APP-011 — Copy/export
-- P1 · M · Depends APP-010
+- P1 · M · Depends APP-010 · IN PROGRESS
 - Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
+- **Progress/evidence:** the Web review workspace can copy reviewed text and download TXT or versioned `clearocr.review-export` JSON containing the canonical OCR document plus raw/current line text and review state. Filenames are normalized before download. Chromium verifies the edited text, original text, review state and JSON export. Selection/page/Markdown export, Unicode/long-text/rerun cases and export parity through other adapters remain open.
 
 ## P11.3 — Local data/offline
 

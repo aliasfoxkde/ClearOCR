@@ -68,7 +68,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Text output with per-glyph diagnostics | Available | CLI/HTTP/MCP/WASM return text, threshold, acceptance flag, and per-glyph boxes/scores. |
 | Explicit uncertainty / abstention | Available | Uncertain glyphs are rejected or flagged; replacement characters emitted. |
 | Editable text / region overlay | Experimental | Browser raster results show line bounding regions over the selected source, support source/text selection and text correction, and expose original OCR text. Full page transforms and split/merge/reorder/undo workflows remain incomplete (APP-010). |
-| Copy all / selection, TXT / Markdown / JSON export | Planned | P11 export workflow (APP-011). |
+| Copy all and TXT/versioned review JSON export | Experimental | Web exports the current reviewed raster result and keeps raw OCR/current text, line state, geometry and provenance. Region/page selection, Markdown projection and cross-adapter parity remain open (APP-011). |
 | Searchable PDF export | Planned | New PDF with reviewed text overlay; requires PDF geometry mapping and review editor. Not advertised until implemented and cross-reader tested. |
 | CSV / DOCX export | Planned | CSV depends on validated table structure; DOCX depends on demonstrated layout fidelity. Not v1 baseline. |
 

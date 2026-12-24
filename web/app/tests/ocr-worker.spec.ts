@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("runs the experimental shared WASM service and links reviewed text to its source", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
@@ -32,6 +33,17 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   await expect(page.locator(".review-line details p")).toHaveText("A");
   await page.getByRole("button", { name: "Accept", exact: true }).click();
   await expect(page.locator(".review-state")).toHaveText("Accepted");
+  const jsonDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .json" }).click();
+  const jsonDownload = await jsonDownloadPromise;
+  const jsonPath = await jsonDownload.path();
+  if (!jsonPath) throw new Error("JSON download did not create a file.");
+  const exported = JSON.parse(await readFile(jsonPath, "utf8")) as {
+    export_schema: string;
+    documents: { reviewed_lines: { raw_text: string; current_text: string; review_state: string }[] }[];
+  };
+  expect(exported.export_schema).toBe("clearocr.review-export");
+  expect(exported.documents[0]?.reviewed_lines[0]).toMatchObject({ raw_text: "A", current_text: "R", review_state: "accepted" });
   expect(requested.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
   expect(requested.some((url) => new URL(url).pathname.endsWith(".wasm"))).toBe(true);
 });

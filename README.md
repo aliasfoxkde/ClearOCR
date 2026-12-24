@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. The Workspace runs the experimental deterministic baseline on queued raster images in a browser worker; results remain in the current session. PDF inspection does not feed OCR. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only. PWA installation and OCR job/result history are not implemented.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. The Workspace runs the experimental deterministic baseline on queued raster images in a browser worker; users can review line regions, edit text while retaining raw OCR, and copy or download TXT/versioned JSON. Results remain in the current session. PDF inspection does not feed OCR. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only. PWA installation and OCR job/result history are not implemented.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)
