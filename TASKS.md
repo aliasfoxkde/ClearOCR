@@ -51,9 +51,9 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 
 ## Consolidation and publication audit
 
-- [x] Remote branch audit: `main`, `release/pdf-application-prep`, `docs/medium-int8-followup`; no open PRs at audit time.
+- [x] Remote branch audit: `main`, `release/pdf-application-prep`, `docs/medium-int8-followup`; PR #24 from `docs/medium-int8-followup` to `main` was identified and overlaps files selectively consolidated here.
 - [x] Latest release branch Rust/WASM CI verified green (run `51504888686`).
-- [x] Copied the verified FP32 Small benchmark raw/scored artifacts from `docs/medium-int8-followup`; keep Medium INT8 exploratory until a working static-quantized model passes.
+- [x] Copied the verified FP32 Small benchmark raw/scored artifacts and reconciled ADR/P10/benchmark notes from PR #24; do not merge PR #24 separately into main. Keep Medium INT8 exploratory until a working static-quantized model passes.
 - [ ] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1.
 - [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass.
 - [ ] Add web build/test/browser CI; merge release PR; verify Pages deploy; sync separate GitHub Wiki; publish versioned release assets.
