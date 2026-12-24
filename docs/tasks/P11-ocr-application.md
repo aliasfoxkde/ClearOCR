@@ -90,11 +90,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## P11.3 — Local data/offline
 
-### APP-012 — Local history/storage controls
+### APP-012 — Local history/storage controls — IN PROGRESS
 - P1 · L · Depends APP-005/010
 - Memory-only default; explicit history opt-in; inspect/export/delete/clear and storage quota behavior.
 - Tests: reload, eviction, partial writes, migration, cascade delete, quota, no log leakage.
 - Acceptance: no persistence without consent; delete removes derived objects.
+- **Progress/evidence:** added a responsive local document library with explicit IndexedDB opt-in, create/import Markdown/plain-text, filename-derived category suggestions with user override, safe Markdown preview/editor, Markdown and TXT export, per-document version history/restore, delete and clear controls, plus filename-only image/PDF source references. Storage is local and not encrypted; OCR output and source bytes are not created or persisted. `npm run verify` passes five Chromium browser scenarios for opt-in, editing, reload persistence, revision restore, filename classification, filename-only source references, PDF intake and cancellation. Eviction/quota behavior, IndexedDB migration, and integration with actual OCR job/result history remain open.
 
 ### APP-013 — PWA/service worker/update lifecycle
 - P1 · L · Depends APP-003/009
@@ -150,11 +151,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: browser PDF pages feed the shared page/OCR service locally; no parser/render work on main UI thread; no CDN dependency.
 - **Progress/evidence:** pinned PDF.js 6.5.438 is bundled with self-hosted parser/renderer workers, CMaps, standard fonts and WASM helpers under `/ClearOCR/app/`. The UI opens a local PDF, navigates pages, renders a 2 MP bounded preview and explicitly extracts embedded text; limits are 64 MiB, 500 pages, 20,000 points per side and 40 million square points. Parser receives bytes only; no document URL is passed. `npm run verify` passes, including Chromium E2E against the built production preview at `/ClearOCR/app/`. Tests cover a locally generated two-page fixture with a CropBox, page rotation and Unicode text, page rendering, embedded-text extraction, parser/renderer worker requests, same-origin-only requests, rendering cancellation and malformed PDF rejection. A manual responsive check also passed at 320/360/768/1280px. This is an inspection slice, not OCR input integration. Public PDF.js page metadata exposes the effective visible page rectangle but not an exact public MediaBox/CropBox pair; do not fabricate those values for the shared contract. Representative real-world, image-only, mixed and encrypted PDF coverage, independent resource-limit tests, cross-browser/PWA acceptance and worker-only proof remain open.
 
-### APP-021 — Native PDFium adapter — TODO
+### APP-021 — Native PDFium adapter — IN PROGRESS
 - P0 · L · Depends APP-019
 - Add optional clearocr-pdf crate using pinned pdfium-render and an explicitly resolved PDFium shared library. Expose page metadata, text extraction and bounded rasterization. Package pinned PDFium binaries for Windows/Linux with hashes and notices; no runtime download.
 - Tests: Windows/Linux load, missing-library error, page raster, text extraction, crop/rotation, corrupted file, password handling, limits and shutdown.
 - Acceptance: native CLI/desktop PDF processing uses the same page contract; image-only operation remains usable when PDF support is unavailable.
+- **Progress/evidence:** added the optional `clearocr-pdf` crate with exact `pdfium-render = 0.9.8`, API bindings `pdfium_8179`, explicit library-path binding, bounded in-memory input/page/render limits, embedded-text extraction, RGBA page render, MediaBox/CropBox/rotation metadata and shared raster-to-PDF transforms. `cargo test -p clearocr-pdf` passes three unit tests for render caps, all four rotation transforms and missing explicit library errors; its gated integration test is ignored by default. The explicit Linux PDFium 8179 archive was downloaded for local validation only (SHA-256 `b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b`). The gated test passed against that library for two-page embedded text, rotated page render and source geometry after separating displayed text coordinates from unrotated contract geometry. `cargo fmt --all -- --check` and `cargo clippy -p clearocr-pdf --all-targets -- -D warnings` pass. Windows runtime, source-pinned shipping assets, model/runtime notices, malformed/encrypted behavior and clean-install validation remain open; do not mark the native adapter production-ready.
 
 ### APP-022 — Embedded-text extraction and per-page routing — TODO
 - P1 · M · Depends APP-020/021
@@ -192,11 +194,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: held-out calibration, false fast-path acceptance vs coverage, disagreement cases, deterministic routing, fallback cancellation, source geometry and no silent acceptance.
 - Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
 
-### APP-028 — Public website, docs hub and app launch refresh — TODO
+### APP-028 — Public website, docs hub and app launch refresh — IN PROGRESS
 - P1 · M · Depends APP-003/004/009/010/011
 - Refresh `site/index.html`, `site/docs/`, `site/app/`, screenshots, support matrix, install/help links and project copy. Replace preview/coming-soon labels only after production OCR/PDF workflow passes acceptance. Confirm the production app and assets work at the GitHub Pages `/ClearOCR/app/` subpath.
 - Tests: mobile/desktop browser checks, broken links, root/subpath asset resolution, clean reload, no CDN-only dependencies, truthful-copy review.
 - Acceptance: public site, docs and app accurately reflect the shipped build and Pages deployment is verified after merge.
+- **Progress/evidence:** extracted a shared site navigation/footer web component used by the landing page, docs hub, and app; app and docs include consistent Home/Docs/GitHub links, and footers now expose project, use, contribution, roadmap, license and release links. Landing status now identifies the browser app as an experimental local preview. App output is rebuilt at the `/ClearOCR/app/` subpath. Static served-route checks confirmed landing/docs relative links and common footer rendering. Release-readiness copy review and Pages deployment verification remain open.
 
 ## Execution order
 

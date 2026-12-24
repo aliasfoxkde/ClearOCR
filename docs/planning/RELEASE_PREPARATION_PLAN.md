@@ -1,6 +1,6 @@
 # ClearOCR — PDF Application and Release Preparation Plan
 
-**Status:** Implementation in progress. APP-003/004 and APP-019 are complete. APP-020 has an experimental browser inspection slice; native PDFium and PDF-to-OCR intake remain open.
+**Status:** Implementation in progress. APP-003/004 and APP-019 are complete. APP-020/021 have experimental browser/native adapter slices; PDF-to-OCR intake and native runtime packaging remain open.
 **Baseline:** main at c87b0d043d67882d6f46602707daaa7db940b6ca (PR #23 merged).  
 **Branch:** release/pdf-application-prep  
 **Scope:** first-party functional application, first-class multi-page PDF input, OCR engine integration, review/export, web/PWA and Windows/Linux distribution.
@@ -30,6 +30,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - P10's 14-image synthetic benchmark is feasibility evidence only, not real-world release evidence.
 - No PDF parser, renderer, page scheduler or PDF tests are integrated.
 - Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview and embedded-text inspection. It does not hand page rasters to the shared OCR service; full APP-020 acceptance is still open.
+- Current branch progress: APP-021 adds `clearocr-pdf` with exact `pdfium-render` 0.9.8 / `pdfium_8179` bindings, explicit runtime-path binding, bounded rendering and shared PDF geometry. Runtime binaries and native integration evidence are not yet available.
 - macOS is deferred; preserve that constraint.
 
 ## Phased delivery

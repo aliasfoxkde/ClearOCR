@@ -3,6 +3,14 @@
 **Branch:** feat/productivity-workbench-plan  
 **Scope:** Documentation/planning only. Do not start implementation without reconciling P11 status and dependencies.
 
+## Branch and P11 audit — 2026-12-24
+
+- The requested branch was present on `origin` and had no existing worktree. It is checked out in `/nas/Temp/repos/ClearOCR-productivity-workbench`; the original `/nas/Temp/repos/ClearOCR` checkout remains on `feat/model-acquisition-transport` with its pre-existing uncommitted model transport changes untouched.
+- P11 work from `release/pdf-application-prep` and the newer mainline was reconciled into this branch. The separate source worktree remains intact. The merged changes include the engine registry, corpus/scoring foundations, browser PDF inspection, local document library and optional PDFium adapter.
+- Consolidation validation passed: focused Rust tests across core/classical/app/PDF/CLI/server/MCP/WASM passed; the gated PDFium integration test was ignored in this run. `npm run verify` passed lint, typecheck, production build/path checks and 5 Chromium scenarios.
+- P11 remains release-blocking. APP-005/006 and APP-008 through APP-018 remain unfinished; APP-020/021 are partial, APP-022/023 and APP-025/026/028 remain open, while APP-024/027 have partial foundations. PDF page rasters are not connected to shared OCR. The production OCR, complete document workflow, release packaging and publication gates are not accepted.
+- P12/P13 remain planning-only until P11 release acceptance. Continue in the P11 task dependency order, recording measured evidence in P11 authority documents. Keep schema v2 unchanged until the P13-001/002 audit and migration ADR gates are reached.
+
 Read in this order:
 1. docs/planning/PRODUCTIVITY_WORKBENCH.md — product direction, P12/P13 scope and priorities.
 2. docs/planning/WEB_AND_LOCAL_AUTOMATION.md — static Web/WASM vs optional installed Local capabilities.

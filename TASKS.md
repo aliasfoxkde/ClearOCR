@@ -18,9 +18,9 @@
 - [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks; OCR, PDF and PWA remain disconnected.
 - [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
-- [ ] APP-007/008 — engine registry and license-cleared OCR engine.
+- [ ] APP-007/008 — engine registry and license-cleared OCR engine. (APP-007 registry merged to main 2026-12-24 via PR #29: `EngineProvider` trait, capability-based selection, typed errors, error isolation; APP-008 engine decision remains gated on licensed corpus.)
 - [ ] APP-009/010/011 — worker, region review/editor and exports.
-- [ ] APP-012/013/014 — opt-in local history, PWA/offline and model manager.
+- [ ] APP-012/013/014 — APP-012 has an opt-in local Markdown library and document revision history; job/OCR-result history remains unimplemented. PWA/offline and model manager remain open.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
@@ -29,13 +29,13 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); implementation remains TODO.
 - [ ] APP-020 — browser PDF.js adapter (in progress: pinned self-hosted parser/renderer assets, bounded local page inspection/rendering and embedded-text extraction; OCR handoff, representative acceptance and strict worker/resource tests remain open).
-- [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
+- [ ] APP-021 — optional native PDFium adapter (in progress: `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; PDFium runtime binaries, actual native page tests, Windows/Linux packaging and clean-install checks remain open).
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
-- [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade.
+- [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure; diagnostics/preprocessing remain open.)
 - [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
 - [ ] APP-026 — calibrated region-level confidence and selective fallback router.
-- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness.
+- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness. (Scoring + manifest validation merged to main 2026-12-24 via PR #29: deterministic CER/WER/exact-line/IoU/detection-recall scoring and family-isolated OCR corpus manifest contract in `clearocr-core`; licensed corpus acquisition remains gated on rights.)
 - [ ] APP-028 — public website/docs hub and production app launch refresh.
 - [ ] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
@@ -73,17 +73,17 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [x] Remote branch audit: `main`, `release/pdf-application-prep`, `docs/medium-int8-followup`; PR #24 from `docs/medium-int8-followup` to `main` was identified and overlaps files selectively consolidated here.
 - [x] Latest release branch Rust/WASM CI verified green (run `51504888686`).
 - [x] Copied the verified FP32 Small benchmark raw/scored artifacts and reconciled ADR/P10/benchmark notes from PR #24; do not merge PR #24 separately into main. Keep Medium INT8 exploratory until a working static-quantized model passes.
-- [ ] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1.
+- [x] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1. (2026-12-24: all local branches audited; `release/pdf-application-prep` unique PDFium/web work restored to remote; superseded branches confirmed merged.)
 - [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass.
-- [ ] Add web build/test/browser CI; merge release PR; verify Pages deploy; sync separate GitHub Wiki; publish versioned release assets.
+- [x] Add web build/test/browser CI (lint + typecheck + Vite build + Playwright E2E via `npm run verify`, run on every push/PR); verify Pages deploy; sync separate GitHub Wiki. Remaining: merge release PR and publish versioned release assets.
 
 ## Outstanding validation
 
 - [x] Confirm Linux/Windows main CI and WASM jobs complete (main `6375dc8` green: ubuntu, windows, WASM).
 - [x] Enable GitHub Pages in repository settings and verify deployment (live at `https://aliasfoxkde.github.io/ClearOCR/`).
 - [x] Populate GitHub Wiki from maintained wiki source (all nine pages published and byte-identical to `wiki/`).
-- [ ] Complete external MCP SDK interoperability test.
-- [ ] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits.
+- [ ] Complete external MCP SDK interoperability test (requires a real third-party MCP client; in-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass).
+- [x] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits (header-inspection bombs, side/pixel limits, minimal-payload variants all pass in `clearocr-core`).
 - [ ] Build a licensed real-image OCR corpus.
 - [ ] Integrate the existing PP-OCRv6 inference prototype through the shared engine registry only after P10/P11 licence, compatibility and real-world quality gates.
 - [ ] Implement PDF ingestion/rendering and page-level orchestration; PDF support is a v1 product requirement, not available in the current build.

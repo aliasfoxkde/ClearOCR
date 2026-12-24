@@ -45,6 +45,10 @@ pub struct GlyphResult {
     pub height: u32,
     /// Whether the glyph score met the acceptance threshold.
     pub accepted: bool,
+    /// Index of the text line this glyph belongs to, in reading order.
+    pub line: usize,
+    /// Whether a space was inserted before this glyph within its line.
+    pub space_before: bool,
 }
 
 /// Complete OCR result with text, threshold, and per-glyph diagnostics.
@@ -88,10 +92,20 @@ impl Component {
     fn height(self) -> u32 {
         self.y1 - self.y0 + 1
     }
+}
 
-    fn center_y(self) -> f32 {
-        (self.y0 + self.y1) as f32 / 2.0
-    }
+/// A vertical band of components treated as one text line.
+#[derive(Debug)]
+struct LineGroup {
+    top: u32,
+    bottom: u32,
+    items: Vec<LineItem>,
+}
+
+/// A component placed on a text line.
+#[derive(Debug, Clone, Copy)]
+struct LineItem {
+    component: Component,
 }
 
 /// Recognize printed Latin text in the given image using classical OCR.
@@ -135,68 +149,68 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
         });
     }
 
-    components.sort_by(|a, b| a.center_y().total_cmp(&b.center_y()));
-    let median_height = median(
+    let median_width = median(
         components
             .iter()
-            .map(|component| component.height() as f32)
+            .map(|component| component.width() as f32)
             .collect(),
     );
-    let tolerance = (median_height * 0.65).max(3.0);
-    let mut lines: Vec<Vec<Component>> = Vec::new();
-    let mut centers: Vec<f32> = Vec::new();
-
+    let mut split = Vec::new();
     for component in components {
-        if let Some(index) = centers
-            .iter()
-            .position(|center| (component.center_y() - center).abs() <= tolerance)
-        {
-            lines[index].push(component);
-            let count = lines[index].len() as f32;
-            centers[index] += (component.center_y() - centers[index]) / count;
-        } else {
-            centers.push(component.center_y());
-            lines.push(vec![component]);
-        }
+        split.extend(split_wide_component(
+            &binary,
+            width,
+            component,
+            median_width,
+        ));
     }
+    components = split;
 
-    let mut ordered: Vec<(f32, Vec<Component>)> = centers.into_iter().zip(lines).collect();
-    ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut lines = group_lines(components);
+    lines.sort_by_key(|line| line.top);
 
     let mut output_lines = Vec::new();
     let mut glyphs = Vec::new();
 
-    for (_, mut line) in ordered {
-        line.sort_by_key(|component| component.x0);
+    for (line_index, line) in lines.iter().enumerate() {
+        let mut items = line.items.clone();
+        items.sort_by_key(|item| item.component.x0);
         let typical_width = median(
-            line.iter()
-                .map(|component| component.width() as f32)
+            items
+                .iter()
+                .map(|item| item.component.width() as f32)
                 .collect(),
         )
         .max(1.0);
         let mut line_text = String::new();
         let mut previous_right = None;
 
-        for component in line {
-            if let Some(right) = previous_right {
-                if component.x0.saturating_sub(right) as f32 > typical_width * 0.75 {
-                    line_text.push(' ');
+        for item in items {
+            let space_before = match previous_right {
+                Some(right) => {
+                    item.component.x0.saturating_sub(right) as f32 > typical_width * 0.75
                 }
+                None => false,
+            };
+            if space_before {
+                line_text.push(' ');
             }
 
-            let (character, score) = classify(&binary, width, component);
+            let (character, score) = classify(&binary, width, item.component);
             let accepted = score >= options.min_glyph_score;
-            line_text.push(if accepted { character } else { '�' });
+            line_text.push(if accepted { character } else { '\u{fffd}' });
             glyphs.push(GlyphResult {
                 character,
                 score,
-                x: component.x0,
-                y: component.y0,
-                width: component.width(),
-                height: component.height(),
+                x: item.component.x0,
+                y: item.component.y0,
+                width: item.component.width(),
+                height: item.component.height(),
                 accepted,
+                line: line_index,
+                space_before,
             });
-            previous_right = Some(component.x1);
+            previous_right = Some(item.component.x1);
         }
         output_lines.push(line_text);
     }
@@ -208,6 +222,148 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
         accepted,
         glyphs,
     })
+}
+
+/// Group components into text lines by vertical-range overlap.
+///
+/// A component joins the line with the maximum vertical overlap when that
+/// overlap is at least half the component's height; otherwise it starts a new
+/// line. This keeps ascenders, descenders and baseline marks with their line
+/// instead of relying on center proximity.
+fn group_lines(components: Vec<Component>) -> Vec<LineGroup> {
+    let mut lines: Vec<LineGroup> = Vec::new();
+    let mut sorted = components;
+    sorted.sort_by_key(|component| component.y0);
+
+    for component in sorted {
+        let best = lines
+            .iter()
+            .enumerate()
+            .filter_map(|(index, line)| {
+                let overlap = line
+                    .bottom
+                    .saturating_sub(component.y0)
+                    .min(component.y1.saturating_sub(line.top))
+                    .saturating_add(1);
+                (overlap > 0).then_some((index, overlap))
+            })
+            .max_by_key(|(_, overlap)| *overlap);
+
+        match best {
+            Some((index, overlap)) if overlap as f32 >= component.height() as f32 / 2.0 => {
+                let line = &mut lines[index];
+                line.top = line.top.min(component.y0);
+                line.bottom = line.bottom.max(component.y1);
+                line.items.push(LineItem { component });
+            }
+            _ => lines.push(LineGroup {
+                top: component.y0,
+                bottom: component.y1,
+                items: vec![LineItem { component }],
+            }),
+        }
+    }
+    lines
+}
+
+/// Split a component that is much wider than the median glyph width.
+///
+/// Touching glyphs create a narrow valley in the column-wise dark-pixel
+/// profile. When the deepest interior valley is at most a third of the median
+/// profile count and at most a third of the component height, the component
+/// is split at the valley and each part is split recursively (depth-limited).
+fn split_wide_component(
+    binary: &[bool],
+    image_width: u32,
+    component: Component,
+    median_width: f32,
+) -> Vec<Component> {
+    split_wide_component_inner(binary, image_width, component, median_width, 0)
+}
+
+fn split_wide_component_inner(
+    binary: &[bool],
+    image_width: u32,
+    component: Component,
+    median_width: f32,
+    depth: u32,
+) -> Vec<Component> {
+    if depth >= 3 || (component.width() as f32) < median_width * 1.8 {
+        return vec![component];
+    }
+
+    let mut profile = vec![0u32; component.width() as usize];
+    for y in component.y0..=component.y1 {
+        for x in component.x0..=component.x1 {
+            if binary[(y * image_width + x) as usize] {
+                profile[(x - component.x0) as usize] += 1;
+            }
+        }
+    }
+
+    let median_count = median(profile.iter().map(|&count| count as f32).collect());
+    let interior_start = (component.width() as f32 * 0.2) as usize;
+    let interior_end = component.width() as usize - interior_start.max(1);
+    let mut best_col = None;
+    let mut best_count = f32::MAX;
+    for (index, &count) in profile
+        .iter()
+        .enumerate()
+        .take(interior_end)
+        .skip(interior_start)
+    {
+        let count = count as f32;
+        if count < best_count {
+            best_count = count;
+            best_col = Some(index);
+        }
+    }
+
+    let valley_limit = (median_count / 3.0)
+        .max(1.0)
+        .min(component.height() as f32 / 3.0);
+    let Some(valley) = best_col else {
+        return vec![component];
+    };
+    if best_count > valley_limit {
+        return vec![component];
+    }
+
+    let valley_x = component.x0 + valley as u32;
+    let left = Component {
+        x0: component.x0,
+        y0: component.y0,
+        x1: valley_x.saturating_sub(1),
+        y1: component.y1,
+        area: 0,
+    };
+    let right = Component {
+        x0: valley_x + 1,
+        y0: component.y0,
+        x1: component.x1,
+        y1: component.y1,
+        area: 0,
+    };
+    if left.width() < 2 || right.width() < 2 {
+        return vec![component];
+    }
+
+    let mut parts = Vec::new();
+    parts.extend(split_wide_component_inner(
+        binary,
+        image_width,
+        left,
+        median_width,
+        depth + 1,
+    ));
+    parts.extend(split_wide_component_inner(
+        binary,
+        image_width,
+        right,
+        median_width,
+        depth + 1,
+    ));
+    parts
 }
 
 fn median(mut values: Vec<f32>) -> f32 {
@@ -714,5 +870,122 @@ mod tests {
         let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
         assert!(!result.accepted);
         assert!(result.text.contains('\u{fffd}'));
+    }
+
+    fn render_pattern(image: &mut GrayImage, pattern: &[bool; CELLS], base_x: u32, base_y: u32) {
+        for y in 0..H {
+            for x in 0..W {
+                if pattern[y * W + x] {
+                    image.put_pixel(base_x + x as u32, base_y + y as u32, Luma([0]));
+                }
+            }
+        }
+    }
+
+    fn template_for(character: char) -> [bool; CELLS] {
+        templates()
+            .into_iter()
+            .find(|(c, _)| *c == character)
+            .unwrap()
+            .1
+    }
+
+    #[test]
+    fn overlapping_glyphs_group_into_one_line() {
+        // A tall glyph and a short mark that overlap vertically stay on one
+        // line even though their centers are far apart.
+        let mut image = GrayImage::from_pixel(32, 16, Luma([255]));
+        render_pattern(&mut image, &template_for('A'), 0, 0);
+        // A 2x3 mark at the baseline of the 'A' line (rows 4-6), overlapping
+        // it. It is tall enough to pass the component height filter.
+        for y in 4..7 {
+            for x in 8..10 {
+                image.put_pixel(x, y, Luma([0]));
+            }
+        }
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        // The mark is a low-score glyph (replaced), but both stay on line 0.
+        assert_eq!(result.glyphs.len(), 2);
+        assert!(result.glyphs.iter().all(|g| g.line == 0));
+    }
+
+    #[test]
+    fn touching_glyphs_are_split_at_valley() {
+        // A touching pair (bridge pixel) plus two normal glyphs: the median
+        // glyph width is the normal width, so the wide touching component is
+        // split at its interior valley back into two glyphs.
+        let mut image = GrayImage::from_pixel(32, 16, Luma([255]));
+        let a = template_for('A');
+        render_pattern(&mut image, &a, 0, 0);
+        render_pattern(&mut image, &a, 6, 0);
+        render_pattern(&mut image, &a, 12, 0);
+        render_pattern(&mut image, &a, 18, 0);
+        // Bridge pixel connecting the first two glyphs at the middle row.
+        image.put_pixel(5, 3, Luma([0]));
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        // The bridge merges the first two into one wide component; the valley
+        // splitter separates them, yielding four glyphs on one line.
+        assert_eq!(result.glyphs.len(), 4);
+        assert_eq!(result.text, "AAAA");
+    }
+
+    #[test]
+    fn glyph_line_and_space_before_are_recorded() {
+        let mut image = GrayImage::from_pixel(32, 16, Luma([255]));
+        render_pattern(&mut image, &template_for('A'), 0, 0);
+        render_pattern(&mut image, &template_for('B'), 16, 0);
+        let result = recognize(&DynamicImage::ImageLuma8(image), &OcrOptions::default()).unwrap();
+        assert_eq!(result.glyphs.len(), 2);
+        assert_eq!(result.glyphs[0].line, 0);
+        assert!(!result.glyphs[0].space_before);
+        assert_eq!(result.glyphs[1].line, 0);
+        assert!(result.glyphs[1].space_before);
+    }
+
+    #[test]
+    fn split_wide_component_splits_touching_pair() {
+        // Direct unit test of the valley splitter: a wide component with a
+        // narrow interior valley is split into two parts.
+        let width = 11u32;
+        let height = 7u32;
+        let mut binary = vec![false; (width * height) as usize];
+        // Two 5-wide blocks separated by a single-column valley at x=5.
+        for y in 0..height {
+            for x in 0..width {
+                if x != 5 {
+                    binary[(y * width + x) as usize] = true;
+                }
+            }
+        }
+        let component = Component {
+            x0: 0,
+            y0: 0,
+            x1: width - 1,
+            y1: height - 1,
+            area: 0,
+        };
+        let parts = split_wide_component(&binary, width, component, 5.0);
+        assert_eq!(parts.len(), 2);
+        assert_eq!(parts[0].x0, 0);
+        assert_eq!(parts[0].x1, 4);
+        assert_eq!(parts[1].x0, 6);
+        assert_eq!(parts[1].x1, 10);
+    }
+
+    #[test]
+    fn split_wide_component_keeps_narrow_component() {
+        // A component narrower than 1.8x the median width is not split.
+        let width = 5u32;
+        let height = 7u32;
+        let binary = vec![true; (width * height) as usize];
+        let component = Component {
+            x0: 0,
+            y0: 0,
+            x1: width - 1,
+            y1: height - 1,
+            area: 0,
+        };
+        let parts = split_wide_component(&binary, width, component, 5.0);
+        assert_eq!(parts.len(), 1);
     }
 }

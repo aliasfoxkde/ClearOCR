@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clearocr.dev/schemas/ocr-corpus-manifest.schema.json",
+  "title": "ClearOCR OCR evaluation corpus manifest",
+  "description": "Records provenance, source-document families, hashes, rights and splits for a fixed OCR evaluation corpus. No corpus is bundled; this schema describes the manifest a licensed corpus must ship with. Splits are by source-document family, not by image file.",
+  "type": "object",
+  "required": ["schema_version", "corpus_id", "license", "splits", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "clearocr-ocr-corpus/1",
+      "description": "Manifest schema version."
+    },
+    "corpus_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier for this corpus revision."
+    },
+    "license": {
+      "type": "object",
+      "required": ["spdx", "redistributable"],
+      "additionalProperties": false,
+      "properties": {
+        "spdx": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SPDX license identifier, or a permissioned-corpus reference."
+        },
+        "redistributable": {
+          "type": "boolean",
+          "description": "Whether the corpus may be redistributed with ClearOCR."
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Canonical acquisition source."
+        },
+        "acquisition_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "splits": {
+      "type": "object",
+      "required": ["development", "validation", "held-out"],
+      "additionalProperties": false,
+      "properties": {
+        "development": { "type": "integer", "minimum": 0 },
+        "validation": { "type": "integer", "minimum": 0 },
+        "held-out": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "family", "path", "sha256", "split", "ground_truth", "rights"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable item identifier."
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source-document family ID. All items of one family share one split."
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Repository-relative path to the image."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Lowercase hex SHA-256 of the image bytes."
+          },
+          "split": {
+            "type": "string",
+            "enum": ["development", "validation", "held-out"]
+          },
+          "ground_truth": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Ground-truth text for the image."
+          },
+          "rights": {
+            "type": "object",
+            "required": ["permission", "redistribution"],
+            "additionalProperties": false,
+            "properties": {
+              "permission": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Evaluation permission scope for this item."
+              },
+              "redistribution": {
+                "type": "boolean",
+                "description": "Whether this item may be redistributed."
+              },
+              "attribution": {
+                "type": "string",
+                "description": "Attribution string, if required."
+              }
+            }
+          },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
