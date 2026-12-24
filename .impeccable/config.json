@@ -8,6 +8,15 @@
         "value": "inter",
         "createdAt": "2026-12-24T19:32:25.616Z",
         "reason": "Project design consistency: site/assets/site.css and web/app/app.css both use Inter; retain the established ClearOCR typeface."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-24T22:10:01.148Z",
+        "reason": "Codex triage: wrapper-level detector false positive; rendered 1440px and 390px captures show strip/features content inset from full-bleed surfaces, and strip divider padding was explicitly increased."
       }
     ]
   }
