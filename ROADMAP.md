@@ -54,6 +54,16 @@ P9 is an optional extension, not a new dependency for M0–M8. Its detailed desi
 
 **P9 status (2026-12-22):** the deterministic path is implemented and verified — image metadata, quality diagnostics, attribute tags, a bounded taxonomy, an optional (disabled) classifier boundary, shared analysis service across CLI/HTTP/MCP/WASM, browser label presentation with local user annotations, bounded batch analysis, and a security/performance/release gate. Learned classification remains **disabled** pending a licensed corpus and a candidate that passes the quality/license/runtime gates; layout/region detection is **design-only**. Evidence: [VISION_BENCHMARK.md](docs/knowledge/VISION_BENCHMARK.md), [VISION_RELEASE_GATE.md](docs/knowledge/VISION_RELEASE_GATE.md).
 
+## Proposed productivity expansion (not P11 release gates)
+
+| Track | Outcome | Entry criteria |
+|---|---|---|
+| P12 — Productivity workbench | Review Mode, uncertainty navigator, page manager, split/merge, cleanup, export profiles, local search and portable workflows | P11 completes; user workflows and priorities are validated |
+| P13 — Structured extraction and Local automation | Rust-native document IR, tables/forms/field templates, source-linked validation, CLI/profile execution, optional API/MCP and opt-in folder automation | P12 foundations; schema migration and provider/license/resource gates pass |
+| P14 — Advanced workflows | Document comparison, smarter boundary suggestions, advanced extraction and optional semantic providers | Demonstrated demand, licensed corpus and measurable product benefit |
+
+These are proposed extensions, not current implementation claims. Read the [productivity workbench plan](docs/planning/PRODUCTIVITY_WORKBENCH.md), [document IR plan](docs/planning/DOCUMENT_IR_AND_EXTRACTION.md), [Web/Local architecture](docs/planning/WEB_AND_LOCAL_AUTOMATION.md), [research](docs/knowledge/PRODUCTIVITY_RESEARCH.md), [P12/P13 tasks](docs/tasks/P12-P13-productivity.md) and [concise handoff](docs/session/PRODUCTIVITY-WORKBENCH-HANDOFF.md). ADR-0007 records the proposed static Web + optional installed Local boundary.
+
 ## Constraints
 
 No general OCR claims without representative corpus evidence. Scores are not probabilities until calibrated. Models remain optional, explicitly acquired, checksum-verified and separately licensed. Browser/native share one contract. Primary processing stays local. macOS is deferred. A phase closes only with reproducible evidence.
