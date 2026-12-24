@@ -41,6 +41,14 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
 
+## Proposed productivity program — P12/P13 (planning only)
+
+- [ ] P12 — Review Mode, uncertainty navigation, page-manager productivity, text cleanup, export profiles, local search and portable workflow profiles. See [workbench plan](docs/planning/PRODUCTIVITY_WORKBENCH.md) and [atomic tasks](docs/tasks/P12-P13-productivity.md).
+- [ ] P13 — Structured document IR, tables/forms/field templates, source-linked validation, native CLI/profile execution, optional API/MCP and installed-only folder automation. See [document IR plan](docs/planning/DOCUMENT_IR_AND_EXTRACTION.md) and [Web/Local architecture](docs/planning/WEB_AND_LOCAL_AUTOMATION.md).
+- [ ] OpenCodifier integration spike — optional; evaluate deterministic routing/policy/trace patterns only. No dependency or integration approved.
+
+**Sequencing:** P11 remains the active release-critical workstream. P12/P13 are proposed post-P11 extensions and must not be treated as implemented or release blockers.
+
 ## Other tracks
 
 - [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
