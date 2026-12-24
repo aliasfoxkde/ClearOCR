@@ -9,7 +9,7 @@ use clearocr_core::OcrOptions;
 use wasm_bindgen::prelude::*;
 
 /// Recognize encoded image bytes through the shared application service and
-/// return the result as a JSON string.
+/// return the shared versioned `OcrDocument` contract as a JSON string.
 ///
 /// This is the pure, target-independent core of the binding. It is exercised by
 /// the native unit tests below; the `#[wasm_bindgen]` wrapper only adapts the
@@ -18,7 +18,8 @@ use wasm_bindgen::prelude::*;
 /// # Errors
 ///
 /// Returns an error string if the payload is too large, `min_score` is invalid,
-/// image decoding fails, or OCR recognition fails.
+/// image decoding fails, OCR recognition fails, or the result violates the
+/// shared contract.
 pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, String> {
     if bytes.len() > 12 * 1024 * 1024 {
         return Err("Image payload exceeds the 12 MiB limit".to_owned());
@@ -31,10 +32,10 @@ pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, Stri
         min_glyph_score: min_score,
         ..Default::default()
     });
-    let result = service
-        .recognize_bytes(bytes)
+    let document = service
+        .recognize_document(bytes, "wasm-document")
         .map_err(|error| error.to_string())?;
-    serde_json::to_string(&result).map_err(|error| error.to_string())
+    serde_json::to_string(&document).map_err(|error| error.to_string())
 }
 
 /// Recognize encoded image bytes through the shared application service.
@@ -89,12 +90,13 @@ mod tests {
     }
 
     #[test]
-    fn accepts_valid_image_and_returns_json() {
+    fn accepts_valid_image_and_returns_contract_json() {
         let result = recognize_image_json(&png_bytes(16, 16), 0.66);
         assert!(result.is_ok());
         let json: serde_json::Value = serde_json::from_str(&result.unwrap()).unwrap();
-        assert!(json["text"].is_string());
-        assert!(json["accepted"].is_boolean());
-        assert!(json["glyphs"].is_array());
+        assert_eq!(json["schema_version"], clearocr_core::SCHEMA_VERSION);
+        assert_eq!(json["document_id"], "wasm-document");
+        assert!(json["pages"].is_array());
+        assert!(json["provenance"]["engine"]["calibrated"].is_boolean());
     }
 }

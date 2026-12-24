@@ -14,7 +14,7 @@
 
 ## Productization phase — P11
 
-- [ ] APP-001/002 — capability matrix and shared engine/result contracts.
+- [x] APP-001/002 — capability matrix and shared engine/result contracts. APP-001 frozen v1 scope with evidence labels in `docs/planning/APP_CAPABILITY_MATRIX.md`; APP-002 versioned `OcrDocument` contract in `clearocr-core` wired through CLI/HTTP/MCP/WASM with round-trip, invalid-geometry and acceptance tests.
 - [ ] APP-003/004 — production TypeScript app structure and responsive shell.
 - [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
 - [ ] APP-007/008 — engine registry and license-cleared OCR engine.

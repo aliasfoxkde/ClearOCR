@@ -1,0 +1,958 @@
+{
+  "findings": [
+    {
+      "fingerprint": "gdpr-personal-data:./.github/ISSUE_TEMPLATE/bug_report.yml:8:d85533ba786e27667c68f55c37f3d5a70d6cd7a1e1157262ac3353dd6b11b193"
+    },
+    {
+      "fingerprint": "gdpr-personal-data:./.github/PULL_REQUEST_TEMPLATE.md:19:d85533ba786e27667c68f55c37f3d5a70d6cd7a1e1157262ac3353dd6b11b193"
+    },
+    {
+      "fingerprint": "gdpr-personal-data:./.github/SECURITY.md:9:d85533ba786e27667c68f55c37f3d5a70d6cd7a1e1157262ac3353dd6b11b193"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:355:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:355:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:355:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:361:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:361:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:367:999f7ef3274e9c8eab482bdbf0f196e80520b6aeda886924a868c845f5199b5b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:367:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:373:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:373:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:379:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:379:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:379:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:385:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:385:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:385:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:391:999f7ef3274e9c8eab482bdbf0f196e80520b6aeda886924a868c845f5199b5b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:391:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:391:90ee7f52a4de94f36a61af8a991b6fd69283c876f4d0aedb6873018c4eec50db"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:391:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:397:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:397:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:403:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:403:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:409:83b01594a2e122339a56e438b9b214fd6e52c0764bb656b9924cec1cd07245fc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:409:c1d17b87a5a3905071d821268e78cd9f8b4741d3162de825054ef9d0543b5116"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:409:24dc9bebea86dd4149d86b7ab672714b2c60b6e76e3f8809133c7f29b5c2d180"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:409:e872e5dd519be7bb325bc6847a030a7e34ddbc0fd3b71fb41b5472146a82862a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:415:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:415:24dc9bebea86dd4149d86b7ab672714b2c60b6e76e3f8809133c7f29b5c2d180"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:415:af2aef7071ca92fd7c9b80f9eb2263ffacf7d6dae5d0612e1ba4bbc04e04fc47"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:415:8597f1e3043654da36e26467d59c6c6bbc9c44d498cc15ab2f91fc84440bbc35"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:421:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:421:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:427:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:427:17214e2d30ebb0eafe4b8866d63e3431e7258a23bbbc214cd92ddc72e114ba42"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:427:1ac6d62156549c474e950ab50f862197cfcb362f12541897f1a2fbe4ec310068"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:433:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:433:72b209306c1a1031b9b3dbec63cf58b0beabbf3e3f0a40c63ef5df093b62dfb8"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:433:1ac6d62156549c474e950ab50f862197cfcb362f12541897f1a2fbe4ec310068"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:433:ddf3ff7c110ced585a4061e3a3c66f7051fe6847fd4b561f03bbad2b072a9cf0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:439:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:439:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:445:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:445:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:445:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:451:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:451:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:451:1ac6d62156549c474e950ab50f862197cfcb362f12541897f1a2fbe4ec310068"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:451:24dc9bebea86dd4149d86b7ab672714b2c60b6e76e3f8809133c7f29b5c2d180"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:451:13068ca63ad0eddea5ba6641cc284b2da0b670b7a8db6f139961c7e065bd9096"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:457:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:457:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:457:af2aef7071ca92fd7c9b80f9eb2263ffacf7d6dae5d0612e1ba4bbc04e04fc47"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:457:24dc9bebea86dd4149d86b7ab672714b2c60b6e76e3f8809133c7f29b5c2d180"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:463:999f7ef3274e9c8eab482bdbf0f196e80520b6aeda886924a868c845f5199b5b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:463:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:463:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:463:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:463:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:469:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:469:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:475:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:475:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:481:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:481:b76ceb1259540da2d4d97657e25450dfb9fd522995b0e340100c420931aa61a4"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:481:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:487:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:487:1ac6d62156549c474e950ab50f862197cfcb362f12541897f1a2fbe4ec310068"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:487:b76ceb1259540da2d4d97657e25450dfb9fd522995b0e340100c420931aa61a4"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:493:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:493:b76ceb1259540da2d4d97657e25450dfb9fd522995b0e340100c420931aa61a4"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:493:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:499:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:499:b76ceb1259540da2d4d97657e25450dfb9fd522995b0e340100c420931aa61a4"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:499:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:c1d17b87a5a3905071d821268e78cd9f8b4741d3162de825054ef9d0543b5116"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:e0b96ef61f099f34011402befffdbac429df0578de5a66489bb4704109b56bca"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:505:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:511:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:511:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:511:ddf3ff7c110ced585a4061e3a3c66f7051fe6847fd4b561f03bbad2b072a9cf0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:511:1ac6d62156549c474e950ab50f862197cfcb362f12541897f1a2fbe4ec310068"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:511:72b209306c1a1031b9b3dbec63cf58b0beabbf3e3f0a40c63ef5df093b62dfb8"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:517:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:517:e872e5dd519be7bb325bc6847a030a7e34ddbc0fd3b71fb41b5472146a82862a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:517:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:c1d17b87a5a3905071d821268e78cd9f8b4741d3162de825054ef9d0543b5116"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:e0b96ef61f099f34011402befffdbac429df0578de5a66489bb4704109b56bca"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:523:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:529:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:529:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:529:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:535:c1d17b87a5a3905071d821268e78cd9f8b4741d3162de825054ef9d0543b5116"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:535:75d28d201d1167eda893ccff2d4bf03b19d425625678bdd5bbc3dd5765014589"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:535:b76ceb1259540da2d4d97657e25450dfb9fd522995b0e340100c420931aa61a4"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:535:24dc9bebea86dd4149d86b7ab672714b2c60b6e76e3f8809133c7f29b5c2d180"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:535:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:541:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:541:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:541:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:541:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:547:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:547:39e5b4830d4d9c14db7368a95b65d5463ea3d09520373723430c03a5a453b5df"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:547:81c7883d08afb46d4bc0d118dd96d30124701ef1c6e0e90e70a6b37f9383f951"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:547:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:553:d17f25ecfbcc7857f7bebea469308be0b2580943e96d13a3ad98a13675c4bfc2"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:553:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:553:c1d17b87a5a3905071d821268e78cd9f8b4741d3162de825054ef9d0543b5116"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:553:83dc8ab9acc8e45c2d2dec3e34a08e2c1e84c91cef7262fb086f0192040fa4cf"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:553:e0b96ef61f099f34011402befffdbac429df0578de5a66489bb4704109b56bca"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:559:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:559:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:565:82243db0f119039859f6dd169e3009b23971cfa5634eec63b6f5a3246313d7f0"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:565:e443169117a184f91186b401133b20be670c7c0896f9886075e5d9b81e9d076b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:565:999f7ef3274e9c8eab482bdbf0f196e80520b6aeda886924a868c845f5199b5b"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-classical/src/lib.rs:565:8566ee8cc961a20f2f00208063764cfc75082eff5b90f989b36e4da08f935e2a"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:41:5c812cd1578df0ae5bb0a76d1f1e68a81db12570ca3541b08771d0102758f8aa"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:107:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:132:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:137:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:142:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:154:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:160:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:185:20d70708103e5223b6f2fb00f00947832fb93d12ebef11eb10bc5599efefe184"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:249:e27c72fe629f258a871404eed323c0cf57a7a26c19dc8d5a6ac90770241af8f5"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:334:5c812cd1578df0ae5bb0a76d1f1e68a81db12570ca3541b08771d0102758f8aa"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:346:5c812cd1578df0ae5bb0a76d1f1e68a81db12570ca3541b08771d0102758f8aa"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:384:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:396:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:408:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:421:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:433:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/src/main.rs:445:0e5c81ceee464db1c0cb9ed801d134fab0dd2a28c0dc62e35aa21a8e13ff0ebc"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/tests/stdio.rs:105:e27c72fe629f258a871404eed323c0cf57a7a26c19dc8d5a6ac90770241af8f5"
+    },
+    {
+      "fingerprint": "zip-code:./crates/clearocr-mcp/tests/stdio.rs:115:5c812cd1578df0ae5bb0a76d1f1e68a81db12570ca3541b08771d0102758f8aa"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./crates/clearocr-server/README.md:3:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./crates/clearocr-server/src/main.rs:170:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/API.md:6:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/API.md:7:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/api/README.md:5:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/api/openapi.yaml:7:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "zip-code:./docs/knowledge/PADDLEOCR_ECOSYSTEM.md:38:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./docs/knowledge/PADDLEOCR_ECOSYSTEM.md:307:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/planning/PHASES.md:57:49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763"
+    },
+    {
+      "fingerprint": "pci-cardholder-data:./docs/planning/APP_PRODUCT_SPEC.md:86:00e37ffae0562ab6818d8f4f97457ac5f9679723c1b57f4b371b93f379f1c17a"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/planning/PWA_AND_PLATFORM_ARCHITECTURE.md:54:49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/planning/PWA_AND_PLATFORM_ARCHITECTURE.md:83:49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763"
+    },
+    {
+      "fingerprint": "zip-code:./docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md:31:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./docs/tasks/P11-ocr-application.md:118:49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./examples/clearocr-server.env.example:2:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./wiki/CLI-and-HTTP-API.md:12:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./wiki/Getting-Started.md:27:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf:./experiments/paddleocr/native/fetch_artifacts.py:35:16a997a3391da822453166a7f4cd611ec15e2e845e918d9a26fe0a05f19abed0"
+    },
+    {
+      "fingerprint": "ssrf:./experiments/paddleocr/native/fetch_artifacts.py:45:16a997a3391da822453166a7f4cd611ec15e2e845e918d9a26fe0a05f19abed0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./experiments/paddleocr/browser/run.mjs:35:49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./experiments/paddleocr/browser/run.mjs:72:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./experiments/paddleocr/browser/run.mjs:128:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/docs/PADDLEOCR_VL_EVALUATION.md:151:94dd4d8ca89668e07e36bad2fec437ac328002d4d11574eb9357229b13130f3f"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:19:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:23:4b23fc565d03b152433cbe86968ea8e886227d0e1eca62800e2a1987e6da0200"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:34:f5d3f32f9e82ca167986e02cd2716e73ed0fb230488e751bf672b725128d7c69"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:71:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:75:57573bfcaf5037b3aa41b51c805d91101d24b5cbe6b25c5b86699684ae22a066"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:86:29b7815b06182c406b750168e1c6e9dcfc99fbb6cb8bdfb698739afcf76021ba"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:104:c146117636cd893373c3f851e5884546955260fea19762db8124fd86d4754d41"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:124:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:139:93b63fa77982d861a0e16b8ddfdca68f8fab697086ee770df314407607e882d9"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:176:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:191:b461d113c5a76e38537c50324bb4776e3f3452093874ec1d5434f42e96808223"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:229:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:233:a3bd9c81f05c5a9eca180c847f963df55b35746bc733aa411727bebfbaacf42a"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:244:3b369c245114b9a72b5ee6f87de705a5bf478b9286a3a20f29c7189031deee04"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:281:88578c24ee05778083841c482946048f83d5fe65462179ec3697feaf6820a384"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:285:2acb5ba5c8ea75dd9b434e42c1d32a8f058c2cebe87904a752ce730f9855355f"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/manifest/hf-artifacts.json:296:6e230db92fd03ebc739e5e6d004f252a0d21d9799bf944895e27388a806388be"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/browser_custom_small.json:5:e93d60524b42e4cada18060fed25915d1cffa9d03c8fc41678bad660fbcd08f1"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/browser_custom_small_rerun.json:5:6972c33e0b36305938dfeed15fe1f160165808d47d2ba4ebe88723e05ca44498"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/browser_custom_small_rerun.scored.json:78:f30d9ca1bc00dd2a803da9c10bf8989608379ef0c39b4278e58467c80d0c41b2"
+    },
+    {
+      "fingerprint": "credit-card-mastercard:./experiments/paddleocr/results/browser_custom_small_rerun.scored.json:78:f30d9ca1bc00dd2a803da9c10bf8989608379ef0c39b4278e58467c80d0c41b2"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/browser_custom_small_scored.json:78:f30d9ca1bc00dd2a803da9c10bf8989608379ef0c39b4278e58467c80d0c41b2"
+    },
+    {
+      "fingerprint": "credit-card-mastercard:./experiments/paddleocr/results/browser_custom_small_scored.json:78:f30d9ca1bc00dd2a803da9c10bf8989608379ef0c39b4278e58467c80d0c41b2"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/browser_custom_small_worker.json:5:6c5dde0a9d71ab5ec66ab00cfb7ee4b75752d9c8d809b2a5551322bd79fcb133"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/native_medium.scored.json:66:56b5a38c0b2494424cad48feaed281618ab56f3f5c4dee06fb8267767e5db265"
+    },
+    {
+      "fingerprint": "credit-card-mastercard:./experiments/paddleocr/results/native_medium.scored.json:66:56b5a38c0b2494424cad48feaed281618ab56f3f5c4dee06fb8267767e5db265"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/native_small.scored.json:78:087bea50234cd9115e3dce88fdeaaf05b2c6e267a579d2e7d9644289629ee039"
+    },
+    {
+      "fingerprint": "credit-card-mastercard:./experiments/paddleocr/results/native_small.scored.json:78:087bea50234cd9115e3dce88fdeaaf05b2c6e267a579d2e7d9644289629ee039"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/native_tiny.scored.json:18:0d8c5288b75542266aa306dca4ae2afa5c0219d94236de19f2e9eb52fbd59f4e"
+    },
+    {
+      "fingerprint": "credit-card-discover:./experiments/paddleocr/results/native_tiny.scored.json:18:0d8c5288b75542266aa306dca4ae2afa5c0219d94236de19f2e9eb52fbd59f4e"
+    },
+    {
+      "fingerprint": "australian-tfn:./experiments/paddleocr/results/ocria_nano.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "australian-tfn:./experiments/paddleocr/results/ocria_nano.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:104:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:108:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:505:2a8733b5b9b6e3579c229f32ca691b2f2c90212202f60bfee7804fc4b2fb6f7a"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:509:2a8733b5b9b6e3579c229f32ca691b2f2c90212202f60bfee7804fc4b2fb6f7a"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:621:d14a7b6d04ccc68eadd74f96e29715fb6b603611ed3ccbdf6f6597617bb43603"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:625:d14a7b6d04ccc68eadd74f96e29715fb6b603611ed3ccbdf6f6597617bb43603"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:836:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:840:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:858:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:862:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:1584:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:1588:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:2007:782293ddca23ce0fd87ea755f75b79da9150ccf92bd3a4507f2a9af38abda3fb"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:2011:782293ddca23ce0fd87ea755f75b79da9150ccf92bd3a4507f2a9af38abda3fb"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:2079:fb9d737758404692d859d3d1beb1603021072de14ca57d052577a630a435f561"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.json:2083:fb9d737758404692d859d3d1beb1603021072de14ca57d052577a630a435f561"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1324:5d6e03fb4067e7c3bf97c08d50b9000ccde612358630412fafe85f7c4a4b770a"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1328:5d6e03fb4067e7c3bf97c08d50b9000ccde612358630412fafe85f7c4a4b770a"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1440:e98a237fdc1bc28622ebbe07c65440f1d66006680a58646e0fd06b866d3b8ec4"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1444:e98a237fdc1bc28622ebbe07c65440f1d66006680a58646e0fd06b866d3b8ec4"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1448:0696d5cba9eaef5fac2506a55c5e974fd786bfb63e254364da4379e4e4ad3c93"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1452:0696d5cba9eaef5fac2506a55c5e974fd786bfb63e254364da4379e4e4ad3c93"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1462:a5592b69e5d3cac535a30cd907dffc7ab656385da6745eb7c09fac33db1aec80"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1466:a5592b69e5d3cac535a30cd907dffc7ab656385da6745eb7c09fac33db1aec80"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1470:f770e48c9d859dd8be5f9eb908a74019f5df4121415fce686521294278afd1e7"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano.json:1474:f770e48c9d859dd8be5f9eb908a74019f5df4121415fce686521294278afd1e7"
+    },
+    {
+      "fingerprint": "ssn-no-dashes:./experiments/paddleocr/results/ocria_nano.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "ssn-no-dashes:./experiments/paddleocr/results/ocria_nano.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:60:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:64:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:536:957f8b718d800d69f3d57dd4ae89bf7e0989aa74fd2cd771373b91abef53c347"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:549:d758914f1213c8cea64893b68ab2e8e8c0dd00906b9834b023c6d955ba523dab"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:553:d758914f1213c8cea64893b68ab2e8e8c0dd00906b9834b023c6d955ba523dab"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:1540:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:1544:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:1867:e788f35cebbe6e26376caafd16c858488b0a3ab78329317b3917ef650a2b1158"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:1963:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano.json:1967:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "bank-routing-number:./experiments/paddleocr/results/ocria_nano.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "bank-routing-number:./experiments/paddleocr/results/ocria_nano.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:38:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:42:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:126:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:130:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:249:ea6e041ff715f745589e345f7ecead7d612a2268342aade86a164d1708b7c5bc"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:461:d801b55920796c40e87e9347d4c4f68c23d6ab06573d633cc872a2f5ed1c91b5"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:465:d801b55920796c40e87e9347d4c4f68c23d6ab06573d633cc872a2f5ed1c91b5"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1606:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1610:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1747:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1751:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1866:1d0bb1e14cac8419c4b4e1ed3bec32f1a122cfad9e827dca7af0a2e80e572faa"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1941:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:1945:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:2029:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano.json:2033:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano.scored.json:78:8ecb64e66076a04a6f4bda19fa5aa517736125363ceeaa79683effb4f6e923ed"
+    },
+    {
+      "fingerprint": "credit-card-discover:./experiments/paddleocr/results/ocria_nano.scored.json:78:8ecb64e66076a04a6f4bda19fa5aa517736125363ceeaa79683effb4f6e923ed"
+    },
+    {
+      "fingerprint": "australian-tfn:./experiments/paddleocr/results/ocria_nano_mem.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "australian-tfn:./experiments/paddleocr/results/ocria_nano_mem.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:104:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:108:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:505:2a8733b5b9b6e3579c229f32ca691b2f2c90212202f60bfee7804fc4b2fb6f7a"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:509:2a8733b5b9b6e3579c229f32ca691b2f2c90212202f60bfee7804fc4b2fb6f7a"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:621:d14a7b6d04ccc68eadd74f96e29715fb6b603611ed3ccbdf6f6597617bb43603"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:625:d14a7b6d04ccc68eadd74f96e29715fb6b603611ed3ccbdf6f6597617bb43603"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:836:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:840:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:858:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:862:1f97d952a1f471e6c14cdb3001ae7f032532ebbc94906e53af903a7ca8fe17e5"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:1584:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:1588:184959ef10e23691586cabeb3756dc084f0f8a6f4ed3f8da092780dae469b249"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:2007:782293ddca23ce0fd87ea755f75b79da9150ccf92bd3a4507f2a9af38abda3fb"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:2011:782293ddca23ce0fd87ea755f75b79da9150ccf92bd3a4507f2a9af38abda3fb"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:2079:fb9d737758404692d859d3d1beb1603021072de14ca57d052577a630a435f561"
+    },
+    {
+      "fingerprint": "credit-card-number-generic:./experiments/paddleocr/results/ocria_nano_mem.json:2083:fb9d737758404692d859d3d1beb1603021072de14ca57d052577a630a435f561"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1324:5d6e03fb4067e7c3bf97c08d50b9000ccde612358630412fafe85f7c4a4b770a"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1328:5d6e03fb4067e7c3bf97c08d50b9000ccde612358630412fafe85f7c4a4b770a"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1440:e98a237fdc1bc28622ebbe07c65440f1d66006680a58646e0fd06b866d3b8ec4"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1444:e98a237fdc1bc28622ebbe07c65440f1d66006680a58646e0fd06b866d3b8ec4"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1448:0696d5cba9eaef5fac2506a55c5e974fd786bfb63e254364da4379e4e4ad3c93"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1452:0696d5cba9eaef5fac2506a55c5e974fd786bfb63e254364da4379e4e4ad3c93"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1462:a5592b69e5d3cac535a30cd907dffc7ab656385da6745eb7c09fac33db1aec80"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1466:a5592b69e5d3cac535a30cd907dffc7ab656385da6745eb7c09fac33db1aec80"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1470:f770e48c9d859dd8be5f9eb908a74019f5df4121415fce686521294278afd1e7"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/ocria_nano_mem.json:1474:f770e48c9d859dd8be5f9eb908a74019f5df4121415fce686521294278afd1e7"
+    },
+    {
+      "fingerprint": "ssn-no-dashes:./experiments/paddleocr/results/ocria_nano_mem.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "ssn-no-dashes:./experiments/paddleocr/results/ocria_nano_mem.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:60:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:64:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:536:957f8b718d800d69f3d57dd4ae89bf7e0989aa74fd2cd771373b91abef53c347"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:549:d758914f1213c8cea64893b68ab2e8e8c0dd00906b9834b023c6d955ba523dab"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:553:d758914f1213c8cea64893b68ab2e8e8c0dd00906b9834b023c6d955ba523dab"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:1540:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:1544:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:1867:e788f35cebbe6e26376caafd16c858488b0a3ab78329317b3917ef650a2b1158"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:1963:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "phone-number:./experiments/paddleocr/results/ocria_nano_mem.json:1967:08c88174a31cc17dda1a3c8b3a34c141c9fc8009f330724b71f1cd10a2986bdd"
+    },
+    {
+      "fingerprint": "bank-routing-number:./experiments/paddleocr/results/ocria_nano_mem.json:1659:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "bank-routing-number:./experiments/paddleocr/results/ocria_nano_mem.json:1663:717fb9f8fd27abe12daa05e9f7ec260d906d18a1ad91f6e61e80e48015ab7a66"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:38:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:42:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:126:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:130:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:249:ea6e041ff715f745589e345f7ecead7d612a2268342aade86a164d1708b7c5bc"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:461:d801b55920796c40e87e9347d4c4f68c23d6ab06573d633cc872a2f5ed1c91b5"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:465:d801b55920796c40e87e9347d4c4f68c23d6ab06573d633cc872a2f5ed1c91b5"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1606:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1610:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1747:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1751:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1866:1d0bb1e14cac8419c4b4e1ed3bec32f1a122cfad9e827dca7af0a2e80e572faa"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1941:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:1945:1a084d5d139178ec9ed08e8f6941ad6cc26d1e7192f2315bf5aad52f4610cb6a"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:2029:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "indian-aadhaar:./experiments/paddleocr/results/ocria_nano_mem.json:2033:67c763e730ae54666f116eebedc40ca510f63c0574bcf8645093ea97c4cb8579"
+    },
+    {
+      "fingerprint": "zip-code:./experiments/paddleocr/results/quantization_int8.json:16:aca5d09dd4067dee8fa1dfda58bc8f086945d0b34f0d6470709cbe364689df87"
+    },
+    {
+      "fingerprint": "ssrf-localhost:./README.md:28:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0"
+    }
+  ]
+}

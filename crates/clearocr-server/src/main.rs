@@ -12,7 +12,7 @@ use axum::{
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
 use clearocr_app::{OcrService, OcrServiceError};
-use clearocr_core::{GlyphResult, OcrOptions, OcrResult};
+use clearocr_core::{OcrDocument, OcrOptions};
 use serde::{Deserialize, Serialize};
 use utoipa::{OpenApi, ToSchema};
 use utoipa_swagger_ui::SwaggerUi;
@@ -31,48 +31,6 @@ fn default_score() -> f32 {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-struct GlyphResponse {
-    character: String,
-    score: f32,
-    x: u32,
-    y: u32,
-    width: u32,
-    height: u32,
-    accepted: bool,
-}
-
-#[derive(Debug, Serialize, ToSchema)]
-struct OcrResponse {
-    text: String,
-    threshold: u8,
-    accepted: bool,
-    glyphs: Vec<GlyphResponse>,
-}
-
-impl From<OcrResult> for OcrResponse {
-    fn from(result: OcrResult) -> Self {
-        Self {
-            text: result.text,
-            threshold: result.threshold,
-            accepted: result.accepted,
-            glyphs: result
-                .glyphs
-                .into_iter()
-                .map(|glyph: GlyphResult| GlyphResponse {
-                    character: glyph.character.to_string(),
-                    score: glyph.score,
-                    x: glyph.x,
-                    y: glyph.y,
-                    width: glyph.width,
-                    height: glyph.height,
-                    accepted: glyph.accepted,
-                })
-                .collect(),
-        }
-    }
-}
-
-#[derive(Debug, Serialize, ToSchema)]
 struct ErrorBody {
     error: String,
 }
@@ -80,7 +38,7 @@ struct ErrorBody {
 #[derive(OpenApi)]
 #[openapi(
     paths(health, ocr),
-    components(schemas(OcrRequest, OcrResponse, GlyphResponse, ErrorBody)),
+    components(schemas(OcrRequest, OcrDocument, ErrorBody)),
     tags((name = "OCR", description = "Local image-to-text operations"))
 )]
 struct ApiDoc;
@@ -100,7 +58,7 @@ async fn health() -> &'static str {
     tag = "OCR",
     request_body = OcrRequest,
     responses(
-        (status = 200, description = "OCR result; similarity scores are not calibrated probabilities", body = OcrResponse),
+        (status = 200, description = "OCR result; similarity scores are not calibrated probabilities", body = OcrDocument),
         (status = 400, description = "Invalid request or options", body = ErrorBody),
         (status = 413, description = "Request body exceeds configured limit"),
         (status = 415, description = "Unsupported or invalid image", body = ErrorBody)
@@ -108,7 +66,7 @@ async fn health() -> &'static str {
 )]
 async fn ocr(
     Json(request): Json<OcrRequest>,
-) -> Result<Json<OcrResponse>, (StatusCode, Json<ErrorBody>)> {
+) -> Result<Json<OcrDocument>, (StatusCode, Json<ErrorBody>)> {
     if !request.min_score.is_finite() || !(0.0..=1.0).contains(&request.min_score) {
         return Err((
             StatusCode::BAD_REQUEST,
@@ -140,20 +98,24 @@ async fn ocr(
         min_glyph_score: request.min_score,
         ..Default::default()
     });
-    let result = service.recognize_bytes(&bytes).map_err(|error| {
-        let status = match &error {
-            OcrServiceError::Decode(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
-            OcrServiceError::Recognition(_) => StatusCode::BAD_REQUEST,
-        };
-        (
-            status,
-            Json(ErrorBody {
-                error: error.to_string(),
-            }),
-        )
-    })?;
+    let document = service
+        .recognize_document(&bytes, "http-document")
+        .map_err(|error| {
+            let status = match &error {
+                OcrServiceError::Decode(_) => StatusCode::UNSUPPORTED_MEDIA_TYPE,
+                OcrServiceError::Recognition(_) | OcrServiceError::Contract(_) => {
+                    StatusCode::BAD_REQUEST
+                }
+            };
+            (
+                status,
+                Json(ErrorBody {
+                    error: error.to_string(),
+                }),
+            )
+        })?;
 
-    Ok(Json(result.into()))
+    Ok(Json(document))
 }
 
 fn app() -> Router {
@@ -252,10 +214,11 @@ mod tests {
                 .unwrap(),
         )
         .unwrap();
-        assert!(body["text"].is_string());
-        assert!(body["threshold"].is_number());
-        assert!(body["accepted"].is_boolean());
-        assert!(body["glyphs"].is_array());
+        // The blank fixture produces no glyphs, so the contract has no pages.
+        assert_eq!(body["schema_version"], clearocr_core::SCHEMA_VERSION);
+        assert_eq!(body["document_id"], "http-document");
+        assert_eq!(body["pages"].as_array().map(Vec::len), Some(0));
+        assert_eq!(body["provenance"]["engine"]["calibrated"], false);
     }
 
     #[tokio::test]
@@ -309,34 +272,6 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
-    }
-
-    #[test]
-    fn from_impl_maps_glyph_fields() {
-        let result = OcrResult {
-            text: "AB".to_owned(),
-            threshold: 128,
-            accepted: true,
-            glyphs: vec![GlyphResult {
-                character: 'A',
-                score: 0.9,
-                x: 1,
-                y: 2,
-                width: 3,
-                height: 4,
-                accepted: true,
-            }],
-        };
-        let response: OcrResponse = result.into();
-        assert_eq!(response.text, "AB");
-        assert_eq!(response.threshold, 128);
-        assert!(response.accepted);
-        assert_eq!(response.glyphs.len(), 1);
-        let glyph = &response.glyphs[0];
-        assert_eq!(glyph.character, "A");
-        assert_eq!(glyph.score, 0.9);
-        assert_eq!((glyph.x, glyph.y, glyph.width, glyph.height), (1, 2, 3, 4));
-        assert!(glyph.accepted);
     }
 
     #[tokio::test]

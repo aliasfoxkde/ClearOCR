@@ -1,0 +1,3 @@
+experiments/paddleocr/.venv/
+experiments/paddleocr/models/
+.aegis-baseline.json

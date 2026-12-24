@@ -264,7 +264,9 @@ dependencies = [
  "clearocr-classical",
  "image",
  "serde",
+ "serde_json",
  "thiserror",
+ "utoipa",
 ]
 
 [[package]]

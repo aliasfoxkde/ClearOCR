@@ -1,6 +1,6 @@
 # P11 — OCR Application Productization
 
-**Status:** Planned. This branch includes design and an interactive UI shell preview only; OCR execution is not implemented by the preview.  
+**Status:** In progress. APP-001 (capability matrix) and APP-002 (shared versioned OCR result/engine contract) are implemented and wired through CLI/HTTP/MCP/WASM with tests. The interactive UI shell preview remains design-only; OCR execution is not connected to the browser app yet.  
 **Priority:** Product-critical.
 
 Authority: [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md).
@@ -11,19 +11,21 @@ Start implementation from current main, not the diverged research PR. Read READM
 
 ## P11.0 — Product contract
 
-### APP-001 — Freeze v1 scope and capability matrix
+### APP-001 — Freeze v1 scope and capability matrix — DONE
 - P0 · M · No dependencies
 - Files: APP_PRODUCT_SPEC, RELEASE_CRITERIA, wiki.
 - List inputs, exports, engines, platforms, privacy and non-goals; label Available/Experimental/Planned/Unsupported; define v1 vs post-v1.
 - Tests: capability/link audit and public-copy review.
 - Acceptance: every claim maps to implementation evidence or an explicit planned label.
+- **Evidence:** `docs/planning/APP_CAPABILITY_MATRIX.md` freezes v1 scope with Available/Experimental/Planned/Unsupported labels; public copy audited for ungrounded accuracy/speed/language/release claims.
 
-### APP-002 — Shared OCR result and engine contract
+### APP-002 — Shared OCR result and engine contract — DONE
 - P0 · L · Depends APP-001
 - Files: clearocr-core, clearocr-app, engine contracts and serialization tests.
 - Add schema version, document/page/region IDs, source-coordinate polygons, text/edit state, score semantics, warnings, provenance, timing and transform mapping; engine capability discovery.
 - Tests: round trips, invalid geometry/scores, transform fixtures, compatibility.
 - Acceptance: same contract across CLI/HTTP/MCP/WASM/native; no tensors/sessions in domain types.
+- **Evidence:** `clearocr-core::contract` defines versioned `OcrDocument`/`PageResult`/`TextLine`/`GlyphRegion` with schema version, source-coordinate boxes, acceptance states, uncalibrated score semantics, warnings and provenance. Wired through `clearocr-app::OcrService::recognize_document` and consumed by CLI, HTTP, MCP and WASM. Round-trip, invalid-geometry, acceptance and conversion tests pass; no tensors/sessions in domain types.
 
 ## P11.1 — Browser app foundation
 

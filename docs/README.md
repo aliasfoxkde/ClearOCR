@@ -5,6 +5,7 @@ The root README is the public overview; this file identifies detailed material a
 | Area | Purpose | Start here |
 |---|---|---|
 | Product planning | OCR product scope and phases | [APP product specification](planning/APP_PRODUCT_SPEC.md) |
+| Capability matrix | Frozen v1 scope with evidence labels | [APP capability matrix](planning/APP_CAPABILITY_MATRIX.md) |
 | UX/design | Visual reference and responsive interactions | [Design references](design/README.md) |
 | PWA/platform | Offline, local storage, WASM and native packages | [PWA/platform architecture](planning/PWA_AND_PLATFORM_ARCHITECTURE.md) |
 | Planning | Scope, phases, milestones, release strategy | [planning/README.md](planning/README.md) |
