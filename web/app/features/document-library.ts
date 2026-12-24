@@ -2,6 +2,8 @@ export const DOCUMENTS_DATABASE = "clearocr-local-library";
 export const DOCUMENTS_OBJECT_STORE = "documents";
 export const MAX_MARKDOWN_BYTES = 1_000_000;
 const MAX_REVISIONS = 20;
+export const MAX_DOCUMENT_TAGS = 12;
+export const MAX_TAG_LENGTH = 32;
 
 export const DOCUMENT_CATEGORIES = [
   "Uncategorized",
@@ -22,6 +24,7 @@ export interface DocumentRevision {
   savedAt: string;
   title: string;
   category: DocumentCategory;
+  tags: string[];
   markdown: string;
 }
 
@@ -31,6 +34,7 @@ export interface LocalDocument {
   sourceFilename: string | null;
   category: DocumentCategory;
   categoryOrigin: CategoryOrigin;
+  tags: string[];
   createdAt: string;
   updatedAt: string;
   markdown: string;
@@ -43,6 +47,7 @@ export interface DocumentDraft {
   sourceFilename: string | null;
   category: DocumentCategory;
   categoryOrigin: CategoryOrigin;
+  tags?: string[];
   markdown: string;
 }
 
@@ -91,8 +96,22 @@ export function createRevision(document: LocalDocument): DocumentRevision {
     savedAt: new Date().toISOString(),
     title: document.title,
     category: document.category,
+    tags: [...(document.tags ?? [])],
     markdown: document.markdown,
   };
+}
+
+export function normalizeTags(tags: readonly string[]): string[] {
+  const normalized: string[] = [];
+  const seen = new Set<string>();
+  for (const rawTag of tags) {
+    const tag = rawTag.trim().replace(/\s+/g, " ");
+    const key = tag.toLocaleLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    normalized.push(tag);
+  }
+  return normalized;
 }
 
 export function validateDocumentDraft(draft: DocumentDraft): string | null {
@@ -101,6 +120,11 @@ export function validateDocumentDraft(draft: DocumentDraft): string | null {
     return "Markdown is larger than the 1 MB local document limit.";
   }
   if (!DOCUMENT_CATEGORIES.includes(draft.category)) return "Choose a supported document category.";
+  const tags = draft.tags ?? [];
+  if (tags.length > MAX_DOCUMENT_TAGS) return `Keep this document to ${MAX_DOCUMENT_TAGS} tags or fewer.`;
+  if (tags.some((tag) => !tag.trim() || tag.trim().length > MAX_TAG_LENGTH)) {
+    return `Each tag must contain 1 to ${MAX_TAG_LENGTH} characters.`;
+  }
   return null;
 }
 
@@ -166,7 +190,8 @@ export class LocalDocumentLibrary {
     if (validation) throw new Error(validation);
     const now = new Date().toISOString();
     const current = draft.id ? await this.get(draft.id) : undefined;
-    const changed = Boolean(current && (current.title !== draft.title.trim() || current.category !== draft.category || current.markdown !== draft.markdown));
+    const tags = normalizeTags(draft.tags ?? []);
+    const changed = Boolean(current && (current.title !== draft.title.trim() || current.category !== draft.category || JSON.stringify(current.tags ?? []) !== JSON.stringify(tags) || current.markdown !== draft.markdown));
     const revision = current && changed ? createRevision(current) : undefined;
     const document: LocalDocument = {
       id: current?.id ?? draft.id ?? createDocumentId(),
@@ -174,6 +199,7 @@ export class LocalDocumentLibrary {
       sourceFilename: draft.sourceFilename?.trim() || null,
       category: draft.category,
       categoryOrigin: draft.categoryOrigin,
+      tags,
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
       markdown: draft.markdown,
@@ -195,6 +221,7 @@ export class LocalDocumentLibrary {
       sourceFilename: document.sourceFilename,
       category: revision.category,
       categoryOrigin: document.categoryOrigin,
+      tags: revision.tags ?? [],
       markdown: revision.markdown,
     });
   }

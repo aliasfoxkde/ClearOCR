@@ -63,7 +63,9 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only; OCR is not connected, so no recognized text is generated. PDF inspection remains experimental. PWA installation and OCR job/result history are not implemented.
+The responsive TypeScript/Vite preview is available at [the app entry point](site/app/index.html). It includes Workspace, Studio, History, Models and Settings views. Studio provides opt-in local Markdown/text editing, filename-derived editable classification, user-authored tags, source/date metadata and revision history in IndexedDB. Image/PDF source references store filenames only; browser OCR is not connected, so no OCR text is generated in the web app. PDF inspection is experimental. PWA installation and OCR job/result history are not implemented.
+
+Preview package contents and platform availability are listed in [release capabilities](docs/RELEASE_ARTIFACTS.md) and the [GitHub Releases page](https://github.com/aliasfoxkde/ClearOCR/releases).
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)

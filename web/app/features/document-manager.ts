@@ -1,7 +1,10 @@
 import {
   DOCUMENT_CATEGORIES,
   LocalDocumentLibrary,
+  MAX_DOCUMENT_TAGS,
+  MAX_TAG_LENGTH,
   isLibraryEnabled,
+  normalizeTags,
   setLibraryEnabled,
   suggestCategory,
   titleFromFilename,
@@ -15,6 +18,7 @@ let documents: LocalDocument[] = [];
 let selectedId: string | null = null;
 let sourceFilename: string | null = null;
 let categoryOrigin: "filename" | "manual" = "manual";
+let draftTags: string[] = [];
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -39,6 +43,56 @@ function setStatus(message: string, isError = false): void {
 function setDirty(dirty: boolean): void {
   setStatus(dirty ? "Unsaved changes" : "Saved locally");
   byId<HTMLButtonElement>("save-document").disabled = !dirty;
+}
+
+function drawTags(): void {
+  const root = byId<HTMLElement>("document-tags");
+  root.replaceChildren();
+  for (const tag of draftTags) {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = tag;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "tag-remove";
+    remove.dataset.removeTag = tag;
+    remove.setAttribute("aria-label", `Remove tag ${tag}`);
+    remove.textContent = "×";
+    item.append(label, remove);
+    root.append(item);
+  }
+  byId<HTMLElement>("tag-count").textContent = `${draftTags.length}/${MAX_DOCUMENT_TAGS}`;
+}
+
+function addTag(): void {
+  const input = byId<HTMLInputElement>("tag-input");
+  const value = input.value.trim().replace(/\s+/g, " ");
+  if (!value) return;
+  if (value.length > MAX_TAG_LENGTH) {
+    setStatus(`Tags can be up to ${MAX_TAG_LENGTH} characters.`, true);
+    return;
+  }
+  const next = normalizeTags([...draftTags, value]);
+  if (next.length === draftTags.length) {
+    setStatus("That tag is already present.", true);
+    return;
+  }
+  if (next.length > MAX_DOCUMENT_TAGS) {
+    setStatus(`Keep this document to ${MAX_DOCUMENT_TAGS} tags or fewer.`, true);
+    return;
+  }
+  draftTags = next;
+  input.value = "";
+  drawTags();
+  setDirty(true);
+}
+
+function setMetadata(documentRecord: LocalDocument): void {
+  byId<HTMLElement>("category-origin").textContent = documentRecord.categoryOrigin === "filename"
+    ? "Suggested from filename · editable"
+    : "Set by you";
+  byId<HTMLElement>("created-at").textContent = formatDate(documentRecord.createdAt);
+  byId<HTMLElement>("updated-at").textContent = formatDate(documentRecord.updatedAt);
 }
 
 function appendInlineMarkdown(parent: HTMLElement, line: string): void {
@@ -107,6 +161,7 @@ function draftFromEditor(): DocumentDraft {
     sourceFilename,
     category: categoryValue(),
     categoryOrigin,
+    tags: draftTags,
     markdown: markdownText(),
   };
 }
@@ -115,10 +170,13 @@ function openEditor(documentRecord: LocalDocument): void {
   selectedId = documentRecord.id;
   sourceFilename = documentRecord.sourceFilename;
   categoryOrigin = documentRecord.categoryOrigin;
+  draftTags = [...(documentRecord.tags ?? [])];
   byId<HTMLInputElement>("document-title").value = documentRecord.title;
   byId<HTMLSelectElement>("document-category").value = documentRecord.category;
   byId<HTMLTextAreaElement>("markdown-editor").value = documentRecord.markdown;
   byId<HTMLElement>("filename-label").textContent = documentRecord.sourceFilename ? `Source filename: ${documentRecord.sourceFilename}` : "Markdown document";
+  setMetadata(documentRecord);
+  drawTags();
   byId<HTMLElement>("editor-provenance").textContent = documentRecord.sourceFilename
     ? "Only the filename is retained. The source file itself stays outside this library."
     : "Saved Markdown is stored locally in this browser.";
@@ -132,7 +190,7 @@ function openEditor(documentRecord: LocalDocument): void {
 function drawDocumentList(): void {
   const root = byId<HTMLElement>("document-list");
   const query = byId<HTMLInputElement>("document-search").value.trim().toLocaleLowerCase();
-  const visible = documents.filter((item) => `${item.title} ${item.sourceFilename ?? ""} ${item.category}`.toLocaleLowerCase().includes(query));
+  const visible = documents.filter((item) => `${item.title} ${item.sourceFilename ?? ""} ${item.category} ${(item.tags ?? []).join(" ")}`.toLocaleLowerCase().includes(query));
   root.replaceChildren();
   if (!visible.length) {
     const empty = document.createElement("p");
@@ -151,10 +209,13 @@ function drawDocumentList(): void {
     const category = document.createElement("span");
     category.className = "document-list-category";
     category.textContent = item.category;
+    const tags = document.createElement("span");
+    tags.className = "document-list-tags";
+    tags.textContent = (item.tags ?? []).map((tag) => `#${tag}`).join(" ");
     const updated = document.createElement("time");
     updated.dateTime = item.updatedAt;
     updated.textContent = formatDate(item.updatedAt);
-    button.append(title, category, updated);
+    button.append(title, category, tags, updated);
     root.append(button);
   }
 }
@@ -162,8 +223,8 @@ function drawDocumentList(): void {
 function drawHistory(): void {
   const root = byId<HTMLElement>("history-list");
   const entries = documents.flatMap((item) => [
-    { item, id: `current:${item.id}`, title: item.title, category: item.category, markdown: item.markdown, savedAt: item.updatedAt, current: true },
-    ...item.revisions.map((revision) => ({ item, id: revision.id, title: revision.title, category: revision.category, markdown: revision.markdown, savedAt: revision.savedAt, current: false })),
+    { item, id: `current:${item.id}`, title: item.title, category: item.category, tags: item.tags ?? [], markdown: item.markdown, savedAt: item.updatedAt, current: true },
+    ...item.revisions.map((revision) => ({ item, id: revision.id, title: revision.title, category: revision.category, tags: revision.tags ?? [], markdown: revision.markdown, savedAt: revision.savedAt, current: false })),
   ]).sort((left, right) => right.savedAt.localeCompare(left.savedAt));
   root.replaceChildren();
   byId<HTMLElement>("history-count").textContent = `${entries.length} saved ${entries.length === 1 ? "version" : "versions"}`;
@@ -175,7 +236,7 @@ function drawHistory(): void {
     const title = document.createElement("h2");
     title.textContent = entry.title;
     const metadata = document.createElement("p");
-    metadata.textContent = `${entry.category} · ${formatDate(entry.savedAt)}${entry.current ? " · Current version" : " · Previous version"}`;
+    metadata.textContent = `${entry.category} · ${formatDate(entry.savedAt)}${entry.tags.length ? ` · ${entry.tags.map((tag) => `#${tag}`).join(" ")}` : ""}${entry.current ? " · Current version" : " · Previous version"}`;
     const excerpt = document.createElement("p");
     excerpt.className = "history-excerpt";
     excerpt.textContent = entry.markdown.trim().slice(0, 180) || "No text content";
@@ -230,6 +291,7 @@ async function openById(id: string): Promise<void> {
 async function createDraft(title: string, source: string | null, markdown: string): Promise<void> {
   const category = source ? suggestCategory(source) : "Uncategorized";
   categoryOrigin = source ? "filename" : "manual";
+  draftTags = [];
   sourceFilename = source;
   const saved = await library.save({ title, sourceFilename: source, category, categoryOrigin, markdown });
   await refresh();
@@ -241,10 +303,15 @@ function startBlankDocument(): void {
   selectedId = null;
   sourceFilename = null;
   categoryOrigin = "manual";
+  draftTags = [];
   byId<HTMLInputElement>("document-title").value = "Untitled document";
   byId<HTMLSelectElement>("document-category").value = "Uncategorized";
   byId<HTMLTextAreaElement>("markdown-editor").value = "# Untitled document\n\nAdd notes, paste converted text, or organize a source reference here.\n\n> OCR is not connected, so ClearOCR does not generate text from images or PDFs yet.";
   byId<HTMLElement>("filename-label").textContent = "Markdown document";
+  byId<HTMLElement>("category-origin").textContent = "Set by you";
+  byId<HTMLElement>("created-at").textContent = "Not saved yet";
+  byId<HTMLElement>("updated-at").textContent = "Not saved yet";
+  drawTags();
   byId<HTMLElement>("editor-provenance").textContent = "This draft is not stored until you choose Save.";
   byId<HTMLElement>("editor-empty").hidden = true;
   byId<HTMLElement>("editor-form").hidden = false;
@@ -331,7 +398,25 @@ export function initializeDocumentManager(): void {
       renderMarkdown(byId<HTMLElement>("markdown-preview-content"), markdownText());
     });
   }
-  select.addEventListener("change", () => { categoryOrigin = "manual"; setDirty(true); });
+  select.addEventListener("change", () => {
+    categoryOrigin = "manual";
+    byId<HTMLElement>("category-origin").textContent = "Set by you";
+    setDirty(true);
+  });
+  byId<HTMLButtonElement>("add-tag").addEventListener("click", addTag);
+  byId<HTMLInputElement>("tag-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); addTag(); }
+  });
+  byId<HTMLElement>("document-tags").addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>("[data-remove-tag]");
+    const tag = button?.dataset.removeTag;
+    if (!tag) return;
+    draftTags = draftTags.filter((item) => item !== tag);
+    drawTags();
+    setDirty(true);
+  });
   byId<HTMLInputElement>("document-search").addEventListener("input", drawDocumentList);
   byId<HTMLElement>("document-list").addEventListener("click", (event) => {
     const target = event.target;

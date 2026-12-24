@@ -55,8 +55,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 - Batch queue with bounded concurrency, pause/resume/cancel and page-level errors.
 - Region/text-synchronized editing, undo/redo, split/merge and ordering.
 - TXT/Markdown/JSON, CSV for validated tables and searchable PDF. DOCX only with proven layout fidelity.
-- Opt-in local history/recent projects with inspect/export/delete/clear.
-- Opt-in local document library for user-authored/imported Markdown, filename-derived editable category suggestions, safe preview and bounded revision history. Keep this distinct from OCR job history until the OCR workflow is connected.
+- Opt-in local Studio library for user-authored/imported Markdown, filename-derived editable classification suggestions, bounded user-authored tags, source/date metadata, safe preview, export and revision history. Keep this distinct from OCR job history until the OCR workflow is connected; image/PDF source references remain filename-only until source handling is integrated.
 - Optional model manager: exact version, languages, size/hash/license, download progress/cache/remove.
 - Deterministic image diagnostics for blur, contrast, skew, resolution and text scale.
 - Accessibility, keyboard shortcuts, theme, localization-ready UI and reduced motion.

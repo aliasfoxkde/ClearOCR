@@ -79,11 +79,12 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
-| Web application shell | Available | `/app/` is a responsive TypeScript/Vite shell with Workspace, History, Models and Settings views. It does not run OCR, import PDF or persist jobs. |
-| Web/PWA OCR workflow | Planned | OCR engine integration, PDF import, worker execution and PWA lifecycle are not connected. |
+| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite preview with Workspace, Studio, History, Models and Settings. It supports local PDF inspection and an opt-in Markdown Studio library with editable filename classification, tags and revision history. OCR is not connected; source image/PDF references retain the filename only. |
+| Web/PWA OCR workflow | Planned | Browser OCR handoff, worker execution and PWA lifecycle are not connected. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |
-| macOS | Unsupported | Deferred by standing decision; removed from CI matrix. |
+| macOS CLI/MCP binaries | Planned | Release builds and install validation are not yet published. |
+| macOS desktop GUI | Unsupported | No native desktop shell is implemented or release-ready. |
 | Mobile (iOS/Android) | Planned | Touch-first review and PWA validation pending (APP-015). |
 | Desktop host (Tauri) | Planned | Decision/prototype pending (APP-016). |
 
@@ -94,7 +95,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local processing by default | Available | No account, cloud OCR, telemetry, or hidden uploads in the core path. |
 | No document network egress | Available | Network access is explicit and outside core OCR execution. |
 | Session-memory-only default | Available | History is opt-in; deletion removes derived objects. |
-| Opt-in local history | Planned | P11 local data controls (APP-012). |
+| Opt-in local Studio history | Experimental | Markdown/text revisions and metadata are stored in IndexedDB after explicit opt-in. OCR job history and durable source-file storage remain unimplemented. |
 | Model manager / cache | Planned | P11 model lifecycle (APP-014); no hidden download. |
 
 ## Non-goals for v1

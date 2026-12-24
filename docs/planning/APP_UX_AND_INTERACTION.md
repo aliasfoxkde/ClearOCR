@@ -9,13 +9,15 @@ Use near-black charcoal (#0c1118), layered charcoal/navy (#151e29/#1b2633), rest
 ## Information architecture
 
 1. **Workspace** — import, recognize, inspect and edit the current job.
-2. **Documents** — opt-in local Markdown library with editable source references, labels, preview, export and revision history.
+2. **Studio** — opt-in local project space with editable Markdown, filename-derived classification suggestions, user-managed tags, source provenance, side-by-side text preview, export and revision history.
 3. **History** — locally saved document/job revisions, only when storage is enabled.
 4. **Models** — engine/model metadata and storage controls.
 5. **Settings** — privacy, appearance, shortcuts, limits, exports and diagnostics.
 6. **Help** — supported inputs, capabilities, shortcuts, privacy and limits.
 
-The document library is separate from OCR job history. Its current filename classification is a transparent rule-based suggestion that the user can override; it does not inspect document imagery or claim semantic understanding. Markdown and imported plain text may be saved after explicit opt-in. Image/PDF references retain only the filename until source persistence and OCR are implemented.
+The Studio library is separate from OCR job history. Its filename classification is a transparent rule-based suggestion that the user can override; it does not inspect document imagery or claim semantic understanding. Tags are user-authored, bounded, searchable metadata. Markdown and imported plain text may be saved after explicit opt-in. Image/PDF references retain only the filename until source persistence and OCR are implemented.
+
+Scriptum Studio suggests useful review patterns: keep the source identity close to the editable transcript, make corrections and revisions easy to inspect, and preview exports before committing them. ClearOCR adopts the provenance, editable metadata and revision ideas within its local-first constraints. Source-image comparison, region selection and export-layout preview stay gated on actual source-page and OCR integration; do not simulate them with filename-only references.
 
 Primary action changes by state: Add documents when empty; Recognize only when files/engine are valid; Review/Export only after results exist.
 
