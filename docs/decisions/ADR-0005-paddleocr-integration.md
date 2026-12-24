@@ -125,6 +125,14 @@ proper preprocessing.
 - `fp16 det + int8_dyn rec` (10.5 MB, -33%) is the smallest viable option if
   space dropout is acceptable.
 
+**Cross-tier FP16 (2026-12-24, validated post-NAS-reconnect):** FP16 is
+lossless at every tier — Tiny 6.2→3.2 MB, Small 31.0→15.6 MB, Medium
+138.6→69.4 MB, with identical FP32/FP16 scores per tier. Medium is *not* a
+free accuracy upgrade over Small on this corpus: it loses on receipt (75.0%
+vs 100% exact) and table recall (0.833 vs 0.889) while winning detection IoU
+on degraded/dense slices. The Medium INT8 follow-up plan should be revisited
+against this slice-dependent evidence.
+
 **Decision:** Use FP16 for production integration. FP32 remains the fallback.
 Hybrid options documented for future size-constrained targets.
 

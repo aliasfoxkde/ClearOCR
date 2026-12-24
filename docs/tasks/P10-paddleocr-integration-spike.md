@@ -133,10 +133,12 @@ future investigation would use static quantization with calibration data.
   neither has been measured for a working static-quantized Medium model.
 
 **Prerequisites (blocking):**
-1. **Static quantization, not dynamic:** Dynamic INT8 quantization of Small
-   failed with Resize shape-mismatch errors (see
-   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`). Static quantization
-   with representative calibration data is required.
+1. ~~**Static quantization, not dynamic:** Dynamic INT8 quantization of Small
+   failed with Resize shape-mismatch errors~~ **Resolved 2026-12-23:** the
+   shape-mismatch was a preprocessing bug in the benchmark script (missing
+   det_resize to multiples of 32), not a quantization problem. Dynamic INT8
+   works with correct preprocessing. See
+   `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`.
 2. **Calibration dataset:** Build a calibration set from the synthetic corpus
    (or an expanded corpus mimicking real-world variation) covering the input
    shape distribution the models see in production.
@@ -145,6 +147,11 @@ future investigation would use static quantization with calibration data.
 4. **Accuracy gate:** Quantized Medium must match or beat the Small FP32
    baseline (100% exact-line, 0% CER/WER on synthetic; thresholds for
    real-world corpus to be defined during production validation).
+   **Note (2026-12-24):** Medium FP32/FP16 does *not* beat Small on this
+   corpus — it loses on receipt (75.0% vs 100% exact) and table recall
+   (0.833 vs 0.889) while winning detection IoU on degraded slices. The gate
+   as written would reject Medium; redefine it per-slice or against a
+   real-world corpus before pursuing Medium quantization.
 
 **Research gates:**
 - Quantized Medium models load and infer without shape errors.
@@ -164,6 +171,13 @@ Medium INT8 plan revised: FP16 is the immediate win for Small. Medium INT8
 still planned but requires solving ORT FP8/INT4 bugs or waiting for ORT updates.
 Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 
+**Cross-tier validation (2026-12-24):** After NAS reconnect, re-verified all
+model checksums (30/30 OK) and re-ran FP32/FP16 pipelines for all three tiers.
+FP16 confirmed lossless at every tier: Tiny 6.2→3.2 MB, Small 31.0→15.6 MB,
+Medium 138.6→69.4 MB. Hybrid det/rec combos re-verified (int8_dyn det + fp16
+rec = 13.3 MB zero-loss; fp16 det + int8_dyn rec = 10.5 MB with space dropout
+on noisy inputs). Medium's slice-dependent weaknesses documented above.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
@@ -171,6 +185,7 @@ Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 - 2026-12-23: Comprehensive benchmarking across all tiers (Tiny, Small, Medium, OCRia-nano)
 - 2026-12-23: Memory measurements and per-slice accuracy analysis
 - 2026-12-23: Research phase complete; ready for production integration decision
+- 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
 
 ## Consolidated benchmark follow-up — 2026-12-23
 
