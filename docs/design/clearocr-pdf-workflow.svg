@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="980" viewBox="0 0 1440 980" role="img" aria-labelledby="title desc">
+  <title id="title">ClearOCR PDF and document workflow architecture</title>
+  <desc id="desc">Local-first multi-page document workflow with PDF.js in the browser, PDFium for native adapters, a shared page contract, engine registry, review, exports, and release targets.</desc>
+  <defs>
+    <style>
+      .bg{fill:#0c1118}.panel{fill:#151e29;stroke:#344454;stroke-width:2}.panel2{fill:#1b2633;stroke:#435568;stroke-width:1.5}.txt{fill:#edf3f8;font:600 22px Inter,system-ui,sans-serif}.sub{fill:#a7b5c5;font:400 16px Inter,system-ui,sans-serif}.tiny{fill:#a7b5c5;font:400 13px Inter,system-ui,sans-serif}.green{fill:#a9f35a;font:600 15px Inter,system-ui,sans-serif}.line{stroke:#75879a;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#75879a"/></marker>
+  </defs>
+  <rect class="bg" width="1440" height="980"/>
+  <text x="64" y="62" fill="#a9f35a" font-size="14" font-family="Inter,system-ui,sans-serif" font-weight="700" letter-spacing="3">CLEAROCR · RELEASE ARCHITECTURE</text>
+  <text x="64" y="108" class="txt" font-size="34">One document workflow. Platform-specific PDF adapters.</text>
+  <text x="64" y="140" class="sub">Local processing, shared contracts, explicit provenance and bounded page execution.</text>
+  <rect class="panel" x="64" y="184" width="1312" height="190" rx="18"/>
+  <text x="94" y="220" class="txt">1. Document intake and page sources</text>
+  <rect class="panel2" x="96" y="246" width="280" height="92" rx="12"/>
+  <text x="120" y="280" class="txt">Raster images</text><text x="120" y="310" class="sub">PNG · JPEG · TIFF · WebP · BMP</text>
+  <rect class="panel2" x="416" y="246" width="420" height="92" rx="12"/>
+  <text x="440" y="280" class="txt">Browser / PWA</text><text x="440" y="310" class="sub">PDF.js display API + local worker</text>
+  <rect class="panel2" x="876" y="246" width="452" height="92" rx="12"/>
+  <text x="900" y="280" class="txt">Native adapters</text><text x="900" y="310" class="sub">clearocr-pdf · pdfium-render · PDFium</text>
+  <path class="line" d="M236 338V414H720V444" marker-end="url(#arrow)"/>
+  <path class="line" d="M626 338V444" marker-end="url(#arrow)"/>
+  <path class="line" d="M1102 338V414H720V444" marker-end="url(#arrow)"/>
+  <rect class="panel" x="344" y="452" width="752" height="128" rx="18"/>
+  <text x="376" y="492" class="txt">2. Shared document and page orchestration</text>
+  <text x="376" y="526" class="sub">Page order · selection · bounded rendering · cancel · partial success</text>
+  <text x="376" y="552" class="sub">PDF points ↔ raster pixels · crop box · rotation · render scale · provenance</text>
+  <path class="line" d="M720 580V618" marker-end="url(#arrow)"/>
+  <rect class="panel" x="184" y="626" width="1072" height="116" rx="18"/>
+  <text x="216" y="666" class="txt">3. Engine registry and shared OCR result contract</text>
+  <rect class="panel2" x="216" y="686" width="288" height="38" rx="8"/><text x="234" y="712" class="green">Classical · experimental</text>
+  <rect class="panel2" x="536" y="686" width="320" height="38" rx="8"/><text x="554" y="712" class="green">PP-OCRv6 · gated integration</text>
+  <rect class="panel2" x="888" y="686" width="336" height="38" rx="8"/><text x="906" y="712" class="green">Embedded text · not OCR</text>
+  <path class="line" d="M720 742V780" marker-end="url(#arrow)"/>
+  <rect class="panel" x="344" y="788" width="752" height="84" rx="18"/>
+  <text x="376" y="824" class="txt">4. Review, edit and export</text>
+  <text x="376" y="852" class="sub">Page strip · source overlay · correction · TXT / JSON / searchable PDF</text>
+  <text x="64" y="924" class="tiny">Targets: Browser/PWA · Windows x64 · Linux x64 · CLI · HTTP · MCP   |   Original PDFs stay immutable · No cloud processing</text>
+</svg>
