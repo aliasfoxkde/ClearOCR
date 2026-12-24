@@ -1,24 +1,72 @@
 //! Shared application workflow used by all `ClearOCR` adapters.
 
-use clearocr_core::{
-    decode_image, from_classical_result, recognize, ContractError, OcrDocument, OcrError,
-    OcrOptions, OcrResult,
+pub mod engine;
+
+pub use engine::{
+    default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
+    EngineRegistry, EngineRequest,
 };
+
+use clearocr_core::{
+    decode_image, recognize, ContractError, OcrDocument, OcrError, OcrOptions, OcrResult,
+};
+use std::sync::Arc;
 use thiserror::Error;
 
+/// Engine id selected by [`OcrService::new`]: the deterministic classical
+/// template baseline registered by [`default_registry`].
+pub const DEFAULT_ENGINE_ID: &str = "classical-template-baseline";
+
 /// Stateless application service. Large image buffers remain local to a call.
+///
+/// Recognition is dispatched through an [`EngineRegistry`] so adapters select
+/// an engine by id instead of hard-coding the classical recognizer. The
+/// registry is shared via [`Arc`], so cloning a service is cheap.
 #[derive(Debug, Clone)]
 pub struct OcrService {
     options: OcrOptions,
+    registry: Arc<EngineRegistry>,
+    engine_id: String,
 }
 
 impl OcrService {
-    /// Create a new service with the given OCR options.
+    /// Create a new service with the given OCR options and the default engine
+    /// registry, dispatching to [`DEFAULT_ENGINE_ID`] (the deterministic
+    /// classical template baseline).
     pub fn new(options: OcrOptions) -> Self {
-        Self { options }
+        Self::with_engine(options, default_registry(), DEFAULT_ENGINE_ID)
+    }
+
+    /// Create a new service backed by an explicit engine registry, dispatching
+    /// recognition to `engine_id`.
+    pub fn with_engine(
+        options: OcrOptions,
+        registry: EngineRegistry,
+        engine_id: impl Into<String>,
+    ) -> Self {
+        Self {
+            options,
+            registry: Arc::new(registry),
+            engine_id: engine_id.into(),
+        }
+    }
+
+    /// The engine id this service dispatches recognition to.
+    pub fn engine_id(&self) -> &str {
+        &self.engine_id
+    }
+
+    /// The engine ids registered in this service's registry, in registration
+    /// order.
+    pub fn engine_ids(&self) -> Vec<&'static str> {
+        self.registry.ids()
     }
 
     /// Decode bounded image bytes and run the configured OCR engine.
+    ///
+    /// This is the low-level path returning the raw [`OcrResult`]; adapters
+    /// should prefer [`Self::recognize_document`], which dispatches through the
+    /// engine registry and returns the shared contract.
     ///
     /// # Errors
     ///
@@ -29,17 +77,19 @@ impl OcrService {
         recognize(&image, &self.options).map_err(OcrServiceError::Recognition)
     }
 
-    /// Decode bounded image bytes, run OCR, and return the shared versioned
-    /// [`OcrDocument`] contract.
+    /// Decode bounded image bytes, dispatch recognition through the engine
+    /// registry, and return the shared versioned [`OcrDocument`] contract.
     ///
     /// This is the adapter-facing entry point: every front end (CLI, HTTP,
     /// MCP, WASM, native) should consume this contract rather than the raw
     /// [`OcrResult`], so geometry, scores, acceptance state and provenance are
-    /// identical across adapters.
+    /// identical across adapters. The engine is selected by
+    /// [`Self::engine_id`] from the service's [`EngineRegistry`].
     ///
     /// # Errors
     ///
     /// Returns [`OcrServiceError::Decode`] if the image cannot be decoded,
+    /// [`OcrServiceError::Engine`] if the engine cannot be selected,
     /// [`OcrServiceError::Recognition`] if OCR fails, or
     /// [`OcrServiceError::Contract`] if the result violates contract geometry
     /// invariants.
@@ -49,13 +99,21 @@ impl OcrService {
         document_id: impl Into<String>,
     ) -> Result<OcrDocument, OcrServiceError> {
         let image = decode_image(bytes).map_err(OcrServiceError::Decode)?;
-        let (width, height) = (image.width(), image.height());
-        let result = recognize(&image, &self.options).map_err(OcrServiceError::Recognition)?;
-        let mut doc = from_classical_result(&result, width, height, document_id)
-            .map_err(OcrServiceError::Contract)?;
+        let document_id = document_id.into();
+        let provider = self
+            .registry
+            .select(&self.engine_id)
+            .map_err(OcrServiceError::from_engine)?;
+        let mut doc = provider
+            .recognize(EngineRequest {
+                image: &image,
+                options: &self.options,
+                document_id: &document_id,
+            })
+            .map_err(OcrServiceError::from_engine)?;
         // Attach deterministic image quality diagnostics to the recognized page.
-        // The classical engine produces a single page; diagnostics are advisory
-        // and never affect recognition or acceptance decisions.
+        // Diagnostics are advisory and never affect recognition or acceptance
+        // decisions.
         if let Some(page) = doc.pages.first_mut() {
             let gray = image.to_luma8();
             page.diagnostics = Some(clearocr_core::vision::compute_diagnostics(&gray));
@@ -82,6 +140,22 @@ pub enum OcrServiceError {
     /// The result violated the shared contract's geometry invariants.
     #[error("contract violation: {0}")]
     Contract(#[from] ContractError),
+    /// The requested engine could not be selected from the registry.
+    #[error("engine unavailable: {0}")]
+    Engine(String),
+}
+
+impl OcrServiceError {
+    /// Map an [`EngineError`] from registry dispatch onto the service error
+    /// taxonomy, preserving the recognition/contract/decode variants.
+    fn from_engine(error: EngineError) -> Self {
+        match error {
+            EngineError::Recognition(error) => Self::Recognition(error),
+            EngineError::Contract(error) => Self::Contract(error),
+            EngineError::Decode(error) => Self::Decode(error),
+            EngineError::UnknownEngine(id) | EngineError::Unavailable(id) => Self::Engine(id),
+        }
+    }
 }
 
 /// Status of an OCR job in its lifecycle.
@@ -304,5 +378,57 @@ mod tests {
         assert_eq!(doc.pages.len(), 0);
         // The diagnostics field is part of the PageResult contract.
         // It's only populated when a page exists (i.e., when glyphs are recognized).
+    }
+
+    #[test]
+    fn service_dispatches_through_default_registry() {
+        let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(16, 16, Luma([255])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let service = OcrService::default();
+        assert_eq!(service.engine_id(), DEFAULT_ENGINE_ID);
+        assert!(service.engine_ids().contains(&DEFAULT_ENGINE_ID));
+        let doc = service
+            .recognize_document(bytes.get_ref(), "doc-registry")
+            .unwrap();
+        assert_eq!(doc.document_id, "doc-registry");
+    }
+
+    #[test]
+    fn service_with_explicit_registry_selects_engine() {
+        let mut registry = EngineRegistry::new();
+        registry.register(Box::new(ClassicalEngine));
+        let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(16, 16, Luma([255])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let service = OcrService::with_engine(OcrOptions::default(), registry, DEFAULT_ENGINE_ID);
+        let doc = service
+            .recognize_document(bytes.get_ref(), "doc-custom")
+            .unwrap();
+        assert_eq!(doc.document_id, "doc-custom");
+    }
+
+    #[test]
+    fn service_unknown_engine_is_typed_error() {
+        let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(16, 16, Luma([255])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let service = OcrService::with_engine(
+            OcrOptions::default(),
+            EngineRegistry::new(),
+            "missing-engine",
+        );
+        let err = service
+            .recognize_document(bytes.get_ref(), "doc-missing")
+            .unwrap_err();
+        assert!(matches!(err, OcrServiceError::Engine(id) if id == "missing-engine"));
+    }
+
+    #[test]
+    fn service_clone_shares_registry() {
+        let service = OcrService::default();
+        let cloned = service.clone();
+        assert_eq!(cloned.engine_id(), service.engine_id());
+        assert_eq!(cloned.engine_ids(), service.engine_ids());
     }
 }
