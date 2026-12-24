@@ -212,7 +212,7 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Require at least one native CLI/MCP package
-        run: find dist -maxdepth 1 -type f \( -name 'clearocr-preview-*-linux-*' -o -name 'clearocr-preview-*-windows-*' -o -name 'clearocr-preview-*-macos-*' \) -print -quit | grep -q .
+        run: find dist -maxdepth 1 -type f \( -name 'clearocr-v*-linux-*' -o -name 'clearocr-v*-windows-*' -o -name 'clearocr-v*-macos-*' \) -print -quit | grep -q .
       - name: Add checksums
         run: |
           cd dist
