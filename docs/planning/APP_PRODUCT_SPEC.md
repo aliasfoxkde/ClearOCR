@@ -78,7 +78,11 @@ Existing byte/dimension/pixel tests are a starting point, not final resource pol
 
 ## Engine strategy
 
-The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. A PP-OCRv6 Small native ONNX inference prototype exists in clearocr-model, but the shared application service does not yet use it; integration and real-world quality gates remain open. Add an engine capability contract: ID/version, scripts/languages, input types, geometry, runtime, model size, calibration and feature flags. PP-OCRv6 Small is the leading integration candidate, but is not yet wired into the shared application service or approved for release. Do not use OCRia-nano or licensed derivatives without separate written licensing; its model licence restricts competing OCR/document-parsing service use. Scores are not probabilities unless calibrated; preserve raw score, threshold, provenance and abstention reason.
+The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
+
+A PP-OCRv6 Small native ONNX prototype exists in clearocr-model but is not connected to clearocr-app. Its manifest/hash verification primitives exist, but actual download transport and real-world quality validation remain open. Compare it with pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and the learned Rust `ocrs` engine before selecting the general fallback. Do not add all engines by default. Engine selection must consider language/model coverage, native and WASM build/runtime, model/data licences, quality, cold/warm latency, memory and artifacts.
+
+The engine capability contract must include ID/version, scripts/languages validated, input types, geometry, runtime, model identity/hash, calibration semantics and feature flags. Do not use OCRia-nano or licensed derivatives without separate written licensing. Raw scores are not probabilities unless calibrated; preserve score type, route provenance, abstention reason and user edits.
 
 ## Document and PDF behavior
 
