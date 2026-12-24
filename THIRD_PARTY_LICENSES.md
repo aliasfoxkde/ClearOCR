@@ -19,9 +19,9 @@ The MIT license in [LICENSE](LICENSE) applies to ClearOCR-authored project code 
 | ClearOCR source | Application code | MIT | Include LICENSE and preserve notices |
 | Rust crates | Build/runtime dependencies | Per-crate licenses | Generate and review cargo-deny inventory |
 | ONNX Runtime / ONNX Runtime Web | Optional neural inference runtime | Upstream component-specific license | Verify selected package/version and notices |
-| Mozilla PDF.js | Browser PDF parsing/rendering and embedded-text extraction | Apache-2.0 | Pin package version; self-host display/worker/support assets; include license and applicable notices |
-| pdfium-render | Rust PDFium bindings for native adapters | MIT OR Apache-2.0 | Pin exact crate version/features; include applicable license and dependency notices |
-| PDFium shared library | Native PDF page rendering and text extraction | PDFium BSD-style license plus bundled third-party licenses | Pin upstream build/revision per OS/architecture; record SHA-256; include PDFium and all required third-party notices; never download at runtime |
+| Mozilla PDF.js 6.5.438 | Browser PDF parsing/rendering and embedded-text extraction | Apache-2.0 | Exact package pinned and self-hosted with display/worker/support assets; generated output includes package and asset notices |
+| pdfium-render 0.9.8 | Rust PDFium bindings for native adapters | MIT OR Apache-2.0 | Exact crate version and API binding `pdfium_8179` pinned; include applicable license and dependency notices |
+| PDFium shared library | Native PDF page rendering and text extraction | PDFium BSD-style license plus bundled third-party licenses | Runtime binary not yet selected or bundled. Pin upstream build/revision per OS/architecture; record SHA-256; include PDFium and all required third-party notices; never download at runtime |
 | PDFium binary distributor | Source of prebuilt native library archives | Distributor repository terms are separate from PDFium and bundled dependencies | Record source URL/archive hash; audit the actual binary's notices and dependency closure before redistribution |
 | OCRia-nano model family | Optional OCR fallback | Modified OpenRAIL terms reported; exact component terms must be reviewed | Keep weights separate; obtain legal review for redistribution and use constraints |
 | Tesseract | External baseline/comparison only initially | Apache-2.0 upstream project; traineddata has its own provenance/terms | Record exact version and language data separately |

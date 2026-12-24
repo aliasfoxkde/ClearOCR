@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/clearocr-app", "crates/clearocr-classical", "crates/clearocr-core", "crates/clearocr-model", "crates/clearocr-cli", "crates/clearocr-server", "crates/clearocr-mcp", "crates/clearocr-wasm"]
+members = ["crates/clearocr-app", "crates/clearocr-classical", "crates/clearocr-core", "crates/clearocr-model", "crates/clearocr-cli", "crates/clearocr-server", "crates/clearocr-mcp", "crates/clearocr-wasm", "crates/clearocr-pdf"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
