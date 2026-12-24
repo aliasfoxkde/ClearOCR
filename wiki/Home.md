@@ -15,7 +15,7 @@ ClearOCR is a local-first OCR project for images and multi-page documents, built
 - [Project website](https://aliasfoxkde.github.io/ClearOCR/)
 - [Studio preview](https://aliasfoxkde.github.io/ClearOCR/app/)
 - [Latest developer preview release](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1)
-- [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/release/pdf-application-prep)
+- [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/main)
 - [Source repository](https://github.com/aliasfoxkde/ClearOCR)
 
 ## Principles
