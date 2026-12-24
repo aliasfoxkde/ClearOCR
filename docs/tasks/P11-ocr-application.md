@@ -164,6 +164,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: searchable text, Unicode/font coverage, page size/order/rotation preservation, geometry alignment, text edits, mixed pages and visual regression in at least two independent PDF readers.
 - Acceptance: export is searchable, visually unchanged within agreed tolerance, uses reviewed text by default, and clearly discloses that original digital-signature validity is not retained. No PDF/A or PDF/UA claim without separate conformance validation.
 
+### APP-027 — Licensed OCR corpus and reproducible benchmark harness — TODO
+- P0 · L · Depends APP-001/002
+- Build versioned corpus manifests, source-document-family IDs, SHA256 provenance, licence/permission records, ground-truth text/line geometry, and development/validation/held-out splits. Retain existing synthetic corpus as Tier A; expand controlled synthetic slices and add licensed public-domain/partner material as rights allow. Add deterministic scripts for CER/WER, exact-line, detection/IoU, false fast-path acceptance, accepted coverage, fallback/abstention, latency, memory and artifact measurements.
+- Tests: manifest validation, hash verification, split-family isolation, deterministic generation/scoring, Unicode/raw-vs-normalized scoring, source geometry, and rejection of fixtures lacking rights metadata.
+- Acceptance: every candidate is evaluated on identical frozen inputs; validation-only tuning and held-out test protocol is reproducible; reports include corpus/version/runtime/model hashes and provenance. Synthetic-only results are never presented as production accuracy.
+
 ### APP-024 — Deterministic fast-path quality upgrade — TODO
 - P0 · L · Depends APP-005/006
 - Add bounded image diagnostics, adaptive preprocessing selection, deskew/morphology where justified, improved line/word segmentation, glyph normalization/features and limited split/merge hypotheses. Preserve source geometry and raw alternatives. Keep the 5×7 recognizer narrow until corpus evidence expands its scope.
