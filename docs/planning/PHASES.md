@@ -1,6 +1,6 @@
 # Phase Plan and Exit Gates
 
-All phases are sequential at the gate level, but research, documentation, corpus preparation, and independent test infrastructure may proceed in parallel when dependencies are explicit.
+All phases are sequential at the gate level, but research, documentation, corpus preparation, and independent test infrastructure may proceed in parallel when dependencies are explicit. The active product/release ordering is governed by [RELEASE_PREPARATION_PLAN.md](RELEASE_PREPARATION_PLAN.md); PDF adapter decisions are governed by [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Phase 0 — Foundation and scope
 
@@ -22,7 +22,7 @@ Exit: clean checkout builds and tests on supported CI; all valid/invalid state t
 
 **Outcome:** safe, deterministic image input and normalized raster representation.
 
-Work: decode supported formats, validate dimensions/metadata, resource limits, color conversion, grayscale, thresholding, denoise and deskew experiments.
+Work: decode supported raster formats and multi-page PDFs; validate bytes, metadata, page geometry and resource limits; render PDF pages incrementally; color conversion, grayscale, thresholding, denoise and deskew experiments.
 
 Exit: fixtures produce stable normalized output; malformed and oversized files fail safely; preprocessing benchmark and image-quality matrix exist.
 
@@ -46,7 +46,7 @@ Exit: confidence thresholds selected on validation data; false acceptance and fa
 
 **Outcome:** optional OCRia-nano pipeline adapter with reproducible component inventory and measured quantization.
 
-Work: license audit, component manifest, ONNX compatibility, runtime adapter, native/WASM runtime comparison, supplied quantized models, INT8/UINT8 experiments, INT4 only if supported.
+Work: license audit, exact PP-OCRv6 artifact manifest, ONNX compatibility, runtime adapter, native/browser parity, explicit model acquisition, supplied quantized models and INT8 experiments only when supported.
 
 Exit: model downloads are explicit and hash-verified; parity tests pass; accuracy/latency/peak-memory/model-size table exists; unsupported components fail clearly.
 
@@ -62,7 +62,7 @@ Exit: same fixtures and outputs across adapters; no accidental public bind; API/
 
 **Outcome:** browser app runs OCR locally and works offline after assets are available.
 
-Work: wasm boundary, worker execution, file import, progress/cancel, results, export, explicit model management, storage controls, CSP/CORS and browser matrix.
+Work: wasm boundary, worker execution, PDF.js parsing/rendering worker, file/page import, progress/cancel, results, export, explicit model management, storage controls, CSP/CORS and browser matrix.
 
 Exit: no document payload leaves browser in default flow; offline reload test passes; memory and performance measured on desktop and mobile-class devices; graceful fallback when browser APIs are unavailable.
 
@@ -70,7 +70,7 @@ Exit: no document payload leaves browser in default flow; offline reload test pa
 
 **Outcome:** supported platforms, installable artifacts, security and license evidence, release QA.
 
-Work: Linux/Windows/macOS packaging, optional mobile validation, SBOM, dependency audit, fuzzing, reproducible builds, checksums/signatures, release notes and support policy.
+Work: Windows/Linux packaging (macOS deferred), pinned PDFium runtime packaging, optional mobile validation, SBOM, dependency audit, fuzzing, reproducible builds, checksums/signatures, release notes and support policy.
 
 Exit: exact release commit passes required CI; artifacts tested on clean environments; all notices/model manifests included; known limitations published.
 
