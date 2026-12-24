@@ -1,6 +1,6 @@
 # ClearOCR Roadmap
 
-Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit criteria are in [docs/planning/PHASES.md](docs/planning/PHASES.md).
+Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md); phase exit criteria are in [docs/planning/PHASES.md](docs/planning/PHASES.md). The active PDF-first implementation sequence and release priorities are in [RELEASE_PREPARATION_PLAN.md](docs/planning/RELEASE_PREPARATION_PLAN.md), with the concise agent entry point at [RELEASE-PREPARATION-HANDOFF.md](docs/session/RELEASE-PREPARATION-HANDOFF.md).
 
 | Milestone | Phase | Outcome | Gate |
 |---|---:|---|---|
