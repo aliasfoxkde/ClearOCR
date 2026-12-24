@@ -306,7 +306,15 @@ License review:
 - Model and parser availability is explicit and does not silently trigger remote calls.
 - Resource limits apply before full page/image allocation.
 
-## 13. References
+## 13. Related implementation documents
+
+- [Productivity workbench plan](PRODUCTIVITY_WORKBENCH.md)
+- [Productivity capability matrix](PRODUCTIVITY_CAPABILITY_MATRIX.md)
+- [Productivity validation protocol](PRODUCTIVITY_VALIDATION.md)
+- [Web/Local automation architecture](WEB_AND_LOCAL_AUTOMATION.md)
+- [P12/P13 atomic tasks](../tasks/P12-P13-productivity.md)
+
+## 14. References
 
 - MinerU: https://github.com/opendatalab/MinerU
 - MinerU output contract: https://github.com/opendatalab/MinerU/blob/master/docs/en/reference/output_files.md
