@@ -292,6 +292,8 @@ The installed desktop app can instead invoke the Rust application directly throu
 
 ## 12. References
 
+- Productivity capability matrix: [PRODUCTIVITY_CAPABILITY_MATRIX.md](PRODUCTIVITY_CAPABILITY_MATRIX.md)
+- Productivity validation: [PRODUCTIVITY_VALIDATION.md](PRODUCTIVITY_VALIDATION.md)
 - Current P11 architecture: [PWA_AND_PLATFORM_ARCHITECTURE.md](PWA_AND_PLATFORM_ARCHITECTURE.md)
 - Current product spec: [APP_PRODUCT_SPEC.md](APP_PRODUCT_SPEC.md)
 - Product expansion: [PRODUCTIVITY_WORKBENCH.md](PRODUCTIVITY_WORKBENCH.md)
