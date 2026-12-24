@@ -183,7 +183,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: risk/coverage and fallback/abstention are measured; schema migration preserves v1 meaning; no probability is exposed without calibration evidence.
 
 ### APP-028 — Public website, docs hub and app launch refresh — TODO
-- P1 · M · Depends APP-003/004/009/010/011/018
+- P1 · M · Depends APP-003/004/009/010/011
 - Refresh `site/index.html`, `site/docs/`, `site/app/`, screenshots, support matrix, install/help links and project copy. Replace preview/coming-soon labels only after production OCR/PDF workflow passes acceptance. Confirm the production app and assets work at the GitHub Pages `/ClearOCR/app/` subpath.
 - Tests: mobile/desktop browser checks, broken links, root/subpath asset resolution, clean reload, no CDN-only dependencies, truthful-copy review.
 - Acceptance: public site, docs and app accurately reflect the shipped build and Pages deployment is verified after merge.
@@ -193,12 +193,14 @@ Start from this branch and preserve current main as the stable base. Read the re
 1. APP-001/002 are complete; implement APP-003/004 production web foundation and responsive shell.
 2. Implement APP-019 shared document/page contract and schema migration before exposing PDF geometry.
 3. Implement APP-005 bounded intake/queue, then APP-020 browser PDF.js and APP-021 native PDFium adapters; add APP-022 embedded-text policy.
-4. Complete APP-006 reversible image/PDF preparation, then APP-007 engine registry and APP-008 validated PP-OCRv6 application integration.
-5. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
-6. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
-7. Complete APP-015/016/017 accessibility, desktop host and Windows/Linux packaging.
-8. Complete APP-028 website/docs/app launch refresh after feature acceptance.
-9. Close APP-018 only after clean-install, security, licensing, release assets, PR merge, Pages deploy and wiki sync pass.
+4. Complete APP-006 reversible image/PDF preparation and APP-007 engine registry.
+5. Run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility; select at most one general fallback.
+6. Complete APP-008 selected engine integration, then APP-026 confidence calibration and region routing.
+7. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
+8. Complete APP-012/013/014 history, PWA/offline and model lifecycle.
+9. Complete APP-015/016/017 accessibility, desktop host and Windows/Linux packaging.
+10. Complete APP-028 website/docs/app launch refresh after feature acceptance.
+11. Close APP-018 only after clean-install, security, licensing, release assets, PR merge, Pages deploy and wiki sync pass.
 
 PDF ingestion is P0 first-class v1 scope. Searchable PDF output is P1 in the same release train but is gated on review and geometry evidence. Do not delay useful PDF import to finish PDF authoring/export.
 
