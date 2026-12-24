@@ -39,7 +39,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-028 — public website/docs hub and production app launch refresh.
 - [ ] Complete APP-003 through APP-018 and APP-024/025/026/028 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
-See [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
+See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
 
 ## Other tracks
 
