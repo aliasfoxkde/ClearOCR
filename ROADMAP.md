@@ -44,14 +44,6 @@ P9 is an optional extension, not a new dependency for M0–M8. Its detailed desi
 
 P10 does not make PaddleOCR a dependency and does not delay M0–M8. See [ecosystem research](docs/knowledge/PADDLEOCR_ECOSYSTEM.md), [atomic tasks](docs/tasks/P10-paddleocr-integration-spike.md), and [agent handoff](docs/session/PADDLEOCR-IMPLEMENTATION-HANDOFF.md).
 
-## Proposed post-MVP extensions (not release gates)
-
-| Track | Outcome | Entry criteria |
-|---|---|---|
-| P9 — Image understanding | Deterministic image diagnostics, optional image/document classification, multi-label tagging and user annotations; later layout and region analysis | OCR MVP remains independently shippable; taxonomy, licensed corpus, capability contract and runtime feasibility are validated |
-
-P9 is an optional extension, not a new dependency for M0–M8. Its detailed design and atomic execution tasks are in [IMAGE_UNDERSTANDING.md](docs/planning/IMAGE_UNDERSTANDING.md) and [P9 task specification](docs/tasks/P9-image-understanding.md).
-
 **P9 status (2026-12-22):** the deterministic path is implemented and verified — image metadata, quality diagnostics, attribute tags, a bounded taxonomy, an optional (disabled) classifier boundary, shared analysis service across CLI/HTTP/MCP/WASM, browser label presentation with local user annotations, bounded batch analysis, and a security/performance/release gate. Learned classification remains **disabled** pending a licensed corpus and a candidate that passes the quality/license/runtime gates; layout/region detection is **design-only**. Evidence: [VISION_BENCHMARK.md](docs/knowledge/VISION_BENCHMARK.md), [VISION_RELEASE_GATE.md](docs/knowledge/VISION_RELEASE_GATE.md).
 
 ## Proposed productivity expansion (not P11 release gates)
