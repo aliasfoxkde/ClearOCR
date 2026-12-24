@@ -41,7 +41,7 @@ The remote audit found only:
 
 There are no open PRs. At audit close, the release branch is 59 commits ahead of main and 0 behind. The earlier pre-consolidation head passed Rust quality/WASM CI in run `51504888686`; the final docs-only head has no returned status-check record.
 
-The one-commit `docs/medium-int8-followup` branch contains the re-run FP32 Small synthetic benchmark and raw/scored result JSON. Its useful results are copied into this branch. Do not merge its whole commit blindly: it describes Medium INT8 as a future target, but no working static-quantized model or quality result exists. Dynamic INT8 Small has a detector Resize shape mismatch. Keep Small FP32 as the current comparison reference; keep Medium INT8 as optional future research, not a release dependency.
+The one-commit `docs/medium-int8-followup` branch and PR #24 contain the re-run FP32 Small synthetic benchmark and raw/scored result JSON. The raw/scored artifacts and evidence are copied into this branch; relevant ADR/P10/benchmark notes are reconciled here with corrected scope. Do not merge the whole PR blindly: it describes Medium INT8 as a future target, but no working static-quantized model or quality result exists. Dynamic INT8 Small has a detector Resize shape mismatch. Keep Small FP32 as the current comparison reference; keep Medium INT8 as optional future research, not a release dependency.
 
 The remote audit cannot see local-only branches/worktrees. Before changing local state run:
 ```sh
