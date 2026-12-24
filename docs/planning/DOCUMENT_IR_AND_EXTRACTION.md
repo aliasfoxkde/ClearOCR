@@ -83,6 +83,33 @@ First:
 
 The existing source-coordinate geometry remains authoritative. New normalized/display coordinates must be explicit derived values, never a competing source of truth.
 
+## 3.1 Proposed extraction data contract (separate from OCR output)
+
+Do not overload OCR region fields with business/document extraction concepts. The OCR/document IR describes what was read and where; extraction records describe a user's question/template and the candidate answer.
+
+Proposed entities for design review:
+- ExtractionTemplate: stable ID, schema version, name, description, target document type (optional), field definitions and validation policy.
+- FieldDefinition: stable field ID, label, value type, required/optional, repeatability, extraction strategy, optional anchor/region, normalization and validators.
+- ExtractionRun: document ID/revision, template ID/version, provider/rule versions, start/end status, warnings and per-field candidates.
+- FieldCandidate: raw value, normalized value, typed value when parsing succeeds, source locator(s), extraction method, validation results, review state and optional confidence metadata.
+- ValidationResult: validator ID/version, pass/fail/warning/unknown state and a safe explanation.
+
+Use stable field IDs that do not depend on display labels. Keep localized labels outside identity. A field can have multiple source locations (for example, a value and a label, or a value assembled from multiple table cells). A repeated field can produce an ordered collection instead of silently concatenating values.
+
+The extraction result is a derived, versioned artifact linked to a document revision. Changing the document, OCR corrections or template must make staleness explicit. Never mutate the canonical source document as a side effect of extraction.
+
+## 3.2 Format and capability scope
+
+Do not interpret Docling's broad input-format list as a ClearOCR format commitment.
+
+Initial focus:
+1. Raster images and PDF as P11 sources.
+2. Structured output/export from those sources in P12/P13.
+3. Text-based formats (such as HTML/Markdown/Office) only as separately scoped later adapters after demand and license/resource review.
+
+Audio, video, email, calendar, EPUB, Apple iWork and enterprise-specific formats are not implied by this roadmap. Unsupported types must fail with an explicit capability result, not a lossy generic parser.
+
+
 ## 4. Proposed conceptual model
 
 This is a domain model proposal, not a final frozen JSON schema.
