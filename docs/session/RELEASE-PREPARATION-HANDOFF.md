@@ -23,6 +23,7 @@ The end goal is a working local-first OCR product, not just a Rust library or a 
 
 1. `docs/planning/RELEASE_PREPARATION_PLAN.md` — release phases, dependencies and publication gates.
 2. `docs/planning/OCR_PIPELINE_AND_ROUTING.md` — deterministic fast path, confidence contract and selective fallback.
+3. `docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md` — licensed corpus, split policy, scoring and benchmark evidence.
 3. `docs/knowledge/OCR_ENGINE_CANDIDATES.md` — Tesseract/ocrs/PP-OCR candidate comparison and feasibility gates.
 4. `docs/planning/PDF_SUPPORT_ARCHITECTURE.md` and `docs/decisions/ADR-0006-pdf-support-architecture.md` — mandatory PDF design.
 5. `docs/knowledge/PDF_SUPPORT_RESEARCH.md` — PDF.js/PDFium research.
