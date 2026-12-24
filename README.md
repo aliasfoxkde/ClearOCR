@@ -86,6 +86,8 @@ The next product expansion is planned around review productivity, structured doc
 - [Productivity workbench plan](docs/planning/PRODUCTIVITY_WORKBENCH.md)
 - [Structured document IR and extraction](docs/planning/DOCUMENT_IR_AND_EXTRACTION.md)
 - [Static Web vs Local automation architecture](docs/planning/WEB_AND_LOCAL_AUTOMATION.md)
+- [Proposed productivity capability matrix](docs/planning/PRODUCTIVITY_CAPABILITY_MATRIX.md)
+- [Productivity validation plan](docs/planning/PRODUCTIVITY_VALIDATION.md)
 - [Productivity research: MinerU, Docling and related projects](docs/knowledge/PRODUCTIVITY_RESEARCH.md)
 - [P12/P13 atomic tasks](docs/tasks/P12-P13-productivity.md)
 - [Productivity workbench handoff](docs/session/PRODUCTIVITY-WORKBENCH-HANDOFF.md)
