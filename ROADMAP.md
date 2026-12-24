@@ -23,7 +23,7 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 - site/app is an interactive front-end preview only. OCR is not connected and this is not a production PWA.
 - Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
 - No neural model is integrated. PP-OCRv6 Small is an evaluation candidate. OCRia-nano derivatives are excluded without separate written licensing.
-- P11 is the active productization plan. P9 image understanding and P10 PaddleOCR feasibility are separate tracks.
+- P11 is the active productization plan. P9 image understanding and P10 PaddleOCR feasibility are separate tracks. APP-001 (capability matrix) and APP-002 (shared versioned OCR result/engine contract) are implemented and wired through CLI/HTTP/MCP/WASM with tests.
 
 ## Proposed post-MVP extensions (not release gates)
 

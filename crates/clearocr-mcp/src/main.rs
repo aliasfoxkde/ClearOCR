@@ -164,12 +164,12 @@ fn handle(message: &Value) -> Option<Value> {
                 ..Default::default()
             });
 
-            match service.recognize_bytes(&bytes) {
-                Ok(result) => Some(response(
+            match service.recognize_document(&bytes, "mcp-document") {
+                Ok(document) => Some(response(
                     &request_id,
                     json!({
-                        "content": [{"type": "text", "text": result.text}],
-                        "structuredContent": result,
+                        "content": [{"type": "text", "text": document.text()}],
+                        "structuredContent": document,
                         "isError": false
                     }),
                 )),

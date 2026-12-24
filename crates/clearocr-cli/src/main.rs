@@ -51,13 +51,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         min_glyph_score: args.min_score,
         ..Default::default()
     });
-    let result = service.recognize_bytes(&bytes)?;
+    let document = service.recognize_document(&bytes, "cli-document")?;
 
     if args.json {
-        println!("{}", serde_json::to_string_pretty(&result)?);
+        println!("{}", serde_json::to_string_pretty(&document)?);
     } else {
-        println!("{}", result.text);
-        if !result.accepted {
+        println!("{}", document.text());
+        if !document.is_fully_accepted() {
             eprintln!(
                 "One or more glyphs were rejected. Review the output; do not treat it as verified text."
             );

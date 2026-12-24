@@ -93,8 +93,21 @@ fn stdio_tool_call_returns_structured_result() {
     let call = &replies[1];
     assert_eq!(call["id"], 2);
     assert_eq!(call["result"]["isError"], false);
-    assert!(call["result"]["structuredContent"]["text"].is_string());
-    assert!(call["result"]["structuredContent"]["glyphs"].is_array());
+    // The blank fixture produces no glyphs, so the contract has no pages.
+    assert_eq!(
+        call["result"]["structuredContent"]["schema_version"],
+        clearocr_core::SCHEMA_VERSION
+    );
+    assert_eq!(
+        call["result"]["structuredContent"]["document_id"],
+        "mcp-document"
+    );
+    assert_eq!(
+        call["result"]["structuredContent"]["pages"]
+            .as_array()
+            .map(Vec::len),
+        Some(0)
+    );
 }
 
 #[test]

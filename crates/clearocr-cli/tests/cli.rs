@@ -38,8 +38,11 @@ fn cli_emits_json_for_valid_image() {
         String::from_utf8_lossy(&output.stderr)
     );
     let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(json["accepted"], false);
-    assert_eq!(json["text"], "");
+    // The blank fixture produces no glyphs, so the contract has no pages.
+    assert_eq!(json["schema_version"], clearocr_core::SCHEMA_VERSION);
+    assert_eq!(json["document_id"], "cli-document");
+    assert_eq!(json["pages"].as_array().map(Vec::len), Some(0));
+    assert_eq!(json["provenance"]["engine"]["calibrated"], false);
 }
 
 #[test]

@@ -1,6 +1,9 @@
 //! Shared application workflow used by all `ClearOCR` adapters.
 
-use clearocr_core::{decode_image, recognize, OcrError, OcrOptions, OcrResult};
+use clearocr_core::{
+    decode_image, from_classical_result, recognize, ContractError, OcrDocument, OcrError,
+    OcrOptions, OcrResult,
+};
 use thiserror::Error;
 
 /// Stateless application service. Large image buffers remain local to a call.
@@ -25,6 +28,32 @@ impl OcrService {
         let image = decode_image(bytes).map_err(OcrServiceError::Decode)?;
         recognize(&image, &self.options).map_err(OcrServiceError::Recognition)
     }
+
+    /// Decode bounded image bytes, run OCR, and return the shared versioned
+    /// [`OcrDocument`] contract.
+    ///
+    /// This is the adapter-facing entry point: every front end (CLI, HTTP,
+    /// MCP, WASM, native) should consume this contract rather than the raw
+    /// [`OcrResult`], so geometry, scores, acceptance state and provenance are
+    /// identical across adapters.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`OcrServiceError::Decode`] if the image cannot be decoded,
+    /// [`OcrServiceError::Recognition`] if OCR fails, or
+    /// [`OcrServiceError::Contract`] if the result violates contract geometry
+    /// invariants.
+    pub fn recognize_document(
+        &self,
+        bytes: &[u8],
+        document_id: impl Into<String>,
+    ) -> Result<OcrDocument, OcrServiceError> {
+        let image = decode_image(bytes).map_err(OcrServiceError::Decode)?;
+        let (width, height) = (image.width(), image.height());
+        let result = recognize(&image, &self.options).map_err(OcrServiceError::Recognition)?;
+        from_classical_result(&result, width, height, document_id)
+            .map_err(OcrServiceError::Contract)
+    }
 }
 
 impl Default for OcrService {
@@ -42,6 +71,9 @@ pub enum OcrServiceError {
     /// OCR recognition failed.
     #[error("recognition failed: {0}")]
     Recognition(#[from] OcrError),
+    /// The result violated the shared contract's geometry invariants.
+    #[error("contract violation: {0}")]
+    Contract(#[from] ContractError),
 }
 
 /// Status of an OCR job in its lifecycle.
@@ -227,5 +259,26 @@ mod tests {
             .unwrap();
         assert!(!result.accepted);
         assert_eq!(result.text, "");
+    }
+
+    #[test]
+    fn service_returns_shared_contract_document() {
+        let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(16, 16, Luma([255])));
+        let mut bytes = Cursor::new(Vec::new());
+        image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        let doc = OcrService::default()
+            .recognize_document(bytes.get_ref(), "doc-app")
+            .unwrap();
+        assert_eq!(doc.document_id, "doc-app");
+        assert_eq!(doc.schema_version, clearocr_core::SCHEMA_VERSION);
+        assert!(!doc.provenance.engine.calibrated);
+    }
+
+    #[test]
+    fn service_contract_rejects_malformed_bytes() {
+        assert!(matches!(
+            OcrService::default().recognize_document(b"not an image", "doc-bad"),
+            Err(OcrServiceError::Decode(_))
+        ));
     }
 }

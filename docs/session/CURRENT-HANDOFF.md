@@ -52,13 +52,21 @@ The wiki content is maintained in `wiki/` with Home, Sidebar, Getting Started, S
 
 The separate `ClearOCR.wiki` repository now exists and is populated. All nine maintained source pages match the published wiki byte-for-byte. The GitHub Wiki tab is populated.
 
+## P11 product contract — 2026-12-23 (APP-001/002 complete)
+
+Branch `chore/security-scan-hygiene` carries the first P11 implementation slice on top of the Aegis scan-hygiene commit:
+
+- **APP-001 (capability matrix):** `docs/planning/APP_CAPABILITY_MATRIX.md` freezes v1 scope with Available/Experimental/Planned/Unsupported evidence labels. Public copy (README, wiki, site) audited; no ungrounded accuracy, speed, language, or release-readiness claim remains. The recognizer is consistently described as an experimental 5×7 template baseline for clean uppercase Latin/digits.
+- **APP-002 (shared contract):** `clearocr-core::contract` defines the versioned `OcrDocument`/`PageResult`/`TextLine`/`GlyphRegion` types with schema version, source-coordinate bounding boxes, acceptance states (`accepted`/`uncertain`/`rejected`/`edited`), uncalibrated score semantics, warnings, and provenance (engine descriptor, schema version, transforms). `from_classical_result` converts the classical `OcrResult` into the contract, grouping glyphs into lines by vertical proximity. `clearocr-app::OcrService::recognize_document` is the adapter-facing entry point. CLI, HTTP, MCP, and WASM all consume the contract; each adapter's tests assert the contract shape. Round-trip, invalid-geometry, acceptance, and conversion tests pass. No tensors or model sessions appear in domain types.
+- **Verification:** workspace tests (142 passing), Clippy (0 warnings), and docs (0 warnings) all green on this branch.
+
 ## Immediate follow-up
 
-1. Begin P11 productization implementation (APP-001 onward) per `docs/tasks/P11-ocr-application.md`; the design phase is merged and the `/app/` preview is a front-end shell only.
+1. Continue P11 productization (APP-003 onward: production TypeScript app structure and responsive shell) per `docs/tasks/P11-ocr-application.md`; APP-001/002 are complete.
 2. Run a real MCP client handshake and tool call; verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
 3. Continue decompression-bomb/resource-exhaustion tests beyond the current basic image-decode limits.
 4. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
-5. Decide the P9 `feat/image-understanding` branch disposition: rebase onto current main and open a focused PR, or defer until after the OCR MVP.
+5. ~~Decide the P9 `feat/image-understanding` branch disposition~~ — **Decided 2026-12-23: defer.** The branch is local-only (never pushed), carries a dedicated worktree, and has diverged from main with 27 merge conflicts across the adapters. P9 is an optional post-MVP track that must not block the OCR MVP (ROADMAP.md), and P11 is the active productization plan. The work is preserved in the `feat/image-understanding` worktree and will be rebased onto main and opened as a focused PR after the OCR MVP ships. Do not merge it into main now.
 
 ## Scope boundaries
 
