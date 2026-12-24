@@ -133,10 +133,12 @@ future investigation would use static quantization with calibration data.
   neither has been measured for a working static-quantized Medium model.
 
 **Prerequisites (blocking):**
-1. **Static quantization, not dynamic:** Dynamic INT8 quantization of Small
-   failed with Resize shape-mismatch errors (see
-   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`). Static quantization
-   with representative calibration data is required.
+1. ~~**Static quantization, not dynamic:** Dynamic INT8 quantization of Small
+   failed with Resize shape-mismatch errors~~ **Resolved 2026-12-23:** the
+   shape-mismatch was a preprocessing bug in the benchmark script (missing
+   det_resize to multiples of 32), not a quantization problem. Dynamic INT8
+   works with correct preprocessing. See
+   `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`.
 2. **Calibration dataset:** Build a calibration set from the synthetic corpus
    (or an expanded corpus mimicking real-world variation) covering the input
    shape distribution the models see in production.
@@ -145,6 +147,11 @@ future investigation would use static quantization with calibration data.
 4. **Accuracy gate:** Quantized Medium must match or beat the Small FP32
    baseline (100% exact-line, 0% CER/WER on synthetic; thresholds for
    real-world corpus to be defined during production validation).
+   **Note (2026-12-24):** Medium FP32/FP16 does *not* beat Small on this
+   corpus — it loses on receipt (75.0% vs 100% exact) and table recall
+   (0.833 vs 0.889) while winning detection IoU on degraded slices. The gate
+   as written would reject Medium; redefine it per-slice or against a
+   real-world corpus before pursuing Medium quantization.
 
 **Research gates:**
 - Quantized Medium models load and infer without shape errors.
@@ -164,6 +171,74 @@ Medium INT8 plan revised: FP16 is the immediate win for Small. Medium INT8
 still planned but requires solving ORT FP8/INT4 bugs or waiting for ORT updates.
 Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 
+**Cross-tier validation (2026-12-24):** After NAS reconnect, re-verified all
+model checksums (30/30 OK) and re-ran FP32/FP16 pipelines for all three tiers.
+FP16 confirmed lossless at every tier: Tiny 6.2→3.2 MB, Small 31.0→15.6 MB,
+Medium 138.6→69.4 MB. Hybrid det/rec combos re-verified (int8_dyn det + fp16
+rec = 13.3 MB zero-loss; fp16 det + int8_dyn rec = 10.5 MB with space dropout
+on noisy inputs). Medium's slice-dependent weaknesses documented above.
+
+## Future directions: model routing and per-category adaptation (2026-12-24)
+
+Evaluated two proposals from the integration review. Neither is approved for
+implementation; both are recorded with evidence so the decision is traceable.
+
+### Dynamic rung / model routing (classify → pick tier) — feasible, prototype cheaply
+
+Aligns with the existing deterministic-first routing design (P4). The measured
+evidence supports a router, but its value is slice-dependent:
+
+- Small FP16 is already perfect on the synthetic corpus (100% exact-line, all
+  slices), so on clean inputs a router adds cost without accuracy gain.
+- Medium wins detection IoU on degraded/dense slices (blur 0.781 vs 0.660,
+  low-contrast 0.804 vs 0.688, small_text 0.844 vs 0.777) but loses on
+  receipt (75.0% vs 100% exact) and table recall (0.833 vs 0.889).
+- Tiny is fastest (3.2 MB) but degrades on japanese (CER 0.291) and receipt.
+
+Recommendation: prototype a **deterministic heuristic router** first (image
+statistics: resolution, contrast, edge/ink density, text-line count) that maps
+clean/simple → Tiny, degraded/dense → Small, with abstain-to-Small fallback.
+Do not add a neural classifier until the heuristic's misroute rate is measured
+on a licensed real-world corpus. Router misclassification is a real failure
+mode; the fallback must default to the safest tier (Small), never Tiny.
+
+### Per-category LoRA adapters — not now, and not "free"
+
+The proposal (tiny LoRA adapters per category, "cost nothing on top") is
+partially naive on three counts:
+
+1. **The current weakness is detection recall, not recognition.** Small already
+   misses ~7% of receipt lines (recall 0.929) and ~11% of table lines (0.889).
+   A recognition-side adapter cannot fix detection misses. Per-category
+   *detection* tuning or preprocessing would target the actual gap.
+2. **PP-OCRv6 rec is CNN-based (SVTR-LCNet family), not transformer.** LoRA's
+   low-rank structure targets attention/linear layers; adapting conv kernels is
+   non-standard and the "tiny adapter" benefit is smaller than for LLMs.
+3. **It is not zero-cost.** Inference overhead of a *merged* adapter is ~zero
+   (it is just a different model file), but the real costs are: a licensed
+   real-world training corpus per category (we only have synthetic — training
+   and evaluating on synthetic is circular), a training pipeline (the Python
+   PaddleOCR stack, explicitly out of vendor scope), and ORT has no native
+   LoRA/adapter runtime (weights must be merged offline or adapter inference
+   implemented in Rust). Plus N adapters × acquisition/checksum/license/routing.
+
+Cheaper alternatives that target the real gap, in order of cost:
+(a) per-category preprocessing/normalization (zero training cost, already have
+det_resize/rec_crop); (b) test-time augmentation for degraded slices; (c) if
+category data ever exists, per-category full fine-tune of the detector is the
+standard approach — LoRA only wins when many categories share a base and
+adapter swapping is desired. For 2–3 categories, per-category fine-tuned models
+are simpler. Either way the blocking cost is data + training, not inference.
+
+### On-demand model availability — already the architecture
+
+"All models available but only as needed" matches ADR-0003 (optional,
+explicitly acquired, checksum-verified models). FP16 footprints make this
+cheap: Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB. The missing piece is the
+**model download transport** (manifest/hash primitives exist, no fetcher yet —
+see Consolidated benchmark follow-up below). That transport is the prerequisite
+for any on-demand/routing scheme, not the adapters.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
@@ -171,6 +246,8 @@ Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 - 2026-12-23: Comprehensive benchmarking across all tiers (Tiny, Small, Medium, OCRia-nano)
 - 2026-12-23: Memory measurements and per-slice accuracy analysis
 - 2026-12-23: Research phase complete; ready for production integration decision
+- 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
+- 2026-12-24: Evaluated model routing (dynamic rung) and per-category LoRA proposals; recorded evidence-based recommendations (heuristic router first; LoRA deferred — detection-recall gap, CNN rec, non-zero cost)
 
 ## Consolidated benchmark follow-up — 2026-12-23
 

@@ -10,8 +10,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 377.4,
-      "rec_ms": 937.1
+      "det_ms": 178.4,
+      "rec_ms": 530.6
     },
     "latin_1": {
       "recall": 1.0,
@@ -22,8 +22,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 250.4,
-      "rec_ms": 761.5
+      "det_ms": 202.9,
+      "rec_ms": 473.3
     },
     "latin_2": {
       "recall": 1.0,
@@ -34,8 +34,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 347.8,
-      "rec_ms": 873.3
+      "det_ms": 161.1,
+      "rec_ms": 531.8
     },
     "latin_3": {
       "recall": 1.0,
@@ -46,8 +46,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 399.8,
-      "rec_ms": 973.1
+      "det_ms": 332.3,
+      "rec_ms": 686.0
     },
     "latin_small": {
       "recall": 1.0,
@@ -58,8 +58,8 @@
       "gt_lines": 5,
       "pred_lines": 5,
       "matched": 5,
-      "det_ms": 108.9,
-      "rec_ms": 637.9
+      "det_ms": 123.6,
+      "rec_ms": 520.6
     },
     "receipt": {
       "recall": 0.9285714285714286,
@@ -70,8 +70,8 @@
       "gt_lines": 14,
       "pred_lines": 16,
       "matched": 13,
-      "det_ms": 206.0,
-      "rec_ms": 543.5
+      "det_ms": 163.3,
+      "rec_ms": 422.6
     },
     "invoice_table": {
       "recall": 1.0,
@@ -82,8 +82,8 @@
       "gt_lines": 18,
       "pred_lines": 18,
       "matched": 18,
-      "det_ms": 173.5,
-      "rec_ms": 387.6
+      "det_ms": 169.3,
+      "rec_ms": 408.1
     },
     "screenshot": {
       "recall": 1.0,
@@ -94,8 +94,8 @@
       "gt_lines": 3,
       "pred_lines": 3,
       "matched": 3,
-      "det_ms": 110.4,
-      "rec_ms": 199.3
+      "det_ms": 124.7,
+      "rec_ms": 199.7
     },
     "degraded_rotate": {
       "recall": 1.0,
@@ -106,8 +106,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 393.1,
-      "rec_ms": 911.7
+      "det_ms": 405.5,
+      "rec_ms": 708.8
     },
     "degraded_blur": {
       "recall": 1.0,
@@ -118,8 +118,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 519.7,
-      "rec_ms": 784.7
+      "det_ms": 245.2,
+      "rec_ms": 507.6
     },
     "degraded_low_contrast": {
       "recall": 1.0,
@@ -130,8 +130,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 489.5,
-      "rec_ms": 910.5
+      "det_ms": 221.9,
+      "rec_ms": 479.3
     },
     "degraded_noise": {
       "recall": 1.0,
@@ -142,8 +142,8 @@
       "gt_lines": 6,
       "pred_lines": 6,
       "matched": 6,
-      "det_ms": 365.0,
-      "rec_ms": 846.9
+      "det_ms": 234.2,
+      "rec_ms": 514.8
     },
     "japanese": {
       "recall": 1.0,
@@ -154,8 +154,8 @@
       "gt_lines": 3,
       "pred_lines": 3,
       "matched": 3,
-      "det_ms": 103.7,
-      "rec_ms": 230.3
+      "det_ms": 89.3,
+      "rec_ms": 192.4
     },
     "chinese": {
       "recall": 1.0,
@@ -166,8 +166,8 @@
       "gt_lines": 3,
       "pred_lines": 3,
       "matched": 3,
-      "det_ms": 91.4,
-      "rec_ms": 202.3
+      "det_ms": 102.1,
+      "rec_ms": 168.1
     }
   },
   "by_slice": {
@@ -177,8 +177,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 91.4,
-      "rec_ms": 202.3
+      "det_ms": 102.1,
+      "rec_ms": 168.1
     },
     "degraded_blur": {
       "recall": 1.0,
@@ -186,8 +186,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 519.7,
-      "rec_ms": 784.7
+      "det_ms": 245.2,
+      "rec_ms": 507.6
     },
     "degraded_low_contrast": {
       "recall": 1.0,
@@ -195,8 +195,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 489.5,
-      "rec_ms": 910.5
+      "det_ms": 221.9,
+      "rec_ms": 479.3
     },
     "degraded_noise": {
       "recall": 1.0,
@@ -204,8 +204,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 365.0,
-      "rec_ms": 846.9
+      "det_ms": 234.2,
+      "rec_ms": 514.8
     },
     "degraded_rotate": {
       "recall": 1.0,
@@ -213,8 +213,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 393.1,
-      "rec_ms": 911.7
+      "det_ms": 405.5,
+      "rec_ms": 708.8
     },
     "japanese": {
       "recall": 1.0,
@@ -222,8 +222,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 103.7,
-      "rec_ms": 230.3
+      "det_ms": 89.3,
+      "rec_ms": 192.4
     },
     "printed_latin": {
       "recall": 1.0,
@@ -231,8 +231,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 343.8,
-      "rec_ms": 886.2
+      "det_ms": 218.7,
+      "rec_ms": 555.4
     },
     "receipt": {
       "recall": 0.9286,
@@ -240,8 +240,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 206.0,
-      "rec_ms": 543.5
+      "det_ms": 163.3,
+      "rec_ms": 422.6
     },
     "screenshot": {
       "recall": 1.0,
@@ -249,8 +249,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 110.4,
-      "rec_ms": 199.3
+      "det_ms": 124.7,
+      "rec_ms": 199.7
     },
     "small_text": {
       "recall": 1.0,
@@ -258,8 +258,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 108.9,
-      "rec_ms": 637.9
+      "det_ms": 123.6,
+      "rec_ms": 520.6
     },
     "table": {
       "recall": 1.0,
@@ -267,8 +267,8 @@
       "exact": 1.0,
       "cer": 0.0,
       "wer": 0.0,
-      "det_ms": 173.5,
-      "rec_ms": 387.6
+      "det_ms": 169.3,
+      "rec_ms": 408.1
     }
   }
 }

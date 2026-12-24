@@ -1,0 +1,12 @@
+{
+  "fp32": {
+    "status": "ok",
+    "det_mb": 1.78059,
+    "rec_mb": 4.462639,
+    "avg_det_ms": 51.807142857142864,
+    "avg_rec_ms": 111.65714285714287,
+    "peak_rss_mb": 272.7109375,
+    "errors": 0,
+    "results_file": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/results/quant_tiny_fp32.json"
+  }
+}

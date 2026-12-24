@@ -73,6 +73,71 @@ Tested six quantization schemes through the full OCR pipeline (detection + recog
 - **Workaround attempted:** Uniform-shape calibration (required for Distribution method) — det works, rec still fails
 - **Verdict:** Blocked by ORT bug. Not viable in current environment.
 
+## Cross-Tier FP16: Tiny / Small / Medium (2026-12-24, post-NAS-reconnect validation)
+
+All tiers converted to FP16 and run through the full pipeline on the current
+corpus. FP32 baselines re-measured on the same corpus for apples-to-apples
+comparison. Model checksums verified against `manifest/hf-artifacts.json`
+(30/30 files OK) before running.
+
+### Measured sizes
+
+| Tier | FP32 (det + rec) | FP16 (det + rec) | Reduction |
+|------|------------------|------------------|-----------|
+| Tiny | 6.2 MB (1.8 + 4.5) | **3.2 MB** (0.9 + 2.3) | 48% |
+| Small | 31.0 MB (9.9 + 21.2) | **15.6 MB** (5.0 + 10.6) | 50% |
+| Medium | 138.6 MB (62.0 + 76.6) | **69.4 MB** (31.1 + 38.3) | 50% |
+
+### Accuracy: FP16 is lossless at every tier
+
+FP32 and FP16 produce **identical** scores per tier on this corpus
+(exact-line, CER, WER all equal). The tier-specific weaknesses below are
+model-inherent, not quantization artifacts:
+
+| Tier | Aggregate behavior | Notable slice results |
+|------|--------------------|-----------------------|
+| Tiny | Degraded on japanese + receipt | japanese: 33.3% exact, CER 0.291; receipt: 69.2% exact, CER 0.093, WER 0.200 |
+| Small | Perfect everywhere | 100% exact-line, 0% CER/WER on all 11 slices |
+| Medium | Better detection on degraded slices; worse on receipt/table | receipt: 75.0% exact, CER 0.078, recall 0.857; table recall 0.833 |
+
+### Medium is not a free accuracy upgrade over Small
+
+On this corpus Medium FP32/FP16 **loses** to Small on two slices:
+
+- receipt: Medium 75.0% exact / CER 0.078 / recall 0.857 vs Small 100% / 0.000 / 0.929
+- table recall: Medium 0.833 vs Small 0.889
+
+Medium **wins** detection quality (IoU) on degraded and dense slices:
+
+- degraded_blur IoU: 0.781 vs 0.660
+- degraded_low_contrast IoU: 0.804 vs 0.688
+- degraded_noise IoU: 0.822 vs 0.812
+- degraded_rotate IoU: 0.794 vs 0.725
+- small_text IoU: 0.844 vs 0.777
+
+So Medium trades receipt/table line handling for better localization under
+degradation. The earlier "Medium INT8 for better real-world accuracy" plan
+should be revisited against this evidence: Medium's advantage is slice-dependent.
+
+### Latency caveat
+
+Latency varies run-to-run with machine load (±30-50% observed across reruns;
+the host was under concurrent load during validation). Size and accuracy are
+the stable metrics. Indicative FP16 per-image averages from the validation
+runs: Tiny 143/359 ms, Small 103/504 ms, Medium 490/2201 ms (det/rec).
+FP16 conversion showed ~2x latency overhead on Medium vs its FP32 run in the
+same session, but this is within the observed run-to-run variance and was not
+isolated with controlled repeated timing.
+
+### Reproduction
+
+```bash
+.venv/bin/python quant_matrix.py --tier tiny   --schemes fp32,fp16
+.venv/bin/python quant_matrix.py --tier small  --schemes fp32,fp16
+.venv/bin/python quant_matrix.py --tier medium --schemes fp32,fp16
+.venv/bin/python corpus/score.py --pred results/quant_<tier>_<scheme>.json --corpus corpus
+```
+
 ## Hybrid Combinations: Mixed det/rec Schemes (2026-12-24)
 
 Question: can recognition size be reduced below FP16 (10.6 MB)? Tested mixed

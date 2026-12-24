@@ -9,6 +9,8 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
+use crate::vision::QualityDiagnostics;
+
 /// Current schema version for the shared OCR result contract.
 ///
 /// Bump this when the serialized shape changes in a way that requires consumers
@@ -388,6 +390,12 @@ pub struct PageResult {
     pub source: PageSource,
     /// Lines recognized on this page, in reading order.
     pub lines: Vec<TextLine>,
+    /// Deterministic image quality signals for this page, when computed.
+    ///
+    /// Advisory only: not calibrated measurements. `None` when diagnostics
+    /// were not computed (e.g. legacy documents or callers that skip them).
+    #[serde(default)]
+    pub diagnostics: Option<QualityDiagnostics>,
 }
 
 fn default_legacy_page_source() -> PageSource {
@@ -721,6 +729,7 @@ pub fn from_classical_result(
             height,
             source: PageSource::raster(width, height),
             lines: page_lines,
+            diagnostics: None,
         });
     }
 
@@ -797,6 +806,7 @@ mod tests {
                     },
                 ],
             }],
+            diagnostics: None,
         });
         doc
     }
@@ -896,6 +906,7 @@ mod tests {
                 height: 60,
                 source: first,
                 lines: Vec::new(),
+                diagnostics: None,
             },
             PageResult {
                 id: "page-2".to_owned(),
@@ -904,6 +915,7 @@ mod tests {
                 height: 180,
                 source: second,
                 lines: Vec::new(),
+                diagnostics: None,
             },
         ];
         document.validate().unwrap();
