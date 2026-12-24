@@ -106,6 +106,7 @@ async fn ocr(
                 OcrServiceError::Recognition(_) | OcrServiceError::Contract(_) => {
                     StatusCode::BAD_REQUEST
                 }
+                OcrServiceError::Engine(_) => StatusCode::INTERNAL_SERVER_ERROR,
             };
             (
                 status,
