@@ -16,3 +16,4 @@ Task format: ID, status, priority, complexity, dependencies, target files, steps
 - [P9 — Image understanding](P9-image-understanding.md) — post-MVP extension
 - [P10 — PaddleOCR feasibility](P10-paddleocr-integration-spike.md) — optional research
 - [P11 — OCR application productization](P11-ocr-application.md) — browser/PWA and Windows/Linux release
+- [P12/P13 — Productivity workbench and structured extraction](P12-P13-productivity.md) — proposed post-P11 expansion
