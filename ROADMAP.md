@@ -24,7 +24,9 @@ Roadmap milestones are evidence-gated. Detailed work is in [TASKS.md](TASKS.md);
 - Deterministic recognizer remains experimental 5×7 glyph templates for clean high-contrast uppercase Latin/digits.
 - A PP-OCRv6 Small native ONNX inference prototype exists in `clearocr-model`; it is not yet integrated into `clearocr-app`, and model acquisition is incomplete. Production use remains gated on exact artifact/licence/runtime review and real-world corpus validation.
 - PDF is a first-class v1 input target. Browser PDF.js and native PDFium are the selected adapters, but no PDF runtime is currently integrated.
-- P11 is the active productization plan. P9 image understanding remains post-v1; P10 PaddleOCR feasibility produced a native inference prototype and browser proof-of-concept; APP-001/002 are implemented. The PDF-first release plan, ADR-0006, research and handoff define the next implementation sequence.
+- P11 is the active productization/release plan. P9 image understanding remains post-v1. P10 PaddleOCR feasibility produced a native inference prototype and browser proof-of-concept; model download transport and application-service integration remain incomplete. APP-001/002 are implemented.
+- The expanded OCR plan adds deterministic fast-path improvements, a pure-Rust LSTM/ocrs feasibility comparison and confidence-gated region routing. The selected engine is not decided until same-corpus native/WASM evidence exists.
+- PDF remains first-class v1 input. The release end-state includes a functional web app at `/ClearOCR/app/`, refreshed public website/docs, Windows/Linux artifacts, published GitHub Wiki sync and a versioned GitHub Release.
 
 ## Proposed post-MVP extensions (not release gates)
 
