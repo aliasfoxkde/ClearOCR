@@ -289,6 +289,18 @@ A job remains a typed sequence of stages:
 
 Stages need per-page/file progress, cancellation, bounded concurrency, typed errors, partial success and resumable output. Provider failure on one page must not discard completed pages.
 
+### Reuse assessment: OpenCodifier
+
+OpenCodifier may contribute decision and policy primitives around the document pipeline, but it is not an OCR, layout or arbitrary-value extraction engine.
+
+Potentially useful later:
+- deterministic rules for selecting among a bounded set of user-defined document/extraction profiles;
+- capability- and cost-aware routing between available providers;
+- explicit accept / review / abstain policy for structured-field candidates;
+- versioned execution traces explaining which workflow steps and rules ran.
+
+Do not use its choice/score/boolean classifier to infer arbitrary text, reconstruct tables or replace OCR/layout providers. Keep ClearOCR's normal workflow independent of OpenCodifier. First implement the smallest ClearOCR-native rule/profile requirements; run P13-013 only if a measurable use case remains. Avoid a direct Git dependency between repositories. If code extraction is justified, isolate the minimal generic component, preserve OpenCodifier's Apache-2.0 notices and review the resulting dependency/license boundary against ClearOCR's MIT distribution.
+
 ## 7. Product information architecture
 
 Keep the application compact:
