@@ -126,7 +126,7 @@ The current `crates/clearocr-model/src/acquisition.rs` intentionally has no down
 
 The remote branch `docs/medium-int8-followup` added a re-run of the FP32 PP-OCRv6 Small synthetic baseline and raw/scored outputs retained at `experiments/paddleocr/results/native_small_test.json` and `native_small_test.scored.json`.
 
-The re-run reports 100% exact-line and 0 CER/WER across included synthetic slices. This is reproducibility evidence only; it does not replace licensed real-world validation. Keep recall/IoU, timing and memory limitations visible.
+The re-run reports 100% exact-line and 0 CER/WER across 11 synthetic slices, with peak process RSS of 341.0 MB. This is reproducibility evidence only; it does not replace licensed real-world validation. Keep recall/IoU, timing and memory limitations visible.
 
 Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
 
