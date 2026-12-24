@@ -13,7 +13,7 @@ The current workspace separates domain, application orchestration, engines, and 
 - clearocr-classical: grayscale binarization, connected components, rough line grouping, fixed 5x7 templates, and per-glyph abstention.
 - clearocr-core: bounded image decoding and shared OCR domain contracts.
 - clearocr-app: shared byte-to-result application service and pure job lifecycle reducer.
-- clearocr-model: capability metadata only; no ONNX execution is present.
+- clearocr-model: PP-OCRv6 detector/recognizer ONNX inference prototype, postprocessing, pinned manifest and SHA-256 verification. The prototype is not wired into clearocr-app; the acquisition HTTP transport is not implemented.
 - clearocr-cli, clearocr-server, clearocr-mcp, and clearocr-wasm: adapters that call clearocr-app rather than reimplementing the pipeline.
 
 The classical recognizer is an experimental baseline. Its isolated-component assumptions make it unsuitable for detached marks, touching characters, most punctuation, lowercase, arbitrary fonts, and general documents.
@@ -39,7 +39,7 @@ Keep this deliberately small:
 4. Segment: connected components; geometric filtering; line/word grouping; glyph split/merge.
 5. Classical recognition: deterministic templates and interpretable feature scoring.
 6. Confidence gate: score margin, geometry, segmentation quality, line consistency, optional lexicon checks, and image quality.
-7. Fallback: OCRia-nano for uncertain regions where supported; otherwise abstain.
+7. Optional neural path: integrate PP-OCRv6 Small through the engine registry only after licence/runtime and real-world corpus gates; otherwise abstain.
 8. Assemble: reading order, text, boxes, confidence signals, warnings, and engine provenance.
 
 ## Confidence and routing
@@ -50,7 +50,17 @@ Keep provenance per region: classical, ocria-nano, or merged.
 
 ## Runtime strategy
 
-OCRia-nano is a multi-component ONNX pipeline. Reuse and benchmark existing ONNX/reference assets before considering conversion or a custom runtime. Model licensing and exact component inventory must be verified before distribution.
+PP-OCRv6 Small is the leading neural candidate. The current Rust prototype implements detection/recognition and postprocessing, but application integration, explicit acquisition transport and real-world quality validation remain outstanding. Preserve exact model revisions, dictionary, preprocessing, checksums and license notices.
+
+## PDF and multi-page documents
+
+PDF is a first-class v1 input target, not an image decoder format. Browser/PWA uses a self-hosted PDF.js worker; native Windows/Linux uses an optional clearocr-pdf adapter over PDFium. Both produce a format-neutral page input for clearocr-app. PDF-specific handles and parser objects remain outside core result types.
+
+The OCR contract continues to use page-raster pixel coordinates for region geometry. PDF page metadata must additionally preserve MediaBox/CropBox, rotation, effective render scale and a reversible mapping between raster pixels and PDF points. Version the serialized contract and test v1 migration before adding typed metadata. Embedded text extraction is a separate source from OCR and must never receive fabricated OCR scores.
+
+The original PDF is immutable. Process pages incrementally with page-level progress, cancellation and partial recovery. Bound bytes, page count, dimensions, pixel area, in-flight memory and render time. Do not execute PDF actions, fetch remote resources or extract attachments. Searchable PDF export creates a new file only after review/editing and coordinate transforms are stable.
+
+See [PDF architecture](planning/PDF_SUPPORT_ARCHITECTURE.md), [PDF research](knowledge/PDF_SUPPORT_RESEARCH.md) and [ADR-0006](decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Core API boundary
 
