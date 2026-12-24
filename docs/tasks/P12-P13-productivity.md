@@ -2,7 +2,7 @@
 
 **Status:** Proposed; planning only.  
 **Entry condition:** P11 release acceptance, or an explicitly approved parallel task that does not delay P11.  
-**Authority:** [Productivity workbench plan](../planning/PRODUCTIVITY_WORKBENCH.md), [Document IR plan](../planning/DOCUMENT_IR_AND_EXTRACTION.md), [Web/Local architecture](../planning/WEB_AND_LOCAL_AUTOMATION.md), [Research](../knowledge/PRODUCTIVITY_RESEARCH.md).
+**Authority:** [Productivity workbench plan](../planning/PRODUCTIVITY_WORKBENCH.md), [Document IR plan](../planning/DOCUMENT_IR_AND_EXTRACTION.md), [Web/Local architecture](../planning/WEB_AND_LOCAL_AUTOMATION.md), [Capability matrix](../planning/PRODUCTIVITY_CAPABILITY_MATRIX.md), [Validation protocol](../planning/PRODUCTIVITY_VALIDATION.md), [Research](../knowledge/PRODUCTIVITY_RESEARCH.md).
 
 ## Program rules
 
