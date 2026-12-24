@@ -35,6 +35,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade.
 - [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
 - [ ] APP-026 — calibrated region-level confidence and selective fallback router.
+- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness.
 - [ ] APP-028 — public website/docs hub and production app launch refresh.
 - [ ] Complete APP-003 through APP-018 and APP-024/025/026/028 per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
