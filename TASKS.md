@@ -32,7 +32,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-021 — optional native clearocr-pdf / PDFium adapter and Windows/Linux runtime packaging.
 - [ ] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [ ] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
-- [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure; diagnostics/preprocessing remain open.)
+- [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure. Diagnostics wired into contract via PR #30: image quality signals now available in `PageResult`. Preprocessing remains open, gated on APP-005/006 web intake.)
 - [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
 - [ ] APP-026 — calibrated region-level confidence and selective fallback router.
 - [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness. (Scoring + manifest validation merged to main 2026-12-24 via PR #29: deterministic CER/WER/exact-line/IoU/detection-recall scoring and family-isolated OCR corpus manifest contract in `clearocr-core`; licensed corpus acquisition remains gated on rights.)
