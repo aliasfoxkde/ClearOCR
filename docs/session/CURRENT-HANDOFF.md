@@ -1,5 +1,7 @@
 # Current handoff
 
+> **Current source of truth — 2026-12-23:** Main is based on `c87b0d043d67882d6f46602707daaa7db940b6ca` after PR #23. APP-001/002 are complete; the shared schema-v1 result contract is wired through CLI/HTTP/MCP/WASM. Rust CI is green on Ubuntu, Windows and WASM. The PP-OCRv6 Small native ONNX inference prototype exists in `clearocr-model`, but it is not connected to `clearocr-app`; model download transport and real-world quality validation remain open. The published `/app/` is a static preview, and PDF support is not implemented. The active release plan, PDF architecture/ADR/research and concise agent instructions are maintained on branch `release/pdf-application-prep` in [RELEASE-PREPARATION-HANDOFF.md](RELEASE-PREPARATION-HANDOFF.md). Older handoffs below are historical records, not current instructions.
+
 ## Repository state
 
 - Main branch contains the documentation/governance foundation and the initial implementation merged through PR #5.
