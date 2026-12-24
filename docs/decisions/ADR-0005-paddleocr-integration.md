@@ -108,7 +108,25 @@ Root cause was a preprocessing bug in the benchmark script (missing det_resize t
 multiples of 32), not a quantization problem. Dynamic INT8 works correctly with
 proper preprocessing.
 
+**Hybrid combinations (2026-12-24):** Mixed det/rec schemes tested
+(`experiments/paddleocr/hybrid_matrix.py`):
+
+| Combo | Size | Exact | CER | WER |
+|-------|------|-------|-----|-----|
+| fp16 + fp16 | 15.6 MB | 1.000 | 0.0000 | 0.0000 |
+| int8_dyn det + fp16 rec | 13.3 MB | 1.000 | 0.0000 | 0.0000 |
+| fp16 det + int8_dyn rec | 10.5 MB | 0.964 | 0.0070 | 0.0551 |
+
+- Detection tolerates INT8 dynamic with zero accuracy loss; recognition does
+  not — its degradation is specifically **space-character dropout** on noisy
+  inputs (characters intact, word boundaries lost).
+- `int8_dyn det + fp16 rec` (13.3 MB) is a zero-loss size option at ~1.8x
+  det latency cost.
+- `fp16 det + int8_dyn rec` (10.5 MB, -33%) is the smallest viable option if
+  space dropout is acceptable.
+
 **Decision:** Use FP16 for production integration. FP32 remains the fallback.
+Hybrid options documented for future size-constrained targets.
 
 **References:**
 - Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
