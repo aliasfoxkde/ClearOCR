@@ -306,7 +306,7 @@ function startBlankDocument(): void {
   draftTags = [];
   byId<HTMLInputElement>("document-title").value = "Untitled document";
   byId<HTMLSelectElement>("document-category").value = "Uncategorized";
-  byId<HTMLTextAreaElement>("markdown-editor").value = "# Untitled document\n\nAdd notes, paste converted text, or organize a source reference here.\n\n> OCR is not connected, so ClearOCR does not generate text from images or PDFs yet.";
+  byId<HTMLTextAreaElement>("markdown-editor").value = "# Untitled document\n\nAdd notes, paste converted text, or organize a source reference here.\n\n> Experimental on-device OCR runs in the Workspace; PDF pages are not connected to OCR yet.";
   byId<HTMLElement>("filename-label").textContent = "Markdown document";
   byId<HTMLElement>("category-origin").textContent = "Set by you";
   byId<HTMLElement>("created-at").textContent = "Not saved yet";
