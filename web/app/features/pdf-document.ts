@@ -10,6 +10,7 @@ const maxPages = 500;
 const maxPageSide = 20_000;
 const maxPagePixels = 40_000_000;
 const maxPreviewPixels = 2_000_000;
+const maxOcrScale = 4;
 
 export type PdfPageSummary = {
   index: number;
@@ -90,12 +91,20 @@ export class LocalPdfDocument {
   }
 
   async renderPreview(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
+    return this.renderPage(index, signal, maxPreviewPixels, 1, "PDF preview");
+  }
+
+  async renderForOcr(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
+    return this.renderPage(index, signal, maxPreviewPixels, maxOcrScale, "PDF OCR raster");
+  }
+
+  private async renderPage(index: number, signal: AbortSignal | undefined, maxPixels: number, maxScale: number, label: string): Promise<HTMLCanvasElement> {
     this.ensureOpen();
     this.assertPageIndex(index);
     const page = await this.proxy.getPage(index + 1);
     let canvas: HTMLCanvasElement | undefined;
     try {
-      if (signal?.aborted) throw new DOMException("PDF preview rendering was cancelled.", "AbortError");
+      if (signal?.aborted) throw new DOMException(`${label} rendering was cancelled.`, "AbortError");
       validatePage(page);
       const unitViewport = page.getViewport({ scale: 1 });
       if (!Number.isFinite(unitViewport.width) || !Number.isFinite(unitViewport.height)
@@ -104,14 +113,14 @@ export class LocalPdfDocument {
         || unitViewport.width * unitViewport.height > maxPagePixels) {
         throw new Error("PDF page render geometry exceeds the browser processing limit.");
       }
-      const scale = Math.min(1, Math.sqrt(maxPreviewPixels / (unitViewport.width * unitViewport.height)));
+      const scale = Math.min(maxScale, Math.sqrt(maxPixels / (unitViewport.width * unitViewport.height)));
       const viewport = page.getViewport({ scale });
       canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.ceil(viewport.width));
       canvas.height = Math.max(1, Math.ceil(viewport.height));
-      if (canvas.width * canvas.height > maxPreviewPixels) throw new Error("PDF preview exceeded its pixel budget.");
+      if (canvas.width * canvas.height > maxPixels) throw new Error(`${label} exceeded its pixel budget.`);
       const context = canvas.getContext("2d", { alpha: false });
-      if (!context) throw new Error("This browser could not allocate a PDF preview canvas.");
+      if (!context) throw new Error(`This browser could not allocate a ${label} canvas.`);
       const task = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
       const cancel = (): void => task.cancel();
       signal?.addEventListener("abort", cancel, { once: true });

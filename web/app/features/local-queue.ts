@@ -9,6 +9,8 @@ type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
 type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState };
 type ReviewedDocument = { fileName: string; document: OcrDocument; lines: ReviewedLine[] };
+type RecognitionMode = "replace-all" | "replace-matching";
+type RecognitionOutcome = "completed" | "cancelled" | "busy";
 
 const maxBytes = 12 * 1024 * 1024;
 const maxQueueBytes = 48 * 1024 * 1024;
@@ -294,12 +296,14 @@ function clearResults(): void {
 function renderDocument(file: File, documentResult: OcrDocument): void {
   const article = document.createElement("article");
   article.className = "recognition-result";
+  article.dataset.sourceName = file.name;
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
   const reviewed: ReviewedDocument = { fileName: file.name, document: documentResult, lines: [] };
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
+  article.dataset.sourceUrl = imageUrl;
   resultUrls.push(imageUrl);
   for (const page of documentResult.pages) {
     const figure = document.createElement("figure");
@@ -456,18 +460,35 @@ function selectReviewLine(article: HTMLElement, index: number): void {
   article.querySelector<HTMLElement>(`.review-line[data-line-index="${index}"] textarea`)?.focus({ preventScroll: true });
 }
 
-async function recognizeQueue(): Promise<void> {
-  const files = queue.map(({ file }) => file);
-  if (!files.length || activeWorker) return;
-  if (reviewedDocuments.some((documentResult) => documentResult.lines.some((line) => line.currentText !== line.rawText))
+function removeResultsNamed(names: ReadonlySet<string>): void {
+  resultContent.querySelectorAll<HTMLElement>(".recognition-result").forEach((article) => {
+    if (!names.has(article.dataset.sourceName ?? "")) return;
+    const sourceUrl = article.dataset.sourceUrl;
+    if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+    article.remove();
+  });
+  for (let index = reviewedDocuments.length - 1; index >= 0; index -= 1) {
+    if (names.has(reviewedDocuments[index].fileName)) reviewedDocuments.splice(index, 1);
+  }
+  exportControls.hidden = reviewedDocuments.length === 0;
+}
+
+async function runRecognition(files: readonly File[], mode: RecognitionMode): Promise<RecognitionOutcome> {
+  if (!files.length || activeWorker) return "busy";
+  const names = new Set(files.map((file) => file.name));
+  const affected = mode === "replace-all"
+    ? reviewedDocuments
+    : reviewedDocuments.filter((documentResult) => names.has(documentResult.fileName));
+  if (affected.some((documentResult) => documentResult.lines.some((line) => line.currentText !== line.rawText))
     && !window.confirm("Rerunning OCR will replace edited text in the current results. Continue?")) {
     recognitionStatus.textContent = "Rerun cancelled. Your current edits are still available.";
-    return;
+    return "cancelled";
   }
   cancelled = false;
   const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
   activeWorker = worker;
-  clearResults();
+  if (mode === "replace-all") clearResults();
+  else removeResultsNamed(names);
   resultContent.hidden = false;
   resultEmpty.hidden = true;
   runButton.disabled = true;
@@ -496,6 +517,7 @@ async function recognizeQueue(): Promise<void> {
     recognitionStatus.textContent = cancelled
       ? `Recognition cancelled after ${completed} of ${files.length} file(s).`
       : `Finished ${completed} of ${files.length} file(s). The deterministic template engine is experimental.`;
+    return cancelled ? "cancelled" : "completed";
   } finally {
     activeWorker?.terminate();
     activeWorker = undefined;
@@ -503,6 +525,14 @@ async function recognizeQueue(): Promise<void> {
     clearButton.disabled = queue.length === 0;
     runButton.disabled = queue.length === 0;
   }
+}
+
+async function recognizeQueue(): Promise<void> {
+  await runRecognition(queue.map(({ file }) => file), "replace-all");
+}
+
+export async function recognizePdfPage(file: File): Promise<RecognitionOutcome> {
+  return runRecognition([file], "replace-matching");
 }
 
 export function initializeLocalQueue(): void {
