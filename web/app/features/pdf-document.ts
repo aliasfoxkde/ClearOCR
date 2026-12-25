@@ -67,6 +67,12 @@ export class LocalPdfDocument {
       proxy = await loadingTask.promise;
     } catch (error) {
       await loadingTask.destroy();
+      // PDF.js signals a required user password with a PasswordException whose
+      // raw message is technical. Surface a stable, user-facing message instead;
+      // the app has no password prompt, so an encrypted PDF cannot be opened.
+      if (error instanceof Error && error.name === "PasswordException") {
+        throw new Error("This PDF is password-protected and cannot be opened.", { cause: error });
+      }
       throw error;
     }
     if (proxy.numPages < 1 || proxy.numPages > maxPages) {

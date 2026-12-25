@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 
 const fixture = fileURLToPath(new URL("./fixtures/synthetic-two-page.pdf", import.meta.url));
 const emptyFixture = fileURLToPath(new URL("./fixtures/empty-text-layer.pdf", import.meta.url));
+const mixedFixture = fileURLToPath(new URL("./fixtures/mixed-text-and-image.pdf", import.meta.url));
+const encryptedFixture = fileURLToPath(new URL("./fixtures/encrypted-password.pdf", import.meta.url));
 
 test("opens a bounded local PDF, renders pages, extracts embedded Unicode text, and stays same-origin", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -116,4 +118,30 @@ test("reports an empty text layer without fabricating OCR output", async ({ page
   // must never present the absence of text as recognized content.
   await expect(page.locator("#pdf-text")).toContainText("No embedded text found on this page");
   await expect(page.locator("#pdf-text")).toContainText("not OCR");
+});
+
+test("handles a mixed PDF with text and image-only pages per page", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(mixedFixture);
+  // The status settles on a stable "2 pages · page 1 …" summary once loaded.
+  await expect(page.locator("#pdf-status")).toContainText("2 pages");
+
+  // Page 1 carries a text layer.
+  await page.getByRole("button", { name: "Extract embedded text" }).click();
+  await expect(page.locator("#pdf-text")).toContainText("Mixed PDF first page has embedded text");
+
+  // Page 2 is image-only; extraction must report no embedded text, not fabricate.
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#pdf-page")).toHaveValue("2");
+  await page.getByRole("button", { name: "Extract embedded text" }).click();
+  await expect(page.locator("#pdf-text")).toContainText("No embedded text found on this page");
+});
+
+test("reports a password-protected PDF without crashing", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(encryptedFixture);
+  // The app has no password prompt; an encrypted PDF must surface a clear,
+  // stable message and must not open a workbench or throw an unhandled error.
+  await expect(page.locator("#pdf-status")).toHaveText("This PDF is password-protected and cannot be opened.");
+  await expect(page.locator("#pdf-workbench")).toBeHidden();
 });
