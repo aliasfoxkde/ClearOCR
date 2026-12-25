@@ -1,4 +1,5 @@
 import { element } from "../shell";
+import { enqueueRasterImageForOcr } from "./local-queue";
 import { LocalPdfDocument } from "./pdf-document";
 
 let activeDocument: LocalPdfDocument | undefined;
@@ -13,6 +14,7 @@ export function initializePdfIntake(): void {
   const text = element<HTMLPreElement>("pdf-text");
   const renderButton = element<HTMLButtonElement>("pdf-render");
   const cancelButton = element<HTMLButtonElement>("pdf-cancel-render");
+  const queueButton = element<HTMLButtonElement>("pdf-queue-ocr");
 
   const cancelRender = (): void => {
     renderController?.abort();
@@ -98,6 +100,42 @@ export function initializePdfIntake(): void {
     cancelRender();
     preview.textContent = "Preview rendering cancelled.";
   });
+  queueButton.addEventListener("click", async () => {
+    const documentToQueue = activeDocument;
+    if (!documentToQueue) return;
+    cancelRender();
+    const controller = new AbortController();
+    renderController = controller;
+    renderButton.disabled = true;
+    queueButton.disabled = true;
+    cancelButton.hidden = false;
+    status.textContent = `Rendering page ${selectedPage() + 1} for the local OCR queue…`;
+    let canvas: HTMLCanvasElement | undefined;
+    try {
+      const pageIndex = selectedPage();
+      canvas = await documentToQueue.renderPreview(pageIndex, controller.signal);
+      const blob = await canvasToPng(canvas);
+      if (controller.signal.aborted) return;
+      const baseName = documentToQueue.name.replace(/\.pdf$/i, "").replace(/[^\p{L}\p{N}._-]+/gu, "_");
+      const raster = new File([blob], `${baseName || "document"}-page-${pageIndex + 1}.png`, {
+        type: "image/png",
+        lastModified: 0,
+      });
+      const added = await enqueueRasterImageForOcr(raster);
+      status.textContent = added
+        ? `Page ${pageIndex + 1} queued as a bounded raster. Review geometry is in raster pixels; PDF-point mapping is not available yet.`
+        : `Page ${pageIndex + 1} was not added. Check the OCR queue size and page limits.`;
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = errorMessage(error);
+    } finally {
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      if (renderController === controller) cancelRender();
+      queueButton.disabled = !activeDocument;
+    }
+  });
   element<HTMLButtonElement>("pdf-extract").addEventListener("click", async () => {
     const documentToRead = activeDocument;
     if (!documentToRead) return;
@@ -111,6 +149,15 @@ export function initializePdfIntake(): void {
   });
   window.addEventListener("pagehide", () => { cancelRender(); void activeDocument?.close(); });
   updatePageControls();
+}
+
+function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("The rendered PDF page could not be encoded as PNG."));
+    }, "image/png");
+  });
 }
 
 function errorMessage(error: unknown): string {

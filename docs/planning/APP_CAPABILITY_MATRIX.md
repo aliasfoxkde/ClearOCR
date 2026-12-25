@@ -29,7 +29,7 @@ guarantee of correctness.
 | BMP | Available | Decoded and bounded; regression-tested. |
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
-| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. Not connected to OCR or the shared page service; native PDFium is not implemented. See APP-020 evidence and its remaining gates. |
+| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. A selected page can enter the existing OCR queue as a bounded raster; review geometry is raster-pixel based and is not mapped back to PDF points. Native PDFium is not production-packaged. See APP-020 evidence and remaining gates. |
 | PDF-to-OCR workflow | Planned | Multi-page source selection, exact source boxes/transforms, PDFium native integration, bounded OCR handoff and mixed-page policy remain incomplete. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
@@ -80,7 +80,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | The browser app loads the shared Rust service through a local worker; contract serialization is tested in native and browser E2E paths. |
-| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. Bounded grayscale, brightness, contrast and fixed threshold preparation preserve source bytes and raster dimensions and record transform provenance. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. It exports TXT and versioned review JSON. The static shell, WASM and self-hosted PDF.js assets cache for offline reload after an online visit. PDF inspection remains separate; PDF OCR, full review operations, mobile PWA/update acceptance and OCR job/result history are incomplete. |
+| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. Bounded grayscale, brightness, contrast and fixed threshold preparation preserve source bytes and raster dimensions and record transform provenance. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. It exports TXT and versioned review JSON. A selected PDF page can be queued as a bounded raster and sent to the same worker; output geometry is in raster pixels. The static shell, WASM and self-hosted PDF.js assets cache for offline reload after an online visit. Multi-page PDF scheduling, source-point mapping, full review operations, mobile PWA/update acceptance and OCR job/result history are incomplete. |
 | Web/PWA production OCR workflow | Planned | Production engine decision, representative corpus gates, PDF-to-OCR, review/export and PWA lifecycle remain incomplete. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |

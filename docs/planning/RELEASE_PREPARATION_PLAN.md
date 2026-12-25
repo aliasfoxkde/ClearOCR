@@ -29,7 +29,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - `OcrService::recognize_document` now selects providers through the shared application registry; the default classical provider remains experimental, and no neural provider is integrated or production validated.
 - P10's 14-image synthetic benchmark is feasibility evidence only, not real-world release evidence.
 - No PDF parser, renderer, page scheduler or PDF tests are integrated.
-- Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview and embedded-text inspection. It does not hand page rasters to the shared OCR service; full APP-020 acceptance is still open.
+- Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview and embedded-text inspection. A selected page can be queued and processed through the existing OCR worker as a bounded raster with raster-pixel geometry; full APP-020 acceptance, multi-page orchestration and exact PDF-point mapping remain open. The selected-page production-preview test passed with the 13-scenario Chromium suite.
 - Current branch progress: APP-021 adds `clearocr-pdf` with exact `pdfium-render` 0.9.8 / `pdfium_8179` bindings, explicit runtime-path binding, bounded rendering and shared PDF geometry. Runtime binaries and native integration evidence are not yet available.
 - macOS is deferred; preserve that constraint.
 

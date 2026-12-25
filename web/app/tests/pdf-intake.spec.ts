@@ -50,3 +50,18 @@ test("cancels selected-page rendering and reports malformed PDF input", async ({
   });
   await expect(page.locator("#pdf-status")).toHaveText("Invalid PDF structure.");
 });
+
+test("queues only the selected bounded PDF raster for the shared OCR worker", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Queue page for OCR" }).click();
+
+  await expect(page.locator("#pdf-status")).toContainText("Page 2 queued as a bounded raster");
+  await expect(page.locator("#file-list")).toContainText("synthetic-two-page-page-2.png");
+  await expect(page.locator(".pdf-ocr-note")).toContainText("PDF-point mapping is not available yet");
+
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator(".recognition-result h3")).toHaveText("synthetic-two-page-page-2.png");
+});

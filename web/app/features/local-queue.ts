@@ -217,8 +217,8 @@ function inspectImageHeader(extension: string, bytes: Uint8Array): { width: numb
   return undefined;
 }
 
-async function addFiles(files: FileList | readonly File[] | null): Promise<void> {
-  if (!files?.length) return;
+async function addFiles(files: FileList | readonly File[] | null): Promise<number> {
+  if (!files?.length) return 0;
   let added = 0;
   for (const file of Array.from(files)) {
     if (queue.length >= maxFiles) {
@@ -258,6 +258,12 @@ async function addFiles(files: FileList | readonly File[] | null): Promise<void>
   renderQueue();
   if (added) notify(`${added} file${added === 1 ? "" : "s"} added. Contents remain in this browser preview.`);
   fileInput.value = "";
+  return added;
+}
+
+/** Add a generated local raster through the normal queue validation path. */
+export async function enqueueRasterImageForOcr(file: File): Promise<boolean> {
+  return (await addFiles([file])) > 0;
 }
 
 function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number, brightness: number, contrast: number, threshold: number): Promise<OcrDocument> {
