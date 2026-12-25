@@ -12,7 +12,9 @@ description = "ClearOCR command-line interface"
 default = ["neural"]
 # Neural inference for the `ocr` path. Disable to build a lean CLI that only
 # offers deterministic OCR and the `model` manager (no ONNX runtime).
-neural = ["clearocr-model/inference"]
+# `clearocr-app/inference` enables the model inference pipeline and the
+# app-level neural engine registry wiring (registry_with_neural, PpOcrV6Engine).
+neural = ["clearocr-app/inference"]
 
 [[bin]]
 name = "clearocr"
