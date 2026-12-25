@@ -1,5 +1,6 @@
 import { initializeLocalQueue } from "./features/local-queue";
 import { initializeDocumentManager } from "./features/document-manager";
+import { initializeModelManager } from "./features/model-manager";
 import { initializePdfIntake } from "./features/pdf-intake";
 import { initializePwa } from "./features/pwa";
 import { initializeShell, element } from "./shell";
@@ -12,4 +13,5 @@ initializeShell(() => {
 initializeLocalQueue();
 initializePdfIntake();
 initializeDocumentManager();
+initializeModelManager();
 initializePwa();
