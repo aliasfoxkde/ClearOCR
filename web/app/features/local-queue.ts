@@ -1,4 +1,12 @@
 import { element } from "../shell";
+import {
+  applyTransforms,
+  defaultTransform,
+  mapBoundsToSource,
+  type ImageTransform,
+  type RotationDegrees,
+  type TransformMapping,
+} from "./image-preparation";
 
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
@@ -45,6 +53,60 @@ const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
 const exportScopeSelect = element<HTMLSelectElement>("export-scope");
+
+// Image preparation controls (APP-006)
+const prepRotation = element<HTMLSelectElement>("prep-rotation");
+const prepBrightness = element<HTMLInputElement>("prep-brightness");
+const prepBrightnessValue = element<HTMLOutputElement>("prep-brightness-value");
+const prepContrast = element<HTMLInputElement>("prep-contrast");
+const prepContrastValue = element<HTMLOutputElement>("prep-contrast-value");
+const prepThresholdEnabled = element<HTMLInputElement>("prep-threshold-enabled");
+const prepThreshold = element<HTMLInputElement>("prep-threshold");
+const prepThresholdValue = element<HTMLOutputElement>("prep-threshold-value");
+const prepReset = element<HTMLButtonElement>("prep-reset");
+
+let currentTransform: ImageTransform = { ...defaultTransform };
+
+function updateTransformFromControls(): void {
+  const rotation = Number(prepRotation.value) as RotationDegrees;
+  const brightness = Number(prepBrightness.value);
+  const contrast = Number(prepContrast.value);
+  const thresholdEnabled = prepThresholdEnabled.checked;
+  const threshold = thresholdEnabled ? Number(prepThreshold.value) : null;
+
+  currentTransform = {
+    ...currentTransform,
+    rotation,
+    tonal: { brightness, contrast, threshold },
+  };
+
+  // Update output displays
+  prepBrightnessValue.textContent = String(brightness);
+  prepContrastValue.textContent = String(contrast);
+  prepThresholdValue.textContent = threshold !== null ? String(threshold) : "—";
+}
+
+function resetPreparation(): void {
+  prepRotation.value = "0";
+  prepBrightness.value = "0";
+  prepContrast.value = "0";
+  prepThresholdEnabled.checked = false;
+  prepThreshold.value = "128";
+  prepThreshold.disabled = true;
+  currentTransform = { ...defaultTransform };
+  updateTransformFromControls();
+}
+
+// Wire up preparation control events
+prepRotation.addEventListener("change", updateTransformFromControls);
+prepBrightness.addEventListener("input", updateTransformFromControls);
+prepContrast.addEventListener("input", updateTransformFromControls);
+prepThresholdEnabled.addEventListener("change", () => {
+  prepThreshold.disabled = !prepThresholdEnabled.checked;
+  updateTransformFromControls();
+});
+prepThreshold.addEventListener("input", updateTransformFromControls);
+prepReset.addEventListener("click", resetPreparation);
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -710,6 +772,56 @@ function removeResultsNamed(names: ReadonlySet<string>): void {
   refreshExportScope();
 }
 
+/**
+ * Load an image file, apply preparation transforms, and return the prepared image data.
+ * Returns null if no preparation is needed or if loading fails.
+ */
+async function prepareImageFile(file: File): Promise<{ imageData: ImageData; mapping: TransformMapping } | null> {
+  // Skip if no preparation is configured
+  const hasRotation = currentTransform.rotation !== 0;
+  const hasTonal = currentTransform.tonal.brightness !== 0 ||
+    currentTransform.tonal.contrast !== 0 ||
+    currentTransform.tonal.threshold !== null;
+  const hasCrop = currentTransform.crop !== null;
+  const hasScale = currentTransform.scale !== 1.0;
+
+  if (!hasRotation && !hasTonal && !hasCrop && !hasScale) {
+    return null;
+  }
+
+  try {
+    // Load the image
+    const bitmap = await createImageBitmap(file);
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.drawImage(bitmap, 0, 0);
+    const imageData = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    bitmap.close();
+
+    // Apply transforms
+    const { prepared, mapping } = applyTransforms(imageData, currentTransform);
+    return { imageData: prepared, mapping };
+  } catch (error) {
+    console.error("Failed to prepare image:", error);
+    return null;
+  }
+}
+
+/**
+ * Convert prepared ImageData to PNG bytes for the OCR worker.
+ */
+async function imageDataToBytes(imageData: ImageData): Promise<ArrayBuffer> {
+  const canvas = new OffscreenCanvas(imageData.width, imageData.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Failed to create canvas context");
+
+  ctx.putImageData(imageData, 0, 0);
+  const blob = await canvas.convertToBlob({ type: "image/png" });
+  return blob.arrayBuffer();
+}
+
 async function runRecognition(files: readonly File[], mode: RecognitionMode): Promise<RecognitionOutcome> {
   if (!files.length || activeWorker) return "busy";
   const names = new Set(files.map((file) => file.name));
@@ -738,9 +850,34 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode): Pr
       if (cancelled) break;
       recognitionStatus.textContent = `Recognizing ${completed + 1} of ${files.length}: ${file.name}`;
       try {
-        const bytes = await file.arrayBuffer();
+        // Apply image preparation if configured
+        const prepared = await prepareImageFile(file);
+        let bytes: ArrayBuffer;
+        let mapping: TransformMapping | null = null;
+
+        if (prepared) {
+          bytes = await imageDataToBytes(prepared.imageData);
+          mapping = prepared.mapping;
+        } else {
+          bytes = await file.arrayBuffer();
+        }
+
         if (cancelled) break;
         const result = await waitForRecognition(worker, bytes, minimumScore);
+
+        // Map results back to source coordinates if preparation was applied
+        if (mapping) {
+          for (const page of result.pages) {
+            for (const line of page.lines) {
+              const mappedBounds = mapBoundsToSource(line.bounds, mapping);
+              line.bounds = mappedBounds;
+              for (const glyph of line.glyphs) {
+                glyph.bounds = mapBoundsToSource(glyph.bounds, mapping);
+              }
+            }
+          }
+        }
+
         renderDocument(file, result);
       } catch (error) {
         if (cancelled) break;

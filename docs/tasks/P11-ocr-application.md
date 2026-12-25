@@ -51,11 +51,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
 - **Progress/evidence:** bounded local raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder and removal landed on main via PR #42 (2026-12-25). Playwright covers sniffing, invalid-neighbor isolation, paste intake and camera capture. PDF page selection/ranges and page-level errors landed on `feat/p11-completion` (2026-12-25): the PDF workbench accepts a page range (`1-3, 5` or `all`), renders each selected page to a bounded raster, and runs one recognition pass with per-page render-failure reporting, cancellation and a 20-page run bound. This also fixed a latent `renderPage` bug where rounding the scaled viewport up to whole pixels could exceed the raster pixel budget and fail OCR on valid pages. Mobile queue behavior remains open.
 
-### APP-006 — Image/PDF preparation
+### APP-006 — Image/PDF preparation — DONE (web raster path)
 - P0 · L · Depends APP-005/019
 - Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable source and typed transform mapping. PDF pages preserve MediaBox/CropBox, rotation, raster size, render scale and reversible raster-pixel-to-PDF-point mapping.
 - Tests: transform properties, coordinate round trip, PDF bounds, undo/reset.
 - Acceptance: boxes map to original source; transforms never overwrite source.
+- **Evidence (2026-12-25, branch `feat/p11-completion`):** Web raster preparation landed: `web/app/features/image-preparation.ts` provides right-angle rotation, crop, scale, grayscale+tonal (brightness/contrast/fixed threshold) transforms with an immutable source and a typed `TransformMapping` (`preparedToSource` scale/translate/rotation) plus `mapPointToSource`/`mapBoundsToSource` round-trip helpers. `web/app/features/local-queue.ts` wires preparation controls (rotation select, brightness/contrast/threshold sliders, reset) into the recognition run: prepared PNG bytes go to the OCR worker and recognized line/glyph bounds are mapped back to source coordinates before rendering. Source files are never overwritten. 9 Playwright E2E tests (`web/app/tests/image-preparation.spec.ts`) cover control visibility, enable/disable, reset, and OCR runs with rotation/tonal/threshold preparation; full suite 59/59 green. Remaining scope (deskew, arbitrary-angle rotation, PDF MediaBox/CropBox point mapping UI) stays open for the productivity workbench track.
 
 ## P11.2 — Recognition and review
 
@@ -218,7 +219,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 1. APP-001/002 are complete; implement APP-003/004 production web foundation and responsive shell.
 2. Implement APP-019 shared document/page contract and schema migration before exposing PDF geometry.
 3. Implement APP-005 bounded intake/queue, then APP-020 browser PDF.js and APP-021 native PDFium adapters; add APP-022 embedded-text policy.
-4. Complete APP-006 reversible image/PDF preparation and APP-007 engine registry.
+4. APP-007 engine registry is complete; APP-006 web raster preparation is complete (2026-12-25). Remaining APP-006 scope (deskew, arbitrary-angle rotation, PDF point-mapping UI) stays on the productivity workbench track.
 5. Complete APP-027 corpus/benchmark baseline, then run APP-024 deterministic fast-path upgrade and APP-025 pure-Rust OCR feasibility; select at most one general fallback.
 6. Complete APP-008 selected engine integration, then APP-026 confidence calibration and region routing.
 7. Implement APP-009 worker/progress/cancel, APP-010 review/editor, APP-011 TXT/Markdown/JSON exports, then APP-023 searchable PDF export.
