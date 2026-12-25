@@ -23,7 +23,7 @@ from build_manifest import (  # noqa: E402
     family_for,
 )
 from run_benchmark import build_report, sha256_file  # noqa: E402
-from score import load_split_map  # noqa: E402
+from score import abstention_metrics, load_split_map  # noqa: E402
 from validate_corpus import CorpusValidationError, validate_manifest  # noqa: E402
 
 
@@ -225,6 +225,48 @@ class TestSplitMap(unittest.TestCase):
             split_map = load_split_map(path)
         known = {"development", "validation", "held-out"}
         self.assertTrue(set(split_map.values()) <= known)
+
+
+class TestAbstentionMetrics(unittest.TestCase):
+    """Detection abstention and false fast-path acceptance are measured."""
+
+    @staticmethod
+    def _quad(x, y, w=100, h=20):
+        return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+
+    def test_perfect_detection_has_no_abstention_or_false_accept(self):
+        gt = [{"text": "hello", "quad": self._quad(0, 0)}]
+        pred = [{"text": "hello", "quad": self._quad(0, 0), "score": 0.9}]
+        m = abstention_metrics(gt, pred)
+        self.assertEqual(m["gt_misses"], 0)
+        self.assertEqual(m["false_accepts"], 0)
+        self.assertEqual(m["abstention_rate"], 0.0)
+        self.assertEqual(m["false_accept_rate"], 0.0)
+
+    def test_missed_gt_line_counts_as_abstention(self):
+        gt = [{"text": "hello", "quad": self._quad(0, 0)},
+              {"text": "world", "quad": self._quad(0, 40)}]
+        pred = [{"text": "hello", "quad": self._quad(0, 0), "score": 0.9}]
+        m = abstention_metrics(gt, pred)
+        self.assertEqual(m["gt_misses"], 1)
+        self.assertAlmostEqual(m["abstention_rate"], 0.5)
+
+    def test_misrecognized_match_counts_as_false_accept(self):
+        gt = [{"text": "hello", "quad": self._quad(0, 0)}]
+        pred = [{"text": "hellp", "quad": self._quad(0, 0), "score": 0.9}]
+        m = abstention_metrics(gt, pred)
+        self.assertEqual(m["false_accepts"], 1)
+        self.assertEqual(m["false_accept_rate"], 1.0)
+
+    def test_low_confidence_threshold_flags_uncertain_lines(self):
+        gt = [{"text": "hello", "quad": self._quad(0, 0)}]
+        pred = [{"text": "hello", "quad": self._quad(0, 0), "score": 0.2}]
+        self.assertEqual(abstention_metrics(gt, pred, score_thr=0.5)["low_confidence"], 1)
+        self.assertEqual(abstention_metrics(gt, pred, score_thr=0.1)["low_confidence"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
 if __name__ == "__main__":
