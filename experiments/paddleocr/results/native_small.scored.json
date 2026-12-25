@@ -1,5 +1,5 @@
 {
-  "pred": "results/native_small.json",
+  "pred": "native_small.json",
   "per_doc": {
     "latin_0": {
       "recall": 1.0,

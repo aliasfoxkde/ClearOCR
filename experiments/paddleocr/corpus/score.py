@@ -113,7 +113,13 @@ def main() -> int:
         agg[sl]["det_ms"] = round(float(np.mean([m["det_ms"] for m in ms])), 1)
         agg[sl]["rec_ms"] = round(float(np.mean([m["rec_ms"] for m in ms])), 1)
 
-    report = {"pred": str(args.pred), "per_doc": per_doc, "by_slice": agg}
+    # Record the prediction path relative to the corpus dir so reports never
+    # leak local absolute paths (AGENTS.md data/privacy rule).
+    try:
+        pred_ref = str(Path(args.pred).resolve().relative_to(corpus.resolve()))
+    except ValueError:
+        pred_ref = Path(args.pred).name
+    report = {"pred": pred_ref, "per_doc": per_doc, "by_slice": agg}
     out = Path(args.out) if args.out else Path(args.pred).with_suffix(".scored.json")
     out.write_text(json.dumps(report, indent=2) + "\n")
 
