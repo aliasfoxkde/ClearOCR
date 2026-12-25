@@ -102,11 +102,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: no persistence without consent; delete removes derived objects.
 - **Progress/evidence:** the local library now appears as Studio with explicit IndexedDB opt-in, create/import Markdown/plain-text, filename-derived classification suggestions with user override, bounded user-authored tags, searchable metadata, source filename and creation/update metadata, safe Markdown preview/editor, Markdown/TXT export, and revision restore. Tag edits are included in revisions. Image/PDF references still retain the filename only; OCR output and source bytes are not stored. Storage is local and not encrypted. Browser tests cover Studio editing, metadata, tag persistence/search/revision restore, filename classification, filename-only source references, PDF intake and cancellation. Eviction/quota behavior, IndexedDB migration and OCR job/result history integration remain open.
 
-### APP-013 — PWA/service worker/update lifecycle
+### APP-013 — PWA/service worker/update lifecycle — IN PROGRESS
 - P1 · L · Depends APP-003/009
 - App-shell precache, versioned assets, offline status, update notice, safe activation and install enhancement.
 - Tests: clean online/offline reload, migration, stale WASM, no doc caching and subpath routing.
 - Acceptance: shell reloads offline; OCR offline only when engine/model assets are cached.
+- **Progress/evidence:** the app-shell service worker, web app manifest, network-status pill, update notice and install prompt landed on `feat/p11-completion`. The `clearocr-pwa` Vite plugin precaches the built shell under a content-hash cache name and rewrites `sw.js` at build time; activation is conservative (no silent `skipWaiting`, user-initiated reload via the update notice). Cross-origin, non-GET and blob:/data: requests are never cached, so no document content can enter a cache. Playwright (`tests/pwa.spec.ts`, 5 tests) covers the online/offline pill, service-worker registration and script availability at the `/ClearOCR/app/` subpath, manifest validity, the hidden update/install controls on a fresh load, and the install-time precache (index.html + JS/CSS bundles cached under the app scope, nothing outside it). A literal offline-reload assertion is not reliable under Playwright: `context.setOffline()`/`route.abort()` intercept at the browser network layer below the service worker, so the worker never serves the cached navigation; the precache contents are the testable mechanism and are asserted instead. Remaining: stale-WASM/migration checks and an explicit no-document-caching assertion.
 
 ### APP-014 — Model manager/cache
 - P1 · L · Depends APP-007/008/013
