@@ -5,7 +5,7 @@
 #![deny(missing_docs)]
 
 use clearocr_app::OcrService;
-use clearocr_core::{decode_image, OcrOptions};
+use clearocr_core::{decode_image, AffineTransform, OcrOptions, PageSource};
 use image::{DynamicImage, GenericImageView, ImageFormat};
 use std::io::Cursor;
 use wasm_bindgen::prelude::*;
@@ -45,6 +45,29 @@ pub fn recognize_image_prepared_json(
     contrast: i16,
     threshold: i16,
 ) -> Result<String, String> {
+    recognize_image_prepared_with_rotation_json(
+        bytes, min_score, brightness, contrast, threshold, 0,
+    )
+}
+
+/// Recognize encoded image bytes with tonal preparation and reversible right-angle rotation.
+///
+/// `rotation_degrees` is clockwise and must be one of `0`, `90`, `180` or `270`.
+/// Recognition regions are mapped back to the original source raster using the
+/// existing schema-v2 affine source mapping. The caller's bytes remain unchanged.
+///
+/// # Errors
+///
+/// Returns an error when any preparation value is invalid, image decoding or
+/// recognition fails, or the resulting source mapping is invalid.
+pub fn recognize_image_prepared_with_rotation_json(
+    bytes: &[u8],
+    min_score: f32,
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+    rotation_degrees: u16,
+) -> Result<String, String> {
     if bytes.len() > 12 * 1024 * 1024 {
         return Err("Image payload exceeds the 12 MiB limit".to_owned());
     }
@@ -57,10 +80,16 @@ pub fn recognize_image_prepared_json(
     if !(-1..=255).contains(&threshold) {
         return Err("threshold must be -1 or between 0 and 255".to_owned());
     }
+    if !matches!(rotation_degrees, 0 | 90 | 180 | 270) {
+        return Err("rotation_degrees must be 0, 90, 180 or 270".to_owned());
+    }
 
     let prepared;
     let input = if brightness != 0 || contrast != 0 || threshold >= 0 {
-        prepared = prepare_tonal_image(bytes, brightness, contrast, threshold)?;
+        prepared = prepare_image(bytes, brightness, contrast, threshold, rotation_degrees)?;
+        prepared.as_slice()
+    } else if rotation_degrees != 0 {
+        prepared = rotate_image(bytes, rotation_degrees)?;
         prepared.as_slice()
     } else {
         bytes
@@ -73,6 +102,9 @@ pub fn recognize_image_prepared_json(
     let mut document = service
         .recognize_document(input, "wasm-document")
         .map_err(|error| error.to_string())?;
+    if rotation_degrees != 0 {
+        map_document_to_source(&mut document, bytes, rotation_degrees)?;
+    }
     if brightness != 0 || contrast != 0 || threshold >= 0 {
         document.provenance.transforms.push("grayscale".to_owned());
         if brightness != 0 {
@@ -94,7 +126,106 @@ pub fn recognize_image_prepared_json(
                 .push(format!("threshold:{threshold}"));
         }
     }
+    if rotation_degrees != 0 {
+        document
+            .provenance
+            .transforms
+            .push(format!("rotate_clockwise:{rotation_degrees}"));
+    }
+    document
+        .validate()
+        .map_err(|error| format!("prepared result violates the document contract: {error}"))?;
     serde_json::to_string(&document).map_err(|error| error.to_string())
+}
+
+fn map_document_to_source(
+    document: &mut clearocr_core::OcrDocument,
+    bytes: &[u8],
+    rotation_degrees: u16,
+) -> Result<(), String> {
+    let (width, height) = decode_image(bytes)
+        .map_err(|error| error.to_string())?
+        .dimensions();
+    let raster_to_source = rotation_transform(rotation_degrees, width, height)?;
+    for page in &mut document.pages {
+        page.source = PageSource::Raster {
+            source_width: width,
+            source_height: height,
+            raster_to_source,
+        };
+    }
+    Ok(())
+}
+
+fn rotation_transform(
+    rotation_degrees: u16,
+    width: u32,
+    height: u32,
+) -> Result<AffineTransform, String> {
+    Ok(match rotation_degrees {
+        90 => AffineTransform {
+            xx: 0.0,
+            xy: 1.0,
+            yx: -1.0,
+            yy: 0.0,
+            x0: 0.0,
+            y0: f64::from(height),
+        },
+        180 => AffineTransform {
+            xx: -1.0,
+            xy: 0.0,
+            yx: 0.0,
+            yy: -1.0,
+            x0: f64::from(width),
+            y0: f64::from(height),
+        },
+        270 => AffineTransform {
+            xx: 0.0,
+            xy: -1.0,
+            yx: 1.0,
+            yy: 0.0,
+            x0: f64::from(width),
+            y0: 0.0,
+        },
+        _ => return Err("rotation_degrees must be 90, 180 or 270".to_owned()),
+    })
+}
+
+fn prepare_image(
+    bytes: &[u8],
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+    rotation_degrees: u16,
+) -> Result<Vec<u8>, String> {
+    let tonal = if brightness != 0 || contrast != 0 || threshold >= 0 {
+        prepare_tonal_image(bytes, brightness, contrast, threshold)?
+    } else {
+        bytes.to_vec()
+    };
+    if rotation_degrees == 0 {
+        return Ok(tonal);
+    }
+    rotate_image(&tonal, rotation_degrees)
+}
+
+fn rotate_image(bytes: &[u8], rotation_degrees: u16) -> Result<Vec<u8>, String> {
+    let image = decode_image(bytes).map_err(|error| error.to_string())?;
+    let rotated = match rotation_degrees {
+        90 => image.rotate90(),
+        180 => image.rotate180(),
+        270 => image.rotate270(),
+        _ => return Err("rotation_degrees must be 0, 90, 180 or 270".to_owned()),
+    };
+    let mut output = Cursor::new(Vec::new());
+    rotated
+        .write_to(&mut output, ImageFormat::Png)
+        .map_err(|error| error.to_string())?;
+    let prepared = output.into_inner();
+    if prepared.len() > 12 * 1024 * 1024 {
+        return Err("Prepared image exceeds the 12 MiB processing limit".to_owned());
+    }
+    Ok(prepared)
 }
 
 fn prepare_tonal_image(
@@ -163,10 +294,36 @@ pub fn recognize_image_prepared(
         .map_err(|message| JsValue::from_str(&message))
 }
 
+/// Recognize encoded image bytes with tonal preparation and right-angle rotation.
+///
+/// # Errors
+///
+/// Returns a `JsValue` error if preparation, source mapping or recognition fails.
+#[wasm_bindgen]
+pub fn recognize_image_prepared_with_rotation(
+    bytes: &[u8],
+    min_score: f32,
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+    rotation_degrees: u16,
+) -> Result<String, JsValue> {
+    recognize_image_prepared_with_rotation_json(
+        bytes,
+        min_score,
+        brightness,
+        contrast,
+        threshold,
+        rotation_degrees,
+    )
+    .map_err(|message| JsValue::from_str(&message))
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use clearocr_core::Coordinate;
     use image::{DynamicImage, ImageFormat, Luma};
     use std::io::Cursor;
 
@@ -180,6 +337,25 @@ mod tests {
 
     fn template_a_png() -> Vec<u8> {
         let mut image = image::GrayImage::from_pixel(16, 16, Luma([255]));
+        let rows = [
+            "01110", "10001", "10001", "11111", "10001", "10001", "10001",
+        ];
+        for (y, row) in rows.iter().enumerate() {
+            for (x, value) in row.chars().enumerate() {
+                if value == '1' {
+                    image.put_pixel(x as u32 + 2, y as u32 + 2, Luma([0]));
+                }
+            }
+        }
+        let mut bytes = Cursor::new(Vec::new());
+        DynamicImage::ImageLuma8(image)
+            .write_to(&mut bytes, ImageFormat::Png)
+            .unwrap();
+        bytes.into_inner()
+    }
+
+    fn landscape_template_a_png() -> Vec<u8> {
+        let mut image = image::GrayImage::from_pixel(20, 16, Luma([255]));
         let rows = [
             "01110", "10001", "10001", "11111", "10001", "10001", "10001",
         ];
@@ -257,6 +433,52 @@ mod tests {
         assert!(recognize_image_prepared_json(&bytes, 0.66, 101, 0, -1).is_err());
         assert!(recognize_image_prepared_json(&bytes, 0.66, 0, -101, -1).is_err());
         assert!(recognize_image_prepared_json(&bytes, 0.66, 0, 0, 256).is_err());
+    }
+
+    #[test]
+    fn rotation_swaps_raster_dimensions_and_maps_back_to_original_pixels() {
+        let bytes = landscape_template_a_png();
+        let result = recognize_image_prepared_with_rotation_json(&bytes, 0.66, 0, 0, -1, 90);
+        let json: serde_json::Value = serde_json::from_str(&result.unwrap()).unwrap();
+        let page = &json["pages"][0];
+        assert_eq!(page["width"], 16);
+        assert_eq!(page["height"], 20);
+        assert_eq!(page["source"]["source_width"], 20);
+        assert_eq!(page["source"]["source_height"], 16);
+        assert_eq!(page["source"]["raster_to_source"]["xy"], 1.0);
+        assert_eq!(page["source"]["raster_to_source"]["yx"], -1.0);
+        assert_eq!(page["source"]["raster_to_source"]["y0"], 16.0);
+        assert_eq!(
+            json["provenance"]["transforms"],
+            serde_json::json!(["rotate_clockwise:90"])
+        );
+    }
+
+    #[test]
+    fn rejects_non_right_angle_rotation() {
+        assert!(
+            recognize_image_prepared_with_rotation_json(&png_bytes(8, 8), 0.66, 0, 0, -1, 45)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn rotation_transforms_round_trip_all_source_corners() {
+        for rotation in [90, 180, 270] {
+            let transform = rotation_transform(rotation, 20, 16).unwrap();
+            for point in [
+                Coordinate { x: 0.0, y: 0.0 },
+                Coordinate { x: 20.0, y: 0.0 },
+                Coordinate { x: 0.0, y: 16.0 },
+                Coordinate { x: 20.0, y: 16.0 },
+            ] {
+                let round_trip = transform
+                    .inverse_map(transform.map(point).unwrap())
+                    .unwrap();
+                assert!((round_trip.x - point.x).abs() < 1e-9);
+                assert!((round_trip.y - point.y).abs() < 1e-9);
+            }
+        }
     }
 
     #[test]

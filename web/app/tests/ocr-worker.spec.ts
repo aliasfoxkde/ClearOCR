@@ -66,6 +66,47 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   expect(requested.some((url) => new URL(url).pathname.endsWith(".wasm"))).toBe(true);
 });
 
+test("rotates a working raster while mapping OCR geometry to the original source", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 20;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    ["01110", "10001", "10001", "11111", "10001", "10001", "10001"].forEach((row, y) => {
+      [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 2, 1, 1); });
+    });
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+  await page.locator(".preparation-controls > summary").click();
+  await page.locator("#prep-rotation").selectOption("90");
+  await page.locator("#file-input").setInputFiles({ name: "rotated-source.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator(".source-image-frame svg")).toHaveAttribute("viewBox", "0 0 20 16");
+  await expect(page.locator(".source-image-frame svg g")).toHaveAttribute("transform", "matrix(0 -1 1 0 0 16)");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .json" }).click();
+  const download = await downloadPromise;
+  const jsonPath = await download.path();
+  if (!jsonPath) throw new Error("JSON download did not create a file.");
+  const exported = JSON.parse(await readFile(jsonPath, "utf8")) as {
+    documents: { ocr_document: { pages: { width: number; height: number; source: unknown }[]; provenance: { transforms: string[] } } }[];
+  };
+  expect(exported.documents[0]?.ocr_document.pages[0]).toMatchObject({
+    width: 16,
+    height: 20,
+    source: { kind: "raster", source_width: 20, source_height: 16, raster_to_source: { xx: 0, xy: 1, yx: -1, yy: 0, x0: 0, y0: 16 } },
+  });
+  expect(exported.documents[0]?.ocr_document.provenance.transforms).toEqual(["rotate_clockwise:90"]);
+});
+
 test("cancels a queued worker job and leaves the workspace usable", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   const dataUrl = await page.evaluate(() => {

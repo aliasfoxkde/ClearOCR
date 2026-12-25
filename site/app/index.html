@@ -8,7 +8,7 @@
   <link rel="manifest" href="/ClearOCR/app/manifest.webmanifest">
   <title>Workspace — ClearOCR</title>
   <link rel="icon" href="/ClearOCR/app/assets/favicon-C9VM-oZh.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="/ClearOCR/app/assets/index-DHlvHMRg.js"></script>
+  <script type="module" crossorigin src="/ClearOCR/app/assets/index-C1yuMi52.js"></script>
   <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-2bWf2ddO.css">
 </head>
 <body>
@@ -50,7 +50,7 @@
     <main class="main-content">
       <div class="preview-banner">
         <span class="status-pill warning"><i></i> Application shell</span>
-        <span>PDF inspection is experimental; OCR and PWA support are not connected yet.</span>
+        <span>Local OCR and offline reload are experimental. PDF point mapping and full PWA lifecycle remain unfinished.</span>
         <a href="https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/tasks/P11-ocr-application.md">Phase plan ↗</a>
       </div>
 
@@ -110,6 +110,7 @@
             </div>
             <details class="preparation-controls">
               <summary>Image preparation · preserves source geometry</summary>
+              <div class="prep-control"><label for="prep-rotation">Rotate clockwise</label><select id="prep-rotation"><option value="0">None</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
               <div class="prep-control"><label for="prep-brightness">Brightness</label><input id="prep-brightness" type="range" min="-40" max="40" step="1" value="0"><output id="prep-brightness-value">0</output></div>
               <div class="prep-control"><label for="prep-contrast">Contrast</label><input id="prep-contrast" type="range" min="-40" max="40" step="1" value="0"><output id="prep-contrast-value">0</output></div>
               <label class="prep-threshold-toggle"><input id="prep-threshold-enabled" type="checkbox"> Apply fixed threshold</label>

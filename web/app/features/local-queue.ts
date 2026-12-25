@@ -3,7 +3,7 @@ import { element } from "../shell";
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
 type OcrLine = { id: string; order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
-type OcrPage = { width: number; height: number; lines: OcrLine[] };
+type OcrPage = { width: number; height: number; source?: { kind: string; source_width?: number; source_height?: number; raster_to_source?: { xx: number; xy: number; yx: number; yy: number; x0: number; y0: number } }; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
@@ -42,6 +42,7 @@ const brightnessInput = element<HTMLInputElement>("prep-brightness");
 const contrastInput = element<HTMLInputElement>("prep-contrast");
 const fixedThresholdEnabled = element<HTMLInputElement>("prep-threshold-enabled");
 const fixedThresholdInput = element<HTMLInputElement>("prep-threshold");
+const rotationInput = element<HTMLSelectElement>("prep-rotation");
 const exportControls = element<HTMLDivElement>("recognition-export");
 
 function formatBytes(bytes: number): string {
@@ -266,7 +267,7 @@ export async function enqueueRasterImageForOcr(file: File): Promise<boolean> {
   return (await addFiles([file])) > 0;
 }
 
-function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number, brightness: number, contrast: number, threshold: number): Promise<OcrDocument> {
+function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number, brightness: number, contrast: number, threshold: number, rotationDegrees: number): Promise<OcrDocument> {
   const id = ++requestId;
   return new Promise((resolve, reject) => {
     const cleanup = (): void => {
@@ -290,7 +291,7 @@ function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number
     };
     worker.addEventListener("message", onMessage);
     worker.addEventListener("error", onError);
-    worker.postMessage({ id, bytes, minScore, brightness, contrast, threshold }, [bytes]);
+    worker.postMessage({ id, bytes, minScore, brightness, contrast, threshold, rotationDegrees }, [bytes]);
   });
 }
 
@@ -320,9 +321,17 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     sourceImage.src = imageUrl;
     sourceImage.alt = `Source image for ${file.name}`;
     const overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    overlay.setAttribute("viewBox", `0 0 ${page.width} ${page.height}`);
+    const rasterSource = page.source?.kind === "raster" ? page.source : undefined;
+    const sourceWidth = rasterSource?.source_width ?? page.width;
+    const sourceHeight = rasterSource?.source_height ?? page.height;
+    overlay.setAttribute("viewBox", `0 0 ${sourceWidth} ${sourceHeight}`);
     overlay.setAttribute("role", "img");
     overlay.setAttribute("aria-label", "Recognized source regions");
+    const geometry = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const mapping = rasterSource?.raster_to_source;
+    if (mapping) {
+      geometry.setAttribute("transform", `matrix(${mapping.xx} ${mapping.yx} ${mapping.xy} ${mapping.yy} ${mapping.x0} ${mapping.y0})`);
+    }
     page.lines.forEach((line, index) => {
       const region = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       region.setAttribute("x", String(line.bounds.x));
@@ -341,8 +350,9 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
           selectReviewLine(article, index);
         }
       });
-      overlay.append(region);
+      geometry.append(region);
     });
+    overlay.append(geometry);
     imageFrame.append(sourceImage, overlay);
     figure.append(imageFrame);
     article.append(figure);
@@ -488,6 +498,7 @@ async function recognizeQueue(): Promise<void> {
   const brightness = Number(brightnessInput.value);
   const contrast = Number(contrastInput.value);
   const threshold = fixedThresholdEnabled.checked ? Number(fixedThresholdInput.value) : -1;
+  const rotationDegrees = Number(rotationInput.value);
   try {
     for (const file of files) {
       if (cancelled) break;
@@ -495,7 +506,7 @@ async function recognizeQueue(): Promise<void> {
       try {
         const bytes = await file.arrayBuffer();
         if (cancelled) break;
-        const result = await waitForRecognition(worker, bytes, minimumScore, brightness, contrast, threshold);
+        const result = await waitForRecognition(worker, bytes, minimumScore, brightness, contrast, threshold, rotationDegrees);
         renderDocument(file, result);
       } catch (error) {
         if (cancelled) break;
