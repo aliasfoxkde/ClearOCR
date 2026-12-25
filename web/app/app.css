@@ -6,7 +6,7 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 @media(max-width:380px){.topbar{padding-inline:11px}.local-status{font-size:0;gap:0}.local-status i{width:8px;height:8px}.file-row{grid-template-columns:30px minmax(0,1fr) auto auto;gap:6px;padding:8px}.file-thumb{width:30px;height:34px}.file-status{font-size:7px}.workflow-step small{display:none}.workflow-row{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .pdf-import-row, .pdf-heading, .pdf-page-controls, .pdf-actions { display: flex; align-items: center; gap: 0.65rem; }
-#pdf-workbench[hidden], #pdf-cancel-render[hidden] { display: none; }
+#pdf-workbench[hidden], #pdf-cancel-render[hidden], #pdf-cancel-ocr[hidden] { display: none; }
 #cancel-recognition-button[hidden] { display: none; }
 .pdf-import-row { margin-top: 1rem; flex-wrap: wrap; }
 .pdf-import-row span, .pdf-page-controls > span { color: var(--muted); font-size: 0.78rem; }

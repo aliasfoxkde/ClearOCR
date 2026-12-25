@@ -1,8 +1,9 @@
 import { element } from "../shell";
 import { LocalPdfDocument } from "./pdf-document";
-
+import { recognizePdfPage } from "./local-queue";
 let activeDocument: LocalPdfDocument | undefined;
 let renderController: AbortController | undefined;
+let ocrController: AbortController | undefined;
 
 export function initializePdfIntake(): void {
   const input = element<HTMLInputElement>("pdf-input");
@@ -13,17 +14,25 @@ export function initializePdfIntake(): void {
   const text = element<HTMLPreElement>("pdf-text");
   const renderButton = element<HTMLButtonElement>("pdf-render");
   const cancelButton = element<HTMLButtonElement>("pdf-cancel-render");
-
+  const ocrButton = element<HTMLButtonElement>("pdf-ocr");
+  const ocrCancelButton = element<HTMLButtonElement>("pdf-cancel-ocr");
   const cancelRender = (): void => {
     renderController?.abort();
     renderController = undefined;
     cancelButton.hidden = true;
     renderButton.disabled = false;
   };
+  const cancelOcr = (): void => {
+    ocrController?.abort();
+    ocrController = undefined;
+    ocrCancelButton.hidden = true;
+    ocrButton.disabled = false;
+  };
 
   const selectedPage = (): number => Math.max(0, Math.min((activeDocument?.pageCount ?? 1) - 1, Number(pageInput.value) - 1));
   const updatePageControls = (): void => {
     cancelRender();
+    cancelOcr();
     const current = selectedPage();
     pageInput.value = String(current + 1);
     element<HTMLElement>("pdf-page-count").textContent = `of ${activeDocument?.pageCount ?? 0}`;
@@ -35,6 +44,7 @@ export function initializePdfIntake(): void {
 
   const closeDocument = async (): Promise<void> => {
     cancelRender();
+    cancelOcr();
     const previous = activeDocument;
     activeDocument = undefined;
     workbench.hidden = true;
@@ -97,6 +107,36 @@ export function initializePdfIntake(): void {
   cancelButton.addEventListener("click", () => {
     cancelRender();
     preview.textContent = "Preview rendering cancelled.";
+  });
+  ocrButton.addEventListener("click", async () => {
+    const documentToOcr = activeDocument;
+    if (!documentToOcr) return;
+    const controller = new AbortController();
+    ocrController = controller;
+    ocrButton.disabled = true;
+    ocrCancelButton.hidden = false;
+    status.textContent = `Rendering page ${selectedPage() + 1} for OCR locally…`;
+    try {
+      const canvas = await documentToOcr.renderForOcr(selectedPage(), controller.signal);
+      if (controller.signal.aborted) return;
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) throw new Error("The rendered page could not be encoded for OCR.");
+      const pageFile = new File([blob], `${documentToOcr.name} · page ${selectedPage() + 1}.png`, { type: "image/png" });
+      const outcome = await recognizePdfPage(pageFile);
+      if (outcome === "busy") status.textContent = "Another recognition run is already active. Cancel it first.";
+      else if (outcome === "cancelled") status.textContent = `Page ${selectedPage() + 1} OCR was cancelled.`;
+      else status.textContent = `Page ${selectedPage() + 1} recognized locally. Review the result in the Recognition panel.`;
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = errorMessage(error);
+    } finally {
+      if (ocrController === controller) cancelOcr();
+    }
+  });
+  ocrCancelButton.addEventListener("click", () => {
+    cancelOcr();
+    status.textContent = `Page ${selectedPage() + 1} OCR was cancelled.`;
   });
   element<HTMLButtonElement>("pdf-extract").addEventListener("click", async () => {
     const documentToRead = activeDocument;
