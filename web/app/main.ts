@@ -1,6 +1,7 @@
 import { initializeLocalQueue } from "./features/local-queue";
 import { initializeDocumentManager } from "./features/document-manager";
 import { initializePdfIntake } from "./features/pdf-intake";
+import { initializePwa } from "./features/pwa";
 import { initializeShell, element } from "./shell";
 import "../shared/site-chrome.js";
 
@@ -11,3 +12,4 @@ initializeShell(() => {
 initializeLocalQueue();
 initializePdfIntake();
 initializeDocumentManager();
+initializePwa();
