@@ -255,6 +255,7 @@ name = "clearocr-app"
 version = "0.1.0"
 dependencies = [
  "clearocr-core",
+ "clearocr-model",
  "image",
  "thiserror",
 ]

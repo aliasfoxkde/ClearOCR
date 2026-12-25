@@ -63,6 +63,13 @@ pub enum EngineError {
     /// Image decoding failed before the engine ran.
     #[error("decode failed: {0}")]
     Decode(#[from] clearocr_core::ImageDecodeError),
+    /// The engine's model assets or runtime could not be loaded.
+    ///
+    /// Only produced by the optional neural engine (feature `inference`);
+    /// the deterministic classical engine never loads model assets.
+    #[cfg(feature = "inference")]
+    #[error("model load failed: {0}")]
+    Model(#[from] clearocr_model::ModelError),
 }
 
 /// An OCR engine provider registered in the [`EngineRegistry`].

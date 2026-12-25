@@ -1,11 +1,15 @@
 //! Shared application workflow used by all `ClearOCR` adapters.
 
 pub mod engine;
+#[cfg(feature = "inference")]
+pub mod neural;
 
 pub use engine::{
     default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
     EngineRegistry, EngineRequest,
 };
+#[cfg(feature = "inference")]
+pub use neural::{registry_with_neural, PpOcrV6Engine, NEURAL_ENGINE_ID};
 
 use clearocr_core::{
     decode_image, recognize, ContractError, OcrDocument, OcrError, OcrOptions, OcrResult,
@@ -143,6 +147,13 @@ pub enum OcrServiceError {
     /// The requested engine could not be selected from the registry.
     #[error("engine unavailable: {0}")]
     Engine(String),
+    /// The engine's model assets or runtime could not be loaded.
+    ///
+    /// Only produced when the optional neural engine (feature `inference`) is
+    /// selected and its assets or ONNX Runtime library are unavailable.
+    #[cfg(feature = "inference")]
+    #[error("model load failed: {0}")]
+    Model(#[from] clearocr_model::ModelError),
 }
 
 impl OcrServiceError {
@@ -154,6 +165,8 @@ impl OcrServiceError {
             EngineError::Contract(error) => Self::Contract(error),
             EngineError::Decode(error) => Self::Decode(error),
             EngineError::UnknownEngine(id) | EngineError::Unavailable(id) => Self::Engine(id),
+            #[cfg(feature = "inference")]
+            EngineError::Model(error) => Self::Model(error),
         }
     }
 }
