@@ -65,3 +65,28 @@ test("queues only the selected bounded PDF raster for the shared OCR worker", as
   await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
   await expect(page.locator(".recognition-result h3")).toHaveText("synthetic-two-page-page-2.png");
 });
+
+test("queues a bounded PDF page range in order and reports each local raster", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await page.locator("#pdf-range-start").fill("1");
+  await page.locator("#pdf-range-end").fill("2");
+  await page.getByRole("button", { name: "Queue range (up to 20)" }).click();
+
+  await expect(page.locator("#pdf-status")).toContainText("Queued 2 of 2 PDF pages");
+  await expect(page.locator("#file-list")).toContainText("synthetic-two-page-page-1.png");
+  await expect(page.locator("#file-list")).toContainText("synthetic-two-page-page-2.png");
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+});
+
+test("rejects reversed PDF page ranges without queueing files", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await page.locator("#pdf-range-start").fill("2");
+  await page.locator("#pdf-range-end").fill("1");
+  await page.getByRole("button", { name: "Queue range (up to 20)" }).click();
+
+  await expect(page.locator("#pdf-status")).toHaveText("Choose an ordered range of 1–20 pages within this PDF.");
+  await expect(page.locator("#queue-count")).toHaveText("0");
+});

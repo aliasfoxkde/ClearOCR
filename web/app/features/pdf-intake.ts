@@ -15,6 +15,9 @@ export function initializePdfIntake(): void {
   const renderButton = element<HTMLButtonElement>("pdf-render");
   const cancelButton = element<HTMLButtonElement>("pdf-cancel-render");
   const queueButton = element<HTMLButtonElement>("pdf-queue-ocr");
+  const rangeButton = element<HTMLButtonElement>("pdf-queue-range");
+  const rangeStart = element<HTMLInputElement>("pdf-range-start");
+  const rangeEnd = element<HTMLInputElement>("pdf-range-end");
 
   const cancelRender = (): void => {
     renderController?.abort();
@@ -61,6 +64,10 @@ export function initializePdfIntake(): void {
       element<HTMLElement>("pdf-name").textContent = nextDocument.name;
       pageInput.max = String(nextDocument.pageCount);
       pageInput.value = "1";
+      rangeStart.max = String(nextDocument.pageCount);
+      rangeEnd.max = String(nextDocument.pageCount);
+      rangeStart.value = "1";
+      rangeEnd.value = String(Math.min(nextDocument.pageCount, 1));
       renderButton.disabled = false;
       element<HTMLButtonElement>("pdf-extract").disabled = false;
       workbench.hidden = false;
@@ -101,40 +108,17 @@ export function initializePdfIntake(): void {
     preview.textContent = "Preview rendering cancelled.";
   });
   queueButton.addEventListener("click", async () => {
-    const documentToQueue = activeDocument;
-    if (!documentToQueue) return;
-    cancelRender();
-    const controller = new AbortController();
-    renderController = controller;
-    renderButton.disabled = true;
-    queueButton.disabled = true;
-    cancelButton.hidden = false;
-    status.textContent = `Rendering page ${selectedPage() + 1} for the local OCR queue…`;
-    let canvas: HTMLCanvasElement | undefined;
-    try {
-      const pageIndex = selectedPage();
-      canvas = await documentToQueue.renderPreview(pageIndex, controller.signal);
-      const blob = await canvasToPng(canvas);
-      if (controller.signal.aborted) return;
-      const baseName = documentToQueue.name.replace(/\.pdf$/i, "").replace(/[^\p{L}\p{N}._-]+/gu, "_");
-      const raster = new File([blob], `${baseName || "document"}-page-${pageIndex + 1}.png`, {
-        type: "image/png",
-        lastModified: 0,
-      });
-      const added = await enqueueRasterImageForOcr(raster);
-      status.textContent = added
-        ? `Page ${pageIndex + 1} queued as a bounded raster. Review geometry is in raster pixels; PDF-point mapping is not available yet.`
-        : `Page ${pageIndex + 1} was not added. Check the OCR queue size and page limits.`;
-    } catch (error) {
-      if (!controller.signal.aborted) status.textContent = errorMessage(error);
-    } finally {
-      if (canvas) {
-        canvas.width = 0;
-        canvas.height = 0;
-      }
-      if (renderController === controller) cancelRender();
-      queueButton.disabled = !activeDocument;
+    await queuePdfPages([selectedPage()], "page");
+  });
+  rangeButton.addEventListener("click", async () => {
+    const first = Number(rangeStart.value);
+    const last = Number(rangeEnd.value);
+    const count = last - first + 1;
+    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last > (activeDocument?.pageCount ?? 0) || count < 1 || count > 20) {
+      status.textContent = "Choose an ordered range of 1–20 pages within this PDF.";
+      return;
     }
+    await queuePdfPages(Array.from({ length: count }, (_, index) => first + index - 1), "range");
   });
   element<HTMLButtonElement>("pdf-extract").addEventListener("click", async () => {
     const documentToRead = activeDocument;
@@ -149,6 +133,59 @@ export function initializePdfIntake(): void {
   });
   window.addEventListener("pagehide", () => { cancelRender(); void activeDocument?.close(); });
   updatePageControls();
+
+  async function queuePdfPages(pageIndices: number[], kind: "page" | "range"): Promise<void> {
+    const documentToQueue = activeDocument;
+    if (!documentToQueue) return;
+    cancelRender();
+    const controller = new AbortController();
+    renderController = controller;
+    renderButton.disabled = true;
+    queueButton.disabled = true;
+    rangeButton.disabled = true;
+    cancelButton.hidden = false;
+    let canvas: HTMLCanvasElement | undefined;
+    const queued: number[] = [];
+    const failures: string[] = [];
+    try {
+      for (const pageIndex of pageIndices) {
+        if (controller.signal.aborted || activeDocument !== documentToQueue) break;
+        status.textContent = `Rendering page ${pageIndex + 1} for the local OCR queue…`;
+        try {
+          canvas = await documentToQueue.renderPreview(pageIndex, controller.signal);
+          const blob = await canvasToPng(canvas);
+          if (controller.signal.aborted) break;
+          const baseName = documentToQueue.name.replace(/\.pdf$/i, "").replace(/[^\p{L}\p{N}._-]+/gu, "_");
+          const raster = new File([blob], `${baseName || "document"}-page-${pageIndex + 1}.png`, {
+            type: "image/png",
+            lastModified: 0,
+          });
+          if (await enqueueRasterImageForOcr(raster)) queued.push(pageIndex + 1);
+          else {
+            failures.push(`page ${pageIndex + 1}: queue rejected (capacity or raster limits)`);
+            break;
+          }
+        } catch (error) {
+          if (controller.signal.aborted) break;
+          failures.push(`page ${pageIndex + 1}: ${errorMessage(error)}`);
+        } finally {
+          if (canvas) {
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas = undefined;
+          }
+        }
+      }
+      if (controller.signal.aborted) status.textContent = `Queueing cancelled after pages ${queued.join(", ") || "none"}.`;
+      else if (kind === "page" && queued.length) status.textContent = `Page ${queued[0]} queued as a bounded raster. Review geometry is in raster pixels; PDF-point mapping is not available yet.`;
+      else status.textContent = `Queued ${queued.length} of ${pageIndices.length} PDF pages${failures.length ? `. ${failures.join("; ")}` : "."} Review geometry is in raster pixels; PDF-point mapping is not available yet.`;
+    } finally {
+      if (canvas) { canvas.width = 0; canvas.height = 0; }
+      if (renderController === controller) cancelRender();
+      queueButton.disabled = !activeDocument;
+      rangeButton.disabled = !activeDocument;
+    }
+  }
 }
 
 function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
