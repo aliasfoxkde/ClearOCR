@@ -1,9 +1,38 @@
 import { element } from "../shell";
 import { LocalPdfDocument } from "./pdf-document";
-import { recognizePdfPage } from "./local-queue";
+import { recognizePdfPage, recognizePdfPages } from "./local-queue";
 let activeDocument: LocalPdfDocument | undefined;
 let renderController: AbortController | undefined;
 let ocrController: AbortController | undefined;
+
+// A single range OCR run is bounded so one click cannot queue hundreds of
+// rendered pages; the queue itself caps at 20 files.
+const maxRangePages = 20;
+
+// Parses a user page range such as "1-3, 5" or "all" into sorted 0-based page
+// indices. Throws a user-facing message for invalid or out-of-bounds input.
+function parsePageRange(spec: string, pageCount: number): number[] {
+  const trimmed = spec.trim();
+  if (!trimmed || trimmed.toLowerCase() === "all") {
+    return Array.from({ length: pageCount }, (_, index) => index);
+  }
+  const pages = new Set<number>();
+  for (const part of trimmed.split(",")) {
+    const token = part.trim();
+    if (!token) continue;
+    const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(token);
+    if (!match) throw new Error(`"${token}" is not a valid page or range.`);
+    const start = Number(match[1]);
+    const end = match[2] === undefined ? start : Number(match[2]);
+    if (start < 1 || end < start) throw new Error(`"${token}" is not a valid page range.`);
+    for (let page = start; page <= end; page += 1) {
+      if (page > pageCount) throw new Error(`Page ${page} is beyond the last page (${pageCount}).`);
+      pages.add(page - 1);
+    }
+  }
+  if (pages.size === 0) throw new Error("No pages selected.");
+  return [...pages].sort((a, b) => a - b);
+}
 
 export function initializePdfIntake(): void {
   const input = element<HTMLInputElement>("pdf-input");
@@ -15,6 +44,8 @@ export function initializePdfIntake(): void {
   const renderButton = element<HTMLButtonElement>("pdf-render");
   const cancelButton = element<HTMLButtonElement>("pdf-cancel-render");
   const ocrButton = element<HTMLButtonElement>("pdf-ocr");
+  const ocrRangeButton = element<HTMLButtonElement>("pdf-ocr-range");
+  const rangeInput = element<HTMLInputElement>("pdf-page-range");
   const ocrCancelButton = element<HTMLButtonElement>("pdf-cancel-ocr");
   const cancelRender = (): void => {
     renderController?.abort();
@@ -27,6 +58,7 @@ export function initializePdfIntake(): void {
     ocrController = undefined;
     ocrCancelButton.hidden = true;
     ocrButton.disabled = false;
+    ocrRangeButton.disabled = false;
   };
 
   const selectedPage = (): number => Math.max(0, Math.min((activeDocument?.pageCount ?? 1) - 1, Number(pageInput.value) - 1));
@@ -114,6 +146,7 @@ export function initializePdfIntake(): void {
     const controller = new AbortController();
     ocrController = controller;
     ocrButton.disabled = true;
+    ocrRangeButton.disabled = true;
     ocrCancelButton.hidden = false;
     status.textContent = `Rendering page ${selectedPage() + 1} for OCR locally…`;
     try {
@@ -134,9 +167,67 @@ export function initializePdfIntake(): void {
       if (ocrController === controller) cancelOcr();
     }
   });
+  ocrRangeButton.addEventListener("click", async () => {
+    const documentToOcr = activeDocument;
+    if (!documentToOcr) return;
+    let indices: number[];
+    try {
+      indices = parsePageRange(rangeInput.value, documentToOcr.pageCount);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "The page range is not valid.";
+      return;
+    }
+    if (indices.length > maxRangePages) {
+      status.textContent = `A single OCR run is limited to ${maxRangePages} pages; the range selects ${indices.length}. Narrow the range.`;
+      return;
+    }
+    const controller = new AbortController();
+    ocrController = controller;
+    ocrButton.disabled = true;
+    ocrRangeButton.disabled = true;
+    ocrCancelButton.hidden = false;
+    const files: File[] = [];
+    const failures: string[] = [];
+    try {
+      for (let position = 0; position < indices.length; position += 1) {
+        if (controller.signal.aborted) break;
+        const index = indices[position];
+        status.textContent = `Rendering page ${index + 1} (${position + 1} of ${indices.length}) for OCR locally…`;
+        try {
+          const canvas = await documentToOcr.renderForOcr(index, controller.signal);
+          if (controller.signal.aborted) { canvas.width = 0; canvas.height = 0; break; }
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+          canvas.width = 0;
+          canvas.height = 0;
+          if (!blob) throw new Error("The rendered page could not be encoded for OCR.");
+          files.push(new File([blob], `${documentToOcr.name} · page ${index + 1}.png`, { type: "image/png" }));
+        } catch (error) {
+          if (controller.signal.aborted) break;
+          failures.push(`page ${index + 1}: ${error instanceof Error ? error.message : "rendering failed."}`);
+        }
+      }
+      if (controller.signal.aborted) {
+        status.textContent = `OCR was cancelled${failures.length ? ` after ${failures.length} page error(s).` : "."}`;
+        return;
+      }
+      if (files.length === 0) {
+        status.textContent = failures.length
+          ? `No pages could be rendered for OCR. ${failures.join("; ")}`
+          : "No pages selected for OCR.";
+        return;
+      }
+      const outcome = await recognizePdfPages(files);
+      const failureSummary = failures.length ? ` ${failures.length} page(s) failed to render: ${failures.join("; ")}.` : "";
+      if (outcome === "busy") status.textContent = "Another recognition run is already active. Cancel it first.";
+      else if (outcome === "cancelled") status.textContent = `OCR was cancelled.${failureSummary}`;
+      else status.textContent = `Recognized ${files.length} of ${indices.length} selected page(s) locally.${failureSummary} Review the result in the Recognition panel.`;
+    } finally {
+      if (ocrController === controller) cancelOcr();
+    }
+  });
   ocrCancelButton.addEventListener("click", () => {
     cancelOcr();
-    status.textContent = `Page ${selectedPage() + 1} OCR was cancelled.`;
+    status.textContent = "OCR was cancelled.";
   });
   element<HTMLButtonElement>("pdf-extract").addEventListener("click", async () => {
     const documentToRead = activeDocument;

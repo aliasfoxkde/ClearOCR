@@ -556,6 +556,12 @@ export async function recognizePdfPage(file: File): Promise<RecognitionOutcome> 
   return runRecognition([file], "replace-matching");
 }
 
+// Recognizes a batch of rendered PDF pages in one run. Each page keeps its own
+// file name so a per-page render failure never discards the other pages.
+export async function recognizePdfPages(files: File[]): Promise<RecognitionOutcome> {
+  return runRecognition(files, "replace-matching");
+}
+
 export function initializeLocalQueue(): void {
   element<HTMLButtonElement>("browse-files").addEventListener("click", () => fileInput.click());
   element<HTMLButtonElement>("capture-image").addEventListener("click", () => cameraInput.click());

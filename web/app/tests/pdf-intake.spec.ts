@@ -30,6 +30,26 @@ test("opens a bounded local PDF, renders pages, extracts embedded Unicode text, 
   expect(requests.some((url) => url.includes("pdf.renderer"))).toBe(true);
 });
 
+test("runs OCR on a selected page range and reports invalid ranges", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+
+  await page.locator("#pdf-page-range").fill("1-9");
+  await page.getByRole("button", { name: "OCR selected pages" }).click();
+  await expect(page.locator("#pdf-status")).toContainText("beyond the last page");
+
+  await page.locator("#pdf-page-range").fill("2-1");
+  await page.getByRole("button", { name: "OCR selected pages" }).click();
+  await expect(page.locator("#pdf-status")).toContainText("not a valid page range");
+
+  await page.locator("#pdf-page-range").fill("1-2");
+  await page.getByRole("button", { name: "OCR selected pages" }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+  await expect(page.locator("#pdf-status")).toContainText("Recognized 2 of 2 selected page(s)");
+  await expect(page.locator("#result-content .recognition-result")).toHaveCount(2);
+});
+
 test("cancels selected-page rendering and reports malformed PDF input", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   await page.locator("#pdf-input").setInputFiles(fixture);

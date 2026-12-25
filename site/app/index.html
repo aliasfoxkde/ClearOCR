@@ -9,8 +9,8 @@
   <link rel="icon" href="/ClearOCR/app/assets/favicon-C9VM-oZh.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#0c1118">
-  <script type="module" crossorigin src="/ClearOCR/app/assets/index-BT_semPG.js"></script>
-  <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-BvM2v70U.css">
+  <script type="module" crossorigin src="/ClearOCR/app/assets/index-Ch4lgHay.js"></script>
+  <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-DlnfsauI.css">
 </head>
 <body>
 <div class="app-shell">
@@ -79,9 +79,9 @@
             <div class="pdf-import-row"><input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden><button class="secondary-button" id="browse-pdf" type="button">Open a PDF</button><span id="pdf-status" role="status">PDF pages stay in this browser.</span></div>
             <section class="pdf-workbench" id="pdf-workbench" aria-label="PDF page inspector" hidden>
               <div class="pdf-heading"><strong id="pdf-name"></strong><button class="text-button" id="close-pdf" type="button">Close PDF</button></div>
-              <div class="pdf-page-controls"><button class="secondary-button" id="pdf-previous" type="button">Previous</button><label for="pdf-page">Page</label><input id="pdf-page" type="number" min="1" value="1"><span id="pdf-page-count"></span><button class="secondary-button" id="pdf-next" type="button">Next</button></div>
+              <div class="pdf-page-controls"><button class="secondary-button" id="pdf-previous" type="button">Previous</button><label for="pdf-page">Page</label><input id="pdf-page" type="number" min="1" value="1"><span id="pdf-page-count"></span><button class="secondary-button" id="pdf-next" type="button">Next</button><label for="pdf-page-range">Pages</label><input id="pdf-page-range" type="text" placeholder="1-3, 5 or all" aria-label="Page range for OCR"></div>
               <div id="pdf-preview" class="pdf-preview" aria-live="polite"><p>Choose a page to render its bounded preview.</p></div>
-              <div class="pdf-actions"><button class="secondary-button" id="pdf-render" type="button">Render preview</button><button class="secondary-button" id="pdf-cancel-render" type="button" hidden>Cancel render</button><button class="secondary-button" id="pdf-ocr" type="button">Run OCR on this page</button><button class="secondary-button" id="pdf-cancel-ocr" type="button" hidden>Cancel OCR</button><button class="secondary-button" id="pdf-extract" type="button">Extract embedded text</button></div>
+              <div class="pdf-actions"><button class="secondary-button" id="pdf-render" type="button">Render preview</button><button class="secondary-button" id="pdf-cancel-render" type="button" hidden>Cancel render</button><button class="secondary-button" id="pdf-ocr" type="button">Run OCR on this page</button><button class="secondary-button" id="pdf-ocr-range" type="button">OCR selected pages</button><button class="secondary-button" id="pdf-cancel-ocr" type="button" hidden>Cancel OCR</button><button class="secondary-button" id="pdf-extract" type="button">Extract embedded text</button></div>
               <pre id="pdf-text" class="pdf-text" aria-live="polite">Embedded PDF text is not OCR.</pre>
             </section>
             <div class="queue-heading"><span>QUEUE <b id="queue-count">0</b></span><span id="queue-size">No files selected</span></div>

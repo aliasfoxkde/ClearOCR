@@ -49,7 +49,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
-- **Progress/evidence:** bounded local raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder and removal landed on main via PR #42 (2026-12-25). Playwright covers sniffing, invalid-neighbor isolation, paste intake and camera capture. PDF page selection/ranges, page-level errors and mobile queue behavior remain open.
+- **Progress/evidence:** bounded local raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder and removal landed on main via PR #42 (2026-12-25). Playwright covers sniffing, invalid-neighbor isolation, paste intake and camera capture. PDF page selection/ranges and page-level errors landed on `feat/p11-completion` (2026-12-25): the PDF workbench accepts a page range (`1-3, 5` or `all`), renders each selected page to a bounded raster, and runs one recognition pass with per-page render-failure reporting, cancellation and a 20-page run bound. This also fixed a latent `renderPage` bug where rounding the scaled viewport up to whole pixels could exceed the raster pixel budget and fail OCR on valid pages. Mobile queue behavior remains open.
 
 ### APP-006 — Image/PDF preparation
 - P0 · L · Depends APP-005/019

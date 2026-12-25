@@ -113,12 +113,23 @@ export class LocalPdfDocument {
         || unitViewport.width * unitViewport.height > maxPagePixels) {
         throw new Error("PDF page render geometry exceeds the browser processing limit.");
       }
-      const scale = Math.min(maxScale, Math.sqrt(maxPixels / (unitViewport.width * unitViewport.height)));
-      const viewport = page.getViewport({ scale });
+      // Rounding the scaled viewport up to whole pixels can push the raster a
+      // few pixels over the budget even when the scale itself fits, so shrink
+      // the scale until the rounded canvas fits, then enforce the budget.
+      let scale = Math.min(maxScale, Math.sqrt(maxPixels / (unitViewport.width * unitViewport.height)));
+      let viewport = page.getViewport({ scale });
+      let canvasWidth = Math.max(1, Math.ceil(viewport.width));
+      let canvasHeight = Math.max(1, Math.ceil(viewport.height));
+      for (let attempt = 0; canvasWidth * canvasHeight > maxPixels && attempt < 8; attempt += 1) {
+        scale *= 0.98;
+        viewport = page.getViewport({ scale });
+        canvasWidth = Math.max(1, Math.ceil(viewport.width));
+        canvasHeight = Math.max(1, Math.ceil(viewport.height));
+      }
       canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.ceil(viewport.width));
-      canvas.height = Math.max(1, Math.ceil(viewport.height));
-      if (canvas.width * canvas.height > maxPixels) throw new Error(`${label} exceeded its pixel budget.`);
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      if (canvasWidth * canvasHeight > maxPixels) throw new Error(`${label} exceeded its pixel budget.`);
       const context = canvas.getContext("2d", { alpha: false });
       if (!context) throw new Error(`This browser could not allocate a ${label} canvas.`);
       const task = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
