@@ -53,13 +53,13 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 - [Public website](https://aliasfoxkde.github.io/ClearOCR/)
 - [User-facing wiki source](wiki/Home.md)
-- [Project plan and tasks](TASKS.md)
+- [Project plan and tasks](docs/TASKS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [API documentation](docs/api/README.md)
 - [Testing strategy](tests/README.md)
 - [Knowledge base](docs/knowledge/README.md)
-- [Contribution guide](CONTRIBUTE.md)
-- [Third-party and model licensing](THIRD_PARTY_LICENSES.md)
+- [Contribution guide](.github/CONTRIBUTE.md)
+- [Third-party and model licensing](docs/THIRD_PARTY_LICENSES.md)
 
 ## Product application plan
 
@@ -83,4 +83,4 @@ Preview package contents and platform availability are listed in [release capabi
 
 ## License
 
-Application code is MIT licensed. Model artifacts, datasets, fonts, and third-party dependencies retain their own licenses. See THIRD_PARTY_LICENSES.md.
+Application code is MIT licensed. Model artifacts, datasets, fonts, and third-party dependencies retain their own licenses. See docs/THIRD_PARTY_LICENSES.md.

@@ -10,7 +10,7 @@ Status: IN PROGRESS (documentation baseline only). All implementation tasks rema
 
 ## FND-002 — License boundaries
 - Priority: P0 · Complexity: M · Dependencies: FND-001
-- Files: `LICENSE`, `THIRD_PARTY_LICENSES.md`, `docs/THIRD_PARTY_AND_MODEL_LICENSES.md`
+- Files: `LICENSE`, `docs/THIRD_PARTY_LICENSES.md`, `docs/THIRD_PARTY_AND_MODEL_LICENSES.md`
 - Steps: apply MIT to authored code; inventory dependency/model/data/font licenses; inspect exact OCRia component terms; establish model separation and notice rules.
 - Tests/evidence: machine-generated dependency inventory once manifests exist; manual license review.
 - Acceptance: every distributed artifact has a known license and provenance; unknown-license assets are blocked.
@@ -23,6 +23,6 @@ Status: IN PROGRESS (documentation baseline only). All implementation tasks rema
 
 ## FND-004 — Community health and GitHub templates
 - Priority: P1 · Complexity: M · Dependencies: FND-001
-- Files: `.github/**`, `CONTRIBUTE.md`, `CODE_OF_CONDUCT.md`
+- Files: `.github/**`, `.github/CONTRIBUTE.md`, `.github/CODE_OF_CONDUCT.md`
 - Steps: add bug/feature/performance/docs issue forms; PR template; security policy; contribution and conduct docs; validate YAML and links.
 - Acceptance: templates collect reproduction, environment, expected/actual behavior, tests and privacy-safe diagnostics; security reports are not directed to public issues.

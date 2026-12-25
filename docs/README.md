@@ -22,4 +22,4 @@ The root README is the public overview; this file identifies detailed material a
 | User guide | Public usage/integration | [../wiki/Home.md](../wiki/Home.md) |
 | Website | Static site and app preview | [../site/index.html](../site/index.html), [app preview](../site/app/index.html) |
 
-Product behavior is defined in planning/APP_PRODUCT_SPEC.md; visual interaction in planning/APP_UX_AND_INTERACTION.md; PWA behavior in planning/PWA_AND_PLATFORM_ARCHITECTURE.md; task status in root TASKS.md and atomic specs; current execution in session handoff. Plans are not implementation evidence.
+Product behavior is defined in planning/APP_PRODUCT_SPEC.md; visual interaction in planning/APP_UX_AND_INTERACTION.md; PWA behavior in planning/PWA_AND_PLATFORM_ARCHITECTURE.md; task status in docs/TASKS.md and atomic specs; current execution in session handoff. Plans are not implementation evidence.

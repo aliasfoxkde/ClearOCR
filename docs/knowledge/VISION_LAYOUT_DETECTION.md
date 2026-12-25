@@ -121,7 +121,7 @@ Before implementation, all of the following must be approved:
 4. **Thresholds.** Acceptance thresholds and abstention behavior set on a
    validation split, not the test split.
 5. **License review.** Model weights and training data licenses recorded in
-   `THIRD_PARTY_LICENSES.md`; SPDX identifier in the manifest.
+   `docs/THIRD_PARTY_LICENSES.md`; SPDX identifier in the manifest.
 
 If any gate fails, detection/layout stays unimplemented. That is an acceptable,
 documented outcome.

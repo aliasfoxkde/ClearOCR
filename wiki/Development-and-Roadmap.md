@@ -30,7 +30,7 @@ cargo check -p clearocr-wasm --target wasm32-unknown-unknown
 | P7 | Browser CSR/WASM app | WASM package and developer-preview Studio/PDF inspector are published; OCR workflow and PWA remain incomplete |
 | P8 | Packaging, security review, release | Developer-preview Linux x64/arm64 and Windows x64 CLI/MCP, WASM and web preview published; macOS unavailable; production gates remain open |
 
-The root ROADMAP.md and TASKS.md remain authoritative.
+The docs/ROADMAP.md and docs/TASKS.md remain authoritative.
 
 
 ## Consolidated release direction

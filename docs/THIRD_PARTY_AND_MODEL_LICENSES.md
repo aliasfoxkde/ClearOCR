@@ -77,4 +77,4 @@ Every fixture/template font requires provenance and a license record. Separate s
 - Dataset/font provenance records for shipped fixtures.
 - Written review record for non-standard or restricted licenses.
 
-See [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md) for the register and release checklist.
+See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for the register and release checklist.

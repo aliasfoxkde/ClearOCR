@@ -10,7 +10,7 @@ Planning documents define what ClearOCR should become and in what order. They do
 - [Image understanding extension plan](IMAGE_UNDERSTANDING.md)
 - [MVP and release criteria](RELEASE_CRITERIA.md)
 - [Risk register](RISK_REGISTER.md)
-- [Roadmap](../../ROADMAP.md)
-- [Atomic task index](../../TASKS.md)
+- [Roadmap](../ROADMAP.md)
+- [Atomic task index](../TASKS.md)
 
 Architecture changes belong in ADRs. Implementation progress belongs in task status and session records.
