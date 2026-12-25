@@ -78,9 +78,9 @@ policy. Desktop and mobile-class memory measurement is pending.
 | CLI | Available | JSON output and exit codes; integration-tested. |
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
-| WASM binding | Available | Pure core exercised by native tests; browser worker integration planned. |
-| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite preview with Workspace, Studio, History, Models and Settings. It supports local PDF inspection and an opt-in Markdown Studio library with editable filename classification, tags and revision history. OCR is not connected; source image/PDF references retain the filename only. |
-| Web/PWA OCR workflow | Planned | Browser OCR handoff, worker execution and PWA lifecycle are not connected. |
+| WASM binding | Available | Pure core exercised by native tests; browser worker integration live since PR #42. |
+| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite app with Workspace, Studio, History, Models and Settings. It supports local PDF inspection, an opt-in Markdown Studio library with editable filename classification, tags and revision history, and experimental on-device raster OCR (queue, WASM worker, review overlay, export). PDF pages are not connected to OCR. |
+| Web/PWA OCR workflow | Experimental | Browser OCR handoff and worker execution are connected (PR #42); PWA lifecycle/offline shell is not connected. |
 | Windows x64 CLI/MCP | Available | Published in v0.1.0-beta.1; release asset checksum verified. |
 | Linux x64/arm64 CLI/MCP | Available | Published in v0.1.0-beta.1; x64 CLI and MCP launch smoke passed. |
 | macOS CLI/MCP binaries | Planned | Not included in v0.1.0-beta.1: Intel package build did not complete in the hosted runner window and ARM did not acquire a runner. |

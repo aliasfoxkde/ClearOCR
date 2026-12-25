@@ -11,6 +11,7 @@
 ```text
 Raster bytes -> Adapter -> clearocr-app -> clearocr-core
                        -> selected OCR engine -> OcrDocument
+Browser: queue -> self-hosted WASM worker (clearocr-wasm) -> same shared service -> review overlay -> export
 PDF source -> PDF.js (browser) or PDFium (native) -> normalized page -> same OCR service
 ```
 
@@ -26,6 +27,6 @@ Decode and validate; assess image quality; preprocess; segment lines/words/glyph
 
 ## OCR routing direction
 
-The planned shared pipeline is embedded PDF text (separately attributed) → bounded diagnostics → deterministic fast path → confidence gate → selected pure-Rust LSTM fallback → optional PP-OCRv6 provider → review/abstention. No general engine is yet approved for production. The current classical templates remain an experimental narrow recognizer. See the release branch [OCR pipeline and routing plan](https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/planning/OCR_PIPELINE_AND_ROUTING.md) and [engine research](https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/knowledge/OCR_ENGINE_CANDIDATES.md).
+The planned shared pipeline is embedded PDF text (separately attributed) → bounded diagnostics → deterministic fast path → confidence gate → selected pure-Rust LSTM fallback → optional PP-OCRv6 provider → review/abstention. No general engine is yet approved for production. The current classical templates remain an experimental narrow recognizer. See the [OCR pipeline and routing plan](https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/planning/OCR_PIPELINE_AND_ROUTING.md) and [engine research](https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/knowledge/OCR_ENGINE_CANDIDATES.md).
 
 Confidence values preserve raw score semantics; calibrated probabilities require held-out data. Routing should happen per region when geometry is reliable, and the shared Rust application service owns the policy.

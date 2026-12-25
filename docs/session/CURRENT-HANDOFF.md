@@ -1,5 +1,7 @@
 # Current handoff
 
+> **Session closeout — 2026-12-25:** Web OCR worker ported to main via PR #42 (`6f889d8`): bounded raster queue with content sniffing/dimension limits/camera-clipboard intake/reorder/removal, self-hosted experimental WASM OCR worker with cancellation/progress/teardown, synchronized image-region overlay with editable review, and copy/TXT/versioned-JSON export, with Playwright coverage. PP-OCRv6 model download transport merged via PR #32 (`37d212f`): SHA-256 verification, atomic install, quota, bounded retry, CLI `model fetch|status|clear|license`. `v0.1.0-beta.1` developer-preview release published 2026-12-24. Branch cleanup: stale local branches and the fully-merged `ClearOCR-model-transport` worktree removed; `feat/image-understanding` (deferred P9) and `feat/productivity-workbench-plan` (P12/P13 track) worktrees intentionally retained. Docs reconciled to main state (P11 task file, TASKS.md, ROADMAP.md, this handoff).
+
 > **Session closeout — 2026-12-24 (third):** Image quality diagnostics wired into OCR contract via PR #30 (`8932ef0`). `PageResult` now carries optional `diagnostics: Option<QualityDiagnostics>` with brightness, contrast, sharpness, clipping ratio, skew estimate, and text scale. The app service computes diagnostics on the decoded image and attaches them to the recognized page. Diagnostics are advisory only and never affect recognition or acceptance decisions. 74 workspace tests pass (clearocr-app: 11, clearocr-core: 46+5+2+6+4), Clippy/fmt clean, CI green on ubuntu/windows/WASM. Cross-tier FP16 validation docs merged via PR #28 (`8122cd2`). APP-024 status updated: segmentation complete (PR #27), diagnostics wired (PR #30), preprocessing remains open gated on APP-005/006 web intake.
 
 > **Session closeout — 2026-12-24 (second):** Engine provider/capability registry (APP-007) and deterministic OCR scoring + corpus manifest validation (APP-027) merged to main via PR #29 (`01f69f9`). `clearocr-app` now exposes `EngineProvider`/`EngineRegistry` with capability-based selection, typed errors and error isolation; `clearocr-core` exposes deterministic CER/WER/exact-line/IoU/detection-recall scoring and a family-isolated OCR corpus manifest contract (`docs/knowledge/ocr-corpus-manifest.schema.json`). 206 workspace tests pass, Clippy/fmt/docs clean, CI green on ubuntu/windows/WASM. Conflict check: no overlap with `release/pdf-application-prep` (clearocr-pdf/web/site), `docs/cross-tier-fp16-validation` (experiments/paddleocr, PR #28 open), or the peer agent's `feat/model-acquisition-transport` work (clearocr-model/clearocr-cli). TASKS.md updated.
@@ -14,12 +16,11 @@
 
 ## Repository state
 
-- Main branch contains the documentation/governance foundation and the initial implementation merged through PR #5.
-- PR #5 implementation merge commit: `9f95d59950d6c6e0c3f6cfb6f33c6a07bbf6a566`.
-- PR #5, **Build ClearOCR application foundation, wiki, and project website**, was squash-merged.
-- The merged implementation includes the Rust workspace, shared `clearocr-app` service, pure reducer/job lifecycle state, CLI, loopback HTTP API, generated OpenAPI/Swagger UI, MCP stdio adapter, WASM binding, and initial tests.
+- Main branch contains the documentation/governance foundation, the initial implementation (PR #5), and P11 productization work through PR #42 (2026-12-25).
+- The implementation includes the Rust workspace (clearocr-core/app/classical/model/pdf/cli/server/mcp/wasm), shared `clearocr-app` service, pure reducer/job lifecycle state, CLI, loopback HTTP API, generated OpenAPI/Swagger UI, MCP stdio adapter, WASM binding, browser app with experimental OCR worker, and tests.
 - Public site source is under `site/`; deployment workflow is `.github/workflows/pages.yml`.
 - User-facing wiki source is under `wiki/`.
+- Retained worktrees: `ClearOCR-image-understanding` (deferred P9 track) and `ClearOCR-productivity-workbench` (P12/P13 planning track).
 
 ## Dependency and workflow consolidation — 2026-12-22
 
@@ -54,9 +55,9 @@
 - Static landing page: `site/index.html`.
 - Responsive styles and favicon: `site/assets/`.
 - Documentation hub: `site/docs/`.
-- `site/app/` is an explicit coming-soon placeholder, not a working OCR app.
+- `site/app/` is the Vite-built browser application. Since PR #42 it runs the experimental deterministic OCR end to end (queue → WASM worker → review overlay → export); it is not a production PWA and PDF execution is not connected.
 - Pages workflow deploys the `site/` directory on pushes to main and via `workflow_dispatch`.
-- GitHub Pages is now enabled with GitHub Actions as the build source. The published site is live at `https://aliasfoxkde.github.io/ClearOCR/` with `/app/` and `/docs/` responding.
+- GitHub Pages is enabled with GitHub Actions as the build source. The published site is live at `https://aliasfoxkde.github.io/ClearOCR/` with `/app/` and `/docs/` responding.
 
 ## Wiki
 
@@ -84,7 +85,7 @@ Commit `53d7f9ec9c` upgrades the experimental classical recognizer's segmentatio
 
 ## Immediate follow-up
 
-1. Continue P11 productization (APP-005 onward: bounded intake/queue, engine registry, worker/review/export) per `docs/tasks/P11-ocr-application.md`; APP-001/002/003/004/019 are complete and the classical segmentation upgrade merged to main via PR #27 (2026-12-24).
+1. Continue P11 productization per `docs/tasks/P11-ocr-application.md`. Complete: APP-001/002/003/004/007/019. In progress: APP-005 (raster queue), APP-009/010/011 (worker/review/export). Next open: APP-006 preparation, APP-012 history, APP-013 PWA, APP-014 model manager, PDF execution (APP-020/021/022), engine decision (APP-008/025/026/027), packaging/release (APP-015–018/023/028).
 2. Run a real external MCP client handshake and tool call (in-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass); verify the running HTTP API, generated OpenAPI JSON, and Swagger UI.
 3. Decompression-bomb/resource-exhaustion tests are in place and passing (header-inspection bombs, side/pixel limits, minimal-payload variants in `clearocr-core`); extend only if new decode paths are added.
 4. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
@@ -92,7 +93,7 @@ Commit `53d7f9ec9c` upgrades the experimental classical recognizer's segmentatio
 
 ## Scope boundaries
 
-ONNX inference, model distribution, robust document processing, production browser worker/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented.
+Neural inference integration into `clearocr-app`, robust document processing (PDF execution), production PWA/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented. The model download transport (PR #32) and the experimental browser OCR worker (PR #42) are implemented; the neural engine path and PWA shell are not.
 
 ## PaddleOCR integration research — 2026-12-23 (complete)
 

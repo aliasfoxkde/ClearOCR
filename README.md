@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype now exists in `clearocr-model`, but it is not yet connected to `clearocr-app` or approved for production. The web preview has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model` with an explicit model download transport, but it is not yet connected to `clearocr-app` or approved for production. The web app runs the experimental deterministic OCR end to end (queue, WASM worker, review overlay, export) and has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
 
 ## Current foundation
 
@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite preview is available at [the app entry point](site/app/index.html). It includes Workspace, Studio, History, Models and Settings views. Studio provides opt-in local Markdown/text editing, filename-derived editable classification, user-authored tags, source/date metadata and revision history in IndexedDB. Image/PDF source references store filenames only; browser OCR is not connected, so no OCR text is generated in the web app. PDF inspection is experimental. PWA installation and OCR job/result history are not implemented.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Studio, History, Models and Settings views. Studio provides opt-in local Markdown/text editing, filename-derived editable classification, user-authored tags, source/date metadata and revision history in IndexedDB. The Workspace runs the experimental deterministic OCR end to end: bounded image queue, on-device WASM recognition with cancellation, synchronized region review overlay, and copy/TXT/JSON export. PDF inspection is experimental; PDF pages are not connected to OCR. PWA installation and OCR job/result history are not implemented.
 
 Preview package contents and platform availability are listed in [release capabilities](docs/RELEASE_ARTIFACTS.md) and the [GitHub Releases page](https://github.com/aliasfoxkde/ClearOCR/releases).
 

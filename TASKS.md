@@ -15,11 +15,12 @@
 ## Productization phase — P11
 
 - [x] APP-001/002 — capability matrix and shared engine/result contracts. APP-001 frozen v1 scope with evidence labels in `docs/planning/APP_CAPABILITY_MATRIX.md`; APP-002 versioned `OcrDocument` contract in `clearocr-core` wired through CLI/HTTP/MCP/WASM with round-trip, invalid-geometry and acceptance tests.
-- [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks; OCR, PDF and PWA remain disconnected.
+- [x] APP-003/004 — production TypeScript/Vite app build and responsive shell. Verified with locked-dependency typecheck/build and real-browser viewport, keyboard-focus and navigation checks. Since PR #42 (2026-12-25) the app also runs experimental deterministic OCR end to end; PDF execution and PWA remain disconnected.
 - [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
-- [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation.
-- [ ] APP-007/008 — engine registry and license-cleared OCR engine. (APP-007 registry merged to main 2026-12-24 via PR #29: `EngineProvider` trait, capability-based selection, typed errors, error isolation; APP-008 engine decision remains gated on licensed corpus.)
-- [ ] APP-009/010/011 — worker, region review/editor and exports.
+- [ ] APP-005/006 — local file intake, queue, preview and image/PDF preparation. (APP-005 in progress: bounded raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder/removal merged to main 2026-12-25 via PR #42 with Playwright coverage; PDF page selection/ranges and mobile queue behavior remain open. APP-006 preparation transforms remain open.)
+- [x] APP-007 — engine registry. Merged to main 2026-12-24 via PR #29 (`EngineProvider` trait, capability-based selection, typed errors, error isolation) and wired into `OcrService` dispatch via PR #31.
+- [ ] APP-008 — license-cleared OCR engine decision. Gated on the licensed corpus (APP-027) and pure-Rust feasibility (APP-025). PP-OCRv6 acquisition transport is implemented (PR #32); the neural path is not wired into `clearocr-app`.
+- [ ] APP-009/010/011 — worker, region review/editor and exports. (In progress via PR #42, 2026-12-25: self-hosted WASM worker with cancellation/progress, synchronized region overlay with editable review, and copy/TXT/versioned-JSON export with Playwright coverage. Crash recovery, memory-leak regression, split/merge/reorder editing, Markdown export and selection/page-scoped export remain open.)
 - [ ] APP-012/013/014 — APP-012 has an opt-in local Markdown library and document revision history; job/OCR-result history remains unimplemented. PWA/offline and model manager remain open.
 - [ ] APP-015/016/017/018 — accessibility/mobile QA, desktop host, Windows/Linux/Web/WASM packaging and release.
 
@@ -64,9 +65,9 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [x] Remote branch audit: `main`, `release/pdf-application-prep`, `docs/medium-int8-followup`; PR #24 from `docs/medium-int8-followup` to `main` was identified and overlaps files selectively consolidated here.
 - [x] Latest release branch Rust/WASM CI verified green (run `51504888686`).
 - [x] Copied the verified FP32 Small benchmark raw/scored artifacts and reconciled ADR/P10/benchmark notes from PR #24; do not merge PR #24 separately into main. Keep Medium INT8 exploratory until a working static-quantized model passes.
-- [x] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1. (2026-12-24: all local branches audited; `release/pdf-application-prep` unique PDFium/web work restored to remote; superseded branches confirmed merged.)
-- [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass.
-- [x] Add web build/test/browser CI (lint + typecheck + Vite build + Playwright E2E via `npm run verify`, run on every push/PR); verify Pages deploy; sync separate GitHub Wiki. Remaining: merge release PR and publish versioned release assets.
+- [x] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1. (2026-12-24: all local branches audited; `release/pdf-application-prep` unique PDFium/web work restored to remote; superseded branches confirmed merged. 2026-12-25: `release/pdf-application-prep` fully merged via PRs #33–#38 and deleted; stale local branches and the merged model-transport worktree removed; `feat/image-understanding` and `feat/productivity-workbench-plan` worktrees retained.)
+- [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass. (2026-12-25: stale "OCR not connected" claims removed from site/wiki/README; `site/app/` is rebuilt by the Pages workflow from `web/app`.)
+- [x] Add web build/test/browser CI (lint + typecheck + Vite build + Playwright E2E via `npm run verify`, run on every push/PR); verify Pages deploy; sync separate GitHub Wiki. Remaining: publish versioned release assets for the next release. (`v0.1.0-beta.1` developer preview published 2026-12-24.)
 
 ## Outstanding validation
 
