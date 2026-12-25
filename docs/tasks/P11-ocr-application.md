@@ -61,10 +61,11 @@ Start from this branch and preserve current main as the stable base. Read the re
 ## P11.2 — Recognition and review
 
 ### APP-007 — Engine provider/capability registry
-- P0 · L · Depends APP-002
+- P0 · L · Depends APP-002 · IN PROGRESS
 - Provider lifecycle, capability metadata, typed errors, progress/cancel hooks. Deterministic engine remains experimental.
 - Tests: fake/unavailable provider, error isolation, capability selection and no-network.
 - Acceptance: explicit, testable selection independent of UI/transport.
+- **Progress/evidence:** Declared the provider registry in the application crate and routed `OcrService::recognize_document` through its configured provider ID. CLI, HTTP, MCP and WASM adapters already use that shared document entry point, so they now share provider selection; unknown/unavailable providers remain typed errors. `cargo test -p clearocr-app` passes 21 tests, app Clippy passes with warnings denied, adapter suites pass (CLI 10, server 15, MCP 27, WASM 9), and full `npm run verify` passes, including all 12 Chromium tests. Engine-specific progress/cancellation hooks and production provider decision remain open; APP-007 is not complete.
 
 ### APP-008 — Production OCR engine decision/integration
 - P0 · XL · Depends APP-001/002/007/025

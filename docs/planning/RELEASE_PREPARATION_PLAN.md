@@ -26,7 +26,7 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - Current main CI is green on Ubuntu/Windows and the WASM compile check.
 - Static Pages landing page and /app/ preview exist; the preview does not execute OCR.
 - clearocr-model contains PP-OCRv6 detection/recognition pipeline and postprocessing prototypes, plus a pinned manifest and SHA-256 verification. Its acquisition module intentionally has no HTTP downloader.
-- clearocr-app::OcrService still invokes the classical engine directly; neural inference is not in the shared application engine registry.
+- `OcrService::recognize_document` now selects providers through the shared application registry; the default classical provider remains experimental, and no neural provider is integrated or production validated.
 - P10's 14-image synthetic benchmark is feasibility evidence only, not real-world release evidence.
 - No PDF parser, renderer, page scheduler or PDF tests are integrated.
 - Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview and embedded-text inspection. It does not hand page rasters to the shared OCR service; full APP-020 acceptance is still open.

@@ -9,9 +9,8 @@ repository.workspace = true
 description = "Shared ClearOCR application service and job state transitions"
 [dependencies]
 clearocr-core.workspace = true
-thiserror.workspace = true
-[dev-dependencies]
 image.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true
