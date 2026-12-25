@@ -138,3 +138,15 @@ body.light .model-artifact-list li{background:#f5f8f6}
 .prep-threshold-toggle input[type="checkbox"]{margin:0}
 #prep-reset{margin-top:8px;font-size:12px}
 body.light .prep-row select{background:#fff}
+
+/* APP-015 mobile/accessibility hardening */
+@media(max-width:720px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+.topbar{padding-top:env(safe-area-inset-top)}
+@media(pointer:coarse){
+  .mobile-nav button{min-height:44px}
+  .review-decisions button,.review-operations button,.review-line details button{min-height:44px}
+  .secondary-button,.text-button{min-height:40px}
+  .icon-button{min-width:40px;min-height:40px}
+}

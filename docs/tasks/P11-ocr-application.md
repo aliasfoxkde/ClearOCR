@@ -120,17 +120,19 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## P11.4 — Platform/release
 
-### APP-015 — Mobile/accessibility
+### APP-015 — Mobile/accessibility — IN PROGRESS
 - P1 · L · Depends APP-004 through APP-014
 - Touch, safe areas, camera/gallery, mobile editor, screen-reader states, reduced motion, zoom and low-memory devices.
 - Tests: iOS Safari/PWA, Android Chrome/PWA, desktop Chromium/Firefox/Edge; automated and manual accessibility.
 - Acceptance: critical workflow passes at 320px; keyboard does not cover editor/export.
+- **Progress/evidence (2026-12-25, `feat/p11-completion`):** automated accessibility hardening landed: `aria-current="page"` now tracks the active view across all three nav containers (desktop nav, side rail, mobile bottom nav) instead of only the desktop nav; body bottom padding and topbar padding honor `env(safe-area-inset-*)` so the fixed mobile nav and sticky topbar never collide with iOS home indicators/notches; `(pointer:coarse)` media query raises touch targets (mobile nav, review decision/operation buttons, secondary/text/icon buttons) to ≥40–44px. New `web/app/tests/accessibility.spec.ts` (5 Playwright tests) covers aria-current tracking across nav containers, zero horizontal overflow at 320px, mobile nav usability at 320px, keyboard `:focus-visible` outline via real Tab navigation, and reduced-motion transition collapse. Full suite 64/64 green. Remaining: real iOS Safari/Android Chrome device passes, Firefox/Edge matrix, and low-memory device validation — these need physical devices/browsers not available in this environment.
 
-### APP-016 — Desktop host decision/prototype
+### APP-016 — Desktop host decision/prototype — DECISION RECORDED; PROTOTYPE PENDING
 - P1 · L · Depends APP-003/007
 - Prototype Tauri 2 reusing same UI/service; review WebView2/Linux WebKit, CSP, filesystem scope, native dialogs and updater.
 - Tests: clean Windows VM/two Linux distributions, native-vs-CLI parity, no localhost listener.
 - Acceptance: ADR chooses Tauri or tested alternative; no second OCR implementation.
+- **Evidence (2026-12-25, `feat/p11-completion`):** [ADR-0007](../decisions/ADR-0007-desktop-host-selection.md) records the decision: **Tauri 2 selected** as desktop host. Rationale: in-process `clearocr-app` reuse (no second OCR implementation, ADR-0002), unchanged TypeScript UI reuse, Rust-first alignment, WebView2/WebKitGTK coverage matching the Windows/Linux-only v1 scope, first-party dialog/fs/updater plugins, small footprint vs Electron. Alternatives (Electron, PWA-only, Neutralino) rejected with recorded reasons. Implementation constraints (narrow commands, explicit dialogs, platform data dirs, restricted CSP, shared code paths, explicit model acquisition) are carried into the ADR. Remaining: the Tauri 2 prototype scaffold and the clean-VM validation gates (Windows WebView2, two Linux distributions with WebKitGTK OffscreenCanvas/canvas parity, updater/signing, offline install) — these require VM/GUI infrastructure not available in this environment and are explicit prerequisites for APP-017 packaging.
 
 ### APP-017 — Native packaging and release assets
 - P1 · L · Depends APP-016
