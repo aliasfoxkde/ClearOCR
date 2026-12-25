@@ -29,8 +29,8 @@ guarantee of correctness.
 | BMP | Available | Decoded and bounded; regression-tested. |
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
-| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. Not connected to OCR or the shared page service; native PDFium is not implemented. See APP-020 evidence and its remaining gates. |
-| PDF-to-OCR workflow | Planned | Multi-page source selection, exact source boxes/transforms, PDFium native integration, bounded OCR handoff and mixed-page policy remain incomplete. |
+| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text with reading-order reconstruction and a not-OCR provenance label. Native PDFium is not production-ready. See APP-020/APP-022 evidence and their remaining gates. |
+| PDF-to-OCR workflow | Experimental | Browser PDF pages render to bounded rasters and route to the experimental deterministic OCR engine per selected page or page range, with embedded-text extraction kept separate and re-OCR replacing rather than duplicating results. Exact source boxes/transforms, PDFium native integration and the mixed-page policy remain incomplete. See APP-022 evidence. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
 
@@ -79,8 +79,8 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | Pure core exercised by native tests; browser worker integration live since PR #42. |
-| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite app with Workspace, Studio, History, Models and Settings. It supports local PDF inspection, an opt-in Markdown Studio library with editable filename classification, tags and revision history, and experimental on-device raster OCR (queue, WASM worker, review overlay, export). PDF pages are not connected to OCR. |
-| Web/PWA OCR workflow | Experimental | Browser OCR handoff and worker execution are connected (PR #42); PWA lifecycle/offline shell is not connected. |
+| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite app with Workspace, Studio, History, Models and Settings. It supports local PDF inspection and per-page OCR routing, an opt-in Markdown Studio library with editable filename classification, tags and revision history, a verified PP-OCRv6 Small model manager, and experimental on-device raster OCR (queue, WASM worker, review overlay, export). |
+| Web/PWA OCR workflow | Experimental | Browser OCR handoff and worker execution are connected (PR #42); the PWA lifecycle/offline shell precaches the app and reports offline/update state (APP-013). |
 | Windows x64 CLI/MCP | Available | Published in v0.1.0-beta.1; release asset checksum verified. |
 | Linux x64/arm64 CLI/MCP | Available | Published in v0.1.0-beta.1; x64 CLI and MCP launch smoke passed. |
 | macOS CLI/MCP binaries | Planned | Not included in v0.1.0-beta.1: Intel package build did not complete in the hosted runner window and ARM did not acquire a runner. |
@@ -109,7 +109,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 ## v1 vs post-v1
 
-**v1 (MVP target):** bounded raster and multi-page PDF ingestion, explicit embedded-text extraction vs OCR, a production-validated OCR engine, page-level review, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local processing, and honest capability disclosure. PDF remains Planned until browser and native acceptance tests pass.
+**v1 (MVP target):** bounded raster and multi-page PDF ingestion, explicit embedded-text extraction vs OCR, a production-validated OCR engine, page-level review, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local processing, and honest capability disclosure. Browser PDF ingestion and embedded-text extraction are implemented and tested (APP-020/022); the native PDFium path and production-validated engine acceptance remain open.
 
 **Post-v1:** advanced layout/table understanding, handwriting, broader languages/scripts beyond model/corpus evidence, PDF/A or PDF/UA conformance claims, form editing/signatures/attachments, image understanding (P9), cloud processing and macOS. Searchable PDF is a planned v1 release-train feature after review/geometry gates.
 

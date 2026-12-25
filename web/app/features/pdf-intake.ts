@@ -1,5 +1,6 @@
 import { element } from "../shell";
-import { LocalPdfDocument, reconstructReadingOrder } from "./pdf-document";
+import { LocalPdfDocument } from "./pdf-document";
+import { reconstructReadingOrder } from "./pdf-reading-order";
 import { recognizePdfPage, recognizePdfPages } from "./local-queue";
 let activeDocument: LocalPdfDocument | undefined;
 let renderController: AbortController | undefined;

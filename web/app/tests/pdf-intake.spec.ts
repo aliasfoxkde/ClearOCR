@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 const fixture = fileURLToPath(new URL("./fixtures/synthetic-two-page.pdf", import.meta.url));
+const emptyFixture = fileURLToPath(new URL("./fixtures/empty-text-layer.pdf", import.meta.url));
 
 test("opens a bounded local PDF, renders pages, extracts embedded Unicode text, and stays same-origin", async ({ page, baseURL }) => {
   const requests: string[] = [];
@@ -86,4 +87,33 @@ test("cancels selected-page rendering and reports malformed PDF input", async ({
     buffer: Buffer.from("This is not a PDF"),
   });
   await expect(page.locator("#pdf-status")).toHaveText("Invalid PDF structure.");
+});
+
+test("re-OCRing the same page replaces the prior result instead of duplicating", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+
+  // First OCR run on page 1 produces one result article.
+  await page.getByRole("button", { name: "Run OCR on this page" }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator("#result-content .recognition-result")).toHaveCount(1);
+
+  // Re-OCR the same page: the replace-matching mode keys on the rendered page
+  // file name, so the prior result is removed and no duplicate accumulates.
+  await page.getByRole("button", { name: "Run OCR on this page" }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator("#result-content .recognition-result")).toHaveCount(1);
+});
+
+test("reports an empty text layer without fabricating OCR output", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(emptyFixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+
+  await page.getByRole("button", { name: "Extract embedded text" }).click();
+  // An image-only page has no text layer; the result must say so explicitly and
+  // must never present the absence of text as recognized content.
+  await expect(page.locator("#pdf-text")).toContainText("No embedded text found on this page");
+  await expect(page.locator("#pdf-text")).toContainText("not OCR");
 });
