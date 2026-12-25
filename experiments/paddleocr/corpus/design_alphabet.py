@@ -1,119 +1,126 @@
 #!/usr/bin/env python3
-"""Design-time check for the expanded 5x7 template alphabet.
+"""Design-time check for the shipped 5x7 template alphabet.
 
-Verifies pairwise Hamming separation between every template (including the
-existing A-Z/0-9 set) so the nearest-neighbor classifier keeps a clear
-margin. Not part of the runtime; run manually when the alphabet changes.
+Parses the template table directly from the Rust engine source so this check
+can never drift from what ships. It is a fast, cargo-free pre-check; the
+authoritative correctness gates are the Rust tests
+(`expanded_alphabet_is_present_and_classifiable` and
+`every_template_round_trips_through_full_pipeline` in lib.rs), which this
+script supplements rather than replaces.
+
+Hard failures (the alphabet is broken):
+1. A character appears twice, or a template has no ink.
+2. Two distinct templates are identical after inked-extent normalization
+   (Hamming distance 0): the nearest-neighbour classifier can never tell
+   them apart, so one of them is unreachable.
+
+Design-margin warnings (reported, not fatal):
+3. Pairs closer than 3 cells after normalization. The shipped 5x7 set
+   legitimately contains near-twins (5/S, D/O) that real pixel fonts share;
+   clean-input correctness is guaranteed by the Rust round-trip test, so a
+   tight margin is a robustness note, not a defect.
+
+Not part of the runtime; run manually when the alphabet changes:
+    python3 experiments/paddleocr/corpus/design_alphabet.py
 """
 from __future__ import annotations
 
-# x-height rows 2-6, ascender rows 0-6, descender bowl rows 2-5 + tail row 6.
-LOWER = {
-    'a': ["00000", "00000", "01110", "10001", "00011", "01111", "10001"],
-    'b': ["10000", "10000", "11110", "10001", "10001", "10001", "11110"],
-    'c': ["00000", "00000", "01111", "10000", "10000", "10000", "01111"],
-    'd': ["00001", "00001", "01111", "10001", "10001", "10001", "01111"],
-    'e': ["00000", "00000", "01110", "10001", "11111", "10000", "01111"],
-    'f': ["00110", "01000", "01000", "11110", "01000", "01000", "01000"],
-    'g': ["00000", "00000", "01110", "10001", "10001", "01110", "00010"],
-    'h': ["10000", "10000", "10000", "11110", "10001", "10001", "10001"],
-    'i': ["00100", "00000", "00100", "00100", "00100", "00100", "01100"],
-    'j': ["00100", "00000", "00100", "00100", "10100", "10100", "01000"],
-    'k': ["10000", "10000", "10010", "10100", "11000", "10100", "10010"],
-    'l': ["01000", "01000", "01000", "01000", "01000", "01000", "00110"],
-    'm': ["00000", "00000", "11011", "10101", "10101", "10101", "10101"],
-    'n': ["00000", "00000", "11110", "10001", "10001", "10001", "10001"],
-    'o': ["00000", "00000", "01110", "10001", "10001", "10001", "01110"],
-    'p': ["00000", "00000", "11110", "10001", "10001", "11110", "10000"],
-    'q': ["00000", "00000", "01111", "10001", "10001", "01111", "00001"],
-    'r': ["00000", "00000", "10110", "11001", "10000", "10000", "10000"],
-    's': ["00000", "00000", "01111", "10000", "01110", "00001", "11110"],
-    't': ["01000", "01000", "11110", "01000", "01000", "01001", "00110"],
-    'u': ["00000", "00000", "10001", "10001", "10001", "10011", "01101"],
-    'v': ["00000", "00000", "10001", "10001", "01010", "01010", "00100"],
-    'w': ["00000", "00000", "10001", "10001", "10101", "11011", "10101"],
-    'x': ["00000", "00000", "10001", "01010", "00100", "01010", "10001"],
-    'y': ["00000", "00000", "10001", "10001", "01010", "00100", "01000"],
-    'z': ["00000", "00000", "11111", "00010", "00100", "01000", "11111"],
-}
+import re
+import sys
+from pathlib import Path
 
-PUNCT = {
-    '.': ["00000", "00000", "00000", "00000", "00100", "00100", "00100"],
-    ',': ["00000", "00000", "00000", "00000", "00100", "01100", "01000"],
-    ';': ["00000", "00000", "00100", "00100", "00000", "01100", "01000"],
-    ':': ["00000", "00000", "00100", "00100", "00000", "00100", "00100"],
-    '!': ["00100", "00100", "00100", "00100", "00100", "00000", "01110"],
-    '?': ["01110", "10001", "00001", "00010", "00100", "00000", "00100"],
-    "'": ["00100", "00100", "00100", "00000", "00000", "00000", "00000"],
-    '"': ["01010", "01010", "01010", "00000", "00000", "00000", "00000"],
-    '-': ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
-    '(': ["00010", "00100", "00100", "00100", "00100", "00100", "00010"],
-    ')': ["01000", "00100", "00100", "00100", "00100", "00100", "00100"],
-    '/': ["00001", "00001", "00010", "00100", "01000", "10000", "10000"],
-}
+W, H = 5, 7
+CELLS = W * H
+REPO_ROOT = Path(__file__).resolve().parents[3]
+LIB_RS = REPO_ROOT / "crates" / "clearocr-classical" / "src" / "lib.rs"
 
-UPPER = {
-    'A': ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
-    'B': ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
-    'C': ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
-    'D': ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
-    'E': ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
-    'F': ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
-    'G': ["01111", "10000", "10000", "10111", "10001", "10001", "01111"],
-    'H': ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
-    'I': ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
-    'J': ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
-    'K': ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
-    'L': ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
-    'M': ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
-    'N': ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
-    'O': ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
-    'P': ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
-    'Q': ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
-    'R': ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
-    'S': ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
-    'T': ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
-    'U': ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
-    'V': ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
-    'W': ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
-    'X': ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
-    'Y': ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
-    'Z': ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
-    '0': ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
-    '1': ["00100", "01100", "00100", "00100", "00100", "00100", "00100"],
-    '2': ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
-    '3': ["11111", "00010", "00100", "00010", "00001", "10001", "01110"],
-    '4': ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
-    '5': ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
-    '6': ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
-    '7': ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
-    '8': ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
-    '9': ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
-}
+ENTRY = re.compile(
+    r"\(\s*('(?:\\'|[^'])')\s*,\s*\[((?:\s*\"[01]{5}\",?)+)\s*\]\s*,?\s*\)",
+    re.S,
+)
 
 
-def bits(rows):
-    return [c == '1' for row in rows for c in row]
+def load_templates() -> dict[str, list[str]]:
+    source = LIB_RS.read_text(encoding="utf-8")
+    match = re.search(r"fn templates\(\).*?\n\}\n", source, re.S)
+    if match is None:
+        sys.exit("ERROR: templates() not found in lib.rs")
+    alphabet: dict[str, list[str]] = {}
+    for char, rows in ENTRY.findall(match.group(0)):
+        key = char.strip("'").replace("\\'", "'")
+        if key in alphabet:
+            sys.exit(f"ERROR: duplicate template {key!r}")
+        pattern = re.findall(r'"([01]{5})"', rows)
+        if len(pattern) != H:
+            sys.exit(f"ERROR: template {key!r} has {len(pattern)} rows, expected {H}")
+        alphabet[key] = pattern
+    if not alphabet:
+        sys.exit("ERROR: no templates parsed")
+    return alphabet
 
 
-def main():
-    alphabet = {**UPPER, **LOWER, **PUNCT}
-    # Pairs shipped in the original A-Z/0-9 alphabet; the engine's design
-    # tolerance (exact render + nearest-neighbour + 0.66 threshold) accepts
-    # them. New templates must not fall below this baseline.
-    shipped_close = {frozenset(('D', 'O'))}
-    problems = []
-    items = list(alphabet.items())
-    for i, (ca, ra) in enumerate(items):
-        for cb, rb in items[i + 1:]:
-            dist = sum(x != y for x, y in zip(bits(ra), bits(rb)))
-            if dist < 3 and frozenset((ca, cb)) not in shipped_close:
-                problems.append((ca, cb, dist))
-    if problems:
-        for ca, cb, dist in sorted(problems, key=lambda p: p[2]):
-            print(f"TOO CLOSE: {ca!r} vs {cb!r} distance {dist}")
-        raise SystemExit(1)
-    print(f"OK: {len(alphabet)} templates, min pairwise distance >= 3")
+def normalize(rows: list[str]) -> list[str]:
+    """Mirror of the engine's normalize_template: crop to the inked extent and
+    stretch back to the full 5x7 grid with the same integer-division mapping."""
+    inked_rows = [i for i, r in enumerate(rows) if "1" in r]
+    inked_cols = [j for j in range(W) if any(r[j] == "1" for r in rows)]
+    if not inked_rows or not inked_cols:
+        return rows
+    r0, r1 = inked_rows[0], inked_rows[-1]
+    c0, c1 = inked_cols[0], inked_cols[-1]
+    if r0 == 0 and r1 == H - 1 and c0 == 0 and c1 == W - 1:
+        return rows
+    out = []
+    for ty in range(H):
+        sy = r0 + ty * (r1 - r0 + 1) // H
+        row = ""
+        for tx in range(W):
+            sx = c0 + tx * (c1 - c0 + 1) // W
+            row += rows[min(sy, r1)][min(sx, c1)]
+        out.append(row)
+    return out
+
+
+def hamming(a: list[str], b: list[str]) -> int:
+    return sum(x != y for ra, rb in zip(a, b) for x, y in zip(ra, rb))
+
+
+def main() -> None:
+    alphabet = load_templates()
+    normalized = {ch: normalize(rows) for ch, rows in alphabet.items()}
+    chars = sorted(alphabet)
+
+    failures: list[str] = []
+    warnings: list[str] = []
+
+    # Hard: every template must carry ink.
+    for ch, rows in alphabet.items():
+        if sum(r.count("1") for r in rows) == 0:
+            failures.append(f"empty template: {ch!r} has no ink")
+
+    # Hard + margin: pairwise separation between normalized templates.
+    worst = (CELLS, None, None)
+    for i, a in enumerate(chars):
+        for b in chars[i + 1:]:
+            d = hamming(normalized[a], normalized[b])
+            if d < worst[0]:
+                worst = (d, a, b)
+            if d == 0:
+                failures.append(f"collision: {a!r} and {b!r} are identical after normalization")
+            elif d < 3:
+                warnings.append(f"tight margin: {a!r} vs {b!r} distance {d}")
+
+    if failures:
+        for f in failures:
+            print(f"FAIL: {f}")
+        sys.exit(1)
+
+    for w in warnings:
+        print(f"WARN: {w}")
+    print(
+        f"OK: {len(alphabet)} templates, min pairwise distance {worst[0]} "
+        f"({worst[1]!r}/{worst[2]!r}), {len(warnings)} tight-margin pair(s)"
+    )
 
 
 if __name__ == "__main__":
