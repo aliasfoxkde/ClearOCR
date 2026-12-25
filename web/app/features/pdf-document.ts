@@ -22,6 +22,16 @@ export type PdfPageSummary = {
   rotationDegrees: number;
 };
 
+// Geometry captured when a page is rasterized for OCR. The viewport transform
+// is the PDF.js matrix that maps unrotated PDF user-space points to raster
+// pixels; inverting it maps recognized line bounds (raster pixels) back to PDF
+// points so a searchable-PDF export can place an invisible text layer (APP-023).
+export type PdfOcrGeometry = {
+  rasterWidth: number;
+  rasterHeight: number;
+  viewportTransform: number[];
+};
+
 function pdfAssetUrl(path: string): string {
   return new URL(`${import.meta.env.BASE_URL}assets/pdfjs/${path}`, window.location.origin).toString();
 }
@@ -42,7 +52,7 @@ function validatePage(page: PDFPageProxy): PdfPageSummary {
 export class LocalPdfDocument {
   private closed = false;
 
-  private constructor(readonly name: string, private readonly loadingTask: PDFDocumentLoadingTask, private readonly proxy: PDFDocumentProxy) {}
+  private constructor(readonly name: string, private readonly loadingTask: PDFDocumentLoadingTask, private readonly proxy: PDFDocumentProxy, private readonly sourceBytesPromise: Promise<ArrayBuffer>) {}
 
   static async open(file: File): Promise<LocalPdfDocument> {
     if (file.size === 0) throw new Error("The PDF is empty.");
@@ -52,6 +62,10 @@ export class LocalPdfDocument {
     }
 
     const data = new Uint8Array(await file.arrayBuffer());
+    // PDF.js transfers (detaches) the supplied buffer during getDocument, so keep
+    // an independent copy of the original bytes first for searchable-PDF export.
+    const sourceCopy = new Uint8Array(data.length);
+    sourceCopy.set(data);
     const loadingTask = getDocument({
       data,
       enableXfa: false,
@@ -79,7 +93,13 @@ export class LocalPdfDocument {
       await loadingTask.destroy();
       throw new Error(`PDF page count must be between 1 and ${maxPages}.`);
     }
-    return new LocalPdfDocument(file.name, loadingTask, proxy);
+    return new LocalPdfDocument(file.name, loadingTask, proxy, Promise.resolve(sourceCopy.buffer));
+  }
+
+  // Returns the original PDF bytes (a copy) so a searchable-PDF export can
+  // rebuild the document with pdf-lib while preserving the original artwork.
+  sourceBytes(): Promise<ArrayBuffer> {
+    return this.sourceBytesPromise;
   }
 
   get pageCount(): number {
@@ -93,14 +113,19 @@ export class LocalPdfDocument {
   }
 
   async renderPreview(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
-    return this.renderPage(index, signal, maxPreviewPixels, 1, "PDF preview");
+    const { canvas } = await this.renderPage(index, signal, maxPreviewPixels, 1, "PDF preview");
+    return canvas;
   }
 
-  async renderForOcr(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
-    return this.renderPage(index, signal, maxPreviewPixels, maxOcrScale, "PDF OCR raster");
+  // Renders a page at OCR resolution and returns the canvas together with the
+  // viewport transform needed to map raster pixel bounds back to PDF points
+  // (APP-023 searchable-PDF export).
+  async renderForOcr(index: number, signal?: AbortSignal): Promise<{ canvas: HTMLCanvasElement; geometry: PdfOcrGeometry }> {
+    const { canvas, transform } = await this.renderPage(index, signal, maxPreviewPixels, maxOcrScale, "PDF OCR raster");
+    return { canvas, geometry: { rasterWidth: canvas.width, rasterHeight: canvas.height, viewportTransform: transform } };
   }
 
-  private async renderPage(index: number, signal: AbortSignal | undefined, maxPixels: number, maxScale: number, label: string): Promise<HTMLCanvasElement> {
+  private async renderPage(index: number, signal: AbortSignal | undefined, maxPixels: number, maxScale: number, label: string): Promise<{ canvas: HTMLCanvasElement; transform: number[] }> {
     this.ensureOpen();
     this.assertPageIndex(index);
     const page = await this.proxy.getPage(index + 1);
@@ -146,7 +171,7 @@ export class LocalPdfDocument {
       } finally {
         signal?.removeEventListener("abort", cancel);
       }
-      return canvas;
+      return { canvas, transform: viewport.transform.slice() };
     } finally {
       page.cleanup();
     }

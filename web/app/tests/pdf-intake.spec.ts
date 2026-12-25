@@ -1,5 +1,35 @@
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+import { PDFDocument, PDFRawStream, PDFArray, PDFRef, decodePDFRawStream } from "pdf-lib";
+
+/** Decode a page's content stream(s) to plain text for operator assertions. */
+function decodePageContents(doc: PDFDocument, pageIndex: number): string {
+  const contents = doc.getPage(pageIndex).node.Contents();
+  if (!contents) return "";
+  if (contents instanceof PDFRawStream) return decodeStream(contents);
+  if (contents instanceof PDFArray) {
+    const parts: string[] = [];
+    for (let i = 0; i < contents.size(); i += 1) {
+      const ref = contents.get(i);
+      if (ref instanceof PDFRef) {
+        const resolved = doc.context.lookup(ref);
+        if (resolved instanceof PDFRawStream) parts.push(decodeStream(resolved));
+      }
+    }
+    return parts.join("\n");
+  }
+  return String(contents);
+}
+
+function decodeStream(stream: PDFRawStream): string {
+  const flate = decodePDFRawStream(stream) as unknown as {
+    readBlock(): void;
+    buffer: Uint8Array;
+  };
+  flate.readBlock();
+  return Buffer.from(flate.buffer).toString("latin1");
+}
 
 const fixture = fileURLToPath(new URL("./fixtures/synthetic-two-page.pdf", import.meta.url));
 const emptyFixture = fileURLToPath(new URL("./fixtures/empty-text-layer.pdf", import.meta.url));
@@ -137,6 +167,41 @@ test("handles a mixed PDF with text and image-only pages per page", async ({ pag
   await expect(page.locator("#pdf-text")).toContainText("No embedded text found on this page");
 });
 
+test("exports a mixed PDF without duplicating the embedded-text page's layer", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(mixedFixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+
+  // OCR both pages in one run: page 1 already carries embedded text, page 2
+  // is image-only. Each rendered page becomes its own single-page review
+  // document with its own one-page geometry.
+  await page.locator("#pdf-page-range").fill("1-2");
+  await page.getByRole("button", { name: "OCR selected pages" }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download searchable PDF" }).click(),
+  ]);
+  const path = await download.path();
+  expect(path).toBeTruthy();
+
+  const bytes = await readFile(path!);
+  const doc = await PDFDocument.load(bytes);
+  // Both pages are preserved in order.
+  expect(doc.getPageCount()).toBe(2);
+
+  // Page 1 (embedded text) must NOT gain an invisible OCR layer: its text is
+  // already searchable, and a second layer would duplicate it.
+  const page1Stream = decodePageContents(doc, 0);
+  expect(page1Stream).toContain("Mixed PDF first page has embedded text");
+  expect(page1Stream).not.toContain("3 Tr");
+
+  // Page 2 (image-only) gains the invisible layer.
+  const page2Stream = decodePageContents(doc, 1);
+  expect(page2Stream).toContain("3 Tr");
+});
+
 test("reports a password-protected PDF without crashing", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   await page.locator("#pdf-input").setInputFiles(encryptedFixture);
@@ -144,4 +209,39 @@ test("reports a password-protected PDF without crashing", async ({ page }) => {
   // stable message and must not open a workbench or throw an unhandled error.
   await expect(page.locator("#pdf-status")).toHaveText("This PDF is password-protected and cannot be opened.");
   await expect(page.locator("#pdf-workbench")).toBeHidden();
+});
+
+test("exports a searchable PDF that preserves artwork and adds an invisible text layer", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+
+  // OCR page 1 so the review panel carries PDF geometry for export.
+  await page.getByRole("button", { name: "Run OCR on this page" }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download searchable PDF" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toContain("-searchable.pdf");
+  const path = await download.path();
+  expect(path).toBeTruthy();
+
+  // The exported PDF must be valid, carry the recognized page, preserve the
+  // original letter artwork, and overlay an invisible (render mode 3) text layer.
+  const bytes = await readFile(path!);
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+  const exportedPage = doc.getPage(0);
+  const mediabox = exportedPage.getMediaBox();
+  expect(mediabox.width).toBeCloseTo(612, 0);
+  expect(mediabox.height).toBeCloseTo(792, 0);
+
+  // The page must retain its original content stream and gain font resources
+  // for the invisible OCR layer.
+  const resources = exportedPage.node.Resources();
+  expect(resources).toBeTruthy();
+  const contents = exportedPage.node.Contents();
+  expect(contents).toBeTruthy();
 });

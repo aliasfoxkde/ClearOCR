@@ -7,6 +7,7 @@ import {
   type RotationDegrees,
   type TransformMapping,
 } from "./image-preparation";
+import { buildSearchablePdf } from "./searchable-pdf";
 
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
@@ -17,7 +18,16 @@ type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; versi
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
 type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean };
-type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[] };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry };
+
+// Geometry captured when a PDF page is rasterized for OCR. The original PDF
+// bytes plus the per-page viewport transform let a searchable-PDF export place
+// an invisible text layer over the original page (APP-023). All pages of one
+// PDF share the same source bytes; `source` is that shared reference.
+export type PdfSourceGeometry = {
+  source: { bytes: ArrayBuffer; name: string };
+  pages: { index: number; rasterWidth: number; rasterHeight: number; viewportTransform: number[]; hadEmbeddedText: boolean }[];
+};
 type ExportScope = { kind: "all" } | { kind: "selected" } | { kind: "page"; docId: number; pageIndex: number };
 type RecognitionMode = "replace-all" | "replace-matching";
 type RecognitionOutcome = "completed" | "cancelled" | "busy";
@@ -370,14 +380,14 @@ function unionBounds(a: LineBounds, b: LineBounds): LineBounds {
   return { x, y, width: right - x, height: bottom - y };
 }
 
-function renderDocument(file: File, documentResult: OcrDocument): void {
+function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: PdfSourceGeometry): void {
   const article = document.createElement("article");
   article.className = "recognition-result";
   article.dataset.sourceName = file.name;
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
-  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [] };
+  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource };
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   article.dataset.sourceUrl = imageUrl;
@@ -738,14 +748,48 @@ function markdownProjection(scope: ExportScope): string {
     .join("\n\n");
 }
 
-function downloadFile(name: string, contents: string, type: string): void {
-  const safeName = name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
-  const url = URL.createObjectURL(new Blob([contents], { type }));
+function safeDownloadName(name: string): string {
+  return name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
+}
+
+function downloadBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = safeName;
+  anchor.download = safeDownloadName(name);
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadFile(name: string, contents: string, type: string): void {
+  downloadBlob(name, new Blob([contents], { type }));
+}
+
+// Exports the recognized PDF pages as a searchable PDF: the original page
+// artwork is preserved and an invisible text layer of the reviewed lines is
+// overlaid so the result is selectable and full-text searchable (APP-023).
+// Only PDF-sourced reviews carry geometry; image-only reviews are skipped.
+async function exportSearchablePdf(): Promise<void> {
+  const scope = parseExportScope(exportScopeSelect.value);
+  const pdfDocuments = scopedDocuments(scope).filter((documentResult) => documentResult.pdfSource);
+  if (pdfDocuments.length === 0) {
+    notify("Searchable PDF export needs a recognized PDF. Run OCR on a PDF page first.");
+    return;
+  }
+  if (!hasScopedContent(scope)) {
+    notify(emptyScopeMessage(scope));
+    return;
+  }
+  try {
+    const pdfBytes = await buildSearchablePdf(pdfDocuments, scope);
+    const baseName = pdfDocuments.length === 1
+      ? pdfDocuments[0].fileName.replace(/\.pdf$/i, "")
+      : "clearocr-searchable";
+    downloadBlob(`${baseName}-searchable.pdf`, new Blob([pdfBytes.slice().buffer as ArrayBuffer], { type: "application/pdf" }));
+    notify("Searchable PDF exported locally.");
+  } catch (error) {
+    notify(error instanceof Error ? error.message : "The searchable PDF could not be built.");
+  }
 }
 
 function selectReviewLine(article: HTMLElement, index: number): void {
@@ -822,7 +866,7 @@ async function imageDataToBytes(imageData: ImageData): Promise<ArrayBuffer> {
   return blob.arrayBuffer();
 }
 
-async function runRecognition(files: readonly File[], mode: RecognitionMode): Promise<RecognitionOutcome> {
+async function runRecognition(files: readonly File[], mode: RecognitionMode, pdfSources?: Map<string, PdfSourceGeometry>): Promise<RecognitionOutcome> {
   if (!files.length || activeWorker) return "busy";
   const names = new Set(files.map((file) => file.name));
   const affected = mode === "replace-all"
@@ -878,7 +922,7 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode): Pr
           }
         }
 
-        renderDocument(file, result);
+        renderDocument(file, result, pdfSources?.get(file.name));
       } catch (error) {
         if (cancelled) break;
         const failure = document.createElement("p");
@@ -905,14 +949,14 @@ async function recognizeQueue(): Promise<void> {
   await runRecognition(queue.map(({ file }) => file), "replace-all");
 }
 
-export async function recognizePdfPage(file: File): Promise<RecognitionOutcome> {
-  return runRecognition([file], "replace-matching");
+export async function recognizePdfPage(file: File, pdfSource?: PdfSourceGeometry): Promise<RecognitionOutcome> {
+  return runRecognition([file], "replace-matching", pdfSource ? new Map([[file.name, pdfSource]]) : undefined);
 }
 
 // Recognizes a batch of rendered PDF pages in one run. Each page keeps its own
 // file name so a per-page render failure never discards the other pages.
-export async function recognizePdfPages(files: File[]): Promise<RecognitionOutcome> {
-  return runRecognition(files, "replace-matching");
+export async function recognizePdfPages(files: File[], pdfSources?: Map<string, PdfSourceGeometry>): Promise<RecognitionOutcome> {
+  return runRecognition(files, "replace-matching", pdfSources);
 }
 
 export function initializeLocalQueue(): void {
@@ -1006,6 +1050,7 @@ export function initializeLocalQueue(): void {
     };
     downloadFile("clearocr-results.json", JSON.stringify(output, null, 2), "application/json;charset=utf-8");
   });
+  element<HTMLButtonElement>("download-searchable-pdf").addEventListener("click", () => { void exportSearchablePdf(); });
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {
     cancelled = true;

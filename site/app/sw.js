@@ -30,9 +30,9 @@
 // URLs by the `clearocr-pwa` Vite plugin (see vite.config.ts). The declaration
 // keeps the template lint-clean before substitution.
 
-const BUILD_ID = "72afc5eb02f5";
+const BUILD_ID = "1d6c2d6e8f7c";
 const CACHE_NAME = "clearocr-app-" + BUILD_ID;
-const PRECACHE = ["assets/clearocr_wasm_bg-CTXI2cpk.wasm","assets/favicon-C9VM-oZh.svg","assets/index-CtBsnnLD.js","assets/index-G9--yO-8.css","assets/ocr-worker-Bxjh7Ijz.js","assets/pdf.renderer.min-BblVeTCm.mjs","assets/pdf.worker.min-CIqJB0yW.mjs","favicon.svg","index.html","manifest.webmanifest"];
+const PRECACHE = ["assets/clearocr_wasm_bg-CTXI2cpk.wasm","assets/favicon-C9VM-oZh.svg","assets/index-Cpp9H5Md.js","assets/index-G9--yO-8.css","assets/ocr-worker-Bxjh7Ijz.js","assets/pdf.renderer.min-BblVeTCm.mjs","assets/pdf.worker.min-CIqJB0yW.mjs","favicon.svg","index.html","manifest.webmanifest"];
 const APP_BASE = new URL("./", self.location).href;
 
 function isAppScopeUrl(url) {

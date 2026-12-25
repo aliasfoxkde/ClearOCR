@@ -1,7 +1,7 @@
 import { element } from "../shell";
 import { LocalPdfDocument } from "./pdf-document";
 import { reconstructReadingOrder } from "./pdf-reading-order";
-import { recognizePdfPage, recognizePdfPages } from "./local-queue";
+import { recognizePdfPage, recognizePdfPages, type PdfSourceGeometry } from "./local-queue";
 let activeDocument: LocalPdfDocument | undefined;
 let renderController: AbortController | undefined;
 let ocrController: AbortController | undefined;
@@ -75,11 +75,20 @@ export function initializePdfIntake(): void {
     text.textContent = "Embedded PDF text is not OCR.";
   };
 
+  // Captures the original PDF bytes once per document so every recognized page
+  // shares one source reference for searchable-PDF export (APP-023).
+  let sourceBytesPromise: Promise<ArrayBuffer> | undefined;
+  const getSourceBytes = (): Promise<ArrayBuffer> => {
+    if (!sourceBytesPromise && activeDocument) sourceBytesPromise = activeDocument.sourceBytes();
+    return sourceBytesPromise ?? Promise.resolve(new ArrayBuffer(0));
+  };
+
   const closeDocument = async (): Promise<void> => {
     cancelRender();
     cancelOcr();
     const previous = activeDocument;
     activeDocument = undefined;
+    sourceBytesPromise = undefined;
     workbench.hidden = true;
     preview.replaceChildren();
     text.textContent = "Embedded PDF text is not OCR.";
@@ -98,6 +107,7 @@ export function initializePdfIntake(): void {
       const nextDocument = await LocalPdfDocument.open(file);
       const previous = activeDocument;
       activeDocument = nextDocument;
+      sourceBytesPromise = undefined;
       if (previous) await previous.close();
       element<HTMLElement>("pdf-name").textContent = nextDocument.name;
       pageInput.max = String(nextDocument.pageCount);
@@ -151,14 +161,19 @@ export function initializePdfIntake(): void {
     ocrCancelButton.hidden = false;
     status.textContent = `Rendering page ${selectedPage() + 1} for OCR locally…`;
     try {
-      const canvas = await documentToOcr.renderForOcr(selectedPage(), controller.signal);
+      const { canvas, geometry } = await documentToOcr.renderForOcr(selectedPage(), controller.signal);
       if (controller.signal.aborted) return;
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       canvas.width = 0;
       canvas.height = 0;
       if (!blob) throw new Error("The rendered page could not be encoded for OCR.");
       const pageFile = new File([blob], `${documentToOcr.name} · page ${selectedPage() + 1}.png`, { type: "image/png" });
-      const outcome = await recognizePdfPage(pageFile);
+      const hadEmbeddedText = (await documentToOcr.extractText(selectedPage())).length > 0;
+      const pdfSource: PdfSourceGeometry = {
+        source: { bytes: await getSourceBytes(), name: documentToOcr.name },
+        pages: [{ index: selectedPage(), rasterWidth: geometry.rasterWidth, rasterHeight: geometry.rasterHeight, viewportTransform: geometry.viewportTransform, hadEmbeddedText }],
+      };
+      const outcome = await recognizePdfPage(pageFile, pdfSource);
       if (outcome === "busy") status.textContent = "Another recognition run is already active. Cancel it first.";
       else if (outcome === "cancelled") status.textContent = `Page ${selectedPage() + 1} OCR was cancelled.`;
       else status.textContent = `Page ${selectedPage() + 1} recognized locally. Review the result in the Recognition panel.`;
@@ -188,6 +203,7 @@ export function initializePdfIntake(): void {
     ocrRangeButton.disabled = true;
     ocrCancelButton.hidden = false;
     const files: File[] = [];
+    const renderedPages: { fileName: string; geometry: PdfSourceGeometry["pages"][number] }[] = [];
     const failures: string[] = [];
     try {
       for (let position = 0; position < indices.length; position += 1) {
@@ -195,13 +211,16 @@ export function initializePdfIntake(): void {
         const index = indices[position];
         status.textContent = `Rendering page ${index + 1} (${position + 1} of ${indices.length}) for OCR locally…`;
         try {
-          const canvas = await documentToOcr.renderForOcr(index, controller.signal);
+          const { canvas, geometry } = await documentToOcr.renderForOcr(index, controller.signal);
           if (controller.signal.aborted) { canvas.width = 0; canvas.height = 0; break; }
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
           canvas.width = 0;
           canvas.height = 0;
           if (!blob) throw new Error("The rendered page could not be encoded for OCR.");
-          files.push(new File([blob], `${documentToOcr.name} · page ${index + 1}.png`, { type: "image/png" }));
+          const fileName = `${documentToOcr.name} · page ${index + 1}.png`;
+          files.push(new File([blob], fileName, { type: "image/png" }));
+          const hadEmbeddedText = (await documentToOcr.extractText(index)).length > 0;
+          renderedPages.push({ fileName, geometry: { index, rasterWidth: geometry.rasterWidth, rasterHeight: geometry.rasterHeight, viewportTransform: geometry.viewportTransform, hadEmbeddedText } });
         } catch (error) {
           if (controller.signal.aborted) break;
           failures.push(`page ${index + 1}: ${error instanceof Error ? error.message : "rendering failed."}`);
@@ -217,7 +236,16 @@ export function initializePdfIntake(): void {
           : "No pages selected for OCR.";
         return;
       }
-      const outcome = await recognizePdfPages(files);
+      // Each rendered page becomes its own single-page review document, so each
+      // file maps to a one-page geometry sharing the source bytes. This keeps a
+      // per-page render failure from discarding the other pages and lets the
+      // searchable-PDF export place every page's lines on the right page.
+      const sharedSource = { bytes: await getSourceBytes(), name: documentToOcr.name };
+      const pdfSources = new Map<string, PdfSourceGeometry>();
+      for (const { fileName, geometry } of renderedPages) {
+        pdfSources.set(fileName, { source: sharedSource, pages: [geometry] });
+      }
+      const outcome = await recognizePdfPages(files, pdfSources);
       const failureSummary = failures.length ? ` ${failures.length} page(s) failed to render: ${failures.join("; ")}.` : "";
       if (outcome === "busy") status.textContent = "Another recognition run is already active. Cancel it first.";
       else if (outcome === "cancelled") status.textContent = `OCR was cancelled.${failureSummary}`;
