@@ -2,7 +2,7 @@ name: Deploy ClearOCR website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "web/app/**", "scripts/verify-web-build.mjs", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", ".github/workflows/pages.yml"]
+    paths: ["site/**", "web/app/**", "web/shared/**", "crates/**", "Cargo.toml", "Cargo.lock", "scripts/verify-web-build.mjs", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --version 0.14.0 --locked
       - name: Install locked web dependencies
         run: npm ci
       - name: Build application for GitHub Pages subpath
