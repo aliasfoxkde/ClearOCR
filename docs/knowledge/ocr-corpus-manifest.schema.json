@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://clearocr.dev/schemas/ocr-corpus-manifest.schema.json",
   "title": "ClearOCR OCR evaluation corpus manifest",
-  "description": "Records provenance, source-document families, hashes, rights and splits for a fixed OCR evaluation corpus. No corpus is bundled; this schema describes the manifest a licensed corpus must ship with. Splits are by source-document family, not by image file.",
+  "description": "Records provenance, source-document families, hashes, rights and splits for a fixed OCR evaluation corpus. No representative licensed corpus is bundled; this schema describes the manifest a licensed corpus must ship with. Splits are by source-document family, not by image file, and declared split counts must match the items.",
   "type": "object",
   "required": ["schema_version", "corpus_id", "license", "splits", "items"],
   "additionalProperties": false,
@@ -73,7 +73,7 @@
           "path": {
             "type": "string",
             "minLength": 1,
-            "description": "Repository-relative path to the image."
+            "description": "Normalized repository-relative path to the image; absolute paths, backslashes, empty segments, dot segments and parent traversal are rejected."
           },
           "sha256": {
             "type": "string",

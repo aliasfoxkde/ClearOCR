@@ -35,7 +35,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [ ] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. (Segmentation upgrade merged to main 2026-12-24 via PR #27: overlap-based line grouping, touching-glyph valley splitting, and line/space structure; diagnostics/preprocessing remain open.)
 - [ ] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection.
 - [ ] APP-026 — calibrated region-level confidence and selective fallback router.
-- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness. (Scoring + manifest validation merged to main 2026-12-24 via PR #29: deterministic CER/WER/exact-line/IoU/detection-recall scoring and family-isolated OCR corpus manifest contract in `clearocr-core`; licensed corpus acquisition remains gated on rights.)
+- [ ] APP-027 — licensed OCR corpus and reproducible benchmark harness. (Manifest validation is now compiled/exported from `clearocr-core::vision` and checks split counts, family isolation, unique IDs, safe relative paths and fixture SHA-256; synthetic scoring foundations exist. Licensed representative images, line geometry, source-family split audit and the complete benchmark report remain open.)
 - [ ] APP-028 — public website/docs hub and production app launch refresh.
 - [ ] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
