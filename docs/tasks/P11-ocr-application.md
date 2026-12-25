@@ -1,13 +1,13 @@
 # P11 — OCR Application Productization
 
-**Status:** In progress. APP-001/002, APP-003/004 and APP-019 are complete. The TypeScript/Vite browser shell is responsive, but OCR, PDF execution and PWA behavior are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model but is not wired into clearocr-app; model acquisition transport is not implemented. PDF is a first-class v1 input target. This plan also includes deterministic fast-path improvements, pure-Rust LSTM feasibility, confidence-gated region routing and public website/app publication.
+**Status:** In progress. APP-001/002, APP-003/004 and APP-019 are complete. The browser app now runs the experimental deterministic OCR end to end: bounded raster intake/queue, a self-hosted WASM worker with cancellation and progress, synchronized region review overlay, and copy/TXT/versioned-JSON export (PR #42, 2026-12-25). PDF execution and PWA behavior are not connected. A PP-OCRv6 native inference prototype exists in clearocr-model; the explicit model download transport is implemented (PR #32) but the neural path is not wired into clearocr-app. PDF is a first-class v1 input target. This plan also includes deterministic fast-path improvements, pure-Rust LSTM feasibility, confidence-gated region routing and public website/app publication.
 **Priority:** Product-critical.
 
 Authority: [Release preparation plan](../planning/RELEASE_PREPARATION_PLAN.md), [Product specification](../planning/APP_PRODUCT_SPEC.md), [UX specification](../planning/APP_UX_AND_INTERACTION.md), [PWA/platform architecture](../planning/PWA_AND_PLATFORM_ARCHITECTURE.md), [PDF architecture](../planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](../decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Entry conditions
 
-Start from this branch and preserve current main as the stable base. Read the release plan, PDF architecture/ADR/research, APP product/UX/PWA specs, core/application contracts and release handoff. The classical recognizer remains experimental. PP-OCRv6 inference prototype exists in clearocr-model but is not integrated or production-validated; model acquisition transport is incomplete. Do not port/use OCRia-nano or licensed derivatives without separate written license.
+Start from this branch and preserve current main as the stable base. Read the release plan, PDF architecture/ADR/research, APP product/UX/PWA specs, core/application contracts and release handoff. The classical recognizer remains experimental. PP-OCRv6 inference prototype exists in clearocr-model but is not integrated or production-validated; the explicit model download transport is implemented (PR #32) but user-facing model management (APP-014) is not. Do not port/use OCRia-nano or licensed derivatives without separate written license.
 
 ## P11.0 — Product contract
 
@@ -44,11 +44,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: no horizontal overflow, visible focus, no hover-only actions.
 - **Evidence:** Playwright CLI opened the Vite app at `/ClearOCR/app/`; checked 320×760, 360×800, 768×1024 and 1280×900 with no horizontal overflow; verified mobile/desktop navigation states, mobile Settings navigation and a visible 2px keyboard focus outline. OCR/PWA and persistence remain labelled unavailable/planned; PDF inspection is labelled experimental.
 
-### APP-005 — Local file intake and queue
+### APP-005 — Local file intake and queue — IN PROGRESS
 - P0 · L · Depends APP-004
 - Picker/drop/paste/camera-gallery fallback/multi-select for raster and PDF; content sniffing, byte/page bounds, reorder/remove, lazy previews and URL lifecycle. PDF page selection/ranges and page-level errors are part of v1.
 - Tests: malformed/empty/oversized/wrong MIME/TIFF fallback/duplicates/queue overflow/cleanup/mobile.
 - Acceptance: no network request carries file contents; invalid item does not discard good items.
+- **Progress/evidence:** bounded local raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder and removal landed on main via PR #42 (2026-12-25). Playwright covers sniffing, invalid-neighbor isolation, paste intake and camera capture. PDF page selection/ranges, page-level errors and mobile queue behavior remain open.
 
 ### APP-006 — Image/PDF preparation
 - P0 · L · Depends APP-005/019
@@ -58,35 +59,39 @@ Start from this branch and preserve current main as the stable base. Read the re
 
 ## P11.2 — Recognition and review
 
-### APP-007 — Engine provider/capability registry
+### APP-007 — Engine provider/capability registry — DONE
 - P0 · L · Depends APP-002
 - Provider lifecycle, capability metadata, typed errors, progress/cancel hooks. Deterministic engine remains experimental.
 - Tests: fake/unavailable provider, error isolation, capability selection and no-network.
 - Acceptance: explicit, testable selection independent of UI/transport.
+- **Evidence:** `EngineProvider`/`EngineRegistry` merged via PR #29 (`01f69f9`) with capability-based selection, typed errors and error isolation; wired into `OcrService` dispatch via PR #31 (`0335368`). Fake/unavailable provider and no-network tests pass.
 
 ### APP-008 — Production OCR engine decision/integration
 - P0 · XL · Depends APP-001/002/007/025
 - Compare the deterministic fast path, selected pure-Rust LSTM candidate(s), PP-OCRv6 Small and optional ocrs on the same licensed corpus. Integrate selected provider(s) only after code/model/dictionary/runtime/licence review. Models remain opt-in and checksum-verified.
 - Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency, bundle/model size and model lifecycle.
-- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code; PP-OCRv6 acquisition transport remains incomplete until implemented.
+- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code. PP-OCRv6 acquisition transport is implemented (PR #32); the neural path is not yet wired into `clearocr-app`.
 
-### APP-009 — Worker/progress/cancel
+### APP-009 — Worker/progress/cancel — IN PROGRESS
 - P1 · L · Depends APP-003/007/008
 - WASM in worker, transferable buffers, progress/cancel and teardown.
 - Tests: UI responsiveness, cancel cleanup, crash recovery, memory leak regression.
 - Acceptance: OCR does not block UI on supported browsers; tested fallback.
+- **Progress/evidence:** self-hosted WASM worker with cancellation, progress and teardown landed via PR #42 (2026-12-25); Playwright covers worker execution and cancel-leaves-workspace-usable. Crash recovery and memory-leak regression remain open.
 
-### APP-010 — Region overlay and editor
+### APP-010 — Region overlay and editor — IN PROGRESS
 - P1 · L · Depends APP-002/008
 - Synchronized polygon/text selection; accepted/uncertain/rejected/edited states; edit/split/merge/delete/reorder/accept/reject; preserve raw output.
 - Tests: pointer/keyboard parity, transforms, edit persistence and rerun conflicts.
 - Acceptance: text maps to source geometry; edits not silently overwritten.
+- **Progress/evidence:** synchronized image-region overlay and editable text review landed via PR #42 (2026-12-25); raw output is preserved and reruns confirm before replacing edits. Split/merge/delete/reorder and pointer/keyboard parity remain open.
 
-### APP-011 — Copy/export
+### APP-011 — Copy/export — IN PROGRESS
 - P1 · M · Depends APP-010
 - Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
+- **Progress/evidence:** copy, TXT download and versioned `clearocr.review-export` JSON download landed via PR #42 (2026-12-25); Playwright asserts the export schema. Markdown export, selection/page-scoped export and round-trip/Unicode tests remain open.
 
 ## P11.3 — Local data/offline
 

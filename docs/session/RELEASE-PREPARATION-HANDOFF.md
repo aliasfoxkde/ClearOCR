@@ -1,15 +1,15 @@
 # ClearOCR — Consolidated Release and Publication Handoff
 
-**Branch:** `release/pdf-application-prep`
+**Branch:** `main` (the former `release/pdf-application-prep` delivery branch was fully merged via PRs #33–#38 and deleted; this handoff is retained as the consolidated release record)
 **Base:** `main` at `c87b0d043d67882d6f46602707daaa7db940b6ca`
 **Branch head at start of audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`
 **Audit date:** 2026-12-23 (America/Chicago)
 **Audit checkpoint after plan/task consolidation:** `023a69766c7cc258f4588fa92980d7c889a38f1d` (61 commits ahead of `main`, 0 behind, before this final metadata reconciliation).
-**Status:** Implementation in progress. APP-003/004 and APP-019 are complete; APP-020 and APP-021 have experimental adapter slices. PDF-to-OCR integration, native runtime packaging/validation, OCR engine validation, review/export and release packaging remain open.
+**Status:** Implementation in progress. APP-003/004, APP-007 and APP-019 are complete; APP-020 and APP-021 have experimental adapter slices. Since this audit, main additionally carries the PP-OCRv6 model download transport (PR #32), image-quality diagnostics (PR #30), and the browser OCR worker/review/export port (PR #42). PDF-to-OCR integration, native runtime packaging/validation, OCR engine validation and release packaging remain open.
 
 ## Copy/paste instructions for the same agent
 
-Continue on `release/pdf-application-prep`. Treat this as the consolidated delivery branch for the next ClearOCR release. Do not start a competing branch or rewrite completed design work.
+Work from current `main` on a focused branch. This handoff records the consolidated release track; the former `release/pdf-application-prep` branch is merged and deleted. Do not start a competing branch or rewrite completed design work.
 
 The end goal is a working local-first OCR product, not just a Rust library or a polished mockup:
 - real OCR in the web app, CLI, HTTP and MCP through one shared application service;
@@ -120,7 +120,7 @@ The Pages workflow now runs the locked Vite build before deploying `site/` on pu
 
 ### Current truth
 
-The browser app is a production-built responsive shell with experimental PDF.js inspection and an opt-in local Studio Markdown/text library. Studio supports editable filename-derived classification, tags, safe Markdown preview, revisions, restore and text exports; it does not run OCR or store original document bytes. It does not install as a PWA. OCR job/result history is not implemented; PDF pages are not connected to the shared OCR service. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, and PP-OCRv6 inference is not integrated into the shared service. A developer-preview release now exists; it is not a production general OCR release.
+The browser app is a production-built responsive shell with experimental PDF.js inspection, an opt-in local Studio Markdown/text library, and — since PR #42 (2026-12-25) — an experimental deterministic OCR flow: bounded raster queue, self-hosted WASM worker with cancellation/progress, synchronized region review overlay, and copy/TXT/versioned-JSON export. Studio supports editable filename-derived classification, tags, safe Markdown preview, revisions, restore and text exports; it does not store original document bytes. It does not install as a PWA. OCR job/result history is not implemented; PDF pages are not connected to the shared OCR service. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, and PP-OCRv6 inference is not integrated into the shared service (the model download transport is implemented, PR #32). A developer-preview release exists (`v0.1.0-beta.1`, 2026-12-24); it is not a production general OCR release.
 
 ## Implementation progress — 2026-12-23
 

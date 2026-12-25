@@ -33,4 +33,4 @@ cargo run -p clearocr-mcp
 The MCP server communicates over stdio. See [[MCP Server]] for the initial tool and resource definitions.
 
 ## Browser
-The WASM binding is an initial foundation. The public `/app/` route hosts the developer-preview Studio library and experimental PDF inspector. Studio organizes Markdown/text records with editable classification, tags and revision history. Browser OCR is not connected. For packaged CLI/MCP and WASM assets, use the [v0.1.0-beta.1 release](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1).
+The WASM binding is an initial foundation. The public `/app/` route hosts the developer-preview Studio library and experimental PDF inspector. Studio organizes Markdown/text records with editable classification, tags and revision history. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay, export). For packaged CLI/MCP and WASM assets, use the [v0.1.0-beta.1 release](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1).
