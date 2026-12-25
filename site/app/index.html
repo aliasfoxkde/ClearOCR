@@ -9,7 +9,7 @@
   <link rel="icon" href="/ClearOCR/app/assets/favicon-C9VM-oZh.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#0c1118">
-  <script type="module" crossorigin src="/ClearOCR/app/assets/index-CtGuPBD9.js"></script>
+  <script type="module" crossorigin src="/ClearOCR/app/assets/index-CtBsnnLD.js"></script>
   <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-G9--yO-8.css">
 </head>
 <body>
@@ -98,7 +98,7 @@
             </div>
             <div class="engine-select">
               <div class="engine-icon">C</div>
-              <div class="engine-meta"><strong>Experimental deterministic baseline</strong><span>Limited to clean uppercase Latin letters and digits</span></div>
+              <div class="engine-meta"><strong>Experimental deterministic baseline</strong><span>Limited to clean Latin letters (upper and lower case) and digits</span></div>
               <span class="mini-state experimental">Experimental</span>
             </div>
             <div class="control-block">
@@ -142,7 +142,7 @@
             </div>
             <div class="result-empty" id="result-empty">
               <span class="result-icon">⌁</span><strong>No recognition result yet</strong>
-              <p>Run the experimental deterministic template engine on selected images. It is limited to clean uppercase Latin letters and digits.</p>
+              <p>Run the experimental deterministic template engine on selected images. It is limited to clean Latin letters (upper and lower case) and digits.</p>
               <span class="result-footnote">No simulated text or accuracy score is shown.</span>
             </div>
             <div class="recognition-results" id="result-content" hidden></div>
@@ -177,7 +177,7 @@
 
       <section class="view" id="view-models" data-view-panel="models" hidden>
         <div class="page-heading"><div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
-        <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 uppercase/digit template set. It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
+        <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 template set (upper/lowercase Latin, digits). It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
         <div class="model-card" id="model-card-ppocrv6"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">OPTIONAL NEURAL ENGINE</span><h2>PP-OCRv6 Small</h2><p>Detector, recognizer and character dictionary from PaddlePaddle. Acquisition is explicit, checksum-verified and stored locally in this browser. The neural engine is not wired into the browser OCR path yet.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span id="model-size"></span><span id="model-license"></span></div><p class="model-revision" id="model-revision"></p><ul class="model-artifact-list" id="model-artifact-list"></ul><div class="model-progress" id="model-progress" hidden><div class="model-progress-track"><div class="model-progress-fill" id="model-progress-fill"></div></div><span class="model-progress-text" id="model-progress-text"></span></div><p class="model-status" id="model-status" role="status"></p><div class="model-actions"><button class="secondary-button compact" id="model-download" type="button">Download</button><button class="secondary-button compact" id="model-cancel" type="button" hidden>Cancel</button><button class="secondary-button compact danger-text" id="model-remove" type="button" hidden>Remove</button></div></div><span class="mini-state planned-state" id="model-state-badge">Not installed</span></div>
         <p class="model-quota" id="model-quota"></p>
         <p class="model-disclaimer">No model is downloaded automatically. Do not use an engine for important documents until its supported scope and accuracy have been validated.</p>

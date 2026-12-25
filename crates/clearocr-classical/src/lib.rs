@@ -485,12 +485,46 @@ fn classify(binary: &[bool], image_width: u32, component: Component) -> (char, f
     classify_pattern(&pattern)
 }
 
+/// Crop a template to its inked extent and stretch it back to the full 5x7
+/// grid, so partial-extent glyphs (x-height lowercase, digits like 1) are
+/// compared under the same bbox-stretch the classifier applies to components.
+/// Full-extent templates are returned unchanged.
+fn normalize_template(template: &[bool; CELLS]) -> [bool; CELLS] {
+    let inked_rows: Vec<usize> = (0..H)
+        .filter(|y| (0..W).any(|x| template[y * W + x]))
+        .collect();
+    let inked_cols: Vec<usize> = (0..W)
+        .filter(|x| (0..H).any(|y| template[y * W + x]))
+        .collect();
+    let (Some(&r0), Some(&r1), Some(&c0), Some(&c1)) = (
+        inked_rows.first(),
+        inked_rows.last(),
+        inked_cols.first(),
+        inked_cols.last(),
+    ) else {
+        return *template;
+    };
+    if r0 == 0 && r1 == H - 1 && c0 == 0 && c1 == W - 1 {
+        return *template;
+    }
+    let mut out = [false; CELLS];
+    for ty in 0..H {
+        for tx in 0..W {
+            let sy = r0 + ty * (r1 - r0 + 1) / H;
+            let sx = c0 + tx * (c1 - c0 + 1) / W;
+            out[ty * W + tx] = template[sy.min(r1) * W + sx.min(c1)];
+        }
+    }
+    out
+}
+
 fn classify_pattern(pattern: &[bool; CELLS]) -> (char, f32) {
     let mut best = ('?', -1.0f32);
     for (character, template) in templates() {
+        let normalized = normalize_template(&template);
         let distance = pattern
             .iter()
-            .zip(template.iter())
+            .zip(normalized.iter())
             .filter(|(actual, expected)| actual != expected)
             .count();
         let score = 1.0 - distance as f32 / CELLS as f32;
@@ -501,10 +535,10 @@ fn classify_pattern(pattern: &[bool; CELLS]) -> (char, f32) {
     best
 }
 
-/// Return the 5x7 template alphabet (A-Z, 0-9) as bit patterns.
+/// Return the 5x7 template alphabet (A-Z, 0-9, a-z) as bit patterns.
 #[allow(clippy::too_many_lines)]
 fn templates() -> Vec<(char, [bool; CELLS])> {
-    let rows: [(char, [&str; H]); 36] = [
+    let rows: [(char, [&str; H]); 62] = [
         (
             'A',
             [
@@ -721,6 +755,162 @@ fn templates() -> Vec<(char, [bool; CELLS])> {
                 "01110", "10001", "10001", "01111", "00001", "00001", "01110",
             ],
         ),
+        (
+            'a',
+            [
+                "00000", "00000", "01110", "10001", "00011", "01111", "10001",
+            ],
+        ),
+        (
+            'b',
+            [
+                "10000", "10000", "11110", "10001", "10001", "10001", "11110",
+            ],
+        ),
+        (
+            'c',
+            [
+                "00000", "00000", "01111", "10000", "10000", "10000", "01111",
+            ],
+        ),
+        (
+            'd',
+            [
+                "00001", "00001", "01111", "10001", "10001", "10001", "01111",
+            ],
+        ),
+        (
+            'e',
+            [
+                "00000", "00000", "01110", "10001", "11111", "10000", "01111",
+            ],
+        ),
+        (
+            'f',
+            [
+                "00110", "01000", "01000", "11110", "01000", "01000", "01000",
+            ],
+        ),
+        (
+            'g',
+            [
+                "00000", "00000", "01110", "10001", "10001", "01110", "00010",
+            ],
+        ),
+        (
+            'h',
+            [
+                "10000", "10000", "10000", "11110", "10001", "10001", "10001",
+            ],
+        ),
+        (
+            'i',
+            [
+                "00100", "00000", "00100", "00100", "00100", "00100", "01100",
+            ],
+        ),
+        (
+            'j',
+            [
+                "00100", "00000", "00100", "00100", "10100", "10100", "01000",
+            ],
+        ),
+        (
+            'k',
+            [
+                "10000", "10000", "10010", "10100", "11000", "10100", "10010",
+            ],
+        ),
+        (
+            'l',
+            [
+                "01000", "01000", "01000", "01000", "01000", "01000", "00110",
+            ],
+        ),
+        (
+            'm',
+            [
+                "00000", "00000", "11011", "10101", "10101", "10101", "10101",
+            ],
+        ),
+        (
+            'n',
+            [
+                "00000", "00000", "11110", "10001", "10001", "10001", "10001",
+            ],
+        ),
+        (
+            'o',
+            [
+                "00000", "00000", "01110", "10001", "10001", "10001", "01110",
+            ],
+        ),
+        (
+            'p',
+            [
+                "00000", "00000", "11110", "10001", "10001", "11110", "10000",
+            ],
+        ),
+        (
+            'q',
+            [
+                "00000", "00000", "01111", "10001", "10001", "01111", "00001",
+            ],
+        ),
+        (
+            'r',
+            [
+                "00000", "00000", "10110", "11001", "10000", "10000", "10000",
+            ],
+        ),
+        (
+            's',
+            [
+                "00000", "00000", "01111", "10000", "01110", "00001", "11110",
+            ],
+        ),
+        (
+            't',
+            [
+                "01000", "01000", "11110", "01000", "01000", "01001", "00110",
+            ],
+        ),
+        (
+            'u',
+            [
+                "00000", "00000", "10001", "10001", "10001", "10011", "01101",
+            ],
+        ),
+        (
+            'v',
+            [
+                "00000", "00000", "10001", "10001", "01010", "01010", "00100",
+            ],
+        ),
+        (
+            'w',
+            [
+                "00000", "00000", "10001", "10001", "10101", "11011", "10101",
+            ],
+        ),
+        (
+            'x',
+            [
+                "00000", "00000", "10001", "01010", "00100", "01010", "10001",
+            ],
+        ),
+        (
+            'y',
+            [
+                "00000", "00000", "10001", "10001", "01010", "00100", "01000",
+            ],
+        ),
+        (
+            'z',
+            [
+                "00000", "00000", "11111", "00010", "00100", "01000", "11111",
+            ],
+        ),
     ];
 
     rows.iter()
@@ -750,7 +940,62 @@ mod tests {
 
     #[test]
     fn alphabet_contains_letters_and_digits() {
-        assert_eq!(templates().len(), 36);
+        // 26 uppercase + 10 digits + 26 lowercase = 62.
+        assert_eq!(templates().len(), 62);
+    }
+
+    #[test]
+    fn expanded_alphabet_is_present_and_classifiable() {
+        // Verify the expanded alphabet (A-Z, 0-9, a-z) is present and that
+        // each template classifies to itself under the same inked-extent
+        // normalization the pipeline applies to components. This also
+        // verifies the normalized templates remain mutually distinguishable.
+        let alphabet = templates();
+        assert_eq!(alphabet.len(), 62, "expected 62 templates");
+        for (character, pattern) in &alphabet {
+            // The pipeline stretches a component's inked bbox to 5x7; the
+            // equivalent pattern for an exact template render is the
+            // normalized template itself.
+            let normalized = normalize_template(pattern);
+            let (matched, score) = classify_pattern(&normalized);
+            assert_eq!(
+                matched, *character,
+                "template {character:?} did not match itself (score {score:.2})"
+            );
+            assert!(score >= 0.66, "template {character:?} scored {score:.2}");
+        }
+    }
+
+    #[test]
+    fn every_template_round_trips_through_full_pipeline() {
+        // Render each template at 2px per cell (realistic glyph scale where
+        // strokes are >= 2px and survive the component noise filter) and
+        // verify the full pipeline returns the character.
+        for (character, pattern) in templates() {
+            let mut image = GrayImage::from_pixel(32, 32, Luma([255]));
+            for y in 0..H {
+                for x in 0..W {
+                    if pattern[y * W + x] {
+                        for dy in 0..2 {
+                            for dx in 0..2 {
+                                image.put_pixel(
+                                    8 + x as u32 * 2 + dx,
+                                    8 + y as u32 * 2 + dy,
+                                    Luma([0]),
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            let dynamic = DynamicImage::ImageLuma8(image);
+            let result = recognize(&dynamic, &OcrOptions::default()).unwrap();
+            assert_eq!(
+                result.text.trim(),
+                character.to_string(),
+                "template {character:?} did not round-trip"
+            );
+        }
     }
 
     #[test]

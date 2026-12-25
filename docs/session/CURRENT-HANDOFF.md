@@ -73,7 +73,7 @@ The separate `ClearOCR.wiki` repository now exists and is populated. All nine ma
 
 Branch `chore/security-scan-hygiene` carries the first P11 implementation slice on top of the Aegis scan-hygiene commit:
 
-- **APP-001 (capability matrix):** `docs/planning/APP_CAPABILITY_MATRIX.md` freezes v1 scope with Available/Experimental/Planned/Unsupported evidence labels. Public copy (README, wiki, site) audited; no ungrounded accuracy, speed, language, or release-readiness claim remains. The recognizer is consistently described as an experimental 5×7 template baseline for clean uppercase Latin/digits.
+- **APP-001 (capability matrix):** `docs/planning/APP_CAPABILITY_MATRIX.md` freezes v1 scope with Available/Experimental/Planned/Unsupported evidence labels. Public copy (README, wiki, site) audited; no ungrounded accuracy, speed, language, or release-readiness claim remains. The recognizer is consistently described as an experimental 5×7 template baseline for clean Latin (upper/lower) and digits.
 - **APP-002 (shared contract):** `clearocr-core::contract` defines the versioned `OcrDocument`/`PageResult`/`TextLine`/`GlyphRegion` types with schema version, source-coordinate bounding boxes, acceptance states (`accepted`/`uncertain`/`rejected`/`edited`), uncalibrated score semantics, warnings, and provenance (engine descriptor, schema version, transforms). `from_classical_result` converts the classical `OcrResult` into the contract, grouping glyphs by the line index the classical recognizer assigned and preserving inter-glyph spaces recorded by the recognizer. `clearocr-app::OcrService::recognize_document` is the adapter-facing entry point. CLI, HTTP, MCP, and WASM all consume the contract; each adapter's tests assert the contract shape. Round-trip, invalid-geometry, acceptance, and conversion tests pass. No tensors or model sessions appear in domain types.
 - **Verification:** workspace tests (142 passing), Clippy (0 warnings), and docs (0 warnings) all green on this branch.
 
@@ -85,7 +85,7 @@ Commit `53d7f9ec9c` upgrades the experimental classical recognizer's segmentatio
 - **Touching-glyph valley splitting:** wide components (≥1.8× median glyph width) are split at the deepest interior column-profile valley (depth-limited recursion), separating merged glyphs.
 - **Line/space structure:** `GlyphResult` now records a per-glyph `line` index and `space_before` flag; inter-glyph spaces are inferred from horizontal gaps. `from_classical_result` consumes both so the shared `OcrDocument` preserves line structure and spaces verbatim.
 - **Verification:** workspace tests 206 passing (up from 200; six new regression tests), Clippy `-D warnings` clean, rustfmt clean, docs 0 warnings. Synthetic CLI baseline (43 rendered cases): 83.7% exact-line, 87.7% exact-glyph, ~3.1 ms median CLI latency; remaining mismatches are 5×7 template-similarity limits, not segmentation bugs.
-- **Scope boundary:** punctuation/detached-mark recognition (periods, commas, apostrophes, diacritics) is not implemented; the 5×7 template alphabet covers uppercase Latin and digits only. This remains an experimental baseline pending a licensed real-image corpus.
+- **Scope boundary:** the 5×7 template alphabet covers uppercase Latin, lowercase Latin and digits (62 templates); punctuation was evaluated and removed as geometrically ambiguous at template resolution (solid blobs false-accept noise), and diacritics/non-Latin scripts are not implemented. This remains an experimental baseline pending a licensed real-image corpus.
 
 ## Immediate follow-up
 

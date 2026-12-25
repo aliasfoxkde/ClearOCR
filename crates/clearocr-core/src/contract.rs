@@ -38,7 +38,11 @@ impl Default for EngineDescriptor {
         Self {
             id: "classical-template-baseline".to_owned(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
-            scripts: vec!["Latin uppercase".to_owned(), "digits".to_owned()],
+            scripts: vec![
+                "Latin uppercase".to_owned(),
+                "Latin lowercase".to_owned(),
+                "digits".to_owned(),
+            ],
             abstention: true,
             calibrated: false,
         }

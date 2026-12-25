@@ -42,7 +42,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Engine | v1 status | Evidence / scope |
 |---|---|---|
-| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast uppercase Latin and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
+| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast Latin (upper/lower) and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
 | Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
 | Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
 | Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code and explicit checksum-verified CLI model acquisition exist in clearocr-model/clearocr. It is not connected to clearocr-app; real-world quality, licence, runtime, and routing gates remain open. Not approved for OCR use in the release. |

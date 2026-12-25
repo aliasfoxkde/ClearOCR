@@ -86,7 +86,7 @@ fn handle(message: &Value) -> Option<Value> {
             json!({
                 "tools": [{
                     "name": "ocr_image",
-                    "description": "Run local deterministic OCR on a base64 image. Initial scope is clean high-contrast uppercase Latin letters and digits; ambiguous glyphs are marked rejected.",
+                    "description": "Run local deterministic OCR on a base64 image. Scope is clean high-contrast Latin letters (upper and lower case) and digits; ambiguous glyphs are marked rejected.",
                     "inputSchema": {
                         "type": "object",
                         "properties": {
@@ -135,7 +135,7 @@ fn handle(message: &Value) -> Option<Value> {
             let data = json!({
                 "engine": "classical-template-baseline",
                 "engines": engine_ids(),
-                "scripts": ["Latin uppercase", "digits"],
+                "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
                 "handwriting": false,
                 "multilingual": false,
                 "neural_fallback": true,
