@@ -1,6 +1,6 @@
 {
   "benchmark": "ppocrv6-native-small",
-  "generated_utc": "2026-12-25T08:12:40Z",
+  "generated_utc": "2026-12-25T08:15:54Z",
   "corpus": {
     "manifest_sha256": "f9bd83dc1028d96b290372e055d636480c292413052f2940fe83d352c67af6d9",
     "ground_truth_sha256": "236c7cca2d77ac8581aecb40d422ab6cc455b6e305be8ef980f301428905e46a",
@@ -61,7 +61,7 @@
   },
   "commands": [
     "(reused experiments/paddleocr/results/native_small.json)",
-    "experiments/paddleocr/.venv/bin/python experiments/paddleocr/corpus/score.py --corpus experiments/paddleocr/corpus --pred experiments/paddleocr/results/native_small.json --out experiments/paddleocr/results/native_small.scored.json"
+    "experiments/paddleocr/.venv/bin/python experiments/paddleocr/corpus/score.py --corpus experiments/paddleocr/corpus --pred experiments/paddleocr/results/native_small.json --out experiments/paddleocr/results/native_small.scored.json --manifest experiments/paddleocr/corpus/corpus_manifest.json"
   ],
   "metrics": {
     "by_slice": {
@@ -176,7 +176,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 127.6,
-        "rec_ms": 1145.8
+        "rec_ms": 1145.8,
+        "split": "development"
       },
       "latin_1": {
         "recall": 1.0,
@@ -188,7 +189,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 125.5,
-        "rec_ms": 737.2
+        "rec_ms": 737.2,
+        "split": "validation"
       },
       "latin_2": {
         "recall": 1.0,
@@ -200,7 +202,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 182.8,
-        "rec_ms": 1178.2
+        "rec_ms": 1178.2,
+        "split": "held-out"
       },
       "latin_3": {
         "recall": 1.0,
@@ -212,7 +215,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 150.5,
-        "rec_ms": 947.8
+        "rec_ms": 947.8,
+        "split": "development"
       },
       "latin_small": {
         "recall": 1.0,
@@ -224,7 +228,8 @@
         "pred_lines": 5,
         "matched": 5,
         "det_ms": 24.2,
-        "rec_ms": 587.0
+        "rec_ms": 587.0,
+        "split": "validation"
       },
       "receipt": {
         "recall": 0.9285714285714286,
@@ -236,7 +241,8 @@
         "pred_lines": 16,
         "matched": 13,
         "det_ms": 110.2,
-        "rec_ms": 397.8
+        "rec_ms": 397.8,
+        "split": "held-out"
       },
       "invoice_table": {
         "recall": 0.8888888888888888,
@@ -248,7 +254,8 @@
         "pred_lines": 18,
         "matched": 16,
         "det_ms": 69.1,
-        "rec_ms": 376.4
+        "rec_ms": 376.4,
+        "split": "validation"
       },
       "screenshot": {
         "recall": 1.0,
@@ -260,7 +267,8 @@
         "pred_lines": 3,
         "matched": 3,
         "det_ms": 31.2,
-        "rec_ms": 249.2
+        "rec_ms": 249.2,
+        "split": "development"
       },
       "degraded_rotate": {
         "recall": 1.0,
@@ -272,7 +280,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 190.8,
-        "rec_ms": 644.0
+        "rec_ms": 644.0,
+        "split": "development"
       },
       "degraded_blur": {
         "recall": 1.0,
@@ -284,7 +293,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 156.3,
-        "rec_ms": 615.6
+        "rec_ms": 615.6,
+        "split": "development"
       },
       "degraded_low_contrast": {
         "recall": 1.0,
@@ -296,7 +306,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 167.7,
-        "rec_ms": 751.9
+        "rec_ms": 751.9,
+        "split": "development"
       },
       "degraded_noise": {
         "recall": 1.0,
@@ -308,7 +319,8 @@
         "pred_lines": 6,
         "matched": 6,
         "det_ms": 118.1,
-        "rec_ms": 880.7
+        "rec_ms": 880.7,
+        "split": "development"
       },
       "japanese": {
         "recall": 1.0,
@@ -320,7 +332,8 @@
         "pred_lines": 3,
         "matched": 3,
         "det_ms": 87.1,
-        "rec_ms": 402.7
+        "rec_ms": 402.7,
+        "split": "held-out"
       },
       "chinese": {
         "recall": 1.0,
@@ -332,7 +345,37 @@
         "pred_lines": 3,
         "matched": 3,
         "det_ms": 97.5,
-        "rec_ms": 344.8
+        "rec_ms": 344.8,
+        "split": "development"
+      }
+    },
+    "by_split": {
+      "development": {
+        "recall": 1.0,
+        "mean_iou": 0.7195,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 130.0,
+        "rec_ms": 697.5
+      },
+      "held-out": {
+        "recall": 0.9762,
+        "mean_iou": 0.7453,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 126.7,
+        "rec_ms": 659.6
+      },
+      "validation": {
+        "recall": 0.963,
+        "mean_iou": 0.6486,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 72.9,
+        "rec_ms": 566.9
       }
     }
   },

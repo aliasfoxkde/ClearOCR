@@ -173,6 +173,12 @@ def main() -> int:
     ap.add_argument("--models", default=str(MODELS))
     ap.add_argument("--out", default=None)
     ap.add_argument(
+        "--split",
+        default=None,
+        choices=["development", "validation", "held-out"],
+        help="score only one split (held-out-only evaluation); report is split-tagged",
+    )
+    ap.add_argument(
         "--skip-run",
         action="store_true",
         help="reuse existing predictions instead of re-running the pipeline",
@@ -218,6 +224,8 @@ def main() -> int:
     commands = []
     pred_path = RESULTS / f"native_{args.tier}.json"
     scored_path = RESULTS / f"native_{args.tier}.scored.json"
+    if args.split:
+        scored_path = RESULTS / f"native_{args.tier}.scored.{args.split}.json"
 
     # 5. Run the pipeline.
     if not args.skip_run:
@@ -234,12 +242,18 @@ def main() -> int:
             return 1
         commands.append(f"(reused {rel(pred_path)})")
 
-    # 6. Score.
+    # 6. Score. The manifest enables per-split aggregation; --split restricts
+    # the run to one split (held-out-only evaluation).
     cmd = [str(python), str(corpus / "score.py"),
-           "--corpus", str(corpus), "--pred", str(pred_path), "--out", str(scored_path)]
+           "--corpus", str(corpus), "--pred", str(pred_path), "--out", str(scored_path),
+           "--manifest", str(corpus / "corpus_manifest.json")]
+    if args.split:
+        cmd += ["--split", args.split]
     commands.append(" ".join([rel(python), rel(corpus / "score.py"),
                               "--corpus", rel(corpus), "--pred", rel(pred_path),
-                              "--out", rel(scored_path)]))
+                              "--out", rel(scored_path),
+                              "--manifest", rel(corpus / "corpus_manifest.json")]
+                             + (["--split", args.split] if args.split else [])))
     print(f"scoring: {' '.join(cmd)}")
     run_subprocess(cmd, cwd=corpus)
 
@@ -249,6 +263,10 @@ def main() -> int:
         "by_slice": scored.get("by_slice", {}),
         "per_doc": scored.get("per_doc", {}),
     }
+    if "by_split" in scored:
+        metrics["by_split"] = scored["by_split"]
+    if "split_filter" in scored:
+        metrics["split_filter"] = scored["split_filter"]
     report = build_report(
         tier=args.tier,
         corpus_hashes=corpus_hashes,
@@ -259,7 +277,12 @@ def main() -> int:
         generated_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     )
 
-    out = Path(args.out) if args.out else RESULTS / f"bench_{args.tier}.json"
+    if args.out:
+        out = Path(args.out)
+    elif args.split:
+        out = RESULTS / f"bench_{args.tier}_{args.split}.json"
+    else:
+        out = RESULTS / f"bench_{args.tier}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(f"report: {out}")

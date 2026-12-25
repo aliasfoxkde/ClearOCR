@@ -23,6 +23,7 @@ from build_manifest import (  # noqa: E402
     family_for,
 )
 from run_benchmark import build_report, sha256_file  # noqa: E402
+from score import load_split_map  # noqa: E402
 from validate_corpus import CorpusValidationError, validate_manifest  # noqa: E402
 
 
@@ -181,6 +182,49 @@ class TestSha256File(unittest.TestCase):
             self.assertEqual(sha256_file(path), expected)
         finally:
             path.unlink()
+
+
+class TestSplitMap(unittest.TestCase):
+    """The scorer's split map must agree with the manifest generator."""
+
+    def _manifest(self):
+        gt = sample_ground_truth()
+        summary = {"generated_utc": "2026-12-25T00:00:00Z", "seed": 1,
+                   "slices": ["printed_latin", "degraded_blur", "receipt"]}
+        return build_manifest(gt, summary)
+
+    def test_load_split_map_matches_build_fixtures(self):
+        import tempfile
+
+        manifest = self._manifest()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "corpus_manifest.json"
+            path.write_text(json.dumps(manifest))
+            split_map = load_split_map(path)
+        expected = {f["id"]: f["split"] for f in build_fixtures(sample_ground_truth())}
+        self.assertEqual(split_map, expected)
+
+    def test_load_split_map_covers_every_fixture(self):
+        import tempfile
+
+        manifest = self._manifest()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "corpus_manifest.json"
+            path.write_text(json.dumps(manifest))
+            split_map = load_split_map(path)
+        fixture_ids = {f["id"] for f in build_fixtures(sample_ground_truth())}
+        self.assertEqual(set(split_map), fixture_ids)
+
+    def test_split_map_values_are_known_splits(self):
+        import tempfile
+
+        manifest = self._manifest()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "corpus_manifest.json"
+            path.write_text(json.dumps(manifest))
+            split_map = load_split_map(path)
+        known = {"development", "validation", "held-out"}
+        self.assertTrue(set(split_map.values()) <= known)
 
 
 if __name__ == "__main__":
