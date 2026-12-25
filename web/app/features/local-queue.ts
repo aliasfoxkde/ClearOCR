@@ -23,6 +23,13 @@ let requestId = 0;
 const resultUrls: string[] = [];
 const reviewedDocuments: ReviewedDocument[] = [];
 
+class OcrWorkerCrashedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OcrWorkerCrashedError";
+  }
+}
+
 const fileInput = element<HTMLInputElement>("file-input");
 const cameraInput = element<HTMLInputElement>("camera-input");
 const dropzone = element<HTMLElement>("dropzone");
@@ -283,7 +290,7 @@ function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number
     };
     const onError = (event: ErrorEvent): void => {
       cleanup();
-      reject(new Error(event.message || "The OCR worker stopped unexpectedly."));
+      reject(new OcrWorkerCrashedError(event.message || "The OCR worker stopped unexpectedly."));
     };
     cancelPendingRecognition = (): void => {
       cleanup();
@@ -485,7 +492,7 @@ async function recognizeQueue(): Promise<void> {
     return;
   }
   cancelled = false;
-  const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
+  let worker = createOcrWorker();
   activeWorker = worker;
   clearResults();
   resultContent.hidden = false;
@@ -514,6 +521,11 @@ async function recognizeQueue(): Promise<void> {
         failure.className = "recognition-error";
         failure.textContent = `${file.name}: ${error instanceof Error ? error.message : "OCR failed."}`;
         resultContent.append(failure);
+        if (error instanceof OcrWorkerCrashedError) {
+          worker.terminate();
+          worker = createOcrWorker();
+          activeWorker = worker;
+        }
       }
       completed += 1;
     }
@@ -527,6 +539,10 @@ async function recognizeQueue(): Promise<void> {
     clearButton.disabled = queue.length === 0;
     runButton.disabled = queue.length === 0;
   }
+}
+
+function createOcrWorker(): Worker {
+  return new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
 }
 
 export function initializeLocalQueue(): void {
