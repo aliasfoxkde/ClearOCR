@@ -4,7 +4,11 @@ class ClearOcrSiteNav extends HTMLElement {
   connectedCallback() {
     const base = this.getAttribute("base") || "./";
     const mode = this.getAttribute("mode") || "public";
+    const current = this.getAttribute("current") || "";
     const appMode = mode === "app";
+    const navLink = (href, label, key) =>
+      `<a href="${href}"${current === key ? ' aria-current="page"' : ""}>${label}</a>`;
+    const projectNav = `<nav aria-label="Project navigation">${navLink(base, "Home", "home")}${navLink(`${base}docs/`, "Docs", "docs")}${navLink(`${base}app/`, "App", "app")}<a href="${GITHUB}">GitHub</a></nav>`;
     this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `
       <style>
@@ -13,24 +17,24 @@ class ClearOcrSiteNav extends HTMLElement {
         .brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:800;white-space:nowrap}
         .brand b{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#a9f35a;color:#14200e;font-size:18px}
         .brand b span{display:none}
-        nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);margin-inline:auto}
-        nav a,.app-links a{color:inherit;text-decoration:none;font-size:13px;font-weight:600;opacity:.78}
-        nav a:hover,.app-links a:hover{opacity:1;color:#a9f35a}
+        nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,28px)}
+        .public-header nav{margin-inline:auto}
+        nav a{color:inherit;text-decoration:none;font-size:13px;font-weight:600;opacity:.78}
+        nav a:hover{opacity:1;color:#a9f35a}
         nav a[aria-current=page]{opacity:1;color:#a9f35a}
-        .launch{padding:10px 15px;border:1px solid currentColor;border-radius:8px;text-decoration:none;color:inherit;font-size:13px;font-weight:750;white-space:nowrap}
-        .launch:hover{border-color:#a9f35a;color:#a9f35a}
-        .app-header{min-height:68px;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid #ffffff17;background:#0d141d}
-        .app-links{display:flex;align-items:center;gap:20px}
+        .app-header{min-height:68px;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid var(--nav-line,#ffffff17);background:var(--nav-bg,#0d141d)}
+        .app-header nav a:hover,.app-header nav a[aria-current=page]{color:var(--nav-accent,#a9f35a)}
         .product-nav{margin-inline:auto}
         .actions{display:flex;align-items:center;gap:10px}
         ::slotted(.desktop-nav){height:68px}
         ::slotted(.top-actions){display:flex;align-items:center;gap:10px}
-        @media(max-width:960px){header{gap:16px}.app-links{gap:12px}::slotted(.desktop-nav){display:none}}
-        @media(max-width:520px){header{min-height:58px;gap:10px}.brand{gap:6px;font-size:12px}.brand b{width:25px;height:25px}.public-header{height:auto;min-height:66px;flex-wrap:wrap;padding:8px 0}.public-header nav{order:3;width:100%;justify-content:space-between;margin:0;padding:3px 0 5px}.app-header{padding:0 11px}.app-links{gap:5px}.app-links a{font-size:11px}.launch{padding:8px 9px;font-size:12px}}
+        @media(max-width:960px){header{gap:16px}::slotted(.desktop-nav){display:none}}
+        @media(max-width:720px){.app-header>nav{display:none}}
+        @media(max-width:520px){header{min-height:58px;gap:10px}.brand{gap:6px;font-size:12px}.brand b{width:25px;height:25px}.public-header{height:auto;min-height:66px;flex-wrap:wrap;padding:8px 0}.public-header nav{order:3;width:100%;justify-content:space-between;margin:0;padding:3px 0 5px}.app-header{padding:0 11px}.app-header nav{gap:8px}.app-header nav a{font-size:11px}}
       </style>
       <header class="${appMode ? "app-header" : "public-header"}">
         <a class="brand" href="${base}" aria-label="ClearOCR home"><b>C<span>.</span></b> ClearOCR</a>
-        ${appMode ? `<div class="product-nav"><slot name="product-nav"></slot></div><nav class="app-links" aria-label="Project navigation"><a href="${base}">Home</a><a href="${base}docs/">Docs</a><a href="${GITHUB}">GitHub</a></nav><div class="actions"><slot name="actions"></slot></div>` : `<nav aria-label="Project navigation"><a href="${base}#approach">Approach</a><a href="${base}#features">Features</a><a href="${base}docs/" ${this.getAttribute("current") === "docs" ? 'aria-current="page"' : ""}>Docs</a><a href="${GITHUB}">GitHub</a></nav><a class="launch" href="${base}app/">Web app ↗</a>`}
+        ${appMode ? `<div class="product-nav"><slot name="product-nav"></slot></div>${projectNav}<div class="actions"><slot name="actions"></slot></div>` : projectNav}
       </header>`;
   }
 }
