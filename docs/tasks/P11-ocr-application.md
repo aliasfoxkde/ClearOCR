@@ -66,11 +66,11 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: explicit, testable selection independent of UI/transport.
 - **Evidence:** `EngineProvider`/`EngineRegistry` merged via PR #29 (`01f69f9`) with capability-based selection, typed errors and error isolation; wired into `OcrService` dispatch via PR #31 (`0335368`). Fake/unavailable provider and no-network tests pass.
 
-### APP-008 — Production OCR engine decision/integration
+### APP-008 — Production OCR engine decision/integration — IN PROGRESS
 - P0 · XL · Depends APP-001/002/007/025
 - Compare the deterministic fast path, selected pure-Rust LSTM candidate(s), PP-OCRv6 Small and optional ocrs on the same licensed corpus. Integrate selected provider(s) only after code/model/dictionary/runtime/licence review. Models remain opt-in and checksum-verified.
 - Tests: held-out CER/WER, exact-line, recall/IoU, false fast-path acceptance, abstention, native/browser parity, memory, cold/warm latency, bundle/model size and model lifecycle.
-- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code. PP-OCRv6 acquisition transport is implemented (PR #32); the neural path is not yet wired into `clearocr-app`.
+- Acceptance: one documented engine decision; thresholds declared before tuning; no quality/language claim without real data; no restricted model/code. PP-OCRv6 acquisition transport is implemented (PR #32); the neural path is now wired into `clearocr-app` behind the `inference` feature (branch `feat/p11-completion`): `PpOcrV6Engine` registers as `ppocrv6-small-neural` in the `EngineRegistry`, converts line-centric neural output to the glyph-centric shared contract with documented synthesized-glyph semantics, and is gated on explicit model assets plus ONNX Runtime library. 10 unit tests cover the conversion logic. Remaining: APP-025 pure-Rust comparison, real-world licensed-corpus validation, and CLI/HTTP/MCP/WASM adapter exposure of the neural engine id.
 
 ### APP-009 — Worker/progress/cancel — IN PROGRESS
 - P1 · L · Depends APP-003/007/008
@@ -175,11 +175,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: searchable text, Unicode/font coverage, page size/order/rotation preservation, geometry alignment, text edits, mixed pages and visual regression in at least two independent PDF readers.
 - Acceptance: export is searchable, visually unchanged within agreed tolerance, uses reviewed text by default, and clearly discloses that original digital-signature validity is not retained. No PDF/A or PDF/UA claim without separate conformance validation.
 
-### APP-027 — Licensed OCR corpus and reproducible benchmark harness — TODO
+### APP-027 — Licensed OCR corpus and reproducible benchmark harness — IN PROGRESS
 - P0 · L · Depends APP-001/002
 - Build versioned corpus manifests, source-document-family IDs, SHA256 provenance, licence/permission records, ground-truth text/line geometry, and development/validation/held-out splits. Retain existing synthetic corpus as Tier A; expand controlled synthetic slices and add licensed public-domain/partner material as rights allow. Add deterministic scripts for CER/WER, exact-line, detection/IoU, false fast-path acceptance, accepted coverage, fallback/abstention, latency, memory and artifact measurements.
 - Tests: manifest validation, hash verification, split-family isolation, deterministic generation/scoring, Unicode/raw-vs-normalized scoring, source geometry, and rejection of fixtures lacking rights metadata.
 - Acceptance: every candidate is evaluated on identical frozen inputs; validation-only tuning and held-out test protocol is reproducible; reports include corpus/version/runtime/model hashes and provenance. Synthetic-only results are never presented as production accuracy.
+- **Progress/evidence (branch `feat/p11-completion`):** Tier-A synthetic corpus (14 documents, 11 slices) retained. Added `corpus/build_manifest.py` deriving a fixture-format `corpus_manifest.json` (rights/provenance/split per fixture, family-isolated splits, SHA-256 verified) from `ground_truth.json`; `run_benchmark.py` orchestrating validate → pipeline → score → hashed report (corpus manifest/GT/image hashes, model ONNX hashes, runtime identity, exact commands, synthetic-data caveat); `corpus/test_benchmark_harness.py` (14 tests) wired into CI as a `corpus-harness` job. Full end-to-end run reproduces the FP32 Small baseline (100% exact-line, 0% CER/WER). Remaining: split-aware scoring (held-out-only evaluation), Tier-B expanded synthetic slices, Tier-C licensed real-world material, false-fast-path/abstention metrics.
 
 ### APP-024 — Deterministic fast-path quality upgrade — TODO
 - P0 · L · Depends APP-005/006/027
