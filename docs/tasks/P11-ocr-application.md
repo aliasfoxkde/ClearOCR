@@ -77,7 +77,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - WASM in worker, transferable buffers, progress/cancel and teardown.
 - Tests: UI responsiveness, cancel cleanup, crash recovery, memory leak regression.
 - Acceptance: OCR does not block UI on supported browsers; tested fallback.
-- **Progress/evidence:** self-hosted WASM worker with cancellation, progress and teardown landed via PR #42 (2026-12-25); Playwright covers worker execution and cancel-leaves-workspace-usable. Crash recovery and memory-leak regression remain open.
+- **Progress/evidence:** self-hosted WASM worker with cancellation, progress and teardown landed via PR #42 (2026-12-25); Playwright covers worker execution and cancel-leaves-workspace-usable. Crash recovery and memory-leak regression landed on `feat/p11-completion` (2026-12-25): a corrupt-but-sniffable PNG exercises the worker error-response path and asserts the run finishes, the failure is reported per file, and the workspace stays usable; a repeated-run test instruments `URL.createObjectURL`/`revokeObjectURL` and asserts the live object-URL count stays bounded across three sequential runs instead of growing per run.
 
 ### APP-010 — Region overlay and editor — IN PROGRESS
 - P1 · L · Depends APP-002/008

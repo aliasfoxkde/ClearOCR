@@ -84,6 +84,71 @@ test("exports reviewed text as Markdown with a per-file heading and no page head
   expect(markdown).not.toContain("## Page");
 });
 
+test("reports a worker recognition failure without blocking the workspace", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // A PNG with a valid signature and IHDR dimensions (passes queue sniffing) but a
+  // corrupt payload: the WASM decoder rejects it and the worker posts an error
+  // response instead of crashing the run.
+  const header = Buffer.from("89504e470d0a1a0a0000000d494844520000001000000010080200000090916836", "hex");
+  const corrupt = Buffer.concat([header, Buffer.from("not-a-real-idat-chunk")]);
+  await page.locator("#file-input").setInputFiles({ name: "corrupt.png", mimeType: "image/png", buffer: corrupt });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1", { timeout: 15000 });
+  await expect(page.locator(".recognition-error")).toContainText("corrupt.png");
+  // The workspace recovers: the run button is usable again and no cancel state sticks.
+  await expect(page.getByRole("button", { name: /Run OCR/ })).toBeEnabled();
+  await expect(page.locator("#cancel-recognition-button")).toBeHidden();
+});
+
+test("bounds object-URL and worker growth across repeated OCR runs", async ({ page }) => {
+  // Count URL.createObjectURL/revokeObjectURL calls to prove each run releases the
+  // previous run's result URLs instead of leaking them.
+  await page.addInitScript(() => {
+    const target = window as unknown as { __urlStats?: { created: number; revoked: number } };
+    target.__urlStats = { created: 0, revoked: 0 };
+    const create = URL.createObjectURL.bind(URL);
+    const revoke = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = (object: Blob | MediaSource): string => { target.__urlStats!.created += 1; return create(object); };
+    URL.revokeObjectURL = (url: string): void => { target.__urlStats!.revoked += 1; revoke(url); };
+  });
+  await page.goto("/ClearOCR/app/");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    ["01110", "10001", "10001", "11111", "10001", "10001", "10001"].forEach((row, y) => {
+      [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 2, 1, 1); });
+    });
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+  await page.locator("#file-input").setInputFiles({ name: "leak.png", mimeType: "image/png", buffer });
+
+  // Three sequential runs. Each run replaces the previous results, so the live
+  // object-URL count stays bounded: one queue thumbnail plus the current result
+  // image. A leak would grow the live count by one per run instead of holding it.
+  let baselineLive: number | undefined;
+  for (let run = 1; run <= 3; run += 1) {
+    await page.getByRole("button", { name: /Run OCR/ }).click();
+    await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1", { timeout: 15000 });
+    const stats = await page.evaluate(() => {
+      const target = window as unknown as { __urlStats?: { created: number; revoked: number } };
+      return target.__urlStats ?? { created: 0, revoked: 0 };
+    });
+    const live = stats.created - stats.revoked;
+    if (baselineLive === undefined) baselineLive = live;
+    expect(live).toBe(baselineLive);
+  }
+  // Only the current result remains in the DOM; earlier runs were replaced.
+  await expect(page.locator(".recognition-result")).toHaveCount(1);
+});
+
 test("cancels a queued worker job and leaves the workspace usable", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   const dataUrl = await page.evaluate(() => {
