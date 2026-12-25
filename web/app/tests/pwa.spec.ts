@@ -1,8 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 // The service worker and install prompt are only wired in the production
 // build (import.meta.env.PROD). The Playwright preview server serves the
 // built output, so these assertions run against the production shell.
+
+const fixture = fileURLToPath(new URL("./fixtures/synthetic-two-page.pdf", import.meta.url));
 
 test("shows the network status pill and reflects online/offline state", async ({ page, context }) => {
   await page.goto("/ClearOCR/app/");
@@ -102,4 +105,83 @@ test("precaches the app shell so a reload can be served offline", async ({ page 
   for (const url of cachedUrls) {
     expect(url.startsWith(appBase)).toBe(true);
   }
+});
+
+// Acceptance gate: user documents are processed locally and must never enter a
+// cache. This runs the real local document pipeline (load a PDF, extract its
+// text) and then inspects every app cache for document-derived URLs or bytes.
+test("never caches user document content during a local workflow", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // Wait for the worker to activate; install (and the precache addAll) completes
+  // before activation, so the app caches are populated by this point.
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, { timeout: 20_000 });
+
+  // Exercise the local document pipeline. The PDF is read from disk and rendered
+  // in-page; it is never sent through the network.
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await expect(page.locator("#pdf-workbench")).toBeVisible();
+  await page.getByRole("button", { name: "Extract embedded text" }).click();
+  await expect(page.locator("#pdf-text")).toContainText("synthetic PDF first page");
+
+  // Inspect every app cache: collect URLs and search response bodies for the
+  // document's distinctive text.
+  const result = await page.evaluate(async (needle) => {
+    const names = await caches.keys();
+    const appCaches = names.filter((name) => name.startsWith("clearocr-app-"));
+    const urls: string[] = [];
+    let bodyContainsNeedle = false;
+    for (const name of appCaches) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        urls.push(request.url);
+        const response = await cache.match(request);
+        if (!response) continue;
+        const body = await response.text();
+        if (body.includes(needle)) bodyContainsNeedle = true;
+      }
+    }
+    return { urls, bodyContainsNeedle };
+  }, "synthetic PDF first page");
+
+  // No document-derived URL may be cached: blob:/data: URLs and the document
+  // filename must never appear, and every entry must stay under the app scope.
+  const appBase = new URL("/ClearOCR/app/", page.url()).href;
+  for (const url of result.urls) {
+    expect(url.startsWith("blob:") || url.startsWith("data:")).toBe(false);
+    expect(url).not.toContain("synthetic-two-page");
+    expect(url.startsWith(appBase)).toBe(true);
+  }
+  // The document's text must not appear in any cached response body.
+  expect(result.bodyContainsNeedle).toBe(false);
+});
+
+// Acceptance gate: when the app shell updates, the previous build's cache (and
+// any stale WASM/bundle it held) must be removed on activation so the page never
+// serves a mixed old/new shell. This forces a fresh install+activate cycle by
+// unregistering and reloading, then asserts the stale cache is gone.
+test("removes stale app caches on worker activation", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, { timeout: 20_000 });
+
+  // Simulate a cache left behind by a previous build.
+  await page.evaluate(async () => {
+    const stale = await caches.open("clearocr-app-stalebuild000");
+    await stale.put(new URL("assets/stale-asset.js", location.href).href, new Response("// stale"));
+  });
+  const before = await page.evaluate(async () => caches.keys());
+  expect(before).toContain("clearocr-app-stalebuild000");
+
+  // Force a fresh worker install+activate cycle.
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (registration) await registration.unregister();
+  });
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, { timeout: 20_000 });
+
+  // The activate handler must have deleted the stale cache; only the current
+  // build's cache remains.
+  const after = await page.evaluate(async () => caches.keys());
+  expect(after).not.toContain("clearocr-app-stalebuild000");
+  expect(after.some((name) => name.startsWith("clearocr-app-"))).toBe(true);
 });
