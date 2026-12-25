@@ -90,3 +90,17 @@ test("rejects reversed PDF page ranges without queueing files", async ({ page })
   await expect(page.locator("#pdf-status")).toHaveText("Choose an ordered range of 1–20 pages within this PDF.");
   await expect(page.locator("#queue-count")).toHaveText("0");
 });
+
+test("keeps PDF page-range intake usable at a narrow mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/ClearOCR/app/");
+  await page.locator("#pdf-input").setInputFiles(fixture);
+  await expect(page.locator("#pdf-queue-range")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+
+  await page.locator("#pdf-range-start").fill("1");
+  await page.locator("#pdf-range-end").fill("2");
+  await page.getByRole("button", { name: "Queue range (up to 20)" }).click();
+  await expect(page.locator("#pdf-status")).toContainText("Queued 2 of 2 PDF pages");
+});
