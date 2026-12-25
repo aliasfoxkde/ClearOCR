@@ -268,3 +268,120 @@ test("merges, deletes and reorders review lines with pointer and keyboard parity
   await page.keyboard.press("Enter");
   await expect(page.locator(".review-line.active")).toHaveCount(1);
 });
+
+test("exports only the selected lines when the export scope is the selection", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await drawTwoLineImage(page);
+  await page.locator("#file-input").setInputFiles({ name: "scope.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator(".review-line")).toHaveCount(2);
+
+  // Select only line 1; the scope option count tracks the selection live.
+  await page.locator(".review-line").first().getByRole("checkbox").check();
+  await expect(page.locator("#export-scope option", { hasText: "Selected lines (1)" })).toHaveCount(1);
+
+  await page.locator("#export-scope").selectOption("selected");
+  const txtDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .txt" }).click();
+  const txtDownload = await txtDownloadPromise;
+  const txtPath = await txtDownload.path();
+  if (!txtPath) throw new Error("TXT download did not create a file.");
+  const text = await readFile(txtPath, "utf8");
+  expect(text).toContain("A");
+  expect(text).not.toContain("B");
+
+  // With nothing selected, the selection scope refuses to export and explains why.
+  await page.locator(".review-line").first().getByRole("checkbox").uncheck();
+  await expect(page.locator("#export-scope option", { hasText: "Selected lines (0)" })).toHaveCount(1);
+  const strayDownload = page.waitForEvent("download", { timeout: 1500 }).catch(() => null);
+  await page.getByRole("button", { name: "Download .txt" }).click();
+  expect(await strayDownload).toBeNull();
+  await expect(page.locator("#toast")).toContainText("Select at least one line");
+});
+
+test("exports a single page scope for one document only", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await drawTwoLineImage(page);
+  await page.locator("#file-input").setInputFiles([
+    { name: "first.png", mimeType: "image/png", buffer },
+    { name: "second.png", mimeType: "image/png", buffer },
+  ]);
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+
+  await expect(page.locator("#export-scope option", { hasText: "first.png · Page 1" })).toHaveCount(1);
+  await expect(page.locator("#export-scope option", { hasText: "second.png · Page 1" })).toHaveCount(1);
+
+  await page.locator("#export-scope").selectOption({ label: "first.png · Page 1" });
+  const txtDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .txt" }).click();
+  const txtDownload = await txtDownloadPromise;
+  const txtPath = await txtDownload.path();
+  if (!txtPath) throw new Error("TXT download did not create a file.");
+  const text = await readFile(txtPath, "utf8");
+  expect(text).toContain("first.png");
+  expect(text).not.toContain("second.png");
+});
+
+test("round-trips Unicode edited text through TXT and JSON exports", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    ["01110", "10001", "10001", "11111", "10001", "10001", "10001"].forEach((row, y) => {
+      [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 2, 1, 1); });
+    });
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+  await page.locator("#file-input").setInputFiles({ name: "unicode.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  const unicode = "Héllo Wörld — 日本語 ✓";
+  await page.getByRole("textbox", { name: "Edit line 1" }).fill(unicode);
+
+  const txtDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .txt" }).click();
+  const txtDownload = await txtDownloadPromise;
+  const txtPath = await txtDownload.path();
+  if (!txtPath) throw new Error("TXT download did not create a file.");
+  expect(await readFile(txtPath, "utf8")).toContain(unicode);
+
+  const jsonDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .json" }).click();
+  const jsonDownload = await jsonDownloadPromise;
+  const jsonPath = await jsonDownload.path();
+  if (!jsonPath) throw new Error("JSON download did not create a file.");
+  const exported = JSON.parse(await readFile(jsonPath, "utf8")) as {
+    documents: { reviewed_lines: { current_text: string }[] }[];
+  };
+  expect(exported.documents[0]?.reviewed_lines[0]?.current_text).toBe(unicode);
+});
+
+test("exports long edited text in review order without truncation", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await drawTwoLineImage(page);
+  await page.locator("#file-input").setInputFiles({ name: "order.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  const long = "x".repeat(500);
+  await page.getByRole("textbox", { name: "Edit line 1" }).fill(long);
+  const txtDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .txt" }).click();
+  const txtDownload = await txtDownloadPromise;
+  const txtPath = await txtDownload.path();
+  if (!txtPath) throw new Error("TXT download did not create a file.");
+  const text = await readFile(txtPath, "utf8");
+  expect(text).toContain(long);
+  // Review order is preserved: the edited first line precedes the second line.
+  expect(text.indexOf(long)).toBeLessThan(text.indexOf("B"));
+});

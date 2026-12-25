@@ -67,7 +67,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Text output with per-glyph diagnostics | Available | CLI/HTTP/MCP/WASM return text, threshold, acceptance flag, and per-glyph boxes/scores. |
 | Explicit uncertainty / abstention | Available | Uncertain glyphs are rejected or flagged; replacement characters emitted. |
 | Editable text / region overlay | Planned | P11 review workflow (APP-010). |
-| Copy all / selection, TXT / Markdown / JSON export | Planned | P11 export workflow (APP-011). |
+| Copy / selection, TXT / Markdown / JSON export | Experimental | Web app review export with all/selection/page scopes; Playwright round-trip, Unicode, long-text, ordering and selection tests (APP-011, 2026-12-25). |
 | Searchable PDF export | Planned | New PDF with reviewed text overlay; requires PDF geometry mapping and review editor. Not advertised until implemented and cross-reader tested. |
 | CSV / DOCX export | Planned | CSV depends on validated table structure; DOCX depends on demonstrated layout fidelity. Not v1 baseline. |
 

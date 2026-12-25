@@ -8,8 +8,9 @@ type OcrPage = { width: number; height: number; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
-type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds };
-type ReviewedDocument = { fileName: string; document: OcrDocument; lines: ReviewedLine[] };
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[] };
+type ExportScope = { kind: "all" } | { kind: "selected" } | { kind: "page"; docId: number; pageIndex: number };
 type RecognitionMode = "replace-all" | "replace-matching";
 type RecognitionOutcome = "completed" | "cancelled" | "busy";
 
@@ -25,6 +26,7 @@ let cancelled = false;
 let requestId = 0;
 const resultUrls: string[] = [];
 const reviewedDocuments: ReviewedDocument[] = [];
+let documentCounter = 0;
 
 const fileInput = element<HTMLInputElement>("file-input");
 const cameraInput = element<HTMLInputElement>("camera-input");
@@ -42,6 +44,7 @@ const resultContent = element<HTMLDivElement>("result-content");
 const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
+const exportScopeSelect = element<HTMLSelectElement>("export-scope");
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -292,6 +295,7 @@ function clearResults(): void {
   resultContent.replaceChildren();
   reviewedDocuments.length = 0;
   exportControls.hidden = true;
+  refreshExportScope();
 }
 
 let syntheticLineCounter = 0;
@@ -311,7 +315,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
-  const reviewed: ReviewedDocument = { fileName: file.name, document: documentResult, lines: [] };
+  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [] };
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   article.dataset.sourceUrl = imageUrl;
@@ -346,6 +350,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
         state: initialState,
         initialState,
         bounds: line.bounds,
+        selected: false,
       });
     }
   });
@@ -368,6 +373,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
 
   resultContent.append(article);
   exportControls.hidden = false;
+  refreshExportScope();
 }
 
 // Rebuilds the source-region overlays and the review rows from the reviewed-line
@@ -412,6 +418,17 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     const row = document.createElement("section");
     row.className = "review-line";
     row.dataset.lineIndex = String(index);
+    const header = document.createElement("div");
+    header.className = "review-line-header";
+    const select = document.createElement("input");
+    select.type = "checkbox";
+    select.className = "review-select";
+    select.checked = line.selected;
+    select.setAttribute("aria-label", `Include line ${index + 1} in export`);
+    select.addEventListener("change", () => {
+      line.selected = select.checked;
+      refreshExportScope();
+    });
     const label = document.createElement("label");
     label.textContent = `Line ${index + 1}`;
     const editor = document.createElement("textarea");
@@ -490,6 +507,7 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
         state: "Edited",
         initialState: "Edited",
         bounds: { x: line.bounds.x + line.bounds.width * fraction, y: line.bounds.y, width: line.bounds.width * (1 - fraction), height: line.bounds.height },
+        selected: false,
       };
       reviewed.lines.splice(index, 1, first, second);
       renderReview(article, reviewed, reviewList, pageSvgs);
@@ -509,6 +527,7 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
         state: "Edited",
         initialState: line.initialState,
         bounds: line.pageIndex === next.pageIndex ? unionBounds(line.bounds, next.bounds) : line.bounds,
+        selected: line.selected || next.selected,
       };
       reviewed.lines.splice(index, 2, merged);
       renderReview(article, reviewed, reviewList, pageSvgs);
@@ -545,44 +564,116 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     operations.append(split, merge, remove, moveUp, moveDown);
 
     label.append(state);
-    row.append(label, editor, decisions, operations, raw);
+    header.append(select, label);
+    row.append(header, editor, decisions, operations, raw);
     row.addEventListener("click", (event) => {
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
       selectReviewLine(article, index);
     });
     reviewList.append(row);
   });
 }
 
-function textProjection(): string {
-  return reviewedDocuments.map((documentResult) => {
-    const pages = documentResult.document.pages.map((_, pageIndex) => documentResult.lines
-      .filter((line) => line.pageIndex === pageIndex)
-      .map((line) => line.currentText)
-      .join("\n"));
-    return `${documentResult.fileName}\n${pages.join("\n\n")}`;
-  }).join("\n\n");
+function parseExportScope(value: string): ExportScope {
+  if (value === "selected") return { kind: "selected" };
+  const match = /^page:(\d+):(\d+)$/.exec(value);
+  if (match) return { kind: "page", docId: Number(match[1]), pageIndex: Number(match[2]) };
+  return { kind: "all" };
+}
+
+function selectedLineCount(): number {
+  return reviewedDocuments.reduce((total, documentResult) => total + documentResult.lines.filter((line) => line.selected).length, 0);
+}
+
+// Rebuilds the export scope options from the current review state. The previous
+// choice is kept when it still exists; page scopes are keyed by the document's
+// stable id, so removing another document never retargets the selection.
+function refreshExportScope(): void {
+  const previous = exportScopeSelect.value;
+  const options: { value: string; label: string }[] = [
+    { value: "all", label: "All lines" },
+    { value: "selected", label: `Selected lines (${selectedLineCount()})` },
+  ];
+  for (const documentResult of reviewedDocuments) {
+    const pageCount = documentResult.document.pages.length;
+    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+      if (!documentResult.lines.some((line) => line.pageIndex === pageIndex)) continue;
+      options.push({ value: `page:${documentResult.docId}:${pageIndex}`, label: `${documentResult.fileName} · Page ${pageIndex + 1}` });
+    }
+  }
+  exportScopeSelect.replaceChildren(...options.map((option) => {
+    const node = document.createElement("option");
+    node.value = option.value;
+    node.textContent = option.label;
+    return node;
+  }));
+  exportScopeSelect.value = options.some((option) => option.value === previous) ? previous : "all";
+}
+
+function scopedDocuments(scope: ExportScope): ReviewedDocument[] {
+  if (scope.kind === "page") {
+    const documentResult = reviewedDocuments.find((candidate) => candidate.docId === scope.docId);
+    return documentResult ? [documentResult] : [];
+  }
+  return reviewedDocuments;
+}
+
+function scopedLines(documentResult: ReviewedDocument, scope: ExportScope): ReviewedLine[] {
+  if (scope.kind === "all") return documentResult.lines;
+  if (scope.kind === "selected") return documentResult.lines.filter((line) => line.selected);
+  return documentResult.lines.filter((line) => line.pageIndex === scope.pageIndex);
+}
+
+// Non-"all" scopes omit documents that contribute no lines so an export never
+// contains empty sections; the "all" scope keeps its original shape exactly.
+function hasScopedContent(scope: ExportScope): boolean {
+  if (scope.kind === "all") return true;
+  return scopedDocuments(scope).some((documentResult) => scopedLines(documentResult, scope).length > 0);
+}
+
+function emptyScopeMessage(scope: ExportScope): string {
+  return scope.kind === "selected" ? "Select at least one line to export." : "The selected page has no recognized lines.";
+}
+
+function textProjection(scope: ExportScope): string {
+  return scopedDocuments(scope)
+    .map((documentResult) => {
+      const lines = scopedLines(documentResult, scope);
+      if (scope.kind !== "all" && lines.length === 0) return null;
+      const pages = documentResult.document.pages.map((_, pageIndex) => lines
+        .filter((line) => line.pageIndex === pageIndex)
+        .map((line) => line.currentText)
+        .join("\n"));
+      return `${documentResult.fileName}\n${pages.join("\n\n")}`;
+    })
+    .filter((section): section is string => section !== null)
+    .join("\n\n");
 }
 
 // Markdown projection: one `#` heading per source file, a `## Page N` heading
 // per page when the document has more than one page, and each reviewed line as
 // its own paragraph so the recognized line structure survives Markdown rendering.
-function markdownProjection(): string {
-  return reviewedDocuments.map((documentResult) => {
-    const pageCount = documentResult.document.pages.length;
-    const sections: string[] = [];
-    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
-      const body = documentResult.lines
-        .filter((line) => line.pageIndex === pageIndex)
-        .map((line) => line.currentText.trim())
-        .filter((text) => text.length > 0)
-        .join("\n\n");
-      if (!body) continue;
-      sections.push(pageCount > 1 ? `## Page ${pageIndex + 1}\n\n${body}` : body);
-    }
-    const heading = `# ${documentResult.fileName}`;
-    return sections.length ? `${heading}\n\n${sections.join("\n\n")}` : heading;
-  }).join("\n\n");
+function markdownProjection(scope: ExportScope): string {
+  return scopedDocuments(scope)
+    .map((documentResult) => {
+      const lines = scopedLines(documentResult, scope);
+      if (scope.kind !== "all" && lines.length === 0) return null;
+      const pageCount = documentResult.document.pages.length;
+      const sections: string[] = [];
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+        const body = lines
+          .filter((line) => line.pageIndex === pageIndex)
+          .map((line) => line.currentText.trim())
+          .filter((text) => text.length > 0)
+          .join("\n\n");
+        if (!body) continue;
+        sections.push(pageCount > 1 ? `## Page ${pageIndex + 1}\n\n${body}` : body);
+      }
+      const heading = `# ${documentResult.fileName}`;
+      return sections.length ? `${heading}\n\n${sections.join("\n\n")}` : heading;
+    })
+    .filter((section): section is string => section !== null)
+    .join("\n\n");
 }
 
 function downloadFile(name: string, contents: string, type: string): void {
@@ -616,6 +707,7 @@ function removeResultsNamed(names: ReadonlySet<string>): void {
     if (names.has(reviewedDocuments[index].fileName)) reviewedDocuments.splice(index, 1);
   }
   exportControls.hidden = reviewedDocuments.length === 0;
+  refreshExportScope();
 }
 
 async function runRecognition(files: readonly File[], mode: RecognitionMode): Promise<RecognitionOutcome> {
@@ -728,25 +820,45 @@ export function initializeLocalQueue(): void {
     notify("The preview queue has been cleared.");
   });
   element<HTMLButtonElement>("copy-recognized-text").addEventListener("click", () => {
-    void navigator.clipboard.writeText(textProjection()).then(
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    void navigator.clipboard.writeText(textProjection(scope)).then(
       () => notify("Reviewed text copied."),
       () => notify("Clipboard access was denied by the browser."),
     );
   });
   element<HTMLButtonElement>("download-recognized-text").addEventListener("click", () => {
-    downloadFile("clearocr-results.txt", textProjection(), "text/plain;charset=utf-8");
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    downloadFile("clearocr-results.txt", textProjection(scope), "text/plain;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-markdown").addEventListener("click", () => {
-    downloadFile("clearocr-results.md", markdownProjection(), "text/markdown;charset=utf-8");
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    downloadFile("clearocr-results.md", markdownProjection(scope), "text/markdown;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-json").addEventListener("click", () => {
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
     const output = {
       export_schema: "clearocr.review-export",
       export_version: 1,
-      documents: reviewedDocuments.map((documentResult) => ({
+      documents: scopedDocuments(scope).map((documentResult) => ({
         file_name: documentResult.fileName,
         ocr_document: documentResult.document,
-        reviewed_lines: documentResult.lines.map((line) => ({
+        reviewed_lines: scopedLines(documentResult, scope).map((line) => ({
           page_index: line.pageIndex,
           line_id: line.lineId,
           raw_text: line.rawText,
