@@ -80,7 +80,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
 | WASM binding | Available | The browser app loads the shared Rust service through a local worker; contract serialization is tested in native and browser E2E paths. |
-| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. PDF inspection remains separate; PDF OCR, full review operations, export, PWA lifecycle and OCR job/result history are incomplete. |
+| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. It exports TXT and versioned review JSON. The static shell, WASM and self-hosted PDF.js assets cache for offline reload after an online visit. PDF inspection remains separate; PDF OCR, full review operations, mobile PWA/update acceptance and OCR job/result history are incomplete. |
 | Web/PWA production OCR workflow | Planned | Production engine decision, representative corpus gates, PDF-to-OCR, review/export and PWA lifecycle remain incomplete. |
 | Windows x64 | Available | CI-validated. |
 | Linux x64 | Available | CI-validated. |

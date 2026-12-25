@@ -76,7 +76,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - WASM in worker, transferable buffers, progress/cancel and teardown.
 - Tests: UI responsiveness, cancel cleanup, crash recovery, memory leak regression.
 - Acceptance: OCR does not block UI on supported browsers; tested fallback.
-- **Progress/evidence:** raster queue items call the existing shared WASM service in a module worker; image buffers transfer to the worker and files are processed sequentially with per-file progress and cancellation. The production build path check passed, and all 11 Chromium production-preview scenarios passed, including synthetic uppercase `A` recognition, same-origin-only WASM requests, cancellation and bounded queue cases. Full job history, page-level failures, crash recovery, memory regression and supported-browser QA remain open. The engine remains experimental and no PDF OCR handoff is claimed.
+- **Progress/evidence:** raster queue items call the existing shared WASM service in a module worker; image buffers transfer to the worker and files are processed sequentially with per-file progress and cancellation. The production build path check passed, and all 12 Chromium production-preview scenarios passed, including synthetic uppercase `A` recognition, same-origin-only WASM requests, cancellation, bounded queue cases and offline app reload. Full job history, page-level failures, crash recovery, memory regression and supported-browser QA remain open. The engine remains experimental and no PDF OCR handoff is claimed.
 
 ### APP-010 — Region overlay and editor
 - P1 · L · Depends APP-002/008 · IN PROGRESS
@@ -106,6 +106,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - App-shell precache, versioned assets, offline status, update notice, safe activation and install enhancement.
 - Tests: clean online/offline reload, migration, stale WASM, no doc caching and subpath routing.
 - Acceptance: shell reloads offline; OCR offline only when engine/model assets are cached.
+- **Progress/evidence:** the static app now emits a versioned service worker that precaches only the app shell and its self-hosted assets, including WASM and PDF.js files; it does not cache document URLs or POST requests. The worker serves cached app navigation/assets offline, removes superseded app caches on activation and waits for an explicit user action before `SKIP_WAITING`. A web app manifest and same-origin icon are emitted under `/ClearOCR/app/`. `npm run build:web`, the static-path verifier and a Chromium offline-reload/cache-scope test pass. Cross-browser/iOS/Android install behavior, forced update migration and memory/quota handling remain open; keep APP-013 in progress.
 
 ### APP-014 — Model manager/cache
 - P1 · L · Depends APP-007/008/013

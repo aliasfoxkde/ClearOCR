@@ -6,7 +6,7 @@ The production application is in `web/app/` and builds with Vite to `site/app/`.
     npm run dev
     npm run verify
 
-The Vite base path is `/ClearOCR/app/`, matching the GitHub Pages project route. The app provides a bounded local raster queue and an experimental deterministic OCR path in a WASM worker. PDF inspection is separate from OCR. PWA installation and OCR job/result history are not implemented.
+The Vite base path is `/ClearOCR/app/`, matching the GitHub Pages project route. The app provides a bounded local raster queue and an experimental deterministic OCR path in a WASM worker. PDF inspection is separate from OCR. A versioned service worker precaches only the static app shell and local assets for offline reload after the first online visit. Mobile installation/update acceptance and OCR job/result history are not complete.
 
 ## WebAssembly OCR boundary
 
