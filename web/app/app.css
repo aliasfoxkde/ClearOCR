@@ -68,3 +68,10 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .pwa-update-notice { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--text); }
 .pwa-update-notice[hidden] { display: none; }
 @media (max-width: 720px) { .network-status { display: none; } .pwa-update-notice { padding: 0.65rem 0.8rem; } }
+.preparation-controls { margin: 1rem 0; padding: 0.8rem; border: 1px solid var(--line); border-radius: 0.55rem; }
+.preparation-controls summary { color: var(--text); cursor: pointer; font-size: 0.78rem; font-weight: 650; }
+.preparation-controls > small { display: block; margin-top: 0.65rem; color: var(--muted); line-height: 1.45; }
+.prep-control { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 2rem; align-items: center; gap: 0.6rem; margin-top: 0.65rem; color: var(--muted); font-size: 0.75rem; }
+.prep-control input { min-width: 0; }
+.prep-control output { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.prep-threshold-toggle { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }

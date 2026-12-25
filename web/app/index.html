@@ -106,6 +106,14 @@
               <input id="threshold" type="range" min="0.40" max="1" step="0.01" value="0.66">
               <div class="range-labels"><span>More permissive</span><span>More selective</span></div>
             </div>
+            <details class="preparation-controls">
+              <summary>Image preparation · preserves source geometry</summary>
+              <div class="prep-control"><label for="prep-brightness">Brightness</label><input id="prep-brightness" type="range" min="-40" max="40" step="1" value="0"><output id="prep-brightness-value">0</output></div>
+              <div class="prep-control"><label for="prep-contrast">Contrast</label><input id="prep-contrast" type="range" min="-40" max="40" step="1" value="0"><output id="prep-contrast-value">0</output></div>
+              <label class="prep-threshold-toggle"><input id="prep-threshold-enabled" type="checkbox"> Apply fixed threshold</label>
+              <div class="prep-control"><label for="prep-threshold">Threshold</label><input id="prep-threshold" type="range" min="0" max="255" step="1" value="128" disabled><output id="prep-threshold-value">128</output></div>
+              <small>Preparation runs locally in WASM. Source files stay unchanged. Large images remain subject to the 20 megapixel limit.</small>
+            </details>
             <div class="result-empty" id="result-empty">
               <span class="result-icon">⌁</span><strong>No recognition result yet</strong>
               <p>Run the experimental deterministic template engine on selected images. It is limited to clean uppercase Latin letters and digits.</p>

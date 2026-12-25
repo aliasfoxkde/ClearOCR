@@ -56,6 +56,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Rotate/crop/deskew/scale/grayscale/threshold/brightness/contrast; immutable source and typed transform mapping. PDF pages preserve MediaBox/CropBox, rotation, raster size, render scale and reversible raster-pixel-to-PDF-point mapping.
 - Tests: transform properties, coordinate round trip, PDF bounds, undo/reset.
 - Acceptance: boxes map to original source; transforms never overwrite source.
+- **Progress/evidence:** Added bounded brightness (`[-100,100]`), contrast (`[-100,100]`) and optional fixed threshold (`[0,255]`) through the existing Rust/WASM OCR service. The browser sends values to the worker; Rust preserves caller-owned source bytes and dimensions, applies grayscale/tonal transforms to a derived bounded raster, and records the ordered transforms in document provenance. `host-build-lease -- cargo test -p clearocr-wasm` passed all 9 unit tests; `npm run build:wasm` completed; scoped ESLint and `npm run typecheck && npm run build:web && node scripts/verify-web-build.mjs && PLAYWRIGHT_PORT=4202 npm run test:e2e` passed, including all 12 Chromium tests and the exact exported transform order. Rotation, crop, deskew, scale, undo/reset and PDF coordinate mapping remain open; this is a partial APP-006 implementation, not task completion.
 
 ## P11.2 — Recognition and review
 

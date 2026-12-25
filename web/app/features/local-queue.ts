@@ -38,6 +38,10 @@ const resultEmpty = element<HTMLDivElement>("result-empty");
 const resultContent = element<HTMLDivElement>("result-content");
 const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
+const brightnessInput = element<HTMLInputElement>("prep-brightness");
+const contrastInput = element<HTMLInputElement>("prep-contrast");
+const fixedThresholdEnabled = element<HTMLInputElement>("prep-threshold-enabled");
+const fixedThresholdInput = element<HTMLInputElement>("prep-threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
 
 function formatBytes(bytes: number): string {
@@ -256,7 +260,7 @@ async function addFiles(files: FileList | readonly File[] | null): Promise<void>
   fileInput.value = "";
 }
 
-function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number): Promise<OcrDocument> {
+function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number, brightness: number, contrast: number, threshold: number): Promise<OcrDocument> {
   const id = ++requestId;
   return new Promise((resolve, reject) => {
     const cleanup = (): void => {
@@ -280,7 +284,7 @@ function waitForRecognition(worker: Worker, bytes: ArrayBuffer, minScore: number
     };
     worker.addEventListener("message", onMessage);
     worker.addEventListener("error", onError);
-    worker.postMessage({ id, bytes, minScore }, [bytes]);
+    worker.postMessage({ id, bytes, minScore, brightness, contrast, threshold }, [bytes]);
   });
 }
 
@@ -475,6 +479,9 @@ async function recognizeQueue(): Promise<void> {
   cancelButton.hidden = false;
   let completed = 0;
   const minimumScore = Number(thresholdInput.value);
+  const brightness = Number(brightnessInput.value);
+  const contrast = Number(contrastInput.value);
+  const threshold = fixedThresholdEnabled.checked ? Number(fixedThresholdInput.value) : -1;
   try {
     for (const file of files) {
       if (cancelled) break;
@@ -482,7 +489,7 @@ async function recognizeQueue(): Promise<void> {
       try {
         const bytes = await file.arrayBuffer();
         if (cancelled) break;
-        const result = await waitForRecognition(worker, bytes, minimumScore);
+        const result = await waitForRecognition(worker, bytes, minimumScore, brightness, contrast, threshold);
         renderDocument(file, result);
       } catch (error) {
         if (cancelled) break;
@@ -518,6 +525,18 @@ export function initializeLocalQueue(): void {
     }
   });
   fileInput.addEventListener("change", () => { void addFiles(fileInput.files); });
+  const prepValuePairs: [HTMLInputElement, string][] = [
+    [brightnessInput, "prep-brightness-value"],
+    [contrastInput, "prep-contrast-value"],
+    [fixedThresholdInput, "prep-threshold-value"],
+  ];
+  for (const [input, outputId] of prepValuePairs) {
+    const output = element<HTMLOutputElement>(outputId);
+    input.addEventListener("input", () => { output.value = input.value; });
+  }
+  fixedThresholdEnabled.addEventListener("change", () => {
+    fixedThresholdInput.disabled = !fixedThresholdEnabled.checked;
+  });
   cameraInput.addEventListener("change", () => { void addFiles(cameraInput.files); });
   window.addEventListener("paste", (event) => {
     const images = Array.from(event.clipboardData?.items ?? [])

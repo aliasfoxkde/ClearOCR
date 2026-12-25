@@ -20,6 +20,16 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
   const requested: string[] = [];
   page.on("request", (request) => requested.push(request.url()));
+  await page.locator(".preparation-controls > summary").click();
+  await page.locator("#prep-brightness").evaluate((input: HTMLInputElement) => {
+    input.value = "12";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.locator("#prep-contrast").evaluate((input: HTMLInputElement) => {
+    input.value = "-8";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.locator("#prep-threshold-enabled").check();
   await page.locator("#file-input").setInputFiles({ name: "blank.png", mimeType: "image/png", buffer });
   await page.getByRole("button", { name: /Run OCR/ }).click();
 
@@ -44,10 +54,14 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   if (!jsonPath) throw new Error("JSON download did not create a file.");
   const exported = JSON.parse(await readFile(jsonPath, "utf8")) as {
     export_schema: string;
-    documents: { reviewed_lines: { raw_text: string; current_text: string; review_state: string }[] }[];
+    documents: {
+      ocr_document: { provenance: { transforms: string[] } };
+      reviewed_lines: { raw_text: string; current_text: string; review_state: string }[];
+    }[];
   };
   expect(exported.export_schema).toBe("clearocr.review-export");
   expect(exported.documents[0]?.reviewed_lines[0]).toMatchObject({ raw_text: "A", current_text: "R", review_state: "accepted" });
+  expect(exported.documents[0]?.ocr_document.provenance.transforms).toEqual(["grayscale", "brightness:12", "contrast:-8", "threshold:128"]);
   expect(requested.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
   expect(requested.some((url) => new URL(url).pathname.endsWith(".wasm"))).toBe(true);
 });

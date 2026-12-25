@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { cpSync, copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "vite";
@@ -46,7 +46,7 @@ function writeServiceWorker(outputRoot: string): void {
     digest.update(readFileSync(path));
   }
   const version = digest.digest("hex").slice(0, 16);
-  const urls = ["/ClearOCR/app/", "/ClearOCR/app/manifest.webmanifest", "/ClearOCR/app/icon.svg", ...paths.map((path) => `/ClearOCR/app/assets/${path.slice(assetRoot.length + 1).split("\\\\").join("/")}`)];
+  const urls = ["/ClearOCR/app/", "/ClearOCR/app/manifest.webmanifest", "/ClearOCR/app/icon.svg", ...paths.map((path) => `/ClearOCR/app/assets/${path.slice(assetRoot.length + 1).split(sep).join("/")}`)];
   const source = `const CACHE_NAME = "clearocr-app-${version}";\nconst APP_ROOT = "/ClearOCR/app/";\nconst PRECACHE = ${JSON.stringify(urls)};\nself.addEventListener("install", (event) => { event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE))); });\nself.addEventListener("activate", (event) => { event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("clearocr-app-") && key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim())); });\nself.addEventListener("message", (event) => { if (event.data?.type === "SKIP_WAITING") self.skipWaiting(); });\nself.addEventListener("fetch", (event) => { const request = event.request; if (request.method !== "GET") return; const url = new URL(request.url); if (url.origin !== self.location.origin || !url.pathname.startsWith(APP_ROOT)) return; if (request.mode === "navigate") { event.respondWith(caches.open(CACHE_NAME).then((cache) => cache.match(APP_ROOT).then((cached) => cached || fetch(request)))); return; } if (!url.pathname.startsWith(APP_ROOT + "assets/")) return; event.respondWith(caches.open(CACHE_NAME).then(async (cache) => { const cached = await cache.match(request); if (cached) return cached; return fetch(request); })); });\n`;
   writeFileSync(resolve(outputRoot, "service-worker.js"), source);
 }

@@ -5,7 +5,9 @@
 #![deny(missing_docs)]
 
 use clearocr_app::OcrService;
-use clearocr_core::OcrOptions;
+use clearocr_core::{decode_image, OcrOptions};
+use image::{DynamicImage, GenericImageView, ImageFormat};
+use std::io::Cursor;
 use wasm_bindgen::prelude::*;
 
 /// Recognize encoded image bytes through the shared application service and
@@ -21,21 +23,117 @@ use wasm_bindgen::prelude::*;
 /// image decoding fails, OCR recognition fails, or the result violates the
 /// shared contract.
 pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, String> {
+    recognize_image_prepared_json(bytes, min_score, 0, 0, -1)
+}
+
+/// Recognize encoded image bytes with bounded, dimension-preserving tonal preparation.
+///
+/// Brightness and contrast use signed integer adjustments in `[-100, 100]`.
+/// A threshold of `-1` disables fixed thresholding; `0..=255` applies it after
+/// luma conversion. The original bytes remain caller-owned and unchanged.
+/// Preparation preserves image dimensions and therefore keeps the raster-to-
+/// source coordinate mapping unchanged.
+///
+/// # Errors
+///
+/// Returns an error if the image, recognition score, brightness, contrast or
+/// threshold is invalid, or if preprocessing/recognition fails.
+pub fn recognize_image_prepared_json(
+    bytes: &[u8],
+    min_score: f32,
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+) -> Result<String, String> {
     if bytes.len() > 12 * 1024 * 1024 {
         return Err("Image payload exceeds the 12 MiB limit".to_owned());
     }
     if !min_score.is_finite() || !(0.0..=1.0).contains(&min_score) {
         return Err("min_score must be finite and between 0 and 1".to_owned());
     }
+    if !(-100..=100).contains(&brightness) || !(-100..=100).contains(&contrast) {
+        return Err("brightness and contrast must be between -100 and 100".to_owned());
+    }
+    if !(-1..=255).contains(&threshold) {
+        return Err("threshold must be -1 or between 0 and 255".to_owned());
+    }
+
+    let prepared;
+    let input = if brightness != 0 || contrast != 0 || threshold >= 0 {
+        prepared = prepare_tonal_image(bytes, brightness, contrast, threshold)?;
+        prepared.as_slice()
+    } else {
+        bytes
+    };
 
     let service = OcrService::new(OcrOptions {
         min_glyph_score: min_score,
         ..Default::default()
     });
-    let document = service
-        .recognize_document(bytes, "wasm-document")
+    let mut document = service
+        .recognize_document(input, "wasm-document")
         .map_err(|error| error.to_string())?;
+    if brightness != 0 || contrast != 0 || threshold >= 0 {
+        document.provenance.transforms.push("grayscale".to_owned());
+        if brightness != 0 {
+            document
+                .provenance
+                .transforms
+                .push(format!("brightness:{brightness}"));
+        }
+        if contrast != 0 {
+            document
+                .provenance
+                .transforms
+                .push(format!("contrast:{contrast}"));
+        }
+        if threshold >= 0 {
+            document
+                .provenance
+                .transforms
+                .push(format!("threshold:{threshold}"));
+        }
+    }
     serde_json::to_string(&document).map_err(|error| error.to_string())
+}
+
+fn prepare_tonal_image(
+    bytes: &[u8],
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+) -> Result<Vec<u8>, String> {
+    let image = decode_image(bytes).map_err(|error| error.to_string())?;
+    let (width, height) = image.dimensions();
+    let mut gray = image.to_luma8();
+    let contrast = f64::from(contrast);
+    let factor = (259.0 * (contrast + 255.0)) / (255.0 * (259.0 - contrast));
+    for pixel in gray.pixels_mut() {
+        let adjusted = (factor * (f64::from(pixel[0]) - 128.0) + 128.0 + f64::from(brightness))
+            .round()
+            .clamp(0.0, 255.0) as u8;
+        pixel[0] = if threshold >= 0 {
+            if adjusted < threshold as u8 {
+                0
+            } else {
+                255
+            }
+        } else {
+            adjusted
+        };
+    }
+    if gray.dimensions() != (width, height) {
+        return Err("Image preparation changed source dimensions".to_owned());
+    }
+    let mut output = Cursor::new(Vec::new());
+    DynamicImage::ImageLuma8(gray)
+        .write_to(&mut output, ImageFormat::Png)
+        .map_err(|error| error.to_string())?;
+    let prepared = output.into_inner();
+    if prepared.len() > 12 * 1024 * 1024 {
+        return Err("Prepared image exceeds the 12 MiB processing limit".to_owned());
+    }
+    Ok(prepared)
 }
 
 /// Recognize encoded image bytes through the shared application service.
@@ -46,6 +144,23 @@ pub fn recognize_image_json(bytes: &[u8], min_score: f32) -> Result<String, Stri
 #[wasm_bindgen]
 pub fn recognize_image(bytes: &[u8], min_score: f32) -> Result<String, JsValue> {
     recognize_image_json(bytes, min_score).map_err(|message| JsValue::from_str(&message))
+}
+
+/// Recognize encoded image bytes with tonal preparation through the shared service.
+///
+/// # Errors
+///
+/// Returns a `JsValue` error if preparation or recognition fails.
+#[wasm_bindgen]
+pub fn recognize_image_prepared(
+    bytes: &[u8],
+    min_score: f32,
+    brightness: i16,
+    contrast: i16,
+    threshold: i16,
+) -> Result<String, JsValue> {
+    recognize_image_prepared_json(bytes, min_score, brightness, contrast, threshold)
+        .map_err(|message| JsValue::from_str(&message))
 }
 
 #[cfg(test)]
@@ -60,6 +175,25 @@ mod tests {
             DynamicImage::ImageLuma8(image::GrayImage::from_pixel(width, height, Luma([255])));
         let mut bytes = Cursor::new(Vec::new());
         image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+        bytes.into_inner()
+    }
+
+    fn template_a_png() -> Vec<u8> {
+        let mut image = image::GrayImage::from_pixel(16, 16, Luma([255]));
+        let rows = [
+            "01110", "10001", "10001", "11111", "10001", "10001", "10001",
+        ];
+        for (y, row) in rows.iter().enumerate() {
+            for (x, value) in row.chars().enumerate() {
+                if value == '1' {
+                    image.put_pixel(x as u32 + 2, y as u32 + 2, Luma([0]));
+                }
+            }
+        }
+        let mut bytes = Cursor::new(Vec::new());
+        DynamicImage::ImageLuma8(image)
+            .write_to(&mut bytes, ImageFormat::Png)
+            .unwrap();
         bytes.into_inner()
     }
 
@@ -98,5 +232,47 @@ mod tests {
         assert_eq!(json["document_id"], "wasm-document");
         assert!(json["pages"].is_array());
         assert!(json["provenance"]["engine"]["calibrated"].is_boolean());
+    }
+
+    #[test]
+    fn preparation_preserves_dimensions_and_records_transform_order() {
+        let bytes = template_a_png();
+        let original = bytes.clone();
+        let result = recognize_image_prepared_json(&bytes, 0.66, 12, -8, 128);
+        let json: serde_json::Value = serde_json::from_str(&result.unwrap()).unwrap();
+        assert_eq!(json["pages"][0]["width"], 16);
+        assert_eq!(json["pages"][0]["height"], 16);
+        assert_eq!(json["pages"][0]["source"]["source_width"], 16);
+        assert_eq!(json["pages"][0]["source"]["source_height"], 16);
+        assert_eq!(
+            json["provenance"]["transforms"],
+            serde_json::json!(["grayscale", "brightness:12", "contrast:-8", "threshold:128"])
+        );
+        assert_eq!(bytes, original);
+    }
+
+    #[test]
+    fn rejects_out_of_range_preparation_values() {
+        let bytes = png_bytes(8, 8);
+        assert!(recognize_image_prepared_json(&bytes, 0.66, 101, 0, -1).is_err());
+        assert!(recognize_image_prepared_json(&bytes, 0.66, 0, -101, -1).is_err());
+        assert!(recognize_image_prepared_json(&bytes, 0.66, 0, 0, 256).is_err());
+    }
+
+    #[test]
+    fn tonal_preparation_applies_brightness_and_fixed_threshold() {
+        let mut image = image::GrayImage::new(2, 1);
+        image.put_pixel(0, 0, Luma([100]));
+        image.put_pixel(1, 0, Luma([200]));
+        let mut input = Cursor::new(Vec::new());
+        DynamicImage::ImageLuma8(image)
+            .write_to(&mut input, ImageFormat::Png)
+            .unwrap();
+
+        let prepared = prepare_tonal_image(input.get_ref(), 10, 0, 128).unwrap();
+        let result = decode_image(&prepared).unwrap().to_luma8();
+        assert_eq!(result.dimensions(), (2, 1));
+        assert_eq!(result.get_pixel(0, 0)[0], 0);
+        assert_eq!(result.get_pixel(1, 0)[0], 255);
     }
 }

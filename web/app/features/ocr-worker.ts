@@ -1,9 +1,12 @@
-import init, { recognize_image } from "../../pkg/clearocr_wasm.js";
+import init, { recognize_image_prepared } from "../../pkg/clearocr_wasm.js";
 
 type RecognizeRequest = {
   id: number;
   bytes: ArrayBuffer;
   minScore: number;
+  brightness: number;
+  contrast: number;
+  threshold: number;
 };
 
 type RecognizeResponse = {
@@ -28,7 +31,13 @@ async function recognize(request: RecognizeRequest): Promise<void> {
   try {
     initialized ??= init();
     await initialized;
-    const json = recognize_image(new Uint8Array(request.bytes), request.minScore);
+    const json = recognize_image_prepared(
+      new Uint8Array(request.bytes),
+      request.minScore,
+      request.brightness,
+      request.contrast,
+      request.threshold,
+    );
     const response: RecognizeResponse = { id: request.id, document: JSON.parse(json) as unknown };
     scope.postMessage(response);
   } catch (error) {
