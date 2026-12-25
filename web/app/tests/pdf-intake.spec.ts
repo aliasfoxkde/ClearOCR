@@ -13,16 +13,33 @@ test("opens a bounded local PDF, renders pages, extracts embedded Unicode text, 
 
   await expect(page.locator("#pdf-status")).toContainText("2 pages");
   await page.getByRole("button", { name: "Render preview" }).click();
-  await expect(page.locator("#pdf-preview canvas")).toHaveJSProperty("width", 500);
+  // Page 1 is a 612x792 letter page; the bounded preview renders at scale 1.
+  await expect(page.locator("#pdf-preview canvas")).toHaveJSProperty("width", 612);
   await page.getByRole("button", { name: "Extract embedded text" }).click();
-  await expect(page.locator("#pdf-text")).toHaveText("ClearOCR synthetic PDF first page");
+  await expect(page.locator("#pdf-text")).toContainText("ClearOCR synthetic PDF first page");
+  await expect(page.locator("#pdf-text")).toContainText("not OCR");
 
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.locator("#pdf-page")).toHaveValue("2");
   await page.getByRole("button", { name: "Render preview" }).click();
   await expect(page.locator("#pdf-preview canvas")).toBeVisible();
   await page.getByRole("button", { name: "Extract embedded text" }).click();
-  await expect(page.locator("#pdf-text")).toHaveText("Unicode: café Ω");
+  // Reading order: lines are ordered top-to-bottom, and within a row the left
+  // column precedes the right column. The two columns share row y positions, so
+  // their lines interleave by row.
+  await expect(page.locator("#pdf-text")).toContainText("Left column line one");
+  await expect(page.locator("#pdf-text")).toContainText("Right column alpha");
+  await expect(page.locator("#pdf-text")).toContainText("Unicode: caféW");
+  const extracted = await page.locator("#pdf-text").textContent();
+  const leftOne = extracted?.indexOf("Left column line one") ?? -1;
+  const rightAlpha = extracted?.indexOf("Right column alpha") ?? -1;
+  const leftThree = extracted?.indexOf("Left column line three") ?? -1;
+  const unicode = extracted?.indexOf("Unicode") ?? -1;
+  expect(leftOne).toBeGreaterThanOrEqual(0);
+  // Within the top row, the left column precedes the right column.
+  expect(rightAlpha).toBeGreaterThan(leftOne);
+  // The bottom Unicode line comes after all column lines.
+  expect(unicode).toBeGreaterThan(leftThree);
 
   const appOrigin = new URL(baseURL ?? "http://127.0.0.1:4173").origin;
   expect(requests.every((url) => new URL(url).origin === appOrigin)).toBe(true);

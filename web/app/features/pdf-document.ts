@@ -24,7 +24,67 @@ export type ExtractedPdfTextItem = {
   transform: readonly number[];
   width: number;
   height: number;
+  hasEOL: boolean;
+  dir: string;
 };
+
+// Reconstructs reading-order lines from raw PDF.js text items. PDF.js emits
+// items in content-stream order, which is not guaranteed to match visual
+// reading order (columns, rotated pages, or out-of-order content streams).
+// Items are grouped into lines by their vertical position (using the PDF.js
+// hasEOL flag when present, otherwise a y-proximity threshold derived from the
+// median glyph height), then sorted within each line by horizontal position.
+// Lines are ordered top-to-bottom. This is a deterministic heuristic, not a
+// guarantee; the result is labelled as embedded text, never as OCR.
+export function reconstructReadingOrder(items: readonly ExtractedPdfTextItem[]): string {
+  const visible = items.filter((item) => item.text.trim().length > 0);
+  if (visible.length === 0) return "";
+
+  // PDF.js transform is [a, b, c, d, e, f]; the y position is f (index 5).
+  const yOf = (item: ExtractedPdfTextItem): number => item.transform[5] ?? 0;
+  const xOf = (item: ExtractedPdfTextItem): number => item.transform[4] ?? 0;
+
+  // Group items into lines. Prefer the explicit hasEOL flag; fall back to a
+  // y-proximity threshold when the flag is absent (some generators omit it).
+  const lines: ExtractedPdfTextItem[][] = [];
+  let current: ExtractedPdfTextItem[] = [];
+  let currentY: number | null = null;
+  const heights = visible.map((item) => item.height).filter((height) => height > 0);
+  const medianHeight = heights.length
+    ? heights.slice().sort((a, b) => a - b)[Math.floor(heights.length / 2)]
+    : 12;
+  const yThreshold = Math.max(medianHeight * 0.5, 1);
+
+  for (const item of visible) {
+    const y = yOf(item);
+    if (current.length === 0) {
+      current = [item];
+      currentY = y;
+      continue;
+    }
+    const explicitBreak = item.hasEOL || (current[current.length - 1]?.hasEOL ?? false);
+    const sameLine = currentY !== null && Math.abs(y - currentY) <= yThreshold;
+    if (explicitBreak || !sameLine) {
+      lines.push(current);
+      current = [item];
+      currentY = y;
+    } else {
+      current.push(item);
+    }
+  }
+  if (current.length > 0) lines.push(current);
+
+  // Sort each line left-to-right, then order lines top-to-bottom (PDF y grows
+  // upward, so descending y is reading order).
+  const ordered = lines
+    .map((line) => line.slice().sort((a, b) => xOf(a) - xOf(b)))
+    .sort((a, b) => yOf(b[0] ?? { transform: [0, 0, 0, 0, 0, 0] }) - yOf(a[0] ?? { transform: [0, 0, 0, 0, 0, 0] }));
+
+  return ordered
+    .map((line) => line.map((item) => item.text).join("").replace(/\s+$/g, ""))
+    .filter((line) => line.trim().length > 0)
+    .join("\n");
+}
 
 function pdfAssetUrl(path: string): string {
   return new URL(`${import.meta.env.BASE_URL}assets/pdfjs/${path}`, window.location.origin).toString();
@@ -157,7 +217,7 @@ export class LocalPdfDocument {
     try {
       const content = await page.getTextContent({ includeMarkedContent: false, disableNormalization: false });
       return content.items.flatMap((item) => "str" in item && item.str.trim()
-        ? [{ text: item.str, transform: [...item.transform], width: item.width, height: item.height }]
+        ? [{ text: item.str, transform: [...item.transform], width: item.width, height: item.height, hasEOL: item.hasEOL, dir: item.dir }]
         : []);
     } finally {
       page.cleanup();

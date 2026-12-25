@@ -1,5 +1,5 @@
 import { element } from "../shell";
-import { LocalPdfDocument } from "./pdf-document";
+import { LocalPdfDocument, reconstructReadingOrder } from "./pdf-document";
 import { recognizePdfPage, recognizePdfPages } from "./local-queue";
 let activeDocument: LocalPdfDocument | undefined;
 let renderController: AbortController | undefined;
@@ -232,10 +232,19 @@ export function initializePdfIntake(): void {
   element<HTMLButtonElement>("pdf-extract").addEventListener("click", async () => {
     const documentToRead = activeDocument;
     if (!documentToRead) return;
+    const pageIndex = selectedPage();
     text.textContent = "Extracting embedded text locally…";
     try {
-      const items = await documentToRead.extractText(selectedPage());
-      if (activeDocument === documentToRead) text.textContent = items.length ? items.map((item) => item.text).join(" ") : "No embedded text found on this page. This result is not OCR.";
+      const items = await documentToRead.extractText(pageIndex);
+      if (activeDocument !== documentToRead) return;
+      if (items.length === 0) {
+        text.textContent = "No embedded text found on this page. This result is not OCR.";
+        return;
+      }
+      const readingOrder = reconstructReadingOrder(items);
+      // Provenance: embedded text is extracted from the PDF's own text layer,
+      // never produced by OCR, and carries no confidence score.
+      text.textContent = `Embedded text (page ${pageIndex + 1}, not OCR):\n\n${readingOrder}`;
     } catch (error) {
       text.textContent = errorMessage(error);
     }

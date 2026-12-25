@@ -1,6 +1,7 @@
 # Browser PDF fixture
 
 `synthetic-two-page.pdf` was generated locally with ReportLab 4.4.10. It contains
-synthetic text only, two differently sized pages, a CropBox, page rotation, and
-Unicode characters. It contains no private or externally sourced document
-content and is included under the repository's MIT license.
+synthetic text only: page 1 is a single line; page 2 has a two-column layout
+(left and right columns at distinct x positions), multiple lines per column, and
+a Unicode line. It contains no private or externally sourced document content
+and is included under the repository's MIT license.
