@@ -43,6 +43,10 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .review-line textarea { width: 100%; min-height: 2.5rem; padding: 0.5rem; resize: vertical; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); font: inherit; }
 .review-decisions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 .review-decisions button { min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-operations { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.review-operations button { min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-operations button:disabled { opacity: 0.45; cursor: not-allowed; }
+.review-empty { margin: 0; color: var(--muted); font-size: 0.8rem; }
 .review-line details { color: var(--muted); font-size: 0.72rem; }
 .review-line details p { margin: 0.4rem 0 0; white-space: pre-wrap; }
 .review-line details button { margin-top: 0.45rem; min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }

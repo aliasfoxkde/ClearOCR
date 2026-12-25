@@ -84,7 +84,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Synchronized polygon/text selection; accepted/uncertain/rejected/edited states; edit/split/merge/delete/reorder/accept/reject; preserve raw output.
 - Tests: pointer/keyboard parity, transforms, edit persistence and rerun conflicts.
 - Acceptance: text maps to source geometry; edits not silently overwritten.
-- **Progress/evidence:** synchronized image-region overlay and editable text review landed via PR #42 (2026-12-25); raw output is preserved and reruns confirm before replacing edits. Split/merge/delete/reorder and pointer/keyboard parity remain open.
+- **Progress/evidence:** synchronized image-region overlay and editable text review landed via PR #42 (2026-12-25); raw output is preserved and reruns confirm before replacing edits. Split/merge/delete/reorder and pointer/keyboard parity landed on `feat/p11-completion` (2026-12-25): the review list is now re-rendered from the reviewed-line model (the single source of truth), so split-at-caret, merge-down, delete, and move up/down mutate the model and rebuild both the text rows and the source-region overlay in sync. Playwright covers split/merge/delete/reorder with pointer and keyboard parity (Enter on a focused source region selects the matching row).
 
 ### APP-011 — Copy/export — IN PROGRESS
 - P1 · M · Depends APP-010

@@ -2,12 +2,13 @@ import { element } from "../shell";
 
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
-type OcrLine = { id: string; order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
+type LineBounds = { x: number; y: number; width: number; height: number };
+type OcrLine = { id: string; order: number; text: string; bounds: LineBounds; glyphs: OcrGlyph[] };
 type OcrPage = { width: number; height: number; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
-type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState };
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds };
 type ReviewedDocument = { fileName: string; document: OcrDocument; lines: ReviewedLine[] };
 type RecognitionMode = "replace-all" | "replace-matching";
 type RecognitionOutcome = "completed" | "cancelled" | "busy";
@@ -293,6 +294,16 @@ function clearResults(): void {
   exportControls.hidden = true;
 }
 
+let syntheticLineCounter = 0;
+
+function unionBounds(a: LineBounds, b: LineBounds): LineBounds {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  const right = Math.max(a.x + a.width, b.x + b.width);
+  const bottom = Math.max(a.y + a.height, b.y + b.height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 function renderDocument(file: File, documentResult: OcrDocument): void {
   const article = document.createElement("article");
   article.className = "recognition-result";
@@ -305,7 +316,11 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
   const imageUrl = URL.createObjectURL(file);
   article.dataset.sourceUrl = imageUrl;
   resultUrls.push(imageUrl);
-  for (const page of documentResult.pages) {
+
+  // Build the reviewed-line model (the single source of truth for the review
+  // list and the source-region overlay) and one SVG overlay per page.
+  const pageSvgs: SVGSVGElement[] = [];
+  documentResult.pages.forEach((page, pageIndex) => {
     const figure = document.createElement("figure");
     figure.className = "review-page";
     const imageFrame = document.createElement("div");
@@ -317,17 +332,62 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     overlay.setAttribute("viewBox", `0 0 ${page.width} ${page.height}`);
     overlay.setAttribute("role", "img");
     overlay.setAttribute("aria-label", "Recognized source regions");
-    page.lines.forEach((line, index) => {
+    imageFrame.append(sourceImage, overlay);
+    figure.append(imageFrame);
+    article.append(figure);
+    pageSvgs.push(overlay);
+    for (const line of page.lines) {
+      const initialState: ReviewState = line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review";
+      reviewed.lines.push({
+        pageIndex,
+        lineId: line.id,
+        rawText: line.text,
+        currentText: line.text,
+        state: initialState,
+        initialState,
+        bounds: line.bounds,
+      });
+    }
+  });
+
+  const reviewList = document.createElement("div");
+  reviewList.className = "review-lines";
+  article.append(reviewList);
+
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = `Recognition details · ${documentResult.provenance.engine.id}`;
+  const glyphs = document.createElement("p");
+  const allGlyphs = documentResult.pages.flatMap((page) => page.lines).flatMap((line) => line.glyphs);
+  const uncertain = allGlyphs.filter((glyph) => glyph.acceptance !== "accepted").length;
+  glyphs.textContent = `${allGlyphs.length} glyph regions · ${uncertain} uncertain · scores are uncalibrated similarity values.`;
+  details.append(summary, glyphs);
+  article.append(details);
+
+  renderReview(article, reviewed, reviewList, pageSvgs);
+
+  resultContent.append(article);
+  exportControls.hidden = false;
+}
+
+// Rebuilds the source-region overlays and the review rows from the reviewed-line
+// model. Split/merge/delete/reorder mutate reviewed.lines and call this again so
+// the text list and the source geometry stay synchronized.
+function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewList: HTMLElement, pageSvgs: readonly SVGSVGElement[]): void {
+  pageSvgs.forEach((overlay, pageIndex) => {
+    overlay.replaceChildren();
+    reviewed.lines.forEach((line, index) => {
+      if (line.pageIndex !== pageIndex) return;
       const region = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       region.setAttribute("x", String(line.bounds.x));
       region.setAttribute("y", String(line.bounds.y));
       region.setAttribute("width", String(line.bounds.width));
       region.setAttribute("height", String(line.bounds.height));
-      region.setAttribute("class", `source-region ${line.glyphs.some((glyph) => glyph.acceptance !== "accepted") ? "uncertain" : "accepted"}`);
+      region.setAttribute("class", `source-region ${line.state === "Accepted" ? "accepted" : "uncertain"}`);
       region.dataset.lineIndex = String(index);
       region.setAttribute("tabindex", "0");
       region.setAttribute("role", "button");
-      region.setAttribute("aria-label", `Select recognized line ${index + 1}: ${line.text || "empty"}`);
+      region.setAttribute("aria-label", `Select recognized line ${index + 1}: ${line.currentText || "empty"}`);
       region.addEventListener("click", () => selectReviewLine(article, index));
       region.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -337,61 +397,57 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
       });
       overlay.append(region);
     });
-    imageFrame.append(sourceImage, overlay);
-    figure.append(imageFrame);
-    article.append(figure);
+  });
+
+  reviewList.replaceChildren();
+  if (reviewed.lines.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "review-empty";
+    empty.textContent = "No text regions were recognized.";
+    reviewList.append(empty);
+    return;
   }
-  const reviewList = document.createElement("div");
-  reviewList.className = "review-lines";
-  const allLines = documentResult.pages.flatMap((page) => page.lines);
-  allLines.forEach((line, index) => {
+
+  reviewed.lines.forEach((line, index) => {
     const row = document.createElement("section");
     row.className = "review-line";
     row.dataset.lineIndex = String(index);
     const label = document.createElement("label");
-    label.textContent = `Line ${line.order + 1}`;
+    label.textContent = `Line ${index + 1}`;
     const editor = document.createElement("textarea");
-    editor.value = line.text;
-    editor.setAttribute("aria-label", `Edit line ${line.order + 1}`);
+    editor.value = line.currentText;
+    editor.setAttribute("aria-label", `Edit line ${index + 1}`);
     const state = document.createElement("span");
     state.className = "review-state";
-    const pageIndex = documentResult.pages.findIndex((page) => page.lines.includes(line));
-    const review: ReviewedLine = {
-      pageIndex,
-      lineId: line.id,
-      rawText: line.text,
-      currentText: line.text,
-      state: line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review",
-    };
-    reviewed.lines.push(review);
-    const initialState = review.state;
     const setState = (value: string): void => {
       state.textContent = value;
       state.dataset.state = value;
-      review.state = value as ReviewState;
+      line.state = value as ReviewState;
       const region = article.querySelector<SVGRectElement>(`.source-region[data-line-index="${index}"]`);
       region?.classList.toggle("uncertain", value !== "Accepted");
       region?.classList.toggle("accepted", value === "Accepted");
     };
-    setState(initialState);
+    setState(line.state);
     editor.addEventListener("input", () => {
-      review.currentText = editor.value;
+      line.currentText = editor.value;
       setState("Edited");
     });
+
     const raw = document.createElement("details");
     const rawSummary = document.createElement("summary");
     rawSummary.textContent = "Original OCR text";
     const rawText = document.createElement("p");
-    rawText.textContent = line.text;
+    rawText.textContent = line.rawText;
     const restore = document.createElement("button");
     restore.type = "button";
     restore.textContent = "Restore original OCR text";
     restore.addEventListener("click", () => {
-      editor.value = line.text;
-      review.currentText = line.text;
-      setState(initialState);
+      editor.value = line.rawText;
+      line.currentText = line.rawText;
+      setState(line.initialState);
     });
     raw.append(rawSummary, rawText, restore);
+
     const decisions = document.createElement("div");
     decisions.className = "review-decisions";
     const accept = document.createElement("button");
@@ -403,31 +459,99 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     reject.textContent = "Needs correction";
     reject.addEventListener("click", () => setState("Needs correction"));
     decisions.append(accept, reject);
+
+    const operations = document.createElement("div");
+    operations.className = "review-operations";
+    const split = document.createElement("button");
+    split.type = "button";
+    split.textContent = "Split";
+    split.addEventListener("click", () => {
+      const length = line.currentText.length;
+      let cursor = editor.selectionStart ?? length;
+      if (cursor <= 0 || cursor >= length) cursor = Math.floor(length / 2);
+      const left = line.currentText.slice(0, cursor);
+      const right = line.currentText.slice(cursor);
+      if (!left.trim() || !right.trim()) {
+        notify("The line is too short to split.");
+        return;
+      }
+      const fraction = cursor / (length || 1);
+      const first: ReviewedLine = {
+        ...line,
+        currentText: left,
+        state: "Edited",
+        bounds: { x: line.bounds.x, y: line.bounds.y, width: line.bounds.width * fraction, height: line.bounds.height },
+      };
+      const second: ReviewedLine = {
+        pageIndex: line.pageIndex,
+        lineId: `synthetic-${++syntheticLineCounter}`,
+        rawText: "",
+        currentText: right,
+        state: "Edited",
+        initialState: "Edited",
+        bounds: { x: line.bounds.x + line.bounds.width * fraction, y: line.bounds.y, width: line.bounds.width * (1 - fraction), height: line.bounds.height },
+      };
+      reviewed.lines.splice(index, 1, first, second);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const merge = document.createElement("button");
+    merge.type = "button";
+    merge.textContent = "Merge down";
+    merge.disabled = index + 1 >= reviewed.lines.length;
+    merge.addEventListener("click", () => {
+      const next = reviewed.lines[index + 1];
+      if (!next) return;
+      const merged: ReviewedLine = {
+        pageIndex: line.pageIndex,
+        lineId: line.lineId,
+        rawText: line.rawText,
+        currentText: `${line.currentText} ${next.currentText}`.trim(),
+        state: "Edited",
+        initialState: line.initialState,
+        bounds: line.pageIndex === next.pageIndex ? unionBounds(line.bounds, next.bounds) : line.bounds,
+      };
+      reviewed.lines.splice(index, 2, merged);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => {
+      reviewed.lines.splice(index, 1);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.textContent = "Move up";
+    moveUp.disabled = index === 0;
+    moveUp.addEventListener("click", () => {
+      if (index === 0) return;
+      const previous = reviewed.lines[index - 1];
+      reviewed.lines[index - 1] = line;
+      reviewed.lines[index] = previous;
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.textContent = "Move down";
+    moveDown.disabled = index === reviewed.lines.length - 1;
+    moveDown.addEventListener("click", () => {
+      if (index === reviewed.lines.length - 1) return;
+      const next = reviewed.lines[index + 1];
+      reviewed.lines[index + 1] = line;
+      reviewed.lines[index] = next;
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    operations.append(split, merge, remove, moveUp, moveDown);
+
     label.append(state);
-    row.append(label, editor, decisions, raw);
+    row.append(label, editor, decisions, operations, raw);
     row.addEventListener("click", (event) => {
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
       selectReviewLine(article, index);
     });
     reviewList.append(row);
   });
-  article.append(reviewList);
-  if (allLines.length === 0) {
-    const empty = document.createElement("p");
-    empty.textContent = "No text regions were recognized.";
-    article.append(empty);
-  }
-  const details = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = `Recognition details · ${documentResult.provenance.engine.id}`;
-  const glyphs = document.createElement("p");
-  const allGlyphs = allLines.flatMap((line) => line.glyphs);
-  const uncertain = allGlyphs.filter((glyph) => glyph.acceptance !== "accepted").length;
-  glyphs.textContent = `${allGlyphs.length} glyph regions · ${uncertain} uncertain · scores are uncalibrated similarity values.`;
-  details.append(summary, glyphs);
-  article.append(details);
-  resultContent.append(article);
-  exportControls.hidden = false;
 }
 
 function textProjection(): string {

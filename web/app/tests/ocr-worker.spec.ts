@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("runs the experimental shared WASM service and links reviewed text to its source", async ({ page }) => {
@@ -171,4 +171,100 @@ test("cancels a queued worker job and leaves the workspace usable", async ({ pag
   await expect(page.locator("#recognition-status")).toContainText("Recognition cancelled");
   await expect(page.getByRole("button", { name: /Run OCR/ })).toBeEnabled();
   await expect(page.locator("#cancel-recognition-button")).toBeHidden();
+});
+
+// Draws two 5x7 glyphs ("A" and "B") on distinct vertical rows so the classical
+// recognizer groups them into two text lines (rows with no vertical overlap never
+// merge). Glyphs are spaced apart horizontally so 8-connectivity never merges them
+// into one component.
+async function drawTwoLineImage(page: Page): Promise<Buffer> {
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 24;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    const a = ["01110", "10001", "10001", "11111", "10001", "10001", "10001"];
+    const b = ["11110", "10001", "10001", "11110", "10001", "10001", "11110"];
+    a.forEach((row, y) => [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 2, 1, 1); }));
+    b.forEach((row, y) => [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 12, 1, 1); }));
+    return canvas.toDataURL("image/png");
+  });
+  return Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+}
+
+test("splits a review line at the caret and keeps the source overlay in sync", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await drawTwoLineImage(page);
+  await page.locator("#file-input").setInputFiles({ name: "split.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // Two glyphs on distinct rows group into two lines "A" and "B".
+  await expect(page.locator(".review-line")).toHaveCount(2);
+  await expect(page.locator(".source-region")).toHaveCount(2);
+
+  // Edit line 1 to two characters, place the caret between them, and split.
+  const firstLine = page.locator(".review-line").first();
+  const editor = firstLine.getByRole("textbox");
+  await editor.fill("AB");
+  await editor.click();
+  await page.evaluate(() => {
+    const textarea = document.querySelector<HTMLTextAreaElement>(".review-line textarea");
+    if (!textarea) throw new Error("Editor unavailable");
+    textarea.setSelectionRange(1, 1);
+  });
+  await firstLine.getByRole("button", { name: "Split", exact: true }).click();
+
+  await expect(page.locator(".review-line")).toHaveCount(3);
+  await expect(page.locator(".source-region")).toHaveCount(3);
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue("A");
+  await expect(page.getByRole("textbox", { name: "Edit line 2" })).toHaveValue("B");
+  await expect(page.getByRole("textbox", { name: "Edit line 3" })).toHaveValue("B");
+});
+
+test("merges, deletes and reorders review lines with pointer and keyboard parity", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await drawTwoLineImage(page);
+  await page.locator("#file-input").setInputFiles({ name: "ops.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator(".review-line")).toHaveCount(2);
+
+  // Merge down: the two lines become one joined line.
+  await page.locator(".review-line").first().getByRole("button", { name: "Merge down" }).click();
+  await expect(page.locator(".review-line")).toHaveCount(1);
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue("A B");
+
+  // Split the merged line back into two, then reorder with the move buttons.
+  const mergedLine = page.locator(".review-line").first();
+  const editor = mergedLine.getByRole("textbox");
+  await editor.click();
+  await page.evaluate(() => {
+    const textarea = document.querySelector<HTMLTextAreaElement>(".review-line textarea");
+    if (!textarea) throw new Error("Editor unavailable");
+    textarea.setSelectionRange(1, 1);
+  });
+  await mergedLine.getByRole("button", { name: "Split", exact: true }).click();
+  await expect(page.locator(".review-line")).toHaveCount(2);
+  // Splitting "A B" at the caret after "A" yields "A" and " B" (the space stays
+  // with the right half).
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue("A");
+  await expect(page.getByRole("textbox", { name: "Edit line 2" })).toHaveValue(" B");
+  await page.locator(".review-line").nth(1).getByRole("button", { name: "Move up" }).click();
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue(" B");
+  await expect(page.getByRole("textbox", { name: "Edit line 2" })).toHaveValue("A");
+
+  // Delete the first line; the remaining line is renumbered.
+  await page.locator(".review-line").first().getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator(".review-line")).toHaveCount(1);
+  await expect(page.getByRole("textbox", { name: "Edit line 1" })).toHaveValue("A");
+
+  // Keyboard parity: activating a source region with Enter selects the matching row.
+  await page.locator(".source-region").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".review-line.active")).toHaveCount(1);
 });
