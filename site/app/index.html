@@ -7,8 +7,10 @@
   <meta name="description" content="ClearOCR's local-first OCR application workspace shell.">
   <title>Workspace — ClearOCR</title>
   <link rel="icon" href="/ClearOCR/app/assets/favicon-C9VM-oZh.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="/ClearOCR/app/assets/index-CAUgpBXl.js"></script>
-  <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-ZIIl2hcL.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0c1118">
+  <script type="module" crossorigin src="/ClearOCR/app/assets/index-D2crCU10.js"></script>
+  <link rel="stylesheet" crossorigin href="/ClearOCR/app/assets/index-CjqgFCLO.css">
 </head>
 <body>
 <div class="app-shell">
@@ -22,6 +24,7 @@
     </nav>
     <div slot="actions" class="top-actions">
       <span class="local-status"><i></i> Local only</span>
+      <span class="network-status" id="network-status" role="status" aria-live="polite"><i></i> <span id="network-status-text">Online</span></span>
       <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">◐</button>
     </div>
   </clearocr-site-nav>
@@ -43,8 +46,12 @@
     <main class="main-content">
       <div class="preview-banner">
         <span class="status-pill warning"><i></i> Application shell</span>
-        <span>Experimental on-device OCR is connected; PDF inspection is experimental; PWA support is not connected yet.</span>
+        <span>Experimental on-device OCR is connected; PDF inspection is experimental; the offline shell is experimental.</span>
         <a href="https://github.com/aliasfoxkde/ClearOCR/blob/main/docs/tasks/P11-ocr-application.md">Phase plan ↗</a>
+      </div>
+      <div class="update-notice" id="update-notice" role="status" hidden>
+        <span>A newer version of the app shell is ready.</span>
+        <button class="secondary-button compact" id="update-reload" type="button">Reload to update</button>
       </div>
 
       <section class="view active" id="view-workspace" data-view-panel="workspace">
@@ -144,9 +151,10 @@
       <section class="view" id="view-settings" data-view-panel="settings" hidden>
         <div class="page-heading"><div><h1>Settings</h1><p>Local preferences and privacy controls for the application experience.</p></div></div>
         <div class="settings-grid">
-          <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Local document library</strong><small>Opt-in Markdown and revision history in IndexedDB.</small></div><button class="secondary-button compact" data-go="documents" type="button">Manage library</button></div><div class="setting-row"><div><strong>Erase local library</strong><small>Delete saved text and revision history from this browser.</small></div><button class="secondary-button compact danger-button" id="disable-library" type="button">Erase library</button></div></section>
+          <section class="settings-card"><h2>Privacy</h2><p>Default document processing policy.</p>
+            <div class="setting-row" id="install-app-row" hidden><div><strong>Install ClearOCR</strong><small>Add the offline app shell to this device.</small></div><button class="secondary-button compact" id="install-app" type="button">Install</button></div><div class="setting-row"><div><strong>Local processing only</strong><small>Keep document contents on this device.</small></div><span class="setting-value on">Always on</span></div><div class="setting-row"><div><strong>Local document library</strong><small>Opt-in Markdown and revision history in IndexedDB.</small></div><button class="secondary-button compact" data-go="documents" type="button">Manage library</button></div><div class="setting-row"><div><strong>Erase local library</strong><small>Delete saved text and revision history from this browser.</small></div><button class="secondary-button compact danger-button" id="disable-library" type="button">Erase library</button></div></section>
           <section class="settings-card"><h2>Appearance</h2><p>Adjust the interface theme.</p><div class="setting-row"><div><strong>Color theme</strong><small>Switch between dark and light surfaces.</small></div><button class="secondary-button compact" id="theme-toggle-settings" type="button">Toggle theme</button></div></section>
-          <section class="settings-card"><h2>Application status</h2><p>Current preview capability.</p><div class="setting-row"><div><strong>Raster OCR</strong><small>Experimental deterministic baseline in a browser worker.</small></div><span class="setting-value off">Experimental</span></div><div class="setting-row"><div><strong>PDF to OCR</strong><small>Page rendering and embedded-text inspection are separate.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Offline PWA</strong><small>Manifest and service worker.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Mobile camera flow</strong><small>Camera/gallery integration and QA.</small></div><span class="setting-value off">Planned</span></div></section>
+          <section class="settings-card"><h2>Application status</h2><p>Current preview capability.</p><div class="setting-row"><div><strong>Raster OCR</strong><small>Experimental deterministic baseline in a browser worker.</small></div><span class="setting-value off">Experimental</span></div><div class="setting-row"><div><strong>PDF to OCR</strong><small>Page rendering and embedded-text inspection are separate.</small></div><span class="setting-value off">Pending</span></div><div class="setting-row"><div><strong>Offline PWA</strong><small>Manifest and service worker.</small></div><span class="setting-value on">Experimental</span></div><div class="setting-row"><div><strong>Mobile camera flow</strong><small>Camera/gallery integration and QA.</small></div><span class="setting-value off">Planned</span></div></section>
         </div>
       </section>
 
