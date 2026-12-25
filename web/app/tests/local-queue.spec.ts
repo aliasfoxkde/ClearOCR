@@ -61,3 +61,59 @@ test("accepts a pasted image through the bounded local queue and exposes camera 
   await expect(page.locator("#camera-input")).toHaveAttribute("capture", "environment");
   await expect(page.getByRole("button", { name: "use camera or gallery" })).toBeVisible();
 });
+
+test("enforces the per-image byte limit and queue item limit", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const pngData = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  const validPng = Buffer.from(pngData, "base64");
+  const oversized = Buffer.alloc(12 * 1024 * 1024 + 1);
+  validPng.copy(oversized);
+  const files = Array.from({ length: 21 }, (_, index) => ({
+    name: `queue-${index + 1}.png`,
+    mimeType: "image/png",
+    buffer: validPng,
+  }));
+  files.push({ name: "over-limit.png", mimeType: "image/png", buffer: oversized });
+  await page.locator("#file-input").setInputFiles(files);
+
+  await expect(page.locator("#queue-count")).toHaveText("20");
+  await expect(page.getByRole("button", { name: "Remove queue-20.png" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove queue-21.png" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove over-limit.png" })).toHaveCount(0);
+});
+
+test("allows the exact aggregate byte budget and rejects files beyond it", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const pngData = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  const prefix = Buffer.from(pngData, "base64");
+  const maxBytes = 12 * 1024 * 1024;
+  const files = Array.from({ length: 4 }, (_, index) => {
+    const buffer = Buffer.alloc(maxBytes);
+    prefix.copy(buffer);
+    return { name: `budget-${index + 1}.png`, mimeType: "image/png", buffer };
+  });
+  files.push({ name: "over-budget.png", mimeType: "image/png", buffer: prefix });
+  await page.locator("#file-input").setInputFiles(files);
+
+  await expect(page.locator("#queue-count")).toHaveText("4");
+  await expect(page.getByRole("button", { name: "Remove budget-4.png" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove over-budget.png" })).toHaveCount(0);
+});
