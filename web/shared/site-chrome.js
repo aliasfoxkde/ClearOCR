@@ -22,12 +22,14 @@ class ClearOcrSiteNav extends HTMLElement {
         nav a{color:inherit;text-decoration:none;font-size:13px;font-weight:600;opacity:.78}
         nav a:hover{opacity:1;color:#a9f35a}
         nav a[aria-current=page]{opacity:1;color:#a9f35a}
-        .app-header{min-height:68px;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid #ffffff17;background:#0d141d}
+        .app-header{min-height:68px;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid var(--nav-line,#ffffff17);background:var(--nav-bg,#0d141d)}
+        .app-header nav a:hover,.app-header nav a[aria-current=page]{color:var(--nav-accent,#a9f35a)}
         .product-nav{margin-inline:auto}
         .actions{display:flex;align-items:center;gap:10px}
         ::slotted(.desktop-nav){height:68px}
         ::slotted(.top-actions){display:flex;align-items:center;gap:10px}
         @media(max-width:960px){header{gap:16px}::slotted(.desktop-nav){display:none}}
+        @media(max-width:720px){.app-header>nav{display:none}}
         @media(max-width:520px){header{min-height:58px;gap:10px}.brand{gap:6px;font-size:12px}.brand b{width:25px;height:25px}.public-header{height:auto;min-height:66px;flex-wrap:wrap;padding:8px 0}.public-header nav{order:3;width:100%;justify-content:space-between;margin:0;padding:3px 0 5px}.app-header{padding:0 11px}.app-header nav{gap:8px}.app-header nav a{font-size:11px}}
       </style>
       <header class="${appMode ? "app-header" : "public-header"}">

@@ -27,6 +27,12 @@ function setView(view: View): void {
     panel.hidden = !selected;
     panel.classList.toggle("active", selected);
   });
+  const activePanel = document.querySelector<HTMLElement>(`[data-view-panel="${view}"]`);
+  const heading = activePanel?.querySelector<HTMLElement>("h1");
+  if (heading) {
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
   window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
