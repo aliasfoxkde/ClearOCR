@@ -22,4 +22,6 @@ for (const asset of pdfjsAssets) await access(resolve(outputDirectory, asset));
 const assetNames = new Set((await readdir(resolve(outputDirectory, "assets"))).map((entry) => entry));
 assert.ok([...assetNames].some((name) => /^pdf\.worker\.min-.*\.mjs$/.test(name)), "PDF.js parser worker must be self-hosted");
 assert.ok([...assetNames].some((name) => /^pdf\.renderer\.min-.*\.mjs$/.test(name)), "PDF.js renderer worker must be self-hosted");
-console.log("Web build paths and self-hosted PDF.js runtime assets verified for /ClearOCR/app/.");
+assert.ok([...assetNames].some((name) => /^ocr-worker-.*\.js$/.test(name)), "OCR must run in a self-hosted worker");
+assert.ok([...assetNames].some((name) => /^clearocr_wasm_bg-.*\.wasm$/.test(name)), "The shared Rust OCR service must be bundled as WASM");
+console.log("Web build paths, self-hosted PDF.js assets and WASM OCR worker verified for /ClearOCR/app/.");
