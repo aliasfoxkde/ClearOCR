@@ -61,6 +61,8 @@ jobs:
           cache: npm
       - name: Install locked web dependencies
         run: npm ci
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --version 0.14.0 --locked
       - name: Install Chromium for browser acceptance
         run: npx playwright install --with-deps chromium
       - name: Validate the production web preview
