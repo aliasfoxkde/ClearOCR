@@ -246,5 +246,4 @@ jobs:
           else
             args+=(--generate-notes)
           fi
-          if [[ "$TAG" == *-* ]]; then args+=(--prerelease); fi
           gh release create "$TAG" dist/* "${args[@]}"
