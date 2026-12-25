@@ -188,11 +188,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Tests: deterministic repeatability, quality slices, geometry round trips, malformed/resource limits, ablation of preprocessing stages, CER/WER and false acceptance.
 - Acceptance: reproducible held-out benefit without regressions on unaffected inputs; no broad OCR claim.
 
-### APP-025 — Pure-Rust general OCR feasibility spike — TODO
+### APP-025 — Pure-Rust general OCR feasibility spike — DONE (no-go recorded)
 - P0 · L · Depends APP-007/027
 - Compare `tesseract-core` 5.5.3-0, `tesseroxide` 0.1.0 and `ocrs` 0.14.0 with PP-OCRv6 Small. Verify Cargo registry resolution, code/model licences, Linux/Windows builds, wasm32/browser support, language coverage, region geometry, memory, cold/warm latency and model/runtime sizes. Select at most one general Rust fallback or record a no-go.
 - Tests: identical licensed corpus, clean offline builds after explicit model acquisition, native/browser parity, no unintended C/C++ dependency, no silent network/model requests.
 - Acceptance: source-backed comparison and a recorded selection/rejection; no dependency is integrated solely because it compiles.
+- **Evidence (branch `feat/p11-completion`, 2026-12-25):** source/license/build investigation completed (read-only) and recorded in `docs/knowledge/OCR_ENGINE_CANDIDATES.md` ("Feasibility spike results and decision"). All three candidates are pure Rust, permissively licensed (Apache-2.0 / MIT OR Apache-2.0), and return word/line geometry; none links Tesseract/Leptonica C/C++. **Decision: no-go for immediate integration.** Rationale: (1) the accuracy gate is blocked — no Tier-C licensed corpus exists (APP-027), so no engine can be selected on evidence; (2) `tesseract-core`/`tesseroxide` are weeks-old single-maintainer ports with negligible adoption (~21/~50 downloads) — unacceptable maturity risk; (3) `ocrs` overlaps the already-selected PP-OCRv6 neural path (APP-008) and is an "early preview". `ocrs` 0.14.0 is recorded as the strongest future candidate (most mature: 22 releases, ~988k downloads, explicit wasm support) with explicit re-evaluation triggers (Tier-C corpus, PP-OCRv6 production validation, clean offline+wasm build, early-preview caveat resolved). Gated and not run: corpus benchmark, runtime/memory measurements, Windows/browser parity (require licensed corpus and target hardware). The two-path architecture (deterministic fast path + PP-OCRv6 Small) is retained; no third engine is added.
 
 ### APP-026 — Calibrated region confidence and selective router — TODO
 - P0 · L · Depends APP-008/024/025/027
