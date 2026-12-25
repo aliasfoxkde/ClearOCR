@@ -52,6 +52,38 @@ test("runs the experimental shared WASM service and links reviewed text to its s
   expect(requested.some((url) => new URL(url).pathname.endsWith(".wasm"))).toBe(true);
 });
 
+test("exports reviewed text as Markdown with a per-file heading and no page heading for single pages", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    ["01110", "10001", "10001", "11111", "10001", "10001", "10001"].forEach((row, y) => {
+      [...row].forEach((pixel, x) => { if (pixel === "1") context.fillRect(x + 2, y + 2, 1, 1); });
+    });
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+  await page.locator("#file-input").setInputFiles({ name: "note.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  const mdDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download .md" }).click();
+  const mdDownload = await mdDownloadPromise;
+  expect(mdDownload.suggestedFilename()).toBe("clearocr-results.md");
+  const mdPath = await mdDownload.path();
+  if (!mdPath) throw new Error("Markdown download did not create a file.");
+  const markdown = await readFile(mdPath, "utf8");
+  expect(markdown).toContain("# note.png");
+  expect(markdown).toMatch(/\n\nA/);
+  expect(markdown).not.toContain("## Page");
+});
+
 test("cancels a queued worker job and leaves the workspace usable", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   const dataUrl = await page.evaluate(() => {

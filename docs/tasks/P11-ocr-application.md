@@ -91,7 +91,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Whole/selection/page export; TXT/Markdown/versioned JSON. Searchable PDF is APP-023 after review and transform validation; CSV remains table-structure gated.
 - Tests: round trip, Unicode, long text, ordering and region selection.
 - Acceptance: reproducible exports; unavailable formats not advertised.
-- **Progress/evidence:** copy, TXT download and versioned `clearocr.review-export` JSON download landed via PR #42 (2026-12-25); Playwright asserts the export schema. Markdown export, selection/page-scoped export and round-trip/Unicode tests remain open.
+- **Progress/evidence:** copy, TXT download and versioned `clearocr.review-export` JSON download landed via PR #42 (2026-12-25); Playwright asserts the export schema. Markdown export landed 2026-12-25: `markdownProjection()` emits one `#` heading per source file, `## Page N` headings only for multi-page documents, and each reviewed line as its own paragraph; Playwright asserts the `.md` download filename, heading and line content. Selection/page-scoped export and round-trip/Unicode tests remain open.
 
 ## P11.3 — Local data/offline
 

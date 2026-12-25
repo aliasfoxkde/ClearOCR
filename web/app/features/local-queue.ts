@@ -440,6 +440,27 @@ function textProjection(): string {
   }).join("\n\n");
 }
 
+// Markdown projection: one `#` heading per source file, a `## Page N` heading
+// per page when the document has more than one page, and each reviewed line as
+// its own paragraph so the recognized line structure survives Markdown rendering.
+function markdownProjection(): string {
+  return reviewedDocuments.map((documentResult) => {
+    const pageCount = documentResult.document.pages.length;
+    const sections: string[] = [];
+    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+      const body = documentResult.lines
+        .filter((line) => line.pageIndex === pageIndex)
+        .map((line) => line.currentText.trim())
+        .filter((text) => text.length > 0)
+        .join("\n\n");
+      if (!body) continue;
+      sections.push(pageCount > 1 ? `## Page ${pageIndex + 1}\n\n${body}` : body);
+    }
+    const heading = `# ${documentResult.fileName}`;
+    return sections.length ? `${heading}\n\n${sections.join("\n\n")}` : heading;
+  }).join("\n\n");
+}
+
 function downloadFile(name: string, contents: string, type: string): void {
   const safeName = name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
   const url = URL.createObjectURL(new Blob([contents], { type }));
@@ -584,6 +605,9 @@ export function initializeLocalQueue(): void {
   });
   element<HTMLButtonElement>("download-recognized-text").addEventListener("click", () => {
     downloadFile("clearocr-results.txt", textProjection(), "text/plain;charset=utf-8");
+  });
+  element<HTMLButtonElement>("download-recognized-markdown").addEventListener("click", () => {
+    downloadFile("clearocr-results.md", markdownProjection(), "text/markdown;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-json").addEventListener("click", () => {
     const output = {
