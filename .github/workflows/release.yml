@@ -106,6 +106,8 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then PYTHON=python; else PYTHON=python3; fi
           COMMIT="$(git rev-parse HEAD)"
+          SHORT_COMMIT="${COMMIT:0:7}"
+          VERSION="${VERSION}+${SHORT_COMMIT}"
           "$PYTHON" scripts/package-release.py \
             --version "$VERSION" \
             --target "$TARGET" \
@@ -145,6 +147,8 @@ jobs:
           VERSION: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('preview-{0}', github.sha) }}
         run: |
           COMMIT="$(git rev-parse HEAD)"
+          SHORT_COMMIT="${COMMIT:0:7}"
+          VERSION="${VERSION}+${SHORT_COMMIT}"
           cargo install cargo-cyclonedx --version 0.5.10 --locked
           cargo cyclonedx --manifest-path crates/clearocr-wasm/Cargo.toml --format json --spec-version 1.5 --target wasm32-unknown-unknown --override-filename clearocr-wasm
           find crates/clearocr-wasm -maxdepth 1 -type f -name 'clearocr-wasm*.json' -exec cp {} dist/clearocr-wasm.cdx.json \;
@@ -187,6 +191,8 @@ jobs:
           VERSION: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('preview-{0}', github.sha) }}
         run: |
           COMMIT="$(git rev-parse HEAD)"
+          SHORT_COMMIT="${COMMIT:0:7}"
+          VERSION="${VERSION}+${SHORT_COMMIT}"
           mkdir -p dist
           npm sbom --sbom-format cyclonedx --sbom-type application > dist/clearocr-web-preview.cdx.json
           cp "docs/RELEASE_ARTIFACTS.md" dist/RELEASE_CAPABILITIES.md
