@@ -1,11 +1,16 @@
 //! Shared application workflow used by all `ClearOCR` adapters.
 
 pub mod engine;
+#[cfg(feature = "inference")]
+pub mod neural;
+pub mod router;
 
 pub use engine::{
     default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
     EngineRegistry, EngineRequest,
 };
+#[cfg(feature = "inference")]
+pub use neural::{registry_with_neural, PpOcrV6Engine, NEURAL_ENGINE_ID};
 
 use clearocr_core::{
     decode_image, recognize, ContractError, OcrDocument, OcrError, OcrOptions, OcrResult,
@@ -27,6 +32,7 @@ pub struct OcrService {
     options: OcrOptions,
     registry: Arc<EngineRegistry>,
     engine_id: String,
+    router_config: Option<router::RouterConfig>,
 }
 
 impl OcrService {
@@ -48,7 +54,17 @@ impl OcrService {
             options,
             registry: Arc::new(registry),
             engine_id: engine_id.into(),
+            router_config: None,
         }
+    }
+
+    /// Set the selective router configuration.
+    ///
+    /// When set, [`Self::recognize_document`] applies the router after primary
+    /// recognition, routing uncertain regions to the configured fallback engine.
+    pub fn with_router(mut self, config: router::RouterConfig) -> Self {
+        self.router_config = Some(config);
+        self
     }
 
     /// The engine id this service dispatches recognition to.
@@ -118,6 +134,12 @@ impl OcrService {
             let gray = image.to_luma8();
             page.diagnostics = Some(clearocr_core::vision::compute_diagnostics(&gray));
         }
+
+        // Apply selective router if configured.
+        if let Some(router_config) = &self.router_config {
+            router::SelectiveRouter::route(&mut doc, &image, &self.registry, router_config);
+        }
+
         Ok(doc)
     }
 }
@@ -143,6 +165,13 @@ pub enum OcrServiceError {
     /// The requested engine could not be selected from the registry.
     #[error("engine unavailable: {0}")]
     Engine(String),
+    /// The engine's model assets or runtime could not be loaded.
+    ///
+    /// Only produced when the optional neural engine (feature `inference`) is
+    /// selected and its assets or ONNX Runtime library are unavailable.
+    #[cfg(feature = "inference")]
+    #[error("model load failed: {0}")]
+    Model(#[from] clearocr_model::ModelError),
 }
 
 impl OcrServiceError {
@@ -154,6 +183,8 @@ impl OcrServiceError {
             EngineError::Contract(error) => Self::Contract(error),
             EngineError::Decode(error) => Self::Decode(error),
             EngineError::UnknownEngine(id) | EngineError::Unavailable(id) => Self::Engine(id),
+            #[cfg(feature = "inference")]
+            EngineError::Model(error) => Self::Model(error),
         }
     }
 }

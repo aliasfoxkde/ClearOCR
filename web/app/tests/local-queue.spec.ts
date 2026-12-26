@@ -61,3 +61,58 @@ test("accepts a pasted image through the bounded local queue and exposes camera 
   await expect(page.locator("#camera-input")).toHaveAttribute("capture", "environment");
   await expect(page.getByRole("button", { name: "use camera or gallery" })).toBeVisible();
 });
+
+test("rejects empty and unsupported files while keeping valid queue items", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const pngData = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  const validPng = Buffer.from(pngData, "base64");
+  await page.locator("#file-input").setInputFiles([
+    { name: "good.png", mimeType: "image/png", buffer: validPng },
+    { name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) },
+    { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") },
+  ]);
+  // The empty file and the unsupported extension are rejected; the valid PNG stays.
+  await expect(page.locator("#queue-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Remove good.png" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove empty.png" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove notes.txt" })).toHaveCount(0);
+});
+
+test("supports per-file removal and clearing the queue", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const pngData = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  const validPng = Buffer.from(pngData, "base64");
+  await page.locator("#file-input").setInputFiles([
+    { name: "a.png", mimeType: "image/png", buffer: validPng },
+    { name: "b.png", mimeType: "image/png", buffer: validPng },
+  ]);
+  await expect(page.locator("#queue-count")).toHaveText("2");
+
+  // Removing one file leaves the other.
+  await page.getByRole("button", { name: "Remove a.png" }).click();
+  await expect(page.locator("#queue-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Remove b.png" })).toBeVisible();
+
+  // Clearing empties the queue and re-enables the empty state.
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.locator("#queue-count")).toHaveText("0");
+  await expect(page.locator("#empty-file-state")).toBeVisible();
+});

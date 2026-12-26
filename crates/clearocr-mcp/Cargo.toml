@@ -10,6 +10,13 @@ description = "MCP stdio adapter for ClearOCR"
 [[bin]]
 name = "clearocr-mcp"
 path = "src/main.rs"
+[features]
+default = ["neural"]
+# Neural inference for the OCR path. Disable to build a lean MCP adapter that
+# only offers deterministic OCR (no ONNX runtime). `clearocr-app/inference`
+# already enables `clearocr-model/inference`.
+neural = ["clearocr-app/inference"]
+
 [dependencies]
 base64.workspace = true
 serde_json.workspace = true

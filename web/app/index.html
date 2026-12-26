@@ -79,9 +79,9 @@
             <div class="pdf-import-row"><input id="pdf-input" type="file" accept="application/pdf,.pdf" hidden><button class="secondary-button" id="browse-pdf" type="button">Open a PDF</button><span id="pdf-status" role="status">PDF pages stay in this browser.</span></div>
             <section class="pdf-workbench" id="pdf-workbench" aria-label="PDF page inspector" hidden>
               <div class="pdf-heading"><strong id="pdf-name"></strong><button class="text-button" id="close-pdf" type="button">Close PDF</button></div>
-              <div class="pdf-page-controls"><button class="secondary-button" id="pdf-previous" type="button">Previous</button><label for="pdf-page">Page</label><input id="pdf-page" type="number" min="1" value="1"><span id="pdf-page-count"></span><button class="secondary-button" id="pdf-next" type="button">Next</button></div>
+              <div class="pdf-page-controls"><button class="secondary-button" id="pdf-previous" type="button">Previous</button><label for="pdf-page">Page</label><input id="pdf-page" type="number" min="1" value="1"><span id="pdf-page-count"></span><button class="secondary-button" id="pdf-next" type="button">Next</button><label for="pdf-page-range">Pages</label><input id="pdf-page-range" type="text" placeholder="1-3, 5 or all" aria-label="Page range for OCR"></div>
               <div id="pdf-preview" class="pdf-preview" aria-live="polite"><p>Choose a page to render its bounded preview.</p></div>
-              <div class="pdf-actions"><button class="secondary-button" id="pdf-render" type="button">Render preview</button><button class="secondary-button" id="pdf-cancel-render" type="button" hidden>Cancel render</button><button class="secondary-button" id="pdf-ocr" type="button">Run OCR on this page</button><button class="secondary-button" id="pdf-cancel-ocr" type="button" hidden>Cancel OCR</button><button class="secondary-button" id="pdf-extract" type="button">Extract embedded text</button></div>
+              <div class="pdf-actions"><button class="secondary-button" id="pdf-render" type="button">Render preview</button><button class="secondary-button" id="pdf-cancel-render" type="button" hidden>Cancel render</button><button class="secondary-button" id="pdf-ocr" type="button">Run OCR on this page</button><button class="secondary-button" id="pdf-ocr-range" type="button">OCR selected pages</button><button class="secondary-button" id="pdf-cancel-ocr" type="button" hidden>Cancel OCR</button><button class="secondary-button" id="pdf-extract" type="button">Extract embedded text</button></div>
               <pre id="pdf-text" class="pdf-text" aria-live="polite">Embedded PDF text is not OCR.</pre>
             </section>
             <div class="queue-heading"><span>QUEUE <b id="queue-count">0</b></span><span id="queue-size">No files selected</span></div>
@@ -98,7 +98,7 @@
             </div>
             <div class="engine-select">
               <div class="engine-icon">C</div>
-              <div class="engine-meta"><strong>Experimental deterministic baseline</strong><span>Limited to clean uppercase Latin letters and digits</span></div>
+              <div class="engine-meta"><strong>Experimental deterministic baseline</strong><span>Limited to clean Latin letters (upper and lower case) and digits</span></div>
               <span class="mini-state experimental">Experimental</span>
             </div>
             <div class="control-block">
@@ -106,13 +106,47 @@
               <input id="threshold" type="range" min="0.40" max="1" step="0.01" value="0.66">
               <div class="range-labels"><span>More permissive</span><span>More selective</span></div>
             </div>
+            <div class="control-block preparation-controls">
+              <h3>Image preparation</h3>
+              <div class="prep-row">
+                <label for="prep-rotation">Rotation</label>
+                <select id="prep-rotation">
+                  <option value="0">0°</option>
+                  <option value="90">90°</option>
+                  <option value="180">180°</option>
+                  <option value="270">270°</option>
+                </select>
+              </div>
+              <div class="prep-row">
+                <label for="prep-brightness">Brightness</label>
+                <input id="prep-brightness" type="range" min="-100" max="100" step="1" value="0">
+                <output id="prep-brightness-value">0</output>
+              </div>
+              <div class="prep-row">
+                <label for="prep-contrast">Contrast</label>
+                <input id="prep-contrast" type="range" min="-100" max="100" step="1" value="0">
+                <output id="prep-contrast-value">0</output>
+              </div>
+              <div class="prep-row">
+                <label class="prep-threshold-toggle">
+                  <input id="prep-threshold-enabled" type="checkbox">
+                  Apply fixed threshold
+                </label>
+              </div>
+              <div class="prep-row">
+                <label for="prep-threshold">Threshold</label>
+                <input id="prep-threshold" type="range" min="0" max="255" step="1" value="128" disabled>
+                <output id="prep-threshold-value">128</output>
+              </div>
+              <button class="text-button" id="prep-reset" type="button">Reset preparation</button>
+            </div>
             <div class="result-empty" id="result-empty">
               <span class="result-icon">⌁</span><strong>No recognition result yet</strong>
-              <p>Run the experimental deterministic template engine on selected images. It is limited to clean uppercase Latin letters and digits.</p>
+              <p>Run the experimental deterministic template engine on selected images. It is limited to clean Latin letters (upper and lower case) and digits.</p>
               <span class="result-footnote">No simulated text or accuracy score is shown.</span>
             </div>
             <div class="recognition-results" id="result-content" hidden></div>
-            <div class="recognition-export" id="recognition-export" hidden><button class="secondary-button" id="copy-recognized-text" type="button">Copy all</button><button class="secondary-button" id="download-recognized-text" type="button">Download .txt</button><button class="secondary-button" id="download-recognized-json" type="button">Download .json</button></div>
+            <div class="recognition-export" id="recognition-export" hidden><select class="export-scope-select" id="export-scope" aria-label="Export scope"></select><button class="secondary-button" id="copy-recognized-text" type="button">Copy</button><button class="secondary-button" id="download-recognized-text" type="button">Download .txt</button><button class="secondary-button" id="download-recognized-markdown" type="button">Download .md</button><button class="secondary-button" id="download-recognized-json" type="button">Download .json</button><button class="secondary-button" id="download-searchable-pdf" type="button" title="Rebuild the recognized PDF pages with an invisible, selectable text layer. Original artwork is preserved. Digital signatures in the source file are not retained.">Download searchable PDF</button></div>
             <p class="recognition-status" id="recognition-status" role="status" aria-live="polite"></p>
             <div class="result-footer"><span><i class="tiny-dot"></i> On-device</span><div><button class="secondary-button" id="cancel-recognition-button" type="button" hidden>Cancel</button><button class="primary-button" id="recognize-button" type="button" disabled>Run OCR <span>→</span></button></div></div>
           </section>
@@ -143,8 +177,9 @@
 
       <section class="view" id="view-models" data-view-panel="models" hidden>
         <div class="page-heading"><div><h1>OCR engines</h1><p>See what is available on this platform before choosing an engine.</p></div></div>
-        <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 uppercase/digit template set. It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
-        <div class="model-card planned"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">EVALUATION CANDIDATE</span><h2>PP-OCRv6 Small</h2><p>Detector and recognizer artifacts are under evaluation. A complete pipeline, exact license/dependency review, real-world corpus and native/browser parity are still required.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span>Not installed</span></div></div><span class="mini-state planned-state">Planned</span></div>
+        <div class="model-card"><div class="model-symbol">C</div><div class="model-copy"><span class="model-kicker">CURRENT BASELINE</span><h2>Deterministic template recognizer</h2><p>Otsu thresholding, connected components and a fixed 5×7 template set (upper/lowercase Latin, digits). It is an experimental baseline, not general-purpose OCR.</p><div class="model-tags"><span>CPU</span><span>Small runtime</span><span>No model download</span></div></div><span class="mini-state experimental">Experimental</span></div>
+        <div class="model-card" id="model-card-ppocrv6"><div class="model-symbol neural">N</div><div class="model-copy"><span class="model-kicker">OPTIONAL NEURAL ENGINE</span><h2>PP-OCRv6 Small</h2><p>Detector, recognizer and character dictionary from PaddlePaddle. Acquisition is explicit, checksum-verified and stored locally in this browser. The neural engine is not wired into the browser OCR path yet.</p><div class="model-tags"><span>ONNX</span><span>Optional</span><span id="model-size"></span><span id="model-license"></span></div><p class="model-revision" id="model-revision"></p><ul class="model-artifact-list" id="model-artifact-list"></ul><div class="model-progress" id="model-progress" hidden><div class="model-progress-track"><div class="model-progress-fill" id="model-progress-fill"></div></div><span class="model-progress-text" id="model-progress-text"></span></div><p class="model-status" id="model-status" role="status"></p><div class="model-actions"><button class="secondary-button compact" id="model-download" type="button">Download</button><button class="secondary-button compact" id="model-cancel" type="button" hidden>Cancel</button><button class="secondary-button compact danger-text" id="model-remove" type="button" hidden>Remove</button></div></div><span class="mini-state planned-state" id="model-state-badge">Not installed</span></div>
+        <p class="model-quota" id="model-quota"></p>
         <p class="model-disclaimer">No model is downloaded automatically. Do not use an engine for important documents until its supported scope and accuracy have been validated.</p>
       </section>
 

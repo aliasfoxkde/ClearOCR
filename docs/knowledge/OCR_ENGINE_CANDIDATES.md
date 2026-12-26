@@ -1,7 +1,7 @@
 # OCR Engine Candidate Review
 
-**Reviewed:** 2026-12-23
-**Status:** Evaluation shortlist only. No new engine is approved for production by this document.
+**Reviewed:** 2026-12-23; feasibility spike results added 2026-12-25
+**Status:** Evaluation shortlist plus the APP-025 feasibility-spike decision. No new engine is approved for production by this document; the spike recorded a no-go for immediate integration (see below).
 
 ## Decision summary
 
@@ -17,7 +17,7 @@ The terms matter:
 
 | Candidate | Implementation | Useful properties | Constraints / open questions | Disposition |
 |---|---|---|---|---|
-| ClearOCR classical | Existing Rust Otsu, connected components, line grouping and fixed 5×7 templates | No model files; CPU-light; interpretable diagnostics; can remain a very fast specialist | Restricted to clean uppercase Latin/digits; isolated-component assumptions fail on touching/detached glyphs and arbitrary fonts | Keep and improve as a narrow fast path; never claim general OCR |
+| ClearOCR classical | Existing Rust Otsu, connected components, line grouping and fixed 5×7 templates | No model files; CPU-light; interpretable diagnostics; can remain a very fast specialist | Restricted to clean Latin (upper/lower)/digits; isolated-component assumptions fail on touching/detached glyphs and arbitrary fonts | Keep and improve as a narrow fast path; never claim general OCR |
 | `tesseract-core` 5.5.3-0 | Pure-Rust port of Tesseract 5 LSTM | Stable public API; documented no C compilation or `*-sys` dependencies; wasm-safe core; page segmentation, thresholding and dictionaries | Current docs state the `eng` LSTM model is supported; legacy OEM 0 is not implemented; pre-release version and limited docs coverage; verify registry availability/features in a clean build | High-priority feasibility candidate, especially for English CPU/WASM |
 | `tesseroxide` 0.1.0 | Pure-Rust Tesseract 5.5.4 / Leptonica 1.87 port | Reads external `.traineddata`; line/page recognition, layout analysis, PSM and result hierarchy; documents a multilang module | Very early API; confirm actual language combinations, wasm32 build/runtime, dependencies, licence and memory; no models bundled | Evaluate alongside tesseract-core; do not assume multilang/WASM parity |
 | `ocrs` 0.14.0 | Rust OCR pipeline using learned ONNX models through RTen | Rust library with wasm-bindgen path; detection + recognition pipeline; MIT OR Apache-2.0 crate metadata | Upstream labels it early preview; current language support is Latin alphabet; requires separate model artifacts and explicit model lifecycle; learned model, not deterministic OCR | Secondary benchmark candidate if useful against Tesseract/PP-OCRv6 |
@@ -43,6 +43,55 @@ For each serious candidate, record:
 
 Run all engines on the same corpus and target hardware. Include cold start and warm steady-state results; do not compare numbers from different corpora or execution environments.
 
+## Feasibility spike results and decision (2026-12-25)
+
+The APP-025 source/license/build investigation is complete (read-only; no crates were built or benchmarked). Updated facts for the three pure-Rust candidates, then the recorded selection/rejection.
+
+### Updated candidate facts
+
+| Dimension | tesseract-core 5.5.3-0 | tesseroxide 0.1.0 | ocrs 0.14.0 |
+|---|---|---|---|
+| Published | 2026-12-07 (1 version, ~21 downloads) | 2026-12-12 (1 version, ~50 downloads) | 2026-11-08 (22 versions, ~988k downloads) |
+| Last activity | repo commit 2 d ago (tangled.org) | push 2026-12-13 | push 2026-12-13 |
+| License (SPDX) | Apache-2.0 | Apache-2.0 | MIT OR Apache-2.0 |
+| Copyleft? | No | No | No |
+| Pure Rust / FFI | Pure-Rust **port** of Tesseract 5.5.3 (not FFI) | Pure-Rust **port** of Tesseract 5.5.4 (not FFI) | Pure Rust (neural net via RTen; not a Tesseract port) |
+| C/C++ deps | None (`image`, `flate2` rust_backend) | None (own pure-Rust codecs) | None (RTen end-to-end Rust) |
+| wasm32 / browser | **Yes** — wasm-safe core, wasm-bindgen demo, CI wasm gate | **No documented support**; native-only releases; heavily threaded | **Yes** — `export-wasm` default feature, wasm API, RTen wasm builds |
+| Languages | Via `.traineddata` (Tesseract ecosystem; `eng` verified) | Via `.traineddata`; 321 models, multilingual, RTL, CJK | **Latin only** (stock models) |
+| Runtime model download | None (caller supplies traineddata bytes) | None (models not bundled; external tessdata required) | **CLI auto-downloads to `~/.cache/ocrs` on first run**; library requires caller-supplied ONNX |
+| Geometry output | Yes — layout API + 10 renderers (TSV/hOCR/ALTO/PAGE XML/box…) | Yes — TSV/hOCR/ALTO/PAGE XML/box + Rust result hierarchy | Yes — oriented word bboxes, lines, chars, JSON layout |
+| Maturity risk | Highest: first publish 18 d ago, pre-release, off-GitHub host, single maintainer | High: v0.1.0, 13 d old, single maintainer, no wasm | Moderate: "early preview", Latin-only, but 3 yrs of releases and large user base |
+
+Naming caveat: the crates.io `tesseract-core` is a from-scratch pure-Rust **port** of Tesseract 5.5.3, not an FFI binding; `pasteurlabs/tesseract-core` on GitHub is an unrelated Python project (name collision). All three are pure Rust with permissive licenses and return word/line geometry; none links Tesseract/Leptonica C/C++.
+
+### Decision: no-go for immediate integration
+
+No pure-Rust general fallback is integrated at this time. Rationale:
+
+1. **Accuracy cannot be validated.** The spike's quality gate (CER/WER/exact-line on the same licensed corpus) is blocked: ClearOCR has no Tier-C licensed real-world corpus yet (APP-027). Selecting an engine without accuracy evidence would be an ungrounded quality claim, which the repository rules forbid.
+2. **The Tesseract ports are too immature.** `tesseract-core` and `tesseroxide` are single-maintainer projects weeks old with negligible adoption (~21 and ~50 downloads) and pre-release/0.1.0 versions. Integrating either as a production fallback carries unacceptable maturity risk.
+3. **`ocrs` overlaps the selected neural path.** ClearOCR already wires PP-OCRv6 Small as its neural engine (APP-008). `ocrs` is a second neural (RTen/ONNX) engine; adding it increases model/bundle complexity without a demonstrated accuracy benefit over PP-OCRv6. Its Latin-only scope matches ClearOCR's initial scope, but that is not a reason to add a redundant engine.
+4. **No license or C/C++ blockers exist** — the rejection is about maturity and evidence, not licensing.
+
+### Strongest candidate and re-evaluation triggers
+
+`ocrs` 0.14.0 is the strongest candidate for a future general fallback: most mature (22 releases, ~988k downloads, 1,938 stars, active), pure Rust, permissive license, explicit wasm support, CPU-only RTen, word/line geometry output. Re-evaluate it only when all of the following hold:
+
+- A licensed real-world corpus (Tier-C) exists, enabling an accuracy benchmark against PP-OCRv6 Small on identical inputs.
+- PP-OCRv6 Small is production-validated (APP-008 quality gate closed), establishing whether a fallback is needed at all.
+- A clean offline build + wasm smoke test passes with bundled/pre-seeded models (no CLI auto-download).
+- The "early preview" quality caveat is resolved or acceptable for the fallback's narrow role.
+
+Until then, retain the deterministic fast path (narrow specialist) and PP-OCRv6 Small (model fallback) as the two-path architecture. Do not add a third engine.
+
+### Gated work (not completed by this spike)
+
+- Runtime measurements (model load, latency, peak RSS, wasm memory, binary size) — requires builds on target hardware.
+- Quality benchmark (CER/WER/exact-line/recall/IoU) — requires the licensed corpus (APP-027 Tier-C).
+- Windows build and browser parity — requires Windows VM and browser test infrastructure.
+- This spike was a read-only source/license investigation; no crates were built or benchmarked.
+
 ## Current PP-OCRv6 evidence and quantization caution
 
 - The `docs/medium-int8-followup` branch contains a re-run of the FP32 PP-OCRv6 Small synthetic benchmark and machine-readable raw/scored outputs. Carry these artifacts forward as reproducibility evidence.
@@ -52,9 +101,9 @@ Run all engines on the same corpus and target hardware. Include cold start and w
 
 ## Sources
 
-- `tesseract-core`: https://docs.rs/tesseract-core/latest/tesseract_core/ and https://crates.io/crates/tesseract-core
-- `tesseroxide`: https://docs.rs/tesseroxide/latest/tesseroxide/
-- `ocrs`: https://docs.rs/ocrs/latest/ and https://github.com/robertknight/ocrs
+- `tesseract-core`: https://crates.io/api/v1/crates/tesseract-core · https://tangled.org/hammerklavier.tngl.sh/tesseract-rust · https://docs.rs/tesseract-core/latest/tesseract_core/
+- `tesseroxide`: https://crates.io/api/v1/crates/tesseroxide · https://github.com/cafercangundogdu/tesseroxide · https://docs.rs/tesseroxide/latest/tesseroxide/
+- `ocrs`: https://crates.io/api/v1/crates/ocrs · https://github.com/robertknight/ocrs · https://github.com/robertknight/rten · https://docs.rs/ocrs/latest/
 - Native C++ wrapper: https://crates.io/crates/tesseract-rs
 - Tesseract upstream: https://github.com/tesseract-ocr/tesseract
 - Official fast model data: https://github.com/tesseract-ocr/tessdata_fast

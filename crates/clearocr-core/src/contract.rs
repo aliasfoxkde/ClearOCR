@@ -38,7 +38,11 @@ impl Default for EngineDescriptor {
         Self {
             id: "classical-template-baseline".to_owned(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
-            scripts: vec!["Latin uppercase".to_owned(), "digits".to_owned()],
+            scripts: vec![
+                "Latin uppercase".to_owned(),
+                "Latin lowercase".to_owned(),
+                "digits".to_owned(),
+            ],
             abstention: true,
             calibrated: false,
         }
@@ -339,6 +343,64 @@ pub enum AcceptanceState {
     Edited,
 }
 
+/// Why a region was routed the way it was by the selective router.
+///
+/// Routing decisions are provenance, not quality claims. A `FallbackSucceeded`
+/// decision records that the fallback engine produced accepted text for an
+/// uncertain region; it does not claim the fallback is more accurate in
+/// general.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum RouteReason {
+    /// The region was accepted by the primary engine; no routing needed.
+    Accepted,
+    /// The region was uncertain and was sent to the fallback engine.
+    UncertainRouted,
+    /// The fallback engine produced accepted text for the uncertain region.
+    FallbackSucceeded,
+    /// The fallback engine was configured but not available.
+    FallbackUnavailable,
+    /// The fallback engine ran but failed or produced no accepted text.
+    FallbackFailed,
+    /// The region was uncertain and no fallback was configured; it abstains.
+    Abstained,
+    /// No fallback engine was configured for this document.
+    NoFallbackConfigured,
+}
+
+/// A single engine attempt recorded during routing.
+///
+/// Scores are raw engine scores, not calibrated probabilities. Attempts from
+/// different engines must not be averaged: their score semantics differ.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct EngineAttempt {
+    /// Engine identifier that was attempted.
+    pub engine_id: String,
+    /// Raw score produced by the engine, when available. Not calibrated.
+    pub score: Option<f32>,
+    /// Whether the engine accepted the region.
+    pub accepted: bool,
+    /// Optional human-readable reason for the attempt outcome.
+    pub reason: Option<String>,
+}
+
+/// A routing decision for a single text line.
+///
+/// Records which engines were attempted, what each produced, and the final
+/// acceptance state and reason. This is provenance for review and debugging;
+/// it never replaces the glyph-level acceptance state in the contract.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct RoutingDecision {
+    /// Identifier of the text line this decision applies to.
+    pub line_id: String,
+    /// Engine attempts in order (primary first, then fallback if attempted).
+    pub attempts: Vec<EngineAttempt>,
+    /// Final acceptance state after routing.
+    pub final_state: AcceptanceState,
+    /// Why the region was routed the way it was.
+    pub reason: RouteReason,
+}
+
 /// A single recognized glyph with source geometry and score semantics.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 pub struct GlyphRegion {
@@ -396,6 +458,12 @@ pub struct PageResult {
     /// were not computed (e.g. legacy documents or callers that skip them).
     #[serde(default)]
     pub diagnostics: Option<QualityDiagnostics>,
+    /// Per-line routing decisions when the selective router was enabled.
+    ///
+    /// `None` when routing was not configured or not run (e.g. legacy
+    /// documents). Routing decisions are provenance, not quality claims.
+    #[serde(default)]
+    pub routing: Option<Vec<RoutingDecision>>,
 }
 
 fn default_legacy_page_source() -> PageSource {
@@ -730,6 +798,7 @@ pub fn from_classical_result(
             source: PageSource::raster(width, height),
             lines: page_lines,
             diagnostics: None,
+            routing: None,
         });
     }
 
@@ -807,6 +876,7 @@ mod tests {
                 ],
             }],
             diagnostics: None,
+            routing: None,
         });
         doc
     }
@@ -907,6 +977,7 @@ mod tests {
                 source: first,
                 lines: Vec::new(),
                 diagnostics: None,
+            routing: None,
             },
             PageResult {
                 id: "page-2".to_owned(),
@@ -916,6 +987,7 @@ mod tests {
                 source: second,
                 lines: Vec::new(),
                 diagnostics: None,
+            routing: None,
             },
         ];
         document.validate().unwrap();

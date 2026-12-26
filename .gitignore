@@ -28,3 +28,6 @@ Thumbs.db
 __pycache__/
 experiments/paddleocr/results/quant_models/
 experiments/paddleocr/results/quant_probe/
+
+# Searchable-PDF visual regression harness: generated exports and reports
+experiments/searchable-pdf-visual/output/

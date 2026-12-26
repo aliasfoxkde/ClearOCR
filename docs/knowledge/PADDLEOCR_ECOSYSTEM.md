@@ -259,7 +259,7 @@ Repository audit at the review point:
 - clearocr-model reports that no ONNX runtime or model artifact is configured.
 - clearocr-wasm exports recognize_image and calls the shared OcrService.
 - The browser app has not yet been upgraded to a worker-backed inference pipeline.
-- The current OCR recognizer is the documented experimental 5x7 uppercase/digit template baseline.
+- The current OCR recognizer is the documented experimental 5x7 template baseline (upper/lowercase Latin, digits).
 
 Therefore:
 - there is no existing neural model to switch from OCRia-nano to PP-OCRv6 yet;

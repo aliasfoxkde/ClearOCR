@@ -1,6 +1,9 @@
 import { GlobalWorkerOptions, getDocument, type PDFDocumentLoadingTask, type PDFDocumentProxy, type PDFPageProxy } from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import pdfRendererUrl from "pdfjs-dist/build/pdf.renderer.min.mjs?url";
+import { type ExtractedPdfTextItem } from "./pdf-reading-order";
+
+export { type ExtractedPdfTextItem, reconstructReadingOrder } from "./pdf-reading-order";
 
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 GlobalWorkerOptions.rendererSrc = pdfRendererUrl;
@@ -19,11 +22,14 @@ export type PdfPageSummary = {
   rotationDegrees: number;
 };
 
-export type ExtractedPdfTextItem = {
-  text: string;
-  transform: readonly number[];
-  width: number;
-  height: number;
+// Geometry captured when a page is rasterized for OCR. The viewport transform
+// is the PDF.js matrix that maps unrotated PDF user-space points to raster
+// pixels; inverting it maps recognized line bounds (raster pixels) back to PDF
+// points so a searchable-PDF export can place an invisible text layer (APP-023).
+export type PdfOcrGeometry = {
+  rasterWidth: number;
+  rasterHeight: number;
+  viewportTransform: number[];
 };
 
 function pdfAssetUrl(path: string): string {
@@ -46,7 +52,7 @@ function validatePage(page: PDFPageProxy): PdfPageSummary {
 export class LocalPdfDocument {
   private closed = false;
 
-  private constructor(readonly name: string, private readonly loadingTask: PDFDocumentLoadingTask, private readonly proxy: PDFDocumentProxy) {}
+  private constructor(readonly name: string, private readonly loadingTask: PDFDocumentLoadingTask, private readonly proxy: PDFDocumentProxy, private readonly sourceBytesPromise: Promise<ArrayBuffer>) {}
 
   static async open(file: File): Promise<LocalPdfDocument> {
     if (file.size === 0) throw new Error("The PDF is empty.");
@@ -56,6 +62,10 @@ export class LocalPdfDocument {
     }
 
     const data = new Uint8Array(await file.arrayBuffer());
+    // PDF.js transfers (detaches) the supplied buffer during getDocument, so keep
+    // an independent copy of the original bytes first for searchable-PDF export.
+    const sourceCopy = new Uint8Array(data.length);
+    sourceCopy.set(data);
     const loadingTask = getDocument({
       data,
       enableXfa: false,
@@ -71,13 +81,25 @@ export class LocalPdfDocument {
       proxy = await loadingTask.promise;
     } catch (error) {
       await loadingTask.destroy();
+      // PDF.js signals a required user password with a PasswordException whose
+      // raw message is technical. Surface a stable, user-facing message instead;
+      // the app has no password prompt, so an encrypted PDF cannot be opened.
+      if (error instanceof Error && error.name === "PasswordException") {
+        throw new Error("This PDF is password-protected and cannot be opened.", { cause: error });
+      }
       throw error;
     }
     if (proxy.numPages < 1 || proxy.numPages > maxPages) {
       await loadingTask.destroy();
       throw new Error(`PDF page count must be between 1 and ${maxPages}.`);
     }
-    return new LocalPdfDocument(file.name, loadingTask, proxy);
+    return new LocalPdfDocument(file.name, loadingTask, proxy, Promise.resolve(sourceCopy.buffer));
+  }
+
+  // Returns the original PDF bytes (a copy) so a searchable-PDF export can
+  // rebuild the document with pdf-lib while preserving the original artwork.
+  sourceBytes(): Promise<ArrayBuffer> {
+    return this.sourceBytesPromise;
   }
 
   get pageCount(): number {
@@ -91,14 +113,19 @@ export class LocalPdfDocument {
   }
 
   async renderPreview(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
-    return this.renderPage(index, signal, maxPreviewPixels, 1, "PDF preview");
+    const { canvas } = await this.renderPage(index, signal, maxPreviewPixels, 1, "PDF preview");
+    return canvas;
   }
 
-  async renderForOcr(index: number, signal?: AbortSignal): Promise<HTMLCanvasElement> {
-    return this.renderPage(index, signal, maxPreviewPixels, maxOcrScale, "PDF OCR raster");
+  // Renders a page at OCR resolution and returns the canvas together with the
+  // viewport transform needed to map raster pixel bounds back to PDF points
+  // (APP-023 searchable-PDF export).
+  async renderForOcr(index: number, signal?: AbortSignal): Promise<{ canvas: HTMLCanvasElement; geometry: PdfOcrGeometry }> {
+    const { canvas, transform } = await this.renderPage(index, signal, maxPreviewPixels, maxOcrScale, "PDF OCR raster");
+    return { canvas, geometry: { rasterWidth: canvas.width, rasterHeight: canvas.height, viewportTransform: transform } };
   }
 
-  private async renderPage(index: number, signal: AbortSignal | undefined, maxPixels: number, maxScale: number, label: string): Promise<HTMLCanvasElement> {
+  private async renderPage(index: number, signal: AbortSignal | undefined, maxPixels: number, maxScale: number, label: string): Promise<{ canvas: HTMLCanvasElement; transform: number[] }> {
     this.ensureOpen();
     this.assertPageIndex(index);
     const page = await this.proxy.getPage(index + 1);
@@ -113,12 +140,23 @@ export class LocalPdfDocument {
         || unitViewport.width * unitViewport.height > maxPagePixels) {
         throw new Error("PDF page render geometry exceeds the browser processing limit.");
       }
-      const scale = Math.min(maxScale, Math.sqrt(maxPixels / (unitViewport.width * unitViewport.height)));
-      const viewport = page.getViewport({ scale });
+      // Rounding the scaled viewport up to whole pixels can push the raster a
+      // few pixels over the budget even when the scale itself fits, so shrink
+      // the scale until the rounded canvas fits, then enforce the budget.
+      let scale = Math.min(maxScale, Math.sqrt(maxPixels / (unitViewport.width * unitViewport.height)));
+      let viewport = page.getViewport({ scale });
+      let canvasWidth = Math.max(1, Math.ceil(viewport.width));
+      let canvasHeight = Math.max(1, Math.ceil(viewport.height));
+      for (let attempt = 0; canvasWidth * canvasHeight > maxPixels && attempt < 8; attempt += 1) {
+        scale *= 0.98;
+        viewport = page.getViewport({ scale });
+        canvasWidth = Math.max(1, Math.ceil(viewport.width));
+        canvasHeight = Math.max(1, Math.ceil(viewport.height));
+      }
       canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.ceil(viewport.width));
-      canvas.height = Math.max(1, Math.ceil(viewport.height));
-      if (canvas.width * canvas.height > maxPixels) throw new Error(`${label} exceeded its pixel budget.`);
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      if (canvasWidth * canvasHeight > maxPixels) throw new Error(`${label} exceeded its pixel budget.`);
       const context = canvas.getContext("2d", { alpha: false });
       if (!context) throw new Error(`This browser could not allocate a ${label} canvas.`);
       const task = page.render({ canvas, canvasContext: context, viewport, background: "#ffffff" });
@@ -133,7 +171,7 @@ export class LocalPdfDocument {
       } finally {
         signal?.removeEventListener("abort", cancel);
       }
-      return canvas;
+      return { canvas, transform: viewport.transform.slice() };
     } finally {
       page.cleanup();
     }
@@ -146,7 +184,7 @@ export class LocalPdfDocument {
     try {
       const content = await page.getTextContent({ includeMarkedContent: false, disableNormalization: false });
       return content.items.flatMap((item) => "str" in item && item.str.trim()
-        ? [{ text: item.str, transform: [...item.transform], width: item.width, height: item.height }]
+        ? [{ text: item.str, transform: [...item.transform], width: item.width, height: item.height, hasEOL: item.hasEOL, dir: item.dir }]
         : []);
     } finally {
       page.cleanup();

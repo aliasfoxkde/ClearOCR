@@ -1,14 +1,34 @@
 import { element } from "../shell";
+import {
+  applyTransforms,
+  defaultTransform,
+  mapBoundsToSource,
+  type ImageTransform,
+  type RotationDegrees,
+  type TransformMapping,
+} from "./image-preparation";
+import { buildSearchablePdf } from "./searchable-pdf";
 
 type QueuedFile = { file: File; url: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
-type OcrLine = { id: string; order: number; text: string; bounds: { x: number; y: number; width: number; height: number }; glyphs: OcrGlyph[] };
+type LineBounds = { x: number; y: number; width: number; height: number };
+type OcrLine = { id: string; order: number; text: string; bounds: LineBounds; glyphs: OcrGlyph[] };
 type OcrPage = { width: number; height: number; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
-type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState };
-type ReviewedDocument = { fileName: string; document: OcrDocument; lines: ReviewedLine[] };
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry };
+
+// Geometry captured when a PDF page is rasterized for OCR. The original PDF
+// bytes plus the per-page viewport transform let a searchable-PDF export place
+// an invisible text layer over the original page (APP-023). All pages of one
+// PDF share the same source bytes; `source` is that shared reference.
+export type PdfSourceGeometry = {
+  source: { bytes: ArrayBuffer; name: string };
+  pages: { index: number; rasterWidth: number; rasterHeight: number; viewportTransform: number[]; hadEmbeddedText: boolean }[];
+};
+type ExportScope = { kind: "all" } | { kind: "selected" } | { kind: "page"; docId: number; pageIndex: number };
 type RecognitionMode = "replace-all" | "replace-matching";
 type RecognitionOutcome = "completed" | "cancelled" | "busy";
 
@@ -24,6 +44,7 @@ let cancelled = false;
 let requestId = 0;
 const resultUrls: string[] = [];
 const reviewedDocuments: ReviewedDocument[] = [];
+let documentCounter = 0;
 
 const fileInput = element<HTMLInputElement>("file-input");
 const cameraInput = element<HTMLInputElement>("camera-input");
@@ -41,6 +62,61 @@ const resultContent = element<HTMLDivElement>("result-content");
 const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
+const exportScopeSelect = element<HTMLSelectElement>("export-scope");
+
+// Image preparation controls (APP-006)
+const prepRotation = element<HTMLSelectElement>("prep-rotation");
+const prepBrightness = element<HTMLInputElement>("prep-brightness");
+const prepBrightnessValue = element<HTMLOutputElement>("prep-brightness-value");
+const prepContrast = element<HTMLInputElement>("prep-contrast");
+const prepContrastValue = element<HTMLOutputElement>("prep-contrast-value");
+const prepThresholdEnabled = element<HTMLInputElement>("prep-threshold-enabled");
+const prepThreshold = element<HTMLInputElement>("prep-threshold");
+const prepThresholdValue = element<HTMLOutputElement>("prep-threshold-value");
+const prepReset = element<HTMLButtonElement>("prep-reset");
+
+let currentTransform: ImageTransform = { ...defaultTransform };
+
+function updateTransformFromControls(): void {
+  const rotation = Number(prepRotation.value) as RotationDegrees;
+  const brightness = Number(prepBrightness.value);
+  const contrast = Number(prepContrast.value);
+  const thresholdEnabled = prepThresholdEnabled.checked;
+  const threshold = thresholdEnabled ? Number(prepThreshold.value) : null;
+
+  currentTransform = {
+    ...currentTransform,
+    rotation,
+    tonal: { brightness, contrast, threshold },
+  };
+
+  // Update output displays
+  prepBrightnessValue.textContent = String(brightness);
+  prepContrastValue.textContent = String(contrast);
+  prepThresholdValue.textContent = threshold !== null ? String(threshold) : "—";
+}
+
+function resetPreparation(): void {
+  prepRotation.value = "0";
+  prepBrightness.value = "0";
+  prepContrast.value = "0";
+  prepThresholdEnabled.checked = false;
+  prepThreshold.value = "128";
+  prepThreshold.disabled = true;
+  currentTransform = { ...defaultTransform };
+  updateTransformFromControls();
+}
+
+// Wire up preparation control events
+prepRotation.addEventListener("change", updateTransformFromControls);
+prepBrightness.addEventListener("input", updateTransformFromControls);
+prepContrast.addEventListener("input", updateTransformFromControls);
+prepThresholdEnabled.addEventListener("change", () => {
+  prepThreshold.disabled = !prepThresholdEnabled.checked;
+  updateTransformFromControls();
+});
+prepThreshold.addEventListener("input", updateTransformFromControls);
+prepReset.addEventListener("click", resetPreparation);
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -291,21 +367,36 @@ function clearResults(): void {
   resultContent.replaceChildren();
   reviewedDocuments.length = 0;
   exportControls.hidden = true;
+  refreshExportScope();
 }
 
-function renderDocument(file: File, documentResult: OcrDocument): void {
+let syntheticLineCounter = 0;
+
+function unionBounds(a: LineBounds, b: LineBounds): LineBounds {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  const right = Math.max(a.x + a.width, b.x + b.width);
+  const bottom = Math.max(a.y + a.height, b.y + b.height);
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: PdfSourceGeometry): void {
   const article = document.createElement("article");
   article.className = "recognition-result";
   article.dataset.sourceName = file.name;
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
-  const reviewed: ReviewedDocument = { fileName: file.name, document: documentResult, lines: [] };
+  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource };
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   article.dataset.sourceUrl = imageUrl;
   resultUrls.push(imageUrl);
-  for (const page of documentResult.pages) {
+
+  // Build the reviewed-line model (the single source of truth for the review
+  // list and the source-region overlay) and one SVG overlay per page.
+  const pageSvgs: SVGSVGElement[] = [];
+  documentResult.pages.forEach((page, pageIndex) => {
     const figure = document.createElement("figure");
     figure.className = "review-page";
     const imageFrame = document.createElement("div");
@@ -317,17 +408,64 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     overlay.setAttribute("viewBox", `0 0 ${page.width} ${page.height}`);
     overlay.setAttribute("role", "img");
     overlay.setAttribute("aria-label", "Recognized source regions");
-    page.lines.forEach((line, index) => {
+    imageFrame.append(sourceImage, overlay);
+    figure.append(imageFrame);
+    article.append(figure);
+    pageSvgs.push(overlay);
+    for (const line of page.lines) {
+      const initialState: ReviewState = line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review";
+      reviewed.lines.push({
+        pageIndex,
+        lineId: line.id,
+        rawText: line.text,
+        currentText: line.text,
+        state: initialState,
+        initialState,
+        bounds: line.bounds,
+        selected: false,
+      });
+    }
+  });
+
+  const reviewList = document.createElement("div");
+  reviewList.className = "review-lines";
+  article.append(reviewList);
+
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = `Recognition details · ${documentResult.provenance.engine.id}`;
+  const glyphs = document.createElement("p");
+  const allGlyphs = documentResult.pages.flatMap((page) => page.lines).flatMap((line) => line.glyphs);
+  const uncertain = allGlyphs.filter((glyph) => glyph.acceptance !== "accepted").length;
+  glyphs.textContent = `${allGlyphs.length} glyph regions · ${uncertain} uncertain · scores are uncalibrated similarity values.`;
+  details.append(summary, glyphs);
+  article.append(details);
+
+  renderReview(article, reviewed, reviewList, pageSvgs);
+
+  resultContent.append(article);
+  exportControls.hidden = false;
+  refreshExportScope();
+}
+
+// Rebuilds the source-region overlays and the review rows from the reviewed-line
+// model. Split/merge/delete/reorder mutate reviewed.lines and call this again so
+// the text list and the source geometry stay synchronized.
+function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewList: HTMLElement, pageSvgs: readonly SVGSVGElement[]): void {
+  pageSvgs.forEach((overlay, pageIndex) => {
+    overlay.replaceChildren();
+    reviewed.lines.forEach((line, index) => {
+      if (line.pageIndex !== pageIndex) return;
       const region = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       region.setAttribute("x", String(line.bounds.x));
       region.setAttribute("y", String(line.bounds.y));
       region.setAttribute("width", String(line.bounds.width));
       region.setAttribute("height", String(line.bounds.height));
-      region.setAttribute("class", `source-region ${line.glyphs.some((glyph) => glyph.acceptance !== "accepted") ? "uncertain" : "accepted"}`);
+      region.setAttribute("class", `source-region ${line.state === "Accepted" ? "accepted" : "uncertain"}`);
       region.dataset.lineIndex = String(index);
       region.setAttribute("tabindex", "0");
       region.setAttribute("role", "button");
-      region.setAttribute("aria-label", `Select recognized line ${index + 1}: ${line.text || "empty"}`);
+      region.setAttribute("aria-label", `Select recognized line ${index + 1}: ${line.currentText || "empty"}`);
       region.addEventListener("click", () => selectReviewLine(article, index));
       region.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -337,61 +475,68 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
       });
       overlay.append(region);
     });
-    imageFrame.append(sourceImage, overlay);
-    figure.append(imageFrame);
-    article.append(figure);
+  });
+
+  reviewList.replaceChildren();
+  if (reviewed.lines.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "review-empty";
+    empty.textContent = "No text regions were recognized.";
+    reviewList.append(empty);
+    return;
   }
-  const reviewList = document.createElement("div");
-  reviewList.className = "review-lines";
-  const allLines = documentResult.pages.flatMap((page) => page.lines);
-  allLines.forEach((line, index) => {
+
+  reviewed.lines.forEach((line, index) => {
     const row = document.createElement("section");
     row.className = "review-line";
     row.dataset.lineIndex = String(index);
+    const header = document.createElement("div");
+    header.className = "review-line-header";
+    const select = document.createElement("input");
+    select.type = "checkbox";
+    select.className = "review-select";
+    select.checked = line.selected;
+    select.setAttribute("aria-label", `Include line ${index + 1} in export`);
+    select.addEventListener("change", () => {
+      line.selected = select.checked;
+      refreshExportScope();
+    });
     const label = document.createElement("label");
-    label.textContent = `Line ${line.order + 1}`;
+    label.textContent = `Line ${index + 1}`;
     const editor = document.createElement("textarea");
-    editor.value = line.text;
-    editor.setAttribute("aria-label", `Edit line ${line.order + 1}`);
+    editor.value = line.currentText;
+    editor.setAttribute("aria-label", `Edit line ${index + 1}`);
     const state = document.createElement("span");
     state.className = "review-state";
-    const pageIndex = documentResult.pages.findIndex((page) => page.lines.includes(line));
-    const review: ReviewedLine = {
-      pageIndex,
-      lineId: line.id,
-      rawText: line.text,
-      currentText: line.text,
-      state: line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review",
-    };
-    reviewed.lines.push(review);
-    const initialState = review.state;
     const setState = (value: string): void => {
       state.textContent = value;
       state.dataset.state = value;
-      review.state = value as ReviewState;
+      line.state = value as ReviewState;
       const region = article.querySelector<SVGRectElement>(`.source-region[data-line-index="${index}"]`);
       region?.classList.toggle("uncertain", value !== "Accepted");
       region?.classList.toggle("accepted", value === "Accepted");
     };
-    setState(initialState);
+    setState(line.state);
     editor.addEventListener("input", () => {
-      review.currentText = editor.value;
+      line.currentText = editor.value;
       setState("Edited");
     });
+
     const raw = document.createElement("details");
     const rawSummary = document.createElement("summary");
     rawSummary.textContent = "Original OCR text";
     const rawText = document.createElement("p");
-    rawText.textContent = line.text;
+    rawText.textContent = line.rawText;
     const restore = document.createElement("button");
     restore.type = "button";
     restore.textContent = "Restore original OCR text";
     restore.addEventListener("click", () => {
-      editor.value = line.text;
-      review.currentText = line.text;
-      setState(initialState);
+      editor.value = line.rawText;
+      line.currentText = line.rawText;
+      setState(line.initialState);
     });
     raw.append(rawSummary, rawText, restore);
+
     const decisions = document.createElement("div");
     decisions.className = "review-decisions";
     const accept = document.createElement("button");
@@ -403,51 +548,248 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     reject.textContent = "Needs correction";
     reject.addEventListener("click", () => setState("Needs correction"));
     decisions.append(accept, reject);
+
+    const operations = document.createElement("div");
+    operations.className = "review-operations";
+    const split = document.createElement("button");
+    split.type = "button";
+    split.textContent = "Split";
+    split.addEventListener("click", () => {
+      const length = line.currentText.length;
+      let cursor = editor.selectionStart ?? length;
+      if (cursor <= 0 || cursor >= length) cursor = Math.floor(length / 2);
+      const left = line.currentText.slice(0, cursor);
+      const right = line.currentText.slice(cursor);
+      if (!left.trim() || !right.trim()) {
+        notify("The line is too short to split.");
+        return;
+      }
+      const fraction = cursor / (length || 1);
+      const first: ReviewedLine = {
+        ...line,
+        currentText: left,
+        state: "Edited",
+        bounds: { x: line.bounds.x, y: line.bounds.y, width: line.bounds.width * fraction, height: line.bounds.height },
+      };
+      const second: ReviewedLine = {
+        pageIndex: line.pageIndex,
+        lineId: `synthetic-${++syntheticLineCounter}`,
+        rawText: "",
+        currentText: right,
+        state: "Edited",
+        initialState: "Edited",
+        bounds: { x: line.bounds.x + line.bounds.width * fraction, y: line.bounds.y, width: line.bounds.width * (1 - fraction), height: line.bounds.height },
+        selected: false,
+      };
+      reviewed.lines.splice(index, 1, first, second);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const merge = document.createElement("button");
+    merge.type = "button";
+    merge.textContent = "Merge down";
+    merge.disabled = index + 1 >= reviewed.lines.length;
+    merge.addEventListener("click", () => {
+      const next = reviewed.lines[index + 1];
+      if (!next) return;
+      const merged: ReviewedLine = {
+        pageIndex: line.pageIndex,
+        lineId: line.lineId,
+        rawText: line.rawText,
+        currentText: `${line.currentText} ${next.currentText}`.trim(),
+        state: "Edited",
+        initialState: line.initialState,
+        bounds: line.pageIndex === next.pageIndex ? unionBounds(line.bounds, next.bounds) : line.bounds,
+        selected: line.selected || next.selected,
+      };
+      reviewed.lines.splice(index, 2, merged);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => {
+      reviewed.lines.splice(index, 1);
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.textContent = "Move up";
+    moveUp.disabled = index === 0;
+    moveUp.addEventListener("click", () => {
+      if (index === 0) return;
+      const previous = reviewed.lines[index - 1];
+      reviewed.lines[index - 1] = line;
+      reviewed.lines[index] = previous;
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.textContent = "Move down";
+    moveDown.disabled = index === reviewed.lines.length - 1;
+    moveDown.addEventListener("click", () => {
+      if (index === reviewed.lines.length - 1) return;
+      const next = reviewed.lines[index + 1];
+      reviewed.lines[index + 1] = line;
+      reviewed.lines[index] = next;
+      renderReview(article, reviewed, reviewList, pageSvgs);
+    });
+    operations.append(split, merge, remove, moveUp, moveDown);
+
     label.append(state);
-    row.append(label, editor, decisions, raw);
+    header.append(select, label);
+    row.append(header, editor, decisions, operations, raw);
     row.addEventListener("click", (event) => {
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
       selectReviewLine(article, index);
     });
     reviewList.append(row);
   });
-  article.append(reviewList);
-  if (allLines.length === 0) {
-    const empty = document.createElement("p");
-    empty.textContent = "No text regions were recognized.";
-    article.append(empty);
-  }
-  const details = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = `Recognition details · ${documentResult.provenance.engine.id}`;
-  const glyphs = document.createElement("p");
-  const allGlyphs = allLines.flatMap((line) => line.glyphs);
-  const uncertain = allGlyphs.filter((glyph) => glyph.acceptance !== "accepted").length;
-  glyphs.textContent = `${allGlyphs.length} glyph regions · ${uncertain} uncertain · scores are uncalibrated similarity values.`;
-  details.append(summary, glyphs);
-  article.append(details);
-  resultContent.append(article);
-  exportControls.hidden = false;
 }
 
-function textProjection(): string {
-  return reviewedDocuments.map((documentResult) => {
-    const pages = documentResult.document.pages.map((_, pageIndex) => documentResult.lines
-      .filter((line) => line.pageIndex === pageIndex)
-      .map((line) => line.currentText)
-      .join("\n"));
-    return `${documentResult.fileName}\n${pages.join("\n\n")}`;
-  }).join("\n\n");
+function parseExportScope(value: string): ExportScope {
+  if (value === "selected") return { kind: "selected" };
+  const match = /^page:(\d+):(\d+)$/.exec(value);
+  if (match) return { kind: "page", docId: Number(match[1]), pageIndex: Number(match[2]) };
+  return { kind: "all" };
+}
+
+function selectedLineCount(): number {
+  return reviewedDocuments.reduce((total, documentResult) => total + documentResult.lines.filter((line) => line.selected).length, 0);
+}
+
+// Rebuilds the export scope options from the current review state. The previous
+// choice is kept when it still exists; page scopes are keyed by the document's
+// stable id, so removing another document never retargets the selection.
+function refreshExportScope(): void {
+  const previous = exportScopeSelect.value;
+  const options: { value: string; label: string }[] = [
+    { value: "all", label: "All lines" },
+    { value: "selected", label: `Selected lines (${selectedLineCount()})` },
+  ];
+  for (const documentResult of reviewedDocuments) {
+    const pageCount = documentResult.document.pages.length;
+    for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+      if (!documentResult.lines.some((line) => line.pageIndex === pageIndex)) continue;
+      options.push({ value: `page:${documentResult.docId}:${pageIndex}`, label: `${documentResult.fileName} · Page ${pageIndex + 1}` });
+    }
+  }
+  exportScopeSelect.replaceChildren(...options.map((option) => {
+    const node = document.createElement("option");
+    node.value = option.value;
+    node.textContent = option.label;
+    return node;
+  }));
+  exportScopeSelect.value = options.some((option) => option.value === previous) ? previous : "all";
+}
+
+function scopedDocuments(scope: ExportScope): ReviewedDocument[] {
+  if (scope.kind === "page") {
+    const documentResult = reviewedDocuments.find((candidate) => candidate.docId === scope.docId);
+    return documentResult ? [documentResult] : [];
+  }
+  return reviewedDocuments;
+}
+
+function scopedLines(documentResult: ReviewedDocument, scope: ExportScope): ReviewedLine[] {
+  if (scope.kind === "all") return documentResult.lines;
+  if (scope.kind === "selected") return documentResult.lines.filter((line) => line.selected);
+  return documentResult.lines.filter((line) => line.pageIndex === scope.pageIndex);
+}
+
+// Non-"all" scopes omit documents that contribute no lines so an export never
+// contains empty sections; the "all" scope keeps its original shape exactly.
+function hasScopedContent(scope: ExportScope): boolean {
+  if (scope.kind === "all") return true;
+  return scopedDocuments(scope).some((documentResult) => scopedLines(documentResult, scope).length > 0);
+}
+
+function emptyScopeMessage(scope: ExportScope): string {
+  return scope.kind === "selected" ? "Select at least one line to export." : "The selected page has no recognized lines.";
+}
+
+function textProjection(scope: ExportScope): string {
+  return scopedDocuments(scope)
+    .map((documentResult) => {
+      const lines = scopedLines(documentResult, scope);
+      if (scope.kind !== "all" && lines.length === 0) return null;
+      const pages = documentResult.document.pages.map((_, pageIndex) => lines
+        .filter((line) => line.pageIndex === pageIndex)
+        .map((line) => line.currentText)
+        .join("\n"));
+      return `${documentResult.fileName}\n${pages.join("\n\n")}`;
+    })
+    .filter((section): section is string => section !== null)
+    .join("\n\n");
+}
+
+// Markdown projection: one `#` heading per source file, a `## Page N` heading
+// per page when the document has more than one page, and each reviewed line as
+// its own paragraph so the recognized line structure survives Markdown rendering.
+function markdownProjection(scope: ExportScope): string {
+  return scopedDocuments(scope)
+    .map((documentResult) => {
+      const lines = scopedLines(documentResult, scope);
+      if (scope.kind !== "all" && lines.length === 0) return null;
+      const pageCount = documentResult.document.pages.length;
+      const sections: string[] = [];
+      for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+        const body = lines
+          .filter((line) => line.pageIndex === pageIndex)
+          .map((line) => line.currentText.trim())
+          .filter((text) => text.length > 0)
+          .join("\n\n");
+        if (!body) continue;
+        sections.push(pageCount > 1 ? `## Page ${pageIndex + 1}\n\n${body}` : body);
+      }
+      const heading = `# ${documentResult.fileName}`;
+      return sections.length ? `${heading}\n\n${sections.join("\n\n")}` : heading;
+    })
+    .filter((section): section is string => section !== null)
+    .join("\n\n");
+}
+
+function safeDownloadName(name: string): string {
+  return name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
+}
+
+function downloadBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = safeDownloadName(name);
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function downloadFile(name: string, contents: string, type: string): void {
-  const safeName = name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
-  const url = URL.createObjectURL(new Blob([contents], { type }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = safeName;
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(name, new Blob([contents], { type }));
+}
+
+// Exports the recognized PDF pages as a searchable PDF: the original page
+// artwork is preserved and an invisible text layer of the reviewed lines is
+// overlaid so the result is selectable and full-text searchable (APP-023).
+// Only PDF-sourced reviews carry geometry; image-only reviews are skipped.
+async function exportSearchablePdf(): Promise<void> {
+  const scope = parseExportScope(exportScopeSelect.value);
+  const pdfDocuments = scopedDocuments(scope).filter((documentResult) => documentResult.pdfSource);
+  if (pdfDocuments.length === 0) {
+    notify("Searchable PDF export needs a recognized PDF. Run OCR on a PDF page first.");
+    return;
+  }
+  if (!hasScopedContent(scope)) {
+    notify(emptyScopeMessage(scope));
+    return;
+  }
+  try {
+    const pdfBytes = await buildSearchablePdf(pdfDocuments, scope);
+    const baseName = pdfDocuments.length === 1
+      ? pdfDocuments[0].fileName.replace(/\.pdf$/i, "")
+      : "clearocr-searchable";
+    downloadBlob(`${baseName}-searchable.pdf`, new Blob([pdfBytes.slice().buffer as ArrayBuffer], { type: "application/pdf" }));
+    notify("Searchable PDF exported locally.");
+  } catch (error) {
+    notify(error instanceof Error ? error.message : "The searchable PDF could not be built.");
+  }
 }
 
 function selectReviewLine(article: HTMLElement, index: number): void {
@@ -471,9 +813,60 @@ function removeResultsNamed(names: ReadonlySet<string>): void {
     if (names.has(reviewedDocuments[index].fileName)) reviewedDocuments.splice(index, 1);
   }
   exportControls.hidden = reviewedDocuments.length === 0;
+  refreshExportScope();
 }
 
-async function runRecognition(files: readonly File[], mode: RecognitionMode): Promise<RecognitionOutcome> {
+/**
+ * Load an image file, apply preparation transforms, and return the prepared image data.
+ * Returns null if no preparation is needed or if loading fails.
+ */
+async function prepareImageFile(file: File): Promise<{ imageData: ImageData; mapping: TransformMapping } | null> {
+  // Skip if no preparation is configured
+  const hasRotation = currentTransform.rotation !== 0;
+  const hasTonal = currentTransform.tonal.brightness !== 0 ||
+    currentTransform.tonal.contrast !== 0 ||
+    currentTransform.tonal.threshold !== null;
+  const hasCrop = currentTransform.crop !== null;
+  const hasScale = currentTransform.scale !== 1.0;
+
+  if (!hasRotation && !hasTonal && !hasCrop && !hasScale) {
+    return null;
+  }
+
+  try {
+    // Load the image
+    const bitmap = await createImageBitmap(file);
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.drawImage(bitmap, 0, 0);
+    const imageData = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    bitmap.close();
+
+    // Apply transforms
+    const { prepared, mapping } = applyTransforms(imageData, currentTransform);
+    return { imageData: prepared, mapping };
+  } catch (error) {
+    console.error("Failed to prepare image:", error);
+    return null;
+  }
+}
+
+/**
+ * Convert prepared ImageData to PNG bytes for the OCR worker.
+ */
+async function imageDataToBytes(imageData: ImageData): Promise<ArrayBuffer> {
+  const canvas = new OffscreenCanvas(imageData.width, imageData.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Failed to create canvas context");
+
+  ctx.putImageData(imageData, 0, 0);
+  const blob = await canvas.convertToBlob({ type: "image/png" });
+  return blob.arrayBuffer();
+}
+
+async function runRecognition(files: readonly File[], mode: RecognitionMode, pdfSources?: Map<string, PdfSourceGeometry>): Promise<RecognitionOutcome> {
   if (!files.length || activeWorker) return "busy";
   const names = new Set(files.map((file) => file.name));
   const affected = mode === "replace-all"
@@ -501,10 +894,35 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode): Pr
       if (cancelled) break;
       recognitionStatus.textContent = `Recognizing ${completed + 1} of ${files.length}: ${file.name}`;
       try {
-        const bytes = await file.arrayBuffer();
+        // Apply image preparation if configured
+        const prepared = await prepareImageFile(file);
+        let bytes: ArrayBuffer;
+        let mapping: TransformMapping | null = null;
+
+        if (prepared) {
+          bytes = await imageDataToBytes(prepared.imageData);
+          mapping = prepared.mapping;
+        } else {
+          bytes = await file.arrayBuffer();
+        }
+
         if (cancelled) break;
         const result = await waitForRecognition(worker, bytes, minimumScore);
-        renderDocument(file, result);
+
+        // Map results back to source coordinates if preparation was applied
+        if (mapping) {
+          for (const page of result.pages) {
+            for (const line of page.lines) {
+              const mappedBounds = mapBoundsToSource(line.bounds, mapping);
+              line.bounds = mappedBounds;
+              for (const glyph of line.glyphs) {
+                glyph.bounds = mapBoundsToSource(glyph.bounds, mapping);
+              }
+            }
+          }
+        }
+
+        renderDocument(file, result, pdfSources?.get(file.name));
       } catch (error) {
         if (cancelled) break;
         const failure = document.createElement("p");
@@ -531,8 +949,14 @@ async function recognizeQueue(): Promise<void> {
   await runRecognition(queue.map(({ file }) => file), "replace-all");
 }
 
-export async function recognizePdfPage(file: File): Promise<RecognitionOutcome> {
-  return runRecognition([file], "replace-matching");
+export async function recognizePdfPage(file: File, pdfSource?: PdfSourceGeometry): Promise<RecognitionOutcome> {
+  return runRecognition([file], "replace-matching", pdfSource ? new Map([[file.name, pdfSource]]) : undefined);
+}
+
+// Recognizes a batch of rendered PDF pages in one run. Each page keeps its own
+// file name so a per-page render failure never discards the other pages.
+export async function recognizePdfPages(files: File[], pdfSources?: Map<string, PdfSourceGeometry>): Promise<RecognitionOutcome> {
+  return runRecognition(files, "replace-matching", pdfSources);
 }
 
 export function initializeLocalQueue(): void {
@@ -577,22 +1001,45 @@ export function initializeLocalQueue(): void {
     notify("The preview queue has been cleared.");
   });
   element<HTMLButtonElement>("copy-recognized-text").addEventListener("click", () => {
-    void navigator.clipboard.writeText(textProjection()).then(
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    void navigator.clipboard.writeText(textProjection(scope)).then(
       () => notify("Reviewed text copied."),
       () => notify("Clipboard access was denied by the browser."),
     );
   });
   element<HTMLButtonElement>("download-recognized-text").addEventListener("click", () => {
-    downloadFile("clearocr-results.txt", textProjection(), "text/plain;charset=utf-8");
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    downloadFile("clearocr-results.txt", textProjection(scope), "text/plain;charset=utf-8");
+  });
+  element<HTMLButtonElement>("download-recognized-markdown").addEventListener("click", () => {
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
+    downloadFile("clearocr-results.md", markdownProjection(scope), "text/markdown;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-json").addEventListener("click", () => {
+    const scope = parseExportScope(exportScopeSelect.value);
+    if (!hasScopedContent(scope)) {
+      notify(emptyScopeMessage(scope));
+      return;
+    }
     const output = {
       export_schema: "clearocr.review-export",
       export_version: 1,
-      documents: reviewedDocuments.map((documentResult) => ({
+      documents: scopedDocuments(scope).map((documentResult) => ({
         file_name: documentResult.fileName,
         ocr_document: documentResult.document,
-        reviewed_lines: documentResult.lines.map((line) => ({
+        reviewed_lines: scopedLines(documentResult, scope).map((line) => ({
           page_index: line.pageIndex,
           line_id: line.lineId,
           raw_text: line.rawText,
@@ -603,6 +1050,7 @@ export function initializeLocalQueue(): void {
     };
     downloadFile("clearocr-results.json", JSON.stringify(output, null, 2), "application/json;charset=utf-8");
   });
+  element<HTMLButtonElement>("download-searchable-pdf").addEventListener("click", () => { void exportSearchablePdf(); });
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {
     cancelled = true;
