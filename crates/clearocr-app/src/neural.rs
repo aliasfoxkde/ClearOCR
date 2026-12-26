@@ -188,6 +188,7 @@ fn neural_document(result: &OcrResult, width: u32, height: u32, document_id: &st
             source: PageSource::raster(width, height),
             lines,
             diagnostics: None,
+            routing: None,
         });
     }
 

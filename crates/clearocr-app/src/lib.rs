@@ -3,6 +3,7 @@
 pub mod engine;
 #[cfg(feature = "inference")]
 pub mod neural;
+pub mod router;
 
 pub use engine::{
     default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
@@ -31,6 +32,7 @@ pub struct OcrService {
     options: OcrOptions,
     registry: Arc<EngineRegistry>,
     engine_id: String,
+    router_config: Option<router::RouterConfig>,
 }
 
 impl OcrService {
@@ -52,7 +54,17 @@ impl OcrService {
             options,
             registry: Arc::new(registry),
             engine_id: engine_id.into(),
+            router_config: None,
         }
+    }
+
+    /// Set the selective router configuration.
+    ///
+    /// When set, [`Self::recognize_document`] applies the router after primary
+    /// recognition, routing uncertain regions to the configured fallback engine.
+    pub fn with_router(mut self, config: router::RouterConfig) -> Self {
+        self.router_config = Some(config);
+        self
     }
 
     /// The engine id this service dispatches recognition to.
@@ -122,6 +134,12 @@ impl OcrService {
             let gray = image.to_luma8();
             page.diagnostics = Some(clearocr_core::vision::compute_diagnostics(&gray));
         }
+
+        // Apply selective router if configured.
+        if let Some(router_config) = &self.router_config {
+            router::SelectiveRouter::route(&mut doc, &image, &self.registry, router_config);
+        }
+
         Ok(doc)
     }
 }

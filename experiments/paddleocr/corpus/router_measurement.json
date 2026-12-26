@@ -1,0 +1,11 @@
+{
+  "total_images": 14,
+  "total_lines": 93,
+  "accepted": 93,
+  "uncertain_routed": 0,
+  "fallback_succeeded": 0,
+  "fallback_unavailable": 0,
+  "fallback_failed": 0,
+  "abstained": 0,
+  "no_fallback_configured": 0
+}
