@@ -78,7 +78,7 @@ Existing byte/dimension/pixel tests are a starting point, not final resource pol
 
 ## Engine strategy
 
-The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
+The current Otsu + connected-component + fixed 5×7 template recognizer (upper/lowercase Latin, digits) remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
 
 A PP-OCRv6 Small native ONNX prototype exists in clearocr-model but is not connected to clearocr-app. Its manifest/hash verification primitives and the explicit download transport (PR #32) exist, but real-world quality validation remains open. Compare it with pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and the learned Rust `ocrs` engine before selecting the general fallback. Do not add all engines by default. Engine selection must consider language/model coverage, native and WASM build/runtime, model/data licences, quality, cold/warm latency, memory and artifacts.
 

@@ -10,7 +10,7 @@ Pure algorithmic OCR has a real boundary: reliable arbitrary-font recognition ac
 
 The current workspace separates domain, application orchestration, engines, and adapters:
 
-- clearocr-classical: grayscale binarization, connected components, rough line grouping, fixed 5x7 templates, and per-glyph abstention.
+- clearocr-classical: grayscale binarization, connected components, rough line grouping, fixed 5x7 templates (A-Z, a-z, 0-9), and per-glyph abstention.
 - clearocr-core: bounded image decoding and shared OCR domain contracts.
 - clearocr-app: shared byte-to-result application service and pure job lifecycle reducer.
 - clearocr-model: PP-OCRv6 detector/recognizer ONNX inference prototype, postprocessing, pinned manifest and SHA-256 verification. The prototype is not wired into clearocr-app; the acquisition HTTP transport is not implemented.

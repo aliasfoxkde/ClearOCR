@@ -7,9 +7,9 @@ use std::io::Cursor;
 pub use clearocr_classical::{GlyphResult, OcrError, OcrOptions, OcrResult};
 pub use contract::{
     from_classical_result, read_document_json, AcceptanceState, AffineTransform, BoundingBox,
-    ContractError, ContractMigrationError, Coordinate, EngineDescriptor, GlyphRegion, OcrDocument,
-    PageResult, PageSource, Point, Provenance, SourceRect, TextLine, TextOrigin, Warning,
-    SCHEMA_VERSION,
+    ContractError, ContractMigrationError, Coordinate, EngineAttempt, EngineDescriptor,
+    GlyphRegion, OcrDocument, PageResult, PageSource, Point, Provenance, RouteReason,
+    RoutingDecision, SourceRect, TextLine, TextOrigin, Warning, SCHEMA_VERSION,
 };
 use image::{DynamicImage, ImageReader};
 use thiserror::Error;

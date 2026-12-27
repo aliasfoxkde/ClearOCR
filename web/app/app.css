@@ -16,6 +16,7 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .pdf-page-controls { margin: 0.85rem 0; flex-wrap: wrap; }
 .pdf-page-controls label { color: var(--muted); }
 .pdf-page-controls input { width: 5.5rem; min-height: 2.5rem; padding: 0.4rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 0.45rem; }
+.pdf-page-controls #pdf-page-range { width: 8.5rem; }
 .pdf-preview { display: grid; min-height: 8rem; place-items: center; overflow: auto; padding: 0.65rem; background: #f7f7f5; border-radius: 0.55rem; color: #4a4b4d; }
 .pdf-preview canvas { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; box-shadow: 0 0.15rem 0.8rem #0002; }
 .pdf-preview p { margin: 0; font-size: 0.82rem; }
@@ -37,15 +38,23 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .review-lines { display: grid; gap: 0.55rem; }
 .review-line { display: grid; gap: 0.45rem; padding: 0.65rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
 .review-line.active { border-color: var(--lime); }
+.review-line-header { display: flex; align-items: center; gap: 0.5rem; }
+.review-line-header label { flex: 1; }
+.review-select { width: 15px; height: 15px; accent-color: var(--lime); cursor: pointer; }
 .review-line label { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.75rem; }
 .review-state { font-weight: 700; }
 .review-line textarea { width: 100%; min-height: 2.5rem; padding: 0.5rem; resize: vertical; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); font: inherit; }
 .review-decisions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 .review-decisions button { min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-operations { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.review-operations button { min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-operations button:disabled { opacity: 0.45; cursor: not-allowed; }
+.review-empty { margin: 0; color: var(--muted); font-size: 0.8rem; }
 .review-line details { color: var(--muted); font-size: 0.72rem; }
 .review-line details p { margin: 0.4rem 0 0; white-space: pre-wrap; }
 .review-line details button { margin-top: 0.45rem; min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
 .recognition-export { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+.export-scope-select { min-height: 35px; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 6px; background: #1a2632; color: var(--text); }
 .recognition-export[hidden] { display: none; }
 .recognition-status { min-height: 1.25rem; margin: 0.5rem 0; color: var(--muted); font-size: 0.8rem; }
 .recognition-results { display: grid; gap: 0.75rem; max-height: 30rem; overflow: auto; }
@@ -98,3 +107,46 @@ clearocr-site-nav{position:sticky;top:0;z-index:30}
 body.light .dropzone{background:#f5f8f6}
 body.light .dropzone:hover,body.light .dropzone:focus-visible{border-color:var(--nav-accent);background:#eef5e9}
 body.light .dropzone.dragging{border-color:var(--nav-accent);background:#e8f2e2}
+
+/* Model manager (APP-014) */
+.model-revision{margin:10px 0 0;color:var(--muted);font-size:12px}
+.model-artifact-list{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.model-artifact-list li{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#141d26;font-size:12px}
+.model-artifact-list li strong{font-size:12px}
+.model-artifact-list li span{color:var(--muted);overflow-wrap:anywhere}
+body.light .model-artifact-list li{background:#f5f8f6}
+.model-progress{margin-top:12px}
+.model-progress-track{height:8px;border-radius:5px;background:#25313d;overflow:hidden}
+.model-progress-fill{height:100%;width:0;background:var(--lime);transition:width .15s ease}
+.model-progress-text{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+.model-status{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.model-status.error{color:#e0a3a3}
+.model-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#model-cancel[hidden], #model-remove[hidden] { display: none; }
+.mini-state.installed{background:#1e3022;color:#9fd6a8}
+.model-quota{margin:0 0 10px;color:var(--muted);font-size:12px}
+
+/* Image preparation controls (APP-006) */
+.preparation-controls{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.preparation-controls h3{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--text)}
+.prep-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prep-row label{flex:0 0 auto;font-size:12px;color:var(--muted);min-width:80px}
+.prep-row input[type="range"]{flex:1;min-width:0}
+.prep-row select{flex:1;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px}
+.prep-row output{flex:0 0 auto;min-width:40px;text-align:right;font-size:12px;color:var(--muted)}
+.prep-threshold-toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
+.prep-threshold-toggle input[type="checkbox"]{margin:0}
+#prep-reset{margin-top:8px;font-size:12px}
+body.light .prep-row select{background:#fff}
+
+/* APP-015 mobile/accessibility hardening */
+@media(max-width:720px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+.topbar{padding-top:env(safe-area-inset-top)}
+@media(pointer:coarse){
+  .mobile-nav button{min-height:44px}
+  .review-decisions button,.review-operations button,.review-line details button{min-height:44px}
+  .secondary-button,.text-button{min-height:40px}
+  .icon-button{min-width:40px;min-height:40px}
+}

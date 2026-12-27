@@ -10,6 +10,13 @@ description = "Optional local HTTP API for ClearOCR"
 [[bin]]
 name = "clearocr-server"
 path = "src/main.rs"
+[features]
+default = ["neural"]
+# Neural inference for the OCR path. Disable to build a lean server that only
+# offers deterministic OCR (no ONNX runtime). `clearocr-app/inference` already
+# enables `clearocr-model/inference`.
+neural = ["clearocr-app/inference"]
+
 [dependencies]
 axum.workspace = true
 base64.workspace = true

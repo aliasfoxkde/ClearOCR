@@ -17,10 +17,8 @@ function setView(view: View): void {
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) => {
     const selected = button.dataset.view === view;
     button.classList.toggle("active", selected);
-    if (button.matches(".nav-item")) {
-      if (selected) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   document.querySelectorAll<HTMLElement>("[data-view-panel]").forEach((panel) => {
     const selected = panel.dataset.viewPanel === view;

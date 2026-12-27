@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model` with an explicit model download transport, but it is not yet connected to `clearocr-app` or approved for production. The web app runs the experimental deterministic OCR end to end (queue, WASM worker, review overlay, export) and has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast Latin (upper and lower case) and digits. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model` with an explicit model download transport, but it is not yet connected to `clearocr-app` or approved for production. The web app runs the experimental deterministic OCR end to end (queue, WASM worker, review overlay, export) and has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
 
 ## Current foundation
 
@@ -45,7 +45,7 @@ Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio u
 
 ## Limitations
 
-The classical recognizer uses isolated connected components and a fixed 5x7 uppercase/digit template set. It does not handle touching glyphs, detached punctuation, lowercase distinctions, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as replacement characters; callers must inspect the accepted flags.
+The classical recognizer uses isolated connected components and a fixed 5x7 template set (upper/lowercase Latin, digits). It does not handle touching glyphs, arbitrary fonts, handwriting, multilingual text, tables, layout understanding, or reliable document segmentation. Similarity scores are not calibrated probabilities. Rejected glyphs are emitted as replacement characters; callers must inspect the accepted flags.
 
 No real-world accuracy or speed claim is made. A licensed representative corpus and CER/WER, exact-line accuracy, false-acceptance, abstention, latency, memory, and artifact-size measurements are required before broadening the supported domain.
 

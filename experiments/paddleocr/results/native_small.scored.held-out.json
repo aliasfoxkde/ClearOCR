@@ -1,0 +1,85 @@
+{
+  "pred": "native_small.json",
+  "per_doc": {
+    "latin_2": {
+      "recall": 1.0,
+      "mean_iou": 0.7424766965181672,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 6,
+      "pred_lines": 6,
+      "matched": 6,
+      "det_ms": 182.8,
+      "rec_ms": 1178.2,
+      "split": "held-out"
+    },
+    "receipt": {
+      "recall": 0.9285714285714286,
+      "mean_iou": 0.6000859096520919,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 14,
+      "pred_lines": 16,
+      "matched": 13,
+      "det_ms": 110.2,
+      "rec_ms": 397.8,
+      "split": "held-out"
+    },
+    "japanese": {
+      "recall": 1.0,
+      "mean_iou": 0.893277874448922,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gt_lines": 3,
+      "pred_lines": 3,
+      "matched": 3,
+      "det_ms": 87.1,
+      "rec_ms": 402.7,
+      "split": "held-out"
+    }
+  },
+  "by_slice": {
+    "japanese": {
+      "recall": 1.0,
+      "mean_iou": 0.8933,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 87.1,
+      "rec_ms": 402.7
+    },
+    "printed_latin": {
+      "recall": 1.0,
+      "mean_iou": 0.7425,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 182.8,
+      "rec_ms": 1178.2
+    },
+    "receipt": {
+      "recall": 0.9286,
+      "mean_iou": 0.6001,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 110.2,
+      "rec_ms": 397.8
+    }
+  },
+  "by_split": {
+    "held-out": {
+      "recall": 0.9762,
+      "mean_iou": 0.7453,
+      "exact": 1.0,
+      "cer": 0.0,
+      "wer": 0.0,
+      "det_ms": 126.7,
+      "rec_ms": 659.6
+    }
+  },
+  "split_filter": "held-out"
+}

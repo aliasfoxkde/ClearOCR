@@ -24,6 +24,12 @@ struct OcrRequest {
     /// Template similarity threshold, not a calibrated probability.
     #[serde(default = "default_score")]
     min_score: f32,
+    /// Engine id to dispatch recognition to. Defaults to the deterministic
+    /// classical template baseline. The neural engine (`ppocrv6-small-neural`)
+    /// requires explicitly acquired model assets and a server restart with
+    /// `CLEAROCR_MODEL_DIR` and `CLEAROCR_ORT_LIB` set.
+    #[serde(default)]
+    engine: Option<String>,
 }
 
 fn default_score() -> f32 {
@@ -94,10 +100,48 @@ async fn ocr(
         ));
     }
 
-    let service = OcrService::new(OcrOptions {
+    let options = OcrOptions {
         min_glyph_score: request.min_score,
         ..Default::default()
-    });
+    };
+
+    let service = match request.engine.as_deref() {
+        None | Some("classical-template-baseline") => OcrService::with_engine(
+            options,
+            clearocr_app::default_registry(),
+            "classical-template-baseline",
+        ),
+        #[cfg(feature = "neural")]
+        Some("ppocrv6-small-neural") => {
+            let model_dir =
+                std::env::var("CLEAROCR_MODEL_DIR").unwrap_or_else(|_| "models".to_owned());
+            let ort_lib = std::env::var("CLEAROCR_ORT_LIB")
+                .unwrap_or_else(|_| "libonnxruntime.so".to_owned());
+            match clearocr_app::registry_with_neural(
+                std::path::Path::new(&model_dir),
+                std::path::Path::new(&ort_lib),
+            ) {
+                Ok(registry) => OcrService::with_engine(options, registry, "ppocrv6-small-neural"),
+                Err(e) => {
+                    return Err((
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        Json(ErrorBody {
+                            error: format!("neural engine unavailable: {e}"),
+                        }),
+                    ));
+                }
+            }
+        }
+        Some(other) => {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorBody {
+                    error: format!("unknown engine id: {other}"),
+                }),
+            ));
+        }
+    };
+
     let document = service
         .recognize_document(&bytes, "http-document")
         .map_err(|error| {
@@ -107,6 +151,8 @@ async fn ocr(
                     StatusCode::BAD_REQUEST
                 }
                 OcrServiceError::Engine(_) => StatusCode::INTERNAL_SERVER_ERROR,
+                #[cfg(feature = "neural")]
+                OcrServiceError::Model(_) => StatusCode::SERVICE_UNAVAILABLE,
             };
             (
                 status,
@@ -366,5 +412,47 @@ mod tests {
         )
         .await;
         assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    #[tokio::test]
+    async fn explicit_classical_engine_id_succeeds() {
+        let encoded = png_base64_sized(8, 8);
+        let (status, body) = post_json(
+            "/v1/ocr",
+            format!(r#"{{"image_base64":"{encoded}","engine":"classical-template-baseline"}}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            body["provenance"]["engine"]["id"],
+            "classical-template-baseline"
+        );
+    }
+
+    #[tokio::test]
+    async fn unknown_engine_id_is_rejected() {
+        let encoded = png_base64_sized(8, 8);
+        let (status, body) = post_json(
+            "/v1/ocr",
+            format!(r#"{{"image_base64":"{encoded}","engine":"nonexistent"}}"#),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert!(body["error"].as_str().unwrap().contains("nonexistent"));
+    }
+
+    #[cfg(feature = "neural")]
+    #[tokio::test]
+    async fn neural_engine_without_models_returns_unavailable() {
+        let encoded = png_base64_sized(8, 8);
+        let (status, body) = post_json(
+            "/v1/ocr",
+            format!(r#"{{"image_base64":"{encoded}","engine":"ppocrv6-small-neural"}}"#),
+        )
+        .await;
+        // Without model assets the neural engine must fail clearly, not silently
+        // fall back to classical.
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert!(body["error"].as_str().unwrap().contains("neural"));
     }
 }

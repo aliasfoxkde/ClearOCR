@@ -72,8 +72,11 @@ Integrate **PP-OCRv6 Small** as the primary neural OCR backend with:
 
 ### Pending
 - ⏳ Real-world corpus validation with licensed test images
-- ⏳ Production integration into `clearocr-app` service
 - ⏳ WebGPU support validation in production browsers
+
+### In progress (branch `feat/p11-completion`, 2026-12-25)
+- 🔧 Neural path wired into `clearocr-app` behind the `inference` feature: `PpOcrV6Engine` (`crates/clearocr-app/src/neural.rs`) registers as `ppocrv6-small-neural` in the shared `EngineRegistry`. Line-centric neural output is converted to the glyph-centric contract with documented synthesized-glyph semantics (line score/bounds per glyph, `neural-synthesized-glyphs` warning). Gated on explicit model assets plus ONNX Runtime library; nothing is downloaded automatically. 10 unit tests cover the conversion; gated integration tests require `CLEAROCR_TEST_MODELS` + `ONNXRUNTIME_LIB`.
+- 🔧 APP-027 benchmark harness: fixture-format corpus manifest (`corpus/build_manifest.py`), deterministic benchmark runner (`run_benchmark.py`) emitting corpus/model/runtime hashes and provenance, harness tests in CI.
 
 ### Completed (2026-12-23)
 - ✅ Model quantization evaluation (INT8 dynamic quantization)
@@ -247,7 +250,8 @@ The transport is exercised by unit tests with an in-memory fake fetcher
 validated end-to-end against the real Hugging Face artifacts: all three PP-OCRv6
 Small files download, verify, and re-fetch idempotently.
 
-**Remaining production gap:** the transport is implemented and tested, but the
-neural path is not yet wired into the `clearocr-app` shared service, and
-real-world licensed-corpus validation is still required before production
-integration (see the validation constraints above).
+**Remaining production gap:** the transport is implemented and tested, and the
+neural path is now wired into the `clearocr-app` shared service behind the
+`inference` feature (branch `feat/p11-completion`, see Implementation Status
+above); real-world licensed-corpus validation is still required before
+production integration (see the validation constraints above).

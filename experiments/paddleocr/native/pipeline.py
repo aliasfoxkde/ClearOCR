@@ -196,8 +196,11 @@ def ctc_decode(logits: np.ndarray, charset: list[str]) -> tuple[str, float]:
     Returns (text, mean max-softmax confidence over emitted steps).
     """
     idx = logits.argmax(axis=-1)
-    p = np.exp(logits - logits.max(axis=-1, keepdims=True))
-    p /= p.sum(axis=-1, keepdims=True)
+    # Softmax over the charset axis (axis 0) per timestep. The previous
+    # axis=-1 normalized over the time axis, which is meaningless and made
+    # every confidence collapse to ~0.
+    p = np.exp(logits - logits.max(axis=0, keepdims=True))
+    p /= p.sum(axis=0, keepdims=True)
     out, confs, prev = [], [], -1
     for i, c in enumerate(idx):
         if c > 0 and c != prev:

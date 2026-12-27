@@ -15,6 +15,11 @@ use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
 use std::path::PathBuf;
 
+/// Engine id for the deterministic classical template baseline.
+const CLASSICAL_ENGINE_ID: &str = "classical-template-baseline";
+/// Engine id for the optional PP-OCRv6 Small neural path.
+const NEURAL_ENGINE_ID: &str = "ppocrv6-small-neural";
+
 #[derive(Debug, Parser)]
 #[command(
     name = "clearocr",
@@ -32,6 +37,21 @@ struct Args {
     /// Emit complete structured output as JSON.
     #[arg(long)]
     json: bool,
+    /// Engine id to dispatch recognition to.
+    ///
+    /// Defaults to the deterministic classical template baseline. The neural
+    /// engine (`ppocrv6-small-neural`) requires explicitly acquired model
+    /// assets and is only available when built with the `neural` feature.
+    #[arg(long, default_value = CLASSICAL_ENGINE_ID)]
+    engine: String,
+    /// Directory containing neural model assets (used with --engine).
+    #[cfg(feature = "neural")]
+    #[arg(long, default_value = "models")]
+    model_dir: PathBuf,
+    /// Path to the ONNX Runtime shared library (used with --engine).
+    #[cfg(feature = "neural")]
+    #[arg(long, default_value = "libonnxruntime.so")]
+    ort_lib: PathBuf,
 }
 
 #[derive(Debug, Subcommand)]
@@ -94,7 +114,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     match args.command {
         Some(Command::Model { action }) => run_model(action),
-        None => run_ocr(args.input, args.min_score, args.json),
+        None => run_ocr(
+            args.input,
+            args.min_score,
+            args.json,
+            &args.engine,
+            #[cfg(feature = "neural")]
+            &args.model_dir,
+            #[cfg(feature = "neural")]
+            &args.ort_lib,
+        ),
     }
 }
 
@@ -103,6 +132,9 @@ fn run_ocr(
     input: Option<PathBuf>,
     min_score: f32,
     json: bool,
+    engine: &str,
+    #[cfg(feature = "neural")] model_dir: &std::path::Path,
+    #[cfg(feature = "neural")] ort_lib: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let Some(input) = input else {
         return Err("an input image is required (or use `clearocr model <action>`)".into());
@@ -117,10 +149,29 @@ fn run_ocr(
     }
 
     let bytes = std::fs::read(&input)?;
-    let service = OcrService::new(OcrOptions {
+    let options = OcrOptions {
         min_glyph_score: min_score,
         ..Default::default()
-    });
+    };
+
+    let service = if engine == NEURAL_ENGINE_ID {
+        #[cfg(feature = "neural")]
+        {
+            let registry = clearocr_app::registry_with_neural(model_dir, ort_lib)
+                .map_err(|e| format!("neural engine unavailable: {e}"))?;
+            OcrService::with_engine(options, registry, NEURAL_ENGINE_ID)
+        }
+        #[cfg(not(feature = "neural"))]
+        {
+            return Err(format!(
+                "engine '{engine}' requires the `neural` feature; rebuild with --features neural"
+            )
+            .into());
+        }
+    } else {
+        OcrService::with_engine(options, clearocr_app::default_registry(), engine)
+    };
+
     let document = service.recognize_document(&bytes, "cli-document")?;
 
     if json {

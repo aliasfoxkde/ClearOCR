@@ -1,0 +1,153 @@
+{
+  "benchmark": "ppocrv6-native-small",
+  "generated_utc": "2026-12-25T08:15:19Z",
+  "corpus": {
+    "manifest_sha256": "f9bd83dc1028d96b290372e055d636480c292413052f2940fe83d352c67af6d9",
+    "ground_truth_sha256": "236c7cca2d77ac8581aecb40d422ab6cc455b6e305be8ef980f301428905e46a",
+    "documents": 14,
+    "slices": [
+      "chinese",
+      "degraded_blur",
+      "degraded_low_contrast",
+      "degraded_noise",
+      "degraded_rotate",
+      "japanese",
+      "printed_latin",
+      "receipt",
+      "screenshot",
+      "small_text",
+      "table"
+    ],
+    "provenance": "synthetic; rendered locally with open-licensed fonts; not real-world data",
+    "generated_utc": "2026-12-22T19:05:05Z",
+    "seed": 20261222,
+    "tier": "A",
+    "image_count": 14,
+    "image_sha256": {
+      "chinese.png": "438a2c76258b0405d4923a698d46fc2f61336d156f444bbc4a9e5fa21313a8ac",
+      "degraded_blur.png": "daf9e6a8407700b7fc9c9694adaad61b2d9a73ed264047df97a26a091e85166f",
+      "degraded_low_contrast.png": "ea90fc7a96c0a4ba9990cc5299bce18d72c242a5043d52cc410638f186d7f1c2",
+      "degraded_noise.png": "b9f1104695fdccf5645ee03ba9e25ce46a4308d110e676cf1a9d7cfd50558ff7",
+      "degraded_rotate.png": "2b90eef97a3c4c5d73f485a08770019b51a2434c5080d71fcb288af310d719e2",
+      "invoice_table.png": "09dc92a0e1b9fc1d680f52a2bead6f7f2fd4336da2a4ad005c46120e6a2f81e5",
+      "japanese.png": "f83e2d6e550946391d43e45922f44b5d585b3243ae97b84302220a127f2e5c77",
+      "latin_0.png": "40a978486799feb27e4c07a6c402daa4cc1a6ad5f7db030eb24b2b4fb3256fd6",
+      "latin_1.png": "7b6319ebd2b6ebe450a81d72b606b29ec96f2ec40ee7ada6d3463eca0bd72633",
+      "latin_2.png": "0e115530b31ee7d0c8fc44080452f1029abba11679b1ab8196ee56d8fa7a2f9e",
+      "latin_3.png": "88a5f35d4d3462dcf2b3a8219fcfd32362b4ac0c0f184362c64065867e438811",
+      "latin_small.png": "0c40f90f6a3fc0211ea56a2d3601227021c8864a14aea16827bc8532bfd03e65",
+      "receipt.png": "7a1728072e58998fb62eef1500bebf2d2e119e2937076d6a247756ac4ce91f02",
+      "screenshot.png": "ecb9d0d9a6406428be96c536ed32570edd63171770149d632358379fb7ff3c4d"
+    }
+  },
+  "models": {
+    "tier": "small",
+    "det": {
+      "path": "experiments/paddleocr/models/PaddlePaddle__PP-OCRv6_small_det_onnx/inference.onnx",
+      "sha256": "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e",
+      "bytes": 9880512
+    },
+    "rec": {
+      "path": "experiments/paddleocr/models/PaddlePaddle__PP-OCRv6_small_rec_onnx/inference.onnx",
+      "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
+      "bytes": 21159378
+    }
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "platform": "Linux-6.12.107+deb13-amd64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "onnxruntime": "1.32.0"
+  },
+  "commands": [
+    "(reused experiments/paddleocr/results/native_small.json)",
+    "experiments/paddleocr/.venv/bin/python experiments/paddleocr/corpus/score.py --corpus experiments/paddleocr/corpus --pred experiments/paddleocr/results/native_small.json --out experiments/paddleocr/results/native_small.scored.held-out.json --manifest experiments/paddleocr/corpus/corpus_manifest.json --split held-out"
+  ],
+  "metrics": {
+    "by_slice": {
+      "japanese": {
+        "recall": 1.0,
+        "mean_iou": 0.8933,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 87.1,
+        "rec_ms": 402.7
+      },
+      "printed_latin": {
+        "recall": 1.0,
+        "mean_iou": 0.7425,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 182.8,
+        "rec_ms": 1178.2
+      },
+      "receipt": {
+        "recall": 0.9286,
+        "mean_iou": 0.6001,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 110.2,
+        "rec_ms": 397.8
+      }
+    },
+    "per_doc": {
+      "latin_2": {
+        "recall": 1.0,
+        "mean_iou": 0.7424766965181672,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "gt_lines": 6,
+        "pred_lines": 6,
+        "matched": 6,
+        "det_ms": 182.8,
+        "rec_ms": 1178.2,
+        "split": "held-out"
+      },
+      "receipt": {
+        "recall": 0.9285714285714286,
+        "mean_iou": 0.6000859096520919,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "gt_lines": 14,
+        "pred_lines": 16,
+        "matched": 13,
+        "det_ms": 110.2,
+        "rec_ms": 397.8,
+        "split": "held-out"
+      },
+      "japanese": {
+        "recall": 1.0,
+        "mean_iou": 0.893277874448922,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "gt_lines": 3,
+        "pred_lines": 3,
+        "matched": 3,
+        "det_ms": 87.1,
+        "rec_ms": 402.7,
+        "split": "held-out"
+      }
+    },
+    "by_split": {
+      "held-out": {
+        "recall": 0.9762,
+        "mean_iou": 0.7453,
+        "exact": 1.0,
+        "cer": 0.0,
+        "wer": 0.0,
+        "det_ms": 126.7,
+        "rec_ms": 659.6
+      }
+    },
+    "split_filter": "held-out"
+  },
+  "caveats": [
+    "Synthetic corpus only; results are NOT production or real-world accuracy. See docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md for corpus tiers."
+  ]
+}
