@@ -487,9 +487,9 @@ fn merge_vertical_marks(components: Vec<Component>) -> Vec<Component> {
             }
         }
         let Some((i, j)) = merge else { break };
-        let mark = slots[i].take().expect("mark slot is occupied");
-        let body = slots[j].take().expect("body slot is occupied");
-        slots[i] = Some(union_component(mark, body));
+        if let (Some(mark), Some(body)) = (slots[i].take(), slots[j].take()) {
+            slots[i] = Some(union_component(mark, body));
+        }
     }
     slots.into_iter().flatten().collect()
 }
