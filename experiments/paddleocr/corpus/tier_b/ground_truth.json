@@ -1,0 +1,3481 @@
+[
+  {
+    "id": "font_letter",
+    "slice": "letter",
+    "image": "images/font_letter.png",
+    "sha256": "6b481c86692ba8a8f4d9e29e73db6924aa7c2b584da809c610deb47bf6aa273c",
+    "width": 830,
+    "height": 278,
+    "family": "font_letter",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            24,
+            29
+          ],
+          [
+            806,
+            29
+          ],
+          [
+            806,
+            54
+          ],
+          [
+            24,
+            54
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            24,
+            75
+          ],
+          [
+            796,
+            75
+          ],
+          [
+            796,
+            100
+          ],
+          [
+            24,
+            100
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            24,
+            121
+          ],
+          [
+            763,
+            121
+          ],
+          [
+            763,
+            146
+          ],
+          [
+            24,
+            146
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            24,
+            167
+          ],
+          [
+            782,
+            167
+          ],
+          [
+            782,
+            192
+          ],
+          [
+            24,
+            192
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            24,
+            213
+          ],
+          [
+            527,
+            213
+          ],
+          [
+            527,
+            238
+          ],
+          [
+            24,
+            238
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_sans",
+    "size": 26
+  },
+  {
+    "id": "font_letter_bold",
+    "slice": "letter_bold",
+    "image": "images/font_letter_bold.png",
+    "sha256": "bb2fe2778974a4c6b05eddf0908fdc2c826d4e13106b83e8cd507052c15fdc24",
+    "width": 934,
+    "height": 278,
+    "family": "font_letter_bold",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            24,
+            29
+          ],
+          [
+            910,
+            29
+          ],
+          [
+            910,
+            54
+          ],
+          [
+            24,
+            54
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            24,
+            75
+          ],
+          [
+            899,
+            75
+          ],
+          [
+            899,
+            100
+          ],
+          [
+            24,
+            100
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            24,
+            121
+          ],
+          [
+            861,
+            121
+          ],
+          [
+            861,
+            146
+          ],
+          [
+            24,
+            146
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            24,
+            167
+          ],
+          [
+            885,
+            167
+          ],
+          [
+            885,
+            192
+          ],
+          [
+            24,
+            192
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            24,
+            213
+          ],
+          [
+            590,
+            213
+          ],
+          [
+            590,
+            238
+          ],
+          [
+            24,
+            238
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_sans_bold",
+    "size": 26
+  },
+  {
+    "id": "font_letter_serif",
+    "slice": "letter_serif",
+    "image": "images/font_letter_serif.png",
+    "sha256": "aa7606d2a673da42c834ac5e804f9afc01541fcca9f2a8f5af5c5e1577143267",
+    "width": 630,
+    "height": 263,
+    "family": "font_letter_serif",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            24,
+            29
+          ],
+          [
+            606,
+            29
+          ],
+          [
+            606,
+            51
+          ],
+          [
+            24,
+            51
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            24,
+            72
+          ],
+          [
+            593,
+            72
+          ],
+          [
+            593,
+            94
+          ],
+          [
+            24,
+            94
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            24,
+            115
+          ],
+          [
+            564,
+            115
+          ],
+          [
+            564,
+            137
+          ],
+          [
+            24,
+            137
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            24,
+            158
+          ],
+          [
+            590,
+            158
+          ],
+          [
+            590,
+            180
+          ],
+          [
+            24,
+            180
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            24,
+            201
+          ],
+          [
+            402,
+            201
+          ],
+          [
+            402,
+            223
+          ],
+          [
+            24,
+            223
+          ]
+        ]
+      }
+    ],
+    "font": "liberation_serif",
+    "size": 24
+  },
+  {
+    "id": "font_form_bold",
+    "slice": "form_bold",
+    "image": "images/font_form_bold.png",
+    "sha256": "1fedaa2a715d622bd67193a513b7154f48f7415befea49d8d6a45109d3a7c0b2",
+    "width": 374,
+    "height": 282,
+    "family": "font_form_bold",
+    "lines": [
+      {
+        "text": "Name: Jonathan Reed",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            255,
+            28
+          ],
+          [
+            255,
+            44
+          ],
+          [
+            24,
+            44
+          ]
+        ]
+      },
+      {
+        "text": "Date of birth: 1987-03-14",
+        "quad": [
+          [
+            24,
+            67
+          ],
+          [
+            280,
+            67
+          ],
+          [
+            280,
+            83
+          ],
+          [
+            24,
+            83
+          ]
+        ]
+      },
+      {
+        "text": "Policy number: CO-2026-77310",
+        "quad": [
+          [
+            24,
+            106
+          ],
+          [
+            347,
+            106
+          ],
+          [
+            347,
+            127
+          ],
+          [
+            24,
+            127
+          ]
+        ]
+      },
+      {
+        "text": "Coverage type: comprehensive",
+        "quad": [
+          [
+            24,
+            145
+          ],
+          [
+            350,
+            145
+          ],
+          [
+            350,
+            166
+          ],
+          [
+            24,
+            166
+          ]
+        ]
+      },
+      {
+        "text": "Premium due: 142.88 USD",
+        "quad": [
+          [
+            24,
+            184
+          ],
+          [
+            297,
+            184
+          ],
+          [
+            297,
+            200
+          ],
+          [
+            24,
+            200
+          ]
+        ]
+      },
+      {
+        "text": "Signature: J. Reed",
+        "quad": [
+          [
+            24,
+            223
+          ],
+          [
+            217,
+            223
+          ],
+          [
+            217,
+            244
+          ],
+          [
+            24,
+            244
+          ]
+        ]
+      }
+    ],
+    "font": "liberation_sans_bold",
+    "size": 22
+  },
+  {
+    "id": "font_form_mono",
+    "slice": "form_mono",
+    "image": "images/font_form_mono.png",
+    "sha256": "898de020afd0841d271cec8fde91208d21ccf32081201b5810d9dfbcecec4e82",
+    "width": 385,
+    "height": 264,
+    "family": "font_form_mono",
+    "lines": [
+      {
+        "text": "Name: Jonathan Reed",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            253,
+            28
+          ],
+          [
+            253,
+            43
+          ],
+          [
+            24,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "Date of birth: 1987-03-14",
+        "quad": [
+          [
+            24,
+            64
+          ],
+          [
+            325,
+            64
+          ],
+          [
+            325,
+            79
+          ],
+          [
+            24,
+            79
+          ]
+        ]
+      },
+      {
+        "text": "Policy number: CO-2026-77310",
+        "quad": [
+          [
+            24,
+            100
+          ],
+          [
+            361,
+            100
+          ],
+          [
+            361,
+            119
+          ],
+          [
+            24,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "Coverage type: comprehensive",
+        "quad": [
+          [
+            24,
+            136
+          ],
+          [
+            361,
+            136
+          ],
+          [
+            361,
+            155
+          ],
+          [
+            24,
+            155
+          ]
+        ]
+      },
+      {
+        "text": "Premium due: 142.88 USD",
+        "quad": [
+          [
+            24,
+            172
+          ],
+          [
+            301,
+            172
+          ],
+          [
+            301,
+            187
+          ],
+          [
+            24,
+            187
+          ]
+        ]
+      },
+      {
+        "text": "Signature: J. Reed",
+        "quad": [
+          [
+            24,
+            208
+          ],
+          [
+            241,
+            208
+          ],
+          [
+            241,
+            227
+          ],
+          [
+            24,
+            227
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_mono",
+    "size": 20
+  },
+  {
+    "id": "font_letter_large",
+    "slice": "letter_large",
+    "image": "images/font_letter_large.png",
+    "sha256": "c01b6ba5e27d4c8c4aece4d3018134b69c9f5542f49bdfb8cde95b3176dd1dbf",
+    "width": 1110,
+    "height": 318,
+    "family": "font_letter_large",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            24,
+            33
+          ],
+          [
+            1086,
+            33
+          ],
+          [
+            1086,
+            64
+          ],
+          [
+            24,
+            64
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            24,
+            87
+          ],
+          [
+            1086,
+            87
+          ],
+          [
+            1086,
+            118
+          ],
+          [
+            24,
+            118
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            24,
+            141
+          ],
+          [
+            1050,
+            141
+          ],
+          [
+            1050,
+            172
+          ],
+          [
+            24,
+            172
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            24,
+            195
+          ],
+          [
+            1068,
+            195
+          ],
+          [
+            1068,
+            226
+          ],
+          [
+            24,
+            226
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            24,
+            249
+          ],
+          [
+            690,
+            249
+          ],
+          [
+            690,
+            280
+          ],
+          [
+            24,
+            280
+          ]
+        ]
+      }
+    ],
+    "font": "noto_sans",
+    "size": 30
+  },
+  {
+    "id": "small_text",
+    "slice": "small_text",
+    "image": "images/small_text.png",
+    "sha256": "485c31febd4830fd870b483ae6a59e69eb63709fbdc118c72f169ab975f7ff7f",
+    "width": 409,
+    "height": 132,
+    "family": "small_text",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            24,
+            26
+          ],
+          [
+            385,
+            26
+          ],
+          [
+            385,
+            39
+          ],
+          [
+            24,
+            39
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            24,
+            47
+          ],
+          [
+            380,
+            47
+          ],
+          [
+            380,
+            60
+          ],
+          [
+            24,
+            60
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            24,
+            68
+          ],
+          [
+            365,
+            68
+          ],
+          [
+            365,
+            81
+          ],
+          [
+            24,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            24,
+            89
+          ],
+          [
+            374,
+            89
+          ],
+          [
+            374,
+            102
+          ],
+          [
+            24,
+            102
+          ]
+        ]
+      }
+    ],
+    "font": "dejavu_sans",
+    "size": 12
+  },
+  {
+    "id": "dpi_downscaled",
+    "slice": "dpi_variation",
+    "image": "images/dpi_downscaled.png",
+    "sha256": "1f94b12a8979e93e70cf17de15f070dc22d61b142675532cf71f92c999e4965c",
+    "width": 385,
+    "height": 110,
+    "family": "dpi_downscaled",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            12.0,
+            14.5
+          ],
+          [
+            373.0,
+            14.5
+          ],
+          [
+            373.0,
+            26.0
+          ],
+          [
+            12.0,
+            26.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            12.0,
+            36.0
+          ],
+          [
+            368.0,
+            36.0
+          ],
+          [
+            368.0,
+            47.5
+          ],
+          [
+            12.0,
+            47.5
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            12.0,
+            57.5
+          ],
+          [
+            353.0,
+            57.5
+          ],
+          [
+            353.0,
+            69.0
+          ],
+          [
+            12.0,
+            69.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            12.0,
+            79.0
+          ],
+          [
+            362.0,
+            79.0
+          ],
+          [
+            362.0,
+            90.5
+          ],
+          [
+            12.0,
+            90.5
+          ]
+        ]
+      }
+    ],
+    "note": "rendered at 2x then LANCZOS-downscaled"
+  },
+  {
+    "id": "receipt",
+    "slice": "receipt",
+    "image": "images/receipt.png",
+    "sha256": "9a67e4e212643c35cbc343e33a2d9d1eb6d144a954d68d08f60b48774bd87929",
+    "width": 460,
+    "height": 198,
+    "family": "receipt",
+    "lines": [
+      {
+        "text": "NORTHWIND TRADERS",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            228,
+            28
+          ],
+          [
+            228,
+            41
+          ],
+          [
+            24,
+            41
+          ]
+        ]
+      },
+      {
+        "text": "INV 88213",
+        "quad": [
+          [
+            300,
+            28
+          ],
+          [
+            408,
+            28
+          ],
+          [
+            408,
+            41
+          ],
+          [
+            300,
+            41
+          ]
+        ]
+      },
+      {
+        "text": "3 GADGETS",
+        "quad": [
+          [
+            24,
+            58
+          ],
+          [
+            132,
+            58
+          ],
+          [
+            132,
+            71
+          ],
+          [
+            24,
+            71
+          ]
+        ]
+      },
+      {
+        "text": "54.97",
+        "quad": [
+          [
+            300,
+            58
+          ],
+          [
+            360,
+            58
+          ],
+          [
+            360,
+            71
+          ],
+          [
+            300,
+            71
+          ]
+        ]
+      },
+      {
+        "text": "SHIPPING",
+        "quad": [
+          [
+            24,
+            88
+          ],
+          [
+            120,
+            88
+          ],
+          [
+            120,
+            101
+          ],
+          [
+            24,
+            101
+          ]
+        ]
+      },
+      {
+        "text": "6.00",
+        "quad": [
+          [
+            300,
+            88
+          ],
+          [
+            348,
+            88
+          ],
+          [
+            348,
+            101
+          ],
+          [
+            300,
+            101
+          ]
+        ]
+      },
+      {
+        "text": "VAT 20%",
+        "quad": [
+          [
+            24,
+            118
+          ],
+          [
+            109,
+            118
+          ],
+          [
+            109,
+            131
+          ],
+          [
+            24,
+            131
+          ]
+        ]
+      },
+      {
+        "text": "12.19",
+        "quad": [
+          [
+            300,
+            118
+          ],
+          [
+            360,
+            118
+          ],
+          [
+            360,
+            131
+          ],
+          [
+            300,
+            131
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL DUE",
+        "quad": [
+          [
+            24,
+            148
+          ],
+          [
+            132,
+            148
+          ],
+          [
+            132,
+            161
+          ],
+          [
+            24,
+            161
+          ]
+        ]
+      },
+      {
+        "text": "73.16",
+        "quad": [
+          [
+            300,
+            148
+          ],
+          [
+            360,
+            148
+          ],
+          [
+            360,
+            161
+          ],
+          [
+            300,
+            161
+          ]
+        ]
+      }
+    ],
+    "font": "liberation_mono",
+    "size": 20
+  },
+  {
+    "id": "invoice_table",
+    "slice": "table",
+    "image": "images/invoice_table.png",
+    "sha256": "aadb138e236c6952f57b5b9bfeb76d91511f11c92f275eb9c24cfad37db024c7",
+    "width": 474,
+    "height": 238,
+    "family": "invoice_table",
+    "lines": [
+      {
+        "text": "REF",
+        "quad": [
+          [
+            24,
+            24
+          ],
+          [
+            62,
+            24
+          ],
+          [
+            62,
+            43
+          ],
+          [
+            24,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "DESC",
+        "quad": [
+          [
+            90,
+            24
+          ],
+          [
+            145,
+            24
+          ],
+          [
+            145,
+            43
+          ],
+          [
+            90,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "QTY",
+        "quad": [
+          [
+            260,
+            24
+          ],
+          [
+            301,
+            24
+          ],
+          [
+            301,
+            46
+          ],
+          [
+            260,
+            46
+          ]
+        ]
+      },
+      {
+        "text": "PRICE",
+        "quad": [
+          [
+            352,
+            24
+          ],
+          [
+            410,
+            24
+          ],
+          [
+            410,
+            43
+          ],
+          [
+            352,
+            43
+          ]
+        ]
+      },
+      {
+        "text": "A1",
+        "quad": [
+          [
+            24,
+            62
+          ],
+          [
+            50,
+            62
+          ],
+          [
+            50,
+            81
+          ],
+          [
+            24,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "Sensor board",
+        "quad": [
+          [
+            90,
+            62
+          ],
+          [
+            223,
+            62
+          ],
+          [
+            223,
+            81
+          ],
+          [
+            90,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "4",
+        "quad": [
+          [
+            260,
+            62
+          ],
+          [
+            273,
+            62
+          ],
+          [
+            273,
+            81
+          ],
+          [
+            260,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "31.00",
+        "quad": [
+          [
+            352,
+            62
+          ],
+          [
+            409,
+            62
+          ],
+          [
+            409,
+            81
+          ],
+          [
+            352,
+            81
+          ]
+        ]
+      },
+      {
+        "text": "B2",
+        "quad": [
+          [
+            24,
+            100
+          ],
+          [
+            50,
+            100
+          ],
+          [
+            50,
+            119
+          ],
+          [
+            24,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "Cable harness",
+        "quad": [
+          [
+            90,
+            100
+          ],
+          [
+            232,
+            100
+          ],
+          [
+            232,
+            119
+          ],
+          [
+            90,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "2",
+        "quad": [
+          [
+            260,
+            100
+          ],
+          [
+            273,
+            100
+          ],
+          [
+            273,
+            119
+          ],
+          [
+            260,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "12.50",
+        "quad": [
+          [
+            352,
+            100
+          ],
+          [
+            409,
+            100
+          ],
+          [
+            409,
+            119
+          ],
+          [
+            352,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "C3",
+        "quad": [
+          [
+            24,
+            138
+          ],
+          [
+            51,
+            138
+          ],
+          [
+            51,
+            157
+          ],
+          [
+            24,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "Mounting kit",
+        "quad": [
+          [
+            90,
+            138
+          ],
+          [
+            215,
+            138
+          ],
+          [
+            215,
+            161
+          ],
+          [
+            90,
+            161
+          ]
+        ]
+      },
+      {
+        "text": "1",
+        "quad": [
+          [
+            260,
+            138
+          ],
+          [
+            273,
+            138
+          ],
+          [
+            273,
+            157
+          ],
+          [
+            260,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "8.75",
+        "quad": [
+          [
+            352,
+            138
+          ],
+          [
+            397,
+            138
+          ],
+          [
+            397,
+            157
+          ],
+          [
+            352,
+            157
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL",
+        "quad": [
+          [
+            260,
+            176
+          ],
+          [
+            324,
+            176
+          ],
+          [
+            324,
+            195
+          ],
+          [
+            260,
+            195
+          ]
+        ]
+      },
+      {
+        "text": "155.25",
+        "quad": [
+          [
+            352,
+            176
+          ],
+          [
+            422,
+            176
+          ],
+          [
+            422,
+            195
+          ],
+          [
+            352,
+            195
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "multicolumn",
+    "slice": "multicolumn",
+    "image": "images/multicolumn.png",
+    "sha256": "39db98622d99b20903235b16d4191fa46bbc625809025a301f97a378592dc564",
+    "width": 977,
+    "height": 192,
+    "family": "multicolumn",
+    "lines": [
+      {
+        "text": "Section 1: the detector locates text regions",
+        "quad": [
+          [
+            24,
+            28
+          ],
+          [
+            402,
+            28
+          ],
+          [
+            402,
+            47
+          ],
+          [
+            24,
+            47
+          ]
+        ]
+      },
+      {
+        "text": "and returns quadrilateral polygons for each line.",
+        "quad": [
+          [
+            24,
+            64
+          ],
+          [
+            447,
+            64
+          ],
+          [
+            447,
+            83
+          ],
+          [
+            24,
+            83
+          ]
+        ]
+      },
+      {
+        "text": "Section 2: the recognizer decodes each crop with",
+        "quad": [
+          [
+            24,
+            100
+          ],
+          [
+            461,
+            100
+          ],
+          [
+            461,
+            119
+          ],
+          [
+            24,
+            119
+          ]
+        ]
+      },
+      {
+        "text": "a connectionist temporal classification head.",
+        "quad": [
+          [
+            24,
+            136
+          ],
+          [
+            415,
+            136
+          ],
+          [
+            415,
+            155
+          ],
+          [
+            24,
+            155
+          ]
+        ]
+      },
+      {
+        "text": "Section 3: confidence gating routes uncertain",
+        "quad": [
+          [
+            509,
+            28
+          ],
+          [
+            909,
+            28
+          ],
+          [
+            909,
+            47
+          ],
+          [
+            509,
+            47
+          ]
+        ]
+      },
+      {
+        "text": "regions to the optional neural fallback path.",
+        "quad": [
+          [
+            509,
+            64
+          ],
+          [
+            890,
+            64
+          ],
+          [
+            890,
+            83
+          ],
+          [
+            509,
+            83
+          ]
+        ]
+      },
+      {
+        "text": "Section 4: abstention is a successful outcome and",
+        "quad": [
+          [
+            509,
+            100
+          ],
+          [
+            953,
+            100
+          ],
+          [
+            953,
+            115
+          ],
+          [
+            509,
+            115
+          ]
+        ]
+      },
+      {
+        "text": "never treated as a recognition failure.",
+        "quad": [
+          [
+            509,
+            136
+          ],
+          [
+            839,
+            136
+          ],
+          [
+            839,
+            155
+          ],
+          [
+            509,
+            155
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dense",
+    "slice": "dense",
+    "image": "images/dense.png",
+    "sha256": "ac300df3998d6cb7aee6d9183e8c7618d1aa28ffcca65b178fa1e8302d87aa13",
+    "width": 580,
+    "height": 300,
+    "family": "dense",
+    "lines": [
+      {
+        "text": "The first line of a dense paragraph of printed text.",
+        "quad": [
+          [
+            23,
+            28
+          ],
+          [
+            527,
+            28
+          ],
+          [
+            527,
+            47
+          ],
+          [
+            23,
+            47
+          ]
+        ]
+      },
+      {
+        "text": "The second line continues the same justified block.",
+        "quad": [
+          [
+            23,
+            64
+          ],
+          [
+            537,
+            64
+          ],
+          [
+            537,
+            83
+          ],
+          [
+            23,
+            83
+          ]
+        ]
+      },
+      {
+        "text": "The third line carries a number 42817 in its middle.",
+        "quad": [
+          [
+            23,
+            100
+          ],
+          [
+            540,
+            100
+          ],
+          [
+            540,
+            115
+          ],
+          [
+            23,
+            115
+          ]
+        ]
+      },
+      {
+        "text": "The fourth line ends with a period and a short word.",
+        "quad": [
+          [
+            23,
+            136
+          ],
+          [
+            545,
+            136
+          ],
+          [
+            545,
+            155
+          ],
+          [
+            23,
+            155
+          ]
+        ]
+      },
+      {
+        "text": "The fifth line mentions a date: 2026-12-27 exactly.",
+        "quad": [
+          [
+            23,
+            172
+          ],
+          [
+            531,
+            172
+          ],
+          [
+            531,
+            191
+          ],
+          [
+            23,
+            191
+          ]
+        ]
+      },
+      {
+        "text": "The sixth line is shorter than the lines above it.",
+        "quad": [
+          [
+            23,
+            208
+          ],
+          [
+            497,
+            208
+          ],
+          [
+            497,
+            223
+          ],
+          [
+            23,
+            223
+          ]
+        ]
+      },
+      {
+        "text": "The seventh line closes the dense paragraph cleanly.",
+        "quad": [
+          [
+            23,
+            244
+          ],
+          [
+            556,
+            244
+          ],
+          [
+            556,
+            263
+          ],
+          [
+            23,
+            263
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sparse",
+    "slice": "sparse",
+    "image": "images/sparse.png",
+    "sha256": "d9503f9154e5ecc0d8dd2d640ea8299b02ca9fa7f14a69534abbb3e50847ec7d",
+    "width": 330,
+    "height": 170,
+    "family": "sparse",
+    "lines": [
+      {
+        "text": "CONFIDENTIAL",
+        "quad": [
+          [
+            24,
+            31
+          ],
+          [
+            306,
+            31
+          ],
+          [
+            306,
+            56
+          ],
+          [
+            24,
+            56
+          ]
+        ]
+      },
+      {
+        "text": "Page 1 of 1",
+        "quad": [
+          [
+            24,
+            91
+          ],
+          [
+            239,
+            91
+          ],
+          [
+            239,
+            124
+          ],
+          [
+            24,
+            124
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "geo_rotate",
+    "slice": "geometric_rotate",
+    "image": "images/geo_rotate.png",
+    "sha256": "439c0e1902901b10eaa7abccd4c44a03380ccfc28b557778d887c46f51751e8a",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            68.88035834984545,
+            137.72178599893977
+          ],
+          [
+            843.9997832448684,
+            34.21392566742209
+          ],
+          [
+            847.3088580636509,
+            58.99395843260824
+          ],
+          [
+            72.189433168628,
+            162.50181876412591
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            74.96905601640532,
+            183.3170462868823
+          ],
+          [
+            840.1764678053537,
+            81.13281588287761
+          ],
+          [
+            843.4855426241362,
+            105.91284864806379
+          ],
+          [
+            78.27813083518785,
+            208.09707905206847
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            81.05775368296518,
+            228.9123065748248
+          ],
+          [
+            813.5555222218678,
+            131.09605493161308
+          ],
+          [
+            816.8645970406504,
+            155.87608769679923
+          ],
+          [
+            84.36682850174772,
+            253.69233934001096
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            87.14645134952505,
+            274.50756686276736
+          ],
+          [
+            838.4770447899692,
+            174.17641835728088
+          ],
+          [
+            841.7861196087517,
+            198.95645112246703
+          ],
+          [
+            90.45552616830759,
+            299.28759962795345
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            93.2351490160849,
+            320.1028271507099
+          ],
+          [
+            591.8094082516303,
+            253.52424179680528
+          ],
+          [
+            595.1184830704128,
+            278.3042745619914
+          ],
+          [
+            96.54422383486744,
+            344.88285991589606
+          ]
+        ]
+      }
+    ],
+    "degradation": "rotate",
+    "base": "letter_base"
+  },
+  {
+    "id": "geo_skew",
+    "slice": "geometric_skew",
+    "image": "images/geo_skew.png",
+    "sha256": "c89408794f85c59cdecaf777fc28215ea12e1b050611000230f801d6b523322c",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            88.34990799899221,
+            85
+          ],
+          [
+            870.3499079989922,
+            85
+          ],
+          [
+            872.8057632928135,
+            110
+          ],
+          [
+            90.80576329281345,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            92.8686817396233,
+            131
+          ],
+          [
+            864.8686817396233,
+            131
+          ],
+          [
+            867.3245370334446,
+            156
+          ],
+          [
+            95.32453703344453,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            97.38745548025437,
+            177
+          ],
+          [
+            836.3874554802544,
+            177
+          ],
+          [
+            838.8433107740756,
+            202
+          ],
+          [
+            99.8433107740756,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            101.90622922088545,
+            223
+          ],
+          [
+            859.9062292208855,
+            223
+          ],
+          [
+            862.3620845147067,
+            248
+          ],
+          [
+            104.36208451470668,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            106.42500296151653,
+            269
+          ],
+          [
+            609.4250029615165,
+            269
+          ],
+          [
+            611.8808582553378,
+            294
+          ],
+          [
+            108.88085825533777,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "skew",
+    "base": "letter_base"
+  },
+  {
+    "id": "geo_perspective",
+    "slice": "geometric_perspective",
+    "image": "images/geo_perspective.png",
+    "sha256": "87113a6ac1b9a6e27e39b70b67f02c02a04cbb1df760434e46c4ec3f5fb977cb",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            85.80231682272523,
+            85
+          ],
+          [
+            856.1976831772747,
+            85
+          ],
+          [
+            857.516391546076,
+            110
+          ],
+          [
+            84.48360845392403,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            83.375893424131,
+            131
+          ],
+          [
+            848.7104465611409,
+            131
+          ],
+          [
+            849.9954283731952,
+            156
+          ],
+          [
+            82.05718505532985,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80.94947002553687,
+            177
+          ],
+          [
+            818.1549473941513,
+            177
+          ],
+          [
+            819.3286315689411,
+            202
+          ],
+          [
+            79.63076165673567,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            78.52304662694269,
+            223
+          ],
+          [
+            839.3862963885218,
+            223
+          ],
+          [
+            840.6240610211306,
+            248
+          ],
+          [
+            77.20433825814149,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            76.09662322834856,
+            269
+          ],
+          [
+            584.118102809271,
+            269
+          ],
+          [
+            584.4958402448356,
+            294
+          ],
+          [
+            74.77791485954737,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "perspective",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_blur",
+    "slice": "photometric_blur",
+    "image": "images/photo_blur.png",
+    "sha256": "8dc49afc98ee6526dc5059fc6c141bb56f8488fad22129f92f5e189db965cd37",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "blur",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_noise",
+    "slice": "photometric_noise",
+    "image": "images/photo_noise.png",
+    "sha256": "e25b12b2e94e3be0511564f7372d91e3d94358ec397f35c9614adf96e0ac5927",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "noise",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_low_contrast",
+    "slice": "photometric_low_contrast",
+    "image": "images/photo_low_contrast.png",
+    "sha256": "a02278cd487d30c36e6d13e4d7c3735ea138dc075f598ca12cfe31f8f946078f",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "low_contrast",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_faint_text",
+    "slice": "photometric_faint_text",
+    "image": "images/photo_faint_text.png",
+    "sha256": "9c64b7dd4c2486ec2aed9843cc54c3d538dd93570f1f5f4d9356dab4e3abcd76",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "faint_text",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_uneven_illumination",
+    "slice": "photometric_uneven_illumination",
+    "image": "images/photo_uneven_illumination.png",
+    "sha256": "c41258c810ea87cc89af13c95404e9f623c89cd57c28cfe8e46ac661cd2ede1e",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "uneven_illumination",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_jpeg",
+    "slice": "photometric_jpeg",
+    "image": "images/photo_jpeg.png",
+    "sha256": "4cab018e3783e867370f1d858855ae4c6a8ce319f329bb9e889eca87f0626eba",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "jpeg",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_colored_bg",
+    "slice": "photometric_colored_bg",
+    "image": "images/photo_colored_bg.png",
+    "sha256": "34e9336813185e12e16220139a30b945e98c756c5d198900f18c749d7e9b355e",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "colored_bg",
+    "base": "letter_base"
+  },
+  {
+    "id": "photo_shadow",
+    "slice": "photometric_shadow",
+    "image": "images/photo_shadow.png",
+    "sha256": "16f967f94d55316c38b0be3a64346b158c0d174a8b651d1baad13915dbaa7b93",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            80,
+            85
+          ],
+          [
+            862,
+            85
+          ],
+          [
+            862,
+            110
+          ],
+          [
+            80,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            80,
+            131
+          ],
+          [
+            852,
+            131
+          ],
+          [
+            852,
+            156
+          ],
+          [
+            80,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            80,
+            177
+          ],
+          [
+            819,
+            177
+          ],
+          [
+            819,
+            202
+          ],
+          [
+            80,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80,
+            223
+          ],
+          [
+            838,
+            223
+          ],
+          [
+            838,
+            248
+          ],
+          [
+            80,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80,
+            269
+          ],
+          [
+            583,
+            269
+          ],
+          [
+            583,
+            294
+          ],
+          [
+            80,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "shadow",
+    "base": "letter_base"
+  },
+  {
+    "id": "combo_rotate_noise",
+    "slice": "combined",
+    "image": "images/combo_rotate_noise.png",
+    "sha256": "b3a1dbb0c1814752aa959e4580eea11acda5ef4d183b663fa3c933669fdee419",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            79.32714893875257,
+            87.42036558179846
+          ],
+          [
+            861.3121923003689,
+            82.58384216813046
+          ],
+          [
+            861.466812614105,
+            107.58336401472945
+          ],
+          [
+            79.48176925248876,
+            112.41988742839746
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            79.61165031602717,
+            133.41948577954062
+          ],
+          [
+            851.596884939004,
+            128.64481049136708
+          ],
+          [
+            851.7515052527401,
+            153.64433233796606
+          ],
+          [
+            79.76627062976335,
+            158.4190076261396
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            79.89615169330175,
+            179.41860597728277
+          ],
+          [
+            818.8820174787677,
+            174.84802950324098
+          ],
+          [
+            819.036637792504,
+            199.84755134983996
+          ],
+          [
+            80.05077200703793,
+            204.41812782388175
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            80.18065307057634,
+            225.41772617502488
+          ],
+          [
+            838.1661554594577,
+            220.7296382625436
+          ],
+          [
+            838.3207757731939,
+            245.7291601091426
+          ],
+          [
+            80.33527338431253,
+            250.4172480216239
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            80.46515444785094,
+            271.416846372767
+          ],
+          [
+            583.4555340014226,
+            268.3058856603949
+          ],
+          [
+            583.6101543151588,
+            293.3054075069939
+          ],
+          [
+            80.61977476158712,
+            296.416368219366
+          ]
+        ]
+      }
+    ],
+    "degradation": "rotate+noise",
+    "base": "letter_base"
+  },
+  {
+    "id": "combo_skew_noise",
+    "slice": "combined",
+    "image": "images/combo_skew_noise.png",
+    "sha256": "f505d376fe543edaf15675fc2cd5634881b2e41048b2fd7e0449fc482204dd44",
+    "width": 942,
+    "height": 390,
+    "family": "letter_base",
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "quad": [
+          [
+            84.51341379153796,
+            85
+          ],
+          [
+            866.5134137915379,
+            85
+          ],
+          [
+            867.8408884361079,
+            110
+          ],
+          [
+            85.84088843610793,
+            110
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "quad": [
+          [
+            86.95596713754672,
+            131
+          ],
+          [
+            858.9559671375467,
+            131
+          ],
+          [
+            860.2834417821167,
+            156
+          ],
+          [
+            88.28344178211671,
+            156
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "quad": [
+          [
+            89.3985204835555,
+            177
+          ],
+          [
+            828.3985204835554,
+            177
+          ],
+          [
+            829.7259951281255,
+            202
+          ],
+          [
+            90.72599512812548,
+            202
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "quad": [
+          [
+            91.84107382956427,
+            223
+          ],
+          [
+            849.8410738295643,
+            223
+          ],
+          [
+            851.1685484741342,
+            248
+          ],
+          [
+            93.16854847413425,
+            248
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "quad": [
+          [
+            94.28362717557305,
+            269
+          ],
+          [
+            597.2836271755731,
+            269
+          ],
+          [
+            598.6111018201431,
+            294
+          ],
+          [
+            95.61110182014303,
+            294
+          ]
+        ]
+      }
+    ],
+    "degradation": "skew+noise",
+    "base": "letter_base"
+  }
+]

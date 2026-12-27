@@ -17,17 +17,37 @@ Tauri 2 desktop application prototype for ClearOCR.
 
 ## Development
 
+The crate is standalone (its own `[workspace]` table) so it pins Tauri 2
+versions independently of the core workspace and is not subject to the
+workspace-wide `unsafe_code = deny` lint that the Tauri/WebKitGTK dependency
+tree does not satisfy.
+
 ```bash
 cd desktop/src-tauri
-cargo tauri dev
+cargo check          # compile-check the host + wired clearocr-app service
+cargo tauri dev      # run with hot reload (requires the Tauri CLI)
 ```
 
 ## Build
 
 ```bash
 cd desktop/src-tauri
-cargo tauri build
+cargo tauri build    # produces installers (requires the Tauri CLI)
 ```
+
+`cargo check`/`cargo build` compile the host and the in-process `clearocr-app`
+service without the Tauri CLI; the CLI is only needed for `tauri dev`/`tauri
+build` (bundling, icons, installers). The `run_ocr` command is wired to
+`clearocr_app::OcrService::recognize_document` — the same shared service the
+CLI/HTTP/MCP adapters use (no second OCR implementation).
+
+**Build status (2026-12-27):** `cargo check` passes on Linux x64 (webkit2gtk-4.1
++ gtk3 present). The scaffold was migrated from the Tauri 1.x config schema to
+Tauri 2 (`frontendDist`, top-level `identifier`, `app.security.csp`,
+capabilities-based permissions, RGBA `icons/icon.png`). A placeholder 32×32
+RGBA icon is committed; a branded icon set is a packaging follow-up. Clean-VM
+rendering parity, WebView2 dependency and updater/signing gates remain open
+(see Validation Gates below).
 
 ## Constraints
 
