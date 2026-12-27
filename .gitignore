@@ -32,3 +32,9 @@ experiments/paddleocr/results/quant_probe/
 
 # Searchable-PDF visual regression harness: generated exports and reports
 experiments/searchable-pdf-visual/output/
+
+# Tauri desktop host build artifacts (the crate is standalone; its target dir
+# and generated ACL schemas are not committed). Cargo.lock IS committed so the
+# Tauri 2 dependency tree is pinned (ADR-0007 validation gate).
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/
