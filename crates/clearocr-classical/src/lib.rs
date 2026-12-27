@@ -134,6 +134,7 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
     let threshold = otsu_threshold(&gray);
     let binary: Vec<bool> = gray.pixels().map(|pixel| pixel[0] <= threshold).collect();
     let mut components = connected_components(&binary, width, height);
+    components = merge_vertical_marks(components);
     components.retain(|component| {
         component.area >= options.min_component_area
             && component.width() >= 2
@@ -456,6 +457,75 @@ fn connected_components(binary: &[bool], width: u32, height: u32) -> Vec<Compone
         });
     }
     found
+}
+
+/// Merge small disconnected marks (the dot of `i`/`j`, accents) into the glyph
+/// body directly beneath them.
+///
+/// Fonts frequently render the dot of `i` and `j` as a separate connected
+/// component. Left alone, the dot is segmented as its own glyph — and, because
+/// it does not vertically overlap the text band, often as its own line — which
+/// injects spurious characters and stray lines into the output. A mark is
+/// merged into the component below it when the mark sits directly above with a
+/// small vertical gap, overlaps it horizontally, and is much smaller than the
+/// body. Merging is iterative so stacked marks (e.g. a diaeresis) collapse too.
+fn merge_vertical_marks(components: Vec<Component>) -> Vec<Component> {
+    let mut slots: Vec<Option<Component>> = components.into_iter().map(Some).collect();
+    loop {
+        let mut merge: Option<(usize, usize)> = None;
+        'find: for (i, mark_slot) in slots.iter().enumerate() {
+            let Some(mark) = *mark_slot else { continue };
+            for (j, body_slot) in slots.iter().enumerate() {
+                if i == j {
+                    continue;
+                }
+                let Some(body) = *body_slot else { continue };
+                if is_mark_above(mark, body) {
+                    merge = Some((i, j));
+                    break 'find;
+                }
+            }
+        }
+        let Some((i, j)) = merge else { break };
+        let mark = slots[i].take().expect("mark slot is occupied");
+        let body = slots[j].take().expect("body slot is occupied");
+        slots[i] = Some(union_component(mark, body));
+    }
+    slots.into_iter().flatten().collect()
+}
+
+/// Whether `mark` is a small detached mark sitting directly above `body`.
+fn is_mark_above(mark: Component, body: Component) -> bool {
+    // The mark must sit above the body with only a small vertical gap.
+    if mark.y1 >= body.y0 {
+        return false;
+    }
+    let gap = body.y0 - mark.y1;
+    if gap as f32 > body.height() as f32 * 0.6 {
+        return false;
+    }
+    // The mark must overlap the body horizontally (centered above it).
+    let lo = mark.x0.max(body.x0);
+    let hi = mark.x1.min(body.x1);
+    if lo > hi {
+        return false;
+    }
+    // The mark must be much smaller than the body (a dot, not a full glyph).
+    if mark.height() as f32 > body.height() as f32 * 0.5 {
+        return false;
+    }
+    (mark.area as f32) <= (body.area as f32) * 0.5
+}
+
+/// Bounding box enclosing both components, with the combined ink area.
+fn union_component(a: Component, b: Component) -> Component {
+    Component {
+        x0: a.x0.min(b.x0),
+        y0: a.y0.min(b.y0),
+        x1: a.x1.max(b.x1),
+        y1: a.y1.max(b.y1),
+        area: a.area + b.area,
+    }
 }
 
 fn classify(binary: &[bool], image_width: u32, component: Component) -> (char, f32) {
