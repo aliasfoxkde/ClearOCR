@@ -977,7 +977,7 @@ mod tests {
                 source: first,
                 lines: Vec::new(),
                 diagnostics: None,
-            routing: None,
+                routing: None,
             },
             PageResult {
                 id: "page-2".to_owned(),
@@ -987,7 +987,7 @@ mod tests {
                 source: second,
                 lines: Vec::new(),
                 diagnostics: None,
-            routing: None,
+                routing: None,
             },
         ];
         document.validate().unwrap();

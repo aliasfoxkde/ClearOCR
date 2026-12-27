@@ -1,4 +1,5 @@
 //! Tests for the selective router (APP-026).
+#![allow(clippy::unwrap_used)]
 
 use clearocr_app::router::{RouterConfig, SelectiveRouter};
 use clearocr_core::{
@@ -205,7 +206,7 @@ fn test_fallback_cancellation() {
 
     let image = DynamicImage::new_luma8(100, 100);
     let registry = clearocr_app::default_registry();
-    
+
     // Configure a fallback engine that doesn't exist (simulates cancellation/failure).
     let config = RouterConfig {
         accept_threshold: 0.66,
@@ -231,9 +232,9 @@ fn test_neural_fallback_integration() {
     // This test requires the inference feature and model assets.
     // For now, we just verify the engine ID is correct.
     use clearocr_app::neural::NEURAL_ENGINE_ID;
-    
+
     assert_eq!(NEURAL_ENGINE_ID, "ppocrv6-small-neural");
-    
+
     // Note: Full integration test requires:
     // 1. Model assets downloaded and available
     // 2. ONNX Runtime library available

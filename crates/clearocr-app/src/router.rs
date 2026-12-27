@@ -13,8 +13,7 @@
 //! - No score averaging: scores from different engines are never mixed.
 
 use clearocr_core::{
-    AcceptanceState, EngineAttempt, OcrDocument, OcrOptions, RouteReason, RoutingDecision,
-    TextLine,
+    AcceptanceState, EngineAttempt, OcrDocument, OcrOptions, RouteReason, RoutingDecision, TextLine,
 };
 use image::DynamicImage;
 
@@ -99,7 +98,7 @@ impl SelectiveRouter {
             for line in &mut page.lines {
                 summary.total_lines += 1;
 
-                let decision = Self::route_line(line, &fallback_doc, config);
+                let decision = Self::route_line(line, fallback_doc.as_ref(), config);
 
                 match decision.reason {
                     RouteReason::Accepted => summary.accepted += 1,
@@ -123,7 +122,7 @@ impl SelectiveRouter {
     /// Route a single line.
     fn route_line(
         line: &mut TextLine,
-        fallback_doc: &Option<OcrDocument>,
+        fallback_doc: Option<&OcrDocument>,
         config: &RouterConfig,
     ) -> RoutingDecision {
         // Determine if the line is uncertain.
@@ -237,9 +236,9 @@ impl SelectiveRouter {
         }
 
         // Any glyph not accepted, or minimum score below threshold.
-        line.glyphs.iter().any(|g| {
-            g.acceptance != AcceptanceState::Accepted || g.score < threshold
-        })
+        line.glyphs
+            .iter()
+            .any(|g| g.acceptance != AcceptanceState::Accepted || g.score < threshold)
     }
 
     /// Determine if a line is accepted (all glyphs accepted, min score >= threshold).
@@ -253,10 +252,7 @@ impl SelectiveRouter {
 
     /// Get the minimum glyph score for a line.
     fn line_min_score(line: &TextLine) -> f32 {
-        line.glyphs
-            .iter()
-            .map(|g| g.score)
-            .fold(f32::MAX, f32::min)
+        line.glyphs.iter().map(|g| g.score).fold(f32::MAX, f32::min)
     }
 
     /// Find the fallback line that best matches the primary line by vertical overlap.
@@ -321,7 +317,7 @@ impl SelectiveRouter {
                 (primary_y_max - primary_y_min) as f32 + (y_max - y_min) as f32 - intersection_len;
             let overlap = intersection_len / union_len;
 
-            if overlap > 0.0 && best_match.map_or(true, |(_, best)| overlap > best) {
+            if overlap > 0.0 && best_match.is_none_or(|(_, best)| overlap > best) {
                 best_match = Some((line, overlap));
             }
         }

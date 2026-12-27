@@ -62,6 +62,7 @@ impl OcrService {
     ///
     /// When set, [`Self::recognize_document`] applies the router after primary
     /// recognition, routing uncertain regions to the configured fallback engine.
+    #[must_use]
     pub fn with_router(mut self, config: router::RouterConfig) -> Self {
         self.router_config = Some(config);
         self
