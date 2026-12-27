@@ -46,6 +46,19 @@ Sources:
 - https://github.com/chromium/pdfium/blob/main/LICENSE
 - https://github.com/bblanchon/pdfium-binaries
 
+#### Release packaging spec (PDFium runtime)
+
+The native PDF path (APP-021) is a contract/render prototype gated on a **separately supplied, version-matched PDFium runtime**. The runtime is never fetched at application runtime; it is packaged beside the application for release. The packaging procedure:
+
+1. **Pin the wrapper.** `pdfium-render = "=0.9.8"` with the `pdfium_8179` API-binding feature (already exact-pinned in `crates/clearocr-pdf/Cargo.toml`). The PDFium build number must match the wrapper's binding feature (8179).
+2. **Acquire the runtime explicitly.** Download the prebuilt PDFium archive for each target OS/arch from the pinned distributor (e.g. `bblanchon/pdfium-binaries`) at the release tag matching build 8179. Record the exact release tag and URL.
+3. **Verify and record hashes.** Compute the SHA-256 of each downloaded archive; record it beside the application with the upstream revision, platform/architecture and notices (per `docs/THIRD_PARTY_AND_MODEL_LICENSES.md`).
+4. **Close notices.** Bundle only after PDFium's BSD-style license and its bundled third-party component notices are inventoried and closed. A prebuilt distributor's repository license does not replace PDFium or dependency notices.
+5. **Package beside the application.** Ship the verified PDFium shared library beside the ClearOCR desktop/CLI binary; load it via the explicit library-path binding (`CLEAROCR_PDFIUM_PATH` / the crate's explicit path). Never download at runtime.
+6. **Verify the gated test.** With the library installed, run `CLEAROCR_PDFIUM_PATH=<lib> cargo test -p clearocr-pdf -- --ignored` to exercise the native integration (two-page embedded text, rotated page render, bounded render caps). This test is `#[ignore]` by default and passed locally against the Linux PDFium 8179 archive (SHA-256 `b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b`).
+
+**Release gate:** native PDF support may only be claimed once the packaged runtime passes the notice/security/compatibility review and the gated test on each target. Until then, `docs/RELEASE_ARTIFACTS.md` correctly states the preview release does not claim native PDF support.
+
 ### lopdf — useful but not the primary renderer
 
 - The checked current release was lopdf 0.48.0, MIT licensed, with Rust 1.85 minimum.
