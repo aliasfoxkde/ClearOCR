@@ -138,7 +138,7 @@ impl NativePdf<'_> {
     /// Returns [`PdfError::PageOutOfRange`] or a typed `PDFium` error.
     pub fn extract_embedded_text(&self, page_index: usize) -> Result<String, PdfError> {
         let page = self.page(page_index)?;
-        let crop = source_rect(page.boundaries().crop()?.bounds);
+        let crop = source_rect(crop_box_rect(&page)?);
         let crop_rect = PdfRect::new_from_values(
             crop.y as f32,
             crop.x as f32,
@@ -211,10 +211,25 @@ struct PageMetadata {
     rotation_degrees: u16,
 }
 
+/// Returns the page crop box, falling back to the media box when the page
+/// declares no explicit `/CropBox`.
+///
+/// Per the PDF specification the crop box defaults to the media box; `PDFium`'s
+/// `FPDF_GetPageCropBox` reports an error for pages without an explicit crop
+/// box, which must not be treated as a fatal document error.
+fn crop_box_rect(
+    page: &pdfium_render::prelude::PdfPage<'_>,
+) -> Result<pdfium_render::prelude::PdfRect, PdfError> {
+    match page.boundaries().crop() {
+        Ok(crop) => Ok(crop.bounds),
+        Err(_) => Ok(page.boundaries().media()?.bounds),
+    }
+}
+
 fn page_metadata(page: &pdfium_render::prelude::PdfPage<'_>) -> Result<PageMetadata, PdfError> {
     let media_box = source_rect(page.boundaries().media()?.bounds);
     let rotation_degrees = page.rotation()?.as_degrees() as u16;
-    let mut crop_box = source_rect(page.boundaries().crop()?.bounds);
+    let mut crop_box = source_rect(crop_box_rect(page)?);
     // PDFium exposes the crop boundary in displayed orientation, while the media
     // boundary and the shared contract use the PDF's unrotated page coordinate space.
     if matches!(rotation_degrees, 90 | 270) {

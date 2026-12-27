@@ -55,7 +55,13 @@ The native PDF path (APP-021) is a contract/render prototype gated on a **separa
 3. **Verify and record hashes.** Compute the SHA-256 of each downloaded archive; record it beside the application with the upstream revision, platform/architecture and notices (per `docs/THIRD_PARTY_AND_MODEL_LICENSES.md`).
 4. **Close notices.** Bundle only after PDFium's BSD-style license and its bundled third-party component notices are inventoried and closed. A prebuilt distributor's repository license does not replace PDFium or dependency notices.
 5. **Package beside the application.** Ship the verified PDFium shared library beside the ClearOCR desktop/CLI binary; load it via the explicit library-path binding (`CLEAROCR_PDFIUM_PATH` / the crate's explicit path). Never download at runtime.
-6. **Verify the gated test.** With the library installed, run `CLEAROCR_PDFIUM_PATH=<lib> cargo test -p clearocr-pdf -- --ignored` to exercise the native integration (two-page embedded text, rotated page render, bounded render caps). This test is `#[ignore]` by default and passed locally against the Linux PDFium 8179 archive (SHA-256 `b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b`).
+6. **Verify the gated test.** With the library installed, run `CLEAROCR_PDFIUM_PATH=<lib> cargo test -p clearocr-pdf -- --ignored` to exercise the native integration (two-page embedded text, page render, bounded render caps). This test is `#[ignore]` by default.
+
+   **Validation record (2026-12-27, Linux x64):** the Linux PDFium 8179 archive (`pdfium-linux-x64.tgz`, release tag `chromium/8179`) was downloaded and its SHA-256 verified as `b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b`, matching the recorded value. Running the gated test against `libpdfium.so` initially **failed**, exposing two defects that the `#[ignore]` default had masked:
+   - `FPDF_GetPageCropBox` reports an error for pages without an explicit `/CropBox`; the adapter treated this as fatal. Per the PDF specification the crop box defaults to the media box, so `crop_box_rect()` now falls back to the media box (fixes `extract_embedded_text` and `page_metadata`).
+   - The synthetic two-page fixture was regenerated in APP-022 (two-column layout) with page 2 `/Rotate 0`, but the gated test still asserted `rotation_degrees: 90`; the assertion was stale and never re-run. Corrected to `0`.
+
+   After both fixes the gated test passes (`1 passed`), `cargo clippy -p clearocr-pdf --all-targets` is clean, and the full `clearocr-pdf` suite is green. The runtime is still **not** packaged or claimed as a release feature; the notice/security/compatibility review and per-target runs remain open.
 
 **Release gate:** native PDF support may only be claimed once the packaged runtime passes the notice/security/compatibility review and the gated test on each target. Until then, `docs/RELEASE_ARTIFACTS.md` correctly states the preview release does not claim native PDF support.
 
