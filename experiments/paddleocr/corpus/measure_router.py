@@ -46,10 +46,22 @@ def run_ocr(image_path: Path) -> Dict:
     return json.loads(result.stdout)
 
 
+def load_ground_truth() -> Dict[str, Dict]:
+    """Load ground truth data and index by fixture ID."""
+    gt_file = CORPUS_DIR / "ground_truth.json"
+    if not gt_file.exists():
+        return {}
+    with open(gt_file) as f:
+        gt_list = json.load(f)
+    # Index by fixture ID.
+    return {item["id"]: item for item in gt_list}
+
+
 def measure_routing() -> Dict:
     """Measure routing behavior on the corpus."""
     manifest = load_manifest()
     fixtures = manifest.get("fixtures", [])
+    ground_truth = load_ground_truth()
 
     stats = {
         "total_images": len(fixtures),
@@ -61,6 +73,7 @@ def measure_routing() -> Dict:
         "fallback_failed": 0,
         "abstained": 0,
         "no_fallback_configured": 0,
+        "false_fast_path": 0,  # Lines accepted by classical but wrong vs ground truth
     }
 
     for fixture in fixtures:
@@ -74,14 +87,28 @@ def measure_routing() -> Dict:
             print(f"Warning: failed to process {image_path}: {e}", file=sys.stderr)
             continue
 
+        # Load ground truth for this fixture.
+        fixture_id = fixture["id"]
+        gt_lines = ground_truth.get(fixture_id, {}).get("lines", [])
+        
         # Count lines and routing decisions.
-        for page in doc.get("pages", []):
+        for page_idx, page in enumerate(doc.get("pages", [])):
             routing = page.get("routing")
+            page_gt_lines = gt_lines if page_idx == 0 else []  # Assume single page for now
+            
             if routing is None:
                 # Router was not enabled; count lines as accepted.
                 lines = page.get("lines", [])
                 stats["total_lines"] += len(lines)
                 stats["accepted"] += len(lines)
+                
+                # Check for false fast-path: accepted lines that don't match ground truth.
+                for line_idx, line in enumerate(lines):
+                    if line_idx < len(page_gt_lines):
+                        ocr_text = line.get("text", "").strip()
+                        gt_text = page_gt_lines[line_idx].get("text", "").strip()
+                        if ocr_text != gt_text:
+                            stats["false_fast_path"] += 1
                 continue
             
             for decision in routing:
@@ -111,6 +138,10 @@ def main():
         print(f"  Fallback failed: {stats['fallback_failed']} ({100 * stats['fallback_failed'] / stats['total_lines']:.1f}%)")
         print(f"  Abstained: {stats['abstained']} ({100 * stats['abstained'] / stats['total_lines']:.1f}%)")
         print(f"  No fallback configured: {stats['no_fallback_configured']} ({100 * stats['no_fallback_configured'] / stats['total_lines']:.1f}%)")
+        
+        if stats["false_fast_path"] > 0:
+            print(f"\n⚠ False fast-path acceptance: {stats['false_fast_path']} lines")
+            print(f"  (Accepted by classical engine but incorrect vs ground truth)")
 
     # Save results.
     results_file = CORPUS_DIR / "router_measurement.json"

@@ -7,5 +7,6 @@
   "fallback_unavailable": 0,
   "fallback_failed": 0,
   "abstained": 0,
-  "no_fallback_configured": 0
+  "no_fallback_configured": 0,
+  "false_fast_path": 73
 }

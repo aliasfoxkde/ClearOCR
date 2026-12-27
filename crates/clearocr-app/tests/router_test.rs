@@ -193,3 +193,50 @@ fn test_empty_line_is_uncertain() {
     let summary = SelectiveRouter::route(&mut doc, &image, &registry, &config);
     assert_eq!(summary.no_fallback_configured, 1);
 }
+
+#[test]
+fn test_fallback_cancellation() {
+    // Test that fallback cancellation is handled gracefully.
+    // When fallback engine is configured but fails, lines should be marked as fallback_failed.
+    let mut doc = doc_with_lines(vec![line(
+        "line-1",
+        vec![glyph("g1", 0, 0, 10, 10, 0.5, false)],
+    )]);
+
+    let image = DynamicImage::new_luma8(100, 100);
+    let registry = clearocr_app::default_registry();
+    
+    // Configure a fallback engine that doesn't exist (simulates cancellation/failure).
+    let config = RouterConfig {
+        accept_threshold: 0.66,
+        fallback_engine: Some("nonexistent-engine".to_owned()),
+    };
+
+    let summary = SelectiveRouter::route(&mut doc, &image, &registry, &config);
+
+    // Fallback engine not found, so fallback_doc is None.
+    // Line should be marked as abstained (fallback configured but unavailable).
+    assert_eq!(summary.total_lines, 1);
+    assert_eq!(summary.abstained, 1);
+
+    let routing = doc.pages[0].routing.as_ref().unwrap();
+    assert_eq!(routing[0].reason, RouteReason::Abstained);
+    assert_eq!(routing[0].final_state, AcceptanceState::Uncertain);
+}
+
+#[test]
+#[cfg(feature = "inference")]
+fn test_neural_fallback_integration() {
+    // Test that the neural engine can be used as a fallback.
+    // This test requires the inference feature and model assets.
+    // For now, we just verify the engine ID is correct.
+    use clearocr_app::neural::NEURAL_ENGINE_ID;
+    
+    assert_eq!(NEURAL_ENGINE_ID, "ppocrv6-small-neural");
+    
+    // Note: Full integration test requires:
+    // 1. Model assets downloaded and available
+    // 2. ONNX Runtime library available
+    // 3. Registry with neural engine registered
+    // This is tested in integration tests with model assets.
+}
