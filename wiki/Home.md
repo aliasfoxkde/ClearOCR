@@ -2,7 +2,7 @@
 
 ClearOCR is a local-first OCR project for images and multi-page documents, built around shared Rust application logic, explicit uncertainty and local processing.
 
-> **Status:** developer preview (`v0.1.0-beta.1`). The web app includes an experimental PDF inspector and a local Studio library for Markdown/text, metadata, tags, revisions and exports. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay, export). The classical recognizer remains an experimental fixed 5×7 template baseline for clean, high-contrast Latin letters (upper and lower case) and digits. PP-OCRv6 inference is not integrated.
+> **Status:** developer preview (`v0.2.0`). The web app includes a PDF workbench (page rendering, embedded-text extraction, per-page OCR routing) and a local Studio library for Markdown/text, metadata, tags, revisions and exports. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay with split/merge/delete/reorder, TXT/Markdown/JSON/searchable-PDF export). The classical recognizer remains an experimental fixed 5×7 template baseline for clean, high-contrast Latin letters (upper and lower case) and digits. An optional PP-OCRv6 Small neural engine is integrated behind explicit model acquisition (opt-in, checksum-verified, not enabled by default).
 
 ## Start here
 - [[Getting Started]]
