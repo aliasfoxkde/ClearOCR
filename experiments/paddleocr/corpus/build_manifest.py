@@ -60,8 +60,16 @@ FAMILY_OVERRIDES = {
 }
 
 
-def family_for(doc_id: str) -> str:
-    """Return the source-document family id for a fixture."""
+def family_for(doc_id: str, doc: dict | None = None) -> str:
+    """Return the source-document family id for a fixture.
+
+    Tier-B ground truth carries an explicit ``family`` field per document, so
+    that value wins when present. Tier-A records have no ``family`` field and
+    fall back to the id-based ``FAMILY_OVERRIDES`` table (which groups the
+    ``degraded_*`` augmentations under the ``latin0`` base family).
+    """
+    if doc is not None and doc.get("family"):
+        return doc["family"]
     return FAMILY_OVERRIDES.get(doc_id, doc_id)
 
 
@@ -78,12 +86,12 @@ def assign_splits(families: list[str]) -> dict[str, str]:
 
 def build_fixtures(ground_truth: list[dict]) -> list[dict]:
     """Derive fixture records from ground-truth document records."""
-    families = sorted({family_for(doc["id"]) for doc in ground_truth})
+    families = sorted({family_for(doc["id"], doc) for doc in ground_truth})
     split_by_family = assign_splits(families)
 
     fixtures = []
     for doc in ground_truth:
-        family = family_for(doc["id"])
+        family = family_for(doc["id"], doc)
         fixture = {
             "id": doc["id"],
             "family": family,
@@ -113,7 +121,7 @@ def build_manifest(ground_truth: list[dict], summary: dict) -> dict:
         "generated_utc": summary.get("generated_utc"),
         "seed": summary.get("seed"),
         "provenance": summary.get("provenance", "synthetic"),
-        "tier": "A",
+        "tier": summary.get("tier", "A"),
         "documents": len(fixtures),
         "slices": summary.get("slices", []),
         "fixtures": fixtures,

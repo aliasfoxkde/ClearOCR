@@ -265,8 +265,87 @@ class TestAbstentionMetrics(unittest.TestCase):
         self.assertEqual(abstention_metrics(gt, pred, score_thr=0.1)["low_confidence"], 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
+def tier_b_ground_truth():
+    """A minimal Tier-B ground-truth list with explicit family fields."""
+    return [
+        {
+            "id": "font_letter",
+            "slice": "letter",
+            "image": "images/font_letter.png",
+            "sha256": "a" * 64,
+            "width": 800,
+            "height": 300,
+            "family": "font_letter",
+            "lines": [],
+            "font": "dejavu_sans",
+            "size": 26,
+        },
+        {
+            "id": "geo_rotate",
+            "slice": "geometric_rotate",
+            "image": "images/geo_rotate.png",
+            "sha256": "b" * 64,
+            "width": 900,
+            "height": 400,
+            "family": "letter_base",
+            "lines": [],
+            "degradation": "rotate",
+        },
+        {
+            "id": "photo_noise",
+            "slice": "photometric_noise",
+            "image": "images/photo_noise.png",
+            "sha256": "c" * 64,
+            "width": 900,
+            "height": 400,
+            "family": "letter_base",
+            "lines": [],
+            "degradation": "noise",
+        },
+    ]
+
+
+class TestTierBManifest(unittest.TestCase):
+    """Tier-B ground truth carries explicit family fields; the manifest
+    generator must honour them and keep derived images in one split."""
+
+    def test_family_for_prefers_explicit_family_field(self):
+        doc = {"id": "geo_rotate", "family": "letter_base"}
+        self.assertEqual(family_for("geo_rotate", doc), "letter_base")
+
+    def test_family_for_falls_back_without_family_field(self):
+        # Tier-A records have no family field; id-based overrides still apply.
+        self.assertEqual(family_for("degraded_blur", {"id": "degraded_blur"}), "latin0")
+        self.assertEqual(family_for("receipt", {"id": "receipt"}), "receipt")
+
+    def test_tier_b_degradations_share_letter_base_family(self):
+        gt = tier_b_ground_truth()
+        fixtures = build_fixtures(gt)
+        by_family = {}
+        for f in fixtures:
+            by_family.setdefault(f["family"], set()).add(f["split"])
+        for family, splits in by_family.items():
+            self.assertEqual(len(splits), 1, f"family {family} straddles splits {splits}")
+        splits = {f["id"]: f["split"] for f in fixtures}
+        self.assertEqual(splits["geo_rotate"], splits["photo_noise"])
+
+    def test_tier_b_manifest_records_tier_b(self):
+        gt = tier_b_ground_truth()
+        summary = {"generated_utc": "2026-12-27T00:00:00Z", "seed": 1,
+                   "tier": "B", "slices": ["letter"]}
+        manifest = build_manifest(gt, summary)
+        self.assertEqual(manifest["tier"], "B")
+
+    def test_tier_b_generated_manifest_validates(self):
+        import tempfile
+
+        gt = tier_b_ground_truth()
+        summary = {"generated_utc": "2026-12-27T00:00:00Z", "seed": 1,
+                   "tier": "B", "slices": ["letter"]}
+        manifest = build_manifest(gt, summary)
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest["_base_dir"] = tmp
+            validate_manifest(manifest, verify_hashes=True)
 
 
 if __name__ == "__main__":
