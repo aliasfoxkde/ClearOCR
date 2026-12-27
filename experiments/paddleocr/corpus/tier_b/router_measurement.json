@@ -1,0 +1,14 @@
+{
+  "corpus_tier": "B",
+  "total_images": 26,
+  "total_lines": 188,
+  "accepted": 188,
+  "uncertain_routed": 0,
+  "fallback_succeeded": 0,
+  "fallback_unavailable": 0,
+  "fallback_failed": 0,
+  "abstained": 0,
+  "no_fallback_configured": 0,
+  "false_fast_path": 125,
+  "router_enabled": false
+}

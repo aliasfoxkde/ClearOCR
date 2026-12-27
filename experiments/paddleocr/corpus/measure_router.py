@@ -6,35 +6,46 @@ with a synthetic fallback, and reports routing decision rates.
 
 This measures routing behavior, not OCR accuracy. The fallback engine is
 synthetic (always succeeds or always fails) to isolate router logic.
+
+The corpus is selectable so the same measurement can run on the Tier-A
+smoke baseline (default) or the expanded Tier-B controlled corpus:
+
+  python3 measure_router.py                       # Tier-A
+  python3 measure_router.py --corpus tier_b       # Tier-B (expanded)
+
+Results are written next to the corpus manifest as ``router_measurement.json``
+(or ``--out``). The report records the corpus tier so synthetic measurements
+are never presented without their provenance.
 """
 
+import argparse
 import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
-CORPUS_DIR = Path(__file__).parent
-IMAGES_DIR = CORPUS_DIR / "images"
-MANIFEST = CORPUS_DIR / "corpus_manifest.json"
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent.parent.parent
+BINARY = REPO_ROOT / "target" / "release" / "clearocr"
 
 
-def load_manifest() -> Dict:
+def load_manifest(corpus_dir: Path) -> Dict:
     """Load corpus manifest."""
-    with open(MANIFEST) as f:
+    with open(corpus_dir / "corpus_manifest.json") as f:
         return json.load(f)
 
 
 def run_ocr(image_path: Path) -> Dict:
     """Run OCR on an image and return the document."""
-    # Use the prebuilt CLI binary.
-    binary = CORPUS_DIR.parent.parent.parent / "target" / "release" / "clearocr"
-    if not binary.exists():
-        raise RuntimeError(f"Binary not found: {binary}. Run 'cargo build --release --bin clearocr' first.")
-    
+    if not BINARY.exists():
+        raise RuntimeError(
+            f"Binary not found: {BINARY}. Run 'cargo build --release --bin clearocr' first."
+        )
+
     result = subprocess.run(
         [
-            str(binary),
+            str(BINARY),
             str(image_path),
             "--json",
         ],
@@ -46,9 +57,9 @@ def run_ocr(image_path: Path) -> Dict:
     return json.loads(result.stdout)
 
 
-def load_ground_truth() -> Dict[str, Dict]:
+def load_ground_truth(corpus_dir: Path) -> Dict[str, Dict]:
     """Load ground truth data and index by fixture ID."""
-    gt_file = CORPUS_DIR / "ground_truth.json"
+    gt_file = corpus_dir / "ground_truth.json"
     if not gt_file.exists():
         return {}
     with open(gt_file) as f:
@@ -57,13 +68,14 @@ def load_ground_truth() -> Dict[str, Dict]:
     return {item["id"]: item for item in gt_list}
 
 
-def measure_routing() -> Dict:
+def measure_routing(corpus_dir: Path) -> Dict:
     """Measure routing behavior on the corpus."""
-    manifest = load_manifest()
+    manifest = load_manifest(corpus_dir)
     fixtures = manifest.get("fixtures", [])
-    ground_truth = load_ground_truth()
+    ground_truth = load_ground_truth(corpus_dir)
 
     stats = {
+        "corpus_tier": manifest.get("tier", "A"),
         "total_images": len(fixtures),
         "total_lines": 0,
         "accepted": 0,
@@ -74,10 +86,11 @@ def measure_routing() -> Dict:
         "abstained": 0,
         "no_fallback_configured": 0,
         "false_fast_path": 0,  # Lines accepted by classical but wrong vs ground truth
+        "router_enabled": False,
     }
 
     for fixture in fixtures:
-        image_path = CORPUS_DIR / fixture["path"]
+        image_path = corpus_dir / fixture["path"]
         if not image_path.exists():
             continue
 
@@ -90,18 +103,18 @@ def measure_routing() -> Dict:
         # Load ground truth for this fixture.
         fixture_id = fixture["id"]
         gt_lines = ground_truth.get(fixture_id, {}).get("lines", [])
-        
+
         # Count lines and routing decisions.
         for page_idx, page in enumerate(doc.get("pages", [])):
             routing = page.get("routing")
             page_gt_lines = gt_lines if page_idx == 0 else []  # Assume single page for now
-            
+
             if routing is None:
                 # Router was not enabled; count lines as accepted.
                 lines = page.get("lines", [])
                 stats["total_lines"] += len(lines)
                 stats["accepted"] += len(lines)
-                
+
                 # Check for false fast-path: accepted lines that don't match ground truth.
                 for line_idx, line in enumerate(lines):
                     if line_idx < len(page_gt_lines):
@@ -110,7 +123,8 @@ def measure_routing() -> Dict:
                         if ocr_text != gt_text:
                             stats["false_fast_path"] += 1
                 continue
-            
+
+            stats["router_enabled"] = True
             for decision in routing:
                 stats["total_lines"] += 1
                 reason = decision.get("reason", "unknown")
@@ -122,10 +136,26 @@ def measure_routing() -> Dict:
 
 def main():
     """Main entry point."""
-    print("Measuring router behavior on corpus...")
-    stats = measure_routing()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--corpus",
+        default=str(HERE),
+        help="Corpus directory containing corpus_manifest.json (default: Tier-A).",
+    )
+    ap.add_argument(
+        "--out",
+        default=None,
+        help="Results file (default: <corpus>/router_measurement.json).",
+    )
+    args = ap.parse_args()
+
+    corpus_dir = Path(args.corpus)
+    print(f"Measuring router behavior on corpus: {corpus_dir}")
+    stats = measure_routing(corpus_dir)
 
     print("\n=== Router Measurement Results ===")
+    print(f"Corpus tier: {stats['corpus_tier']}")
+    print(f"Router enabled: {stats['router_enabled']}")
     print(f"Total images: {stats['total_images']}")
     print(f"Total lines: {stats['total_lines']}")
 
@@ -138,13 +168,13 @@ def main():
         print(f"  Fallback failed: {stats['fallback_failed']} ({100 * stats['fallback_failed'] / stats['total_lines']:.1f}%)")
         print(f"  Abstained: {stats['abstained']} ({100 * stats['abstained'] / stats['total_lines']:.1f}%)")
         print(f"  No fallback configured: {stats['no_fallback_configured']} ({100 * stats['no_fallback_configured'] / stats['total_lines']:.1f}%)")
-        
+
         if stats["false_fast_path"] > 0:
             print(f"\n⚠ False fast-path acceptance: {stats['false_fast_path']} lines")
             print(f"  (Accepted by classical engine but incorrect vs ground truth)")
 
     # Save results.
-    results_file = CORPUS_DIR / "router_measurement.json"
+    results_file = Path(args.out) if args.out else corpus_dir / "router_measurement.json"
     with open(results_file, "w") as f:
         json.dump(stats, f, indent=2)
     print(f"\nResults saved to {results_file}")
