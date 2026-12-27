@@ -83,3 +83,5 @@ Split policy (from the plan): split by **source-document family**, not by image 
 ## Immediate next action
 
 Identify and verify 2–3 candidate sources from the categories above, run the rights clearance checklist, and acquire a small pilot batch (≥ 20 documents across diverse classes) to exercise the harness end to end before committing to a full corpus.
+
+**Mechanism verified (2026-12-27):** the harness ingestion path for an externally sourced corpus is confirmed working. `build_manifest.py` now honors per-document `license`/`permission`/`redistribution` overrides (PR #57), so each Tier-C source can carry its own rights evidence through the existing manifest pipeline. A simulated 3-source pilot (public-domain government doc, CC-BY-SA scan, proprietary partner doc) builds a valid fixture-format manifest with distinct per-source rights, family-isolated splits, and passes `validate_corpus.py`. The remaining blocker is purely the rights clearance and acquisition of real material — the tooling is ready.
