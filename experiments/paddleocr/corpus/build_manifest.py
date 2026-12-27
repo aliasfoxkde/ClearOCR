@@ -85,7 +85,14 @@ def assign_splits(families: list[str]) -> dict[str, str]:
 
 
 def build_fixtures(ground_truth: list[dict]) -> list[dict]:
-    """Derive fixture records from ground-truth document records."""
+    """Derive fixture records from ground-truth document records.
+
+    Rights metadata defaults to the synthetic Tier-A/Tier-B values (open-licensed
+    fonts, locally generated). A ground-truth record may override ``license``,
+    ``permission`` and ``redistribution`` per document so an externally sourced
+    (Tier-C) corpus can carry its own per-source rights evidence; the override
+    must be a non-empty string or the record is rejected.
+    """
     families = sorted({family_for(doc["id"], doc) for doc in ground_truth})
     split_by_family = assign_splits(families)
 
@@ -98,9 +105,9 @@ def build_fixtures(ground_truth: list[dict]) -> list[dict]:
             "split": split_by_family[family],
             "sha256": doc["sha256"],
             "path": doc["image"],
-            "license": LICENSE,
-            "permission": PERMISSION,
-            "redistribution": REDISTRIBUTION,
+            "license": doc.get("license") or LICENSE,
+            "permission": doc.get("permission") or PERMISSION,
+            "redistribution": doc.get("redistribution") or REDISTRIBUTION,
             "slice": doc["slice"],
             "width": doc["width"],
             "height": doc["height"],

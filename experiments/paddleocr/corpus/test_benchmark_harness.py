@@ -127,6 +127,29 @@ class TestBuildFixtures(unittest.TestCase):
         blur = next(f for f in fixtures if f["id"] == "degraded_blur")
         self.assertEqual(blur["degradation"], "blur")
 
+    def test_per_document_rights_override(self):
+        # Tier-C sources carry their own per-document rights evidence; the
+        # synthetic defaults must not overwrite an explicit override.
+        gt = sample_ground_truth()
+        gt[0]["license"] = "CC-BY-4.0"
+        gt[0]["permission"] = "partner document, written rights granted"
+        gt[0]["redistribution"] = "not redistributable"
+        fixtures = build_fixtures(gt)
+        first = next(f for f in fixtures if f["id"] == "latin_0")
+        self.assertEqual(first["license"], "CC-BY-4.0")
+        self.assertEqual(first["permission"], "partner document, written rights granted")
+        self.assertEqual(first["redistribution"], "not redistributable")
+        # Untouched records keep the synthetic defaults.
+        other = next(f for f in fixtures if f["id"] == "receipt")
+        self.assertTrue(other["license"].startswith("CC0"))
+
+    def test_empty_rights_override_falls_back_to_default(self):
+        gt = sample_ground_truth()
+        gt[0]["license"] = ""
+        fixtures = build_fixtures(gt)
+        first = next(f for f in fixtures if f["id"] == "latin_0")
+        self.assertTrue(first["license"].startswith("CC0"))
+
     def test_generated_manifest_validates(self):
         import tempfile
 
