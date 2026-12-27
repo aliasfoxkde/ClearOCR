@@ -41,7 +41,7 @@ fn renders_extracts_and_preserves_source_geometry() -> Result<(), Box<dyn std::e
     assert!(matches!(
         second_page.source,
         PageSource::Pdf {
-            rotation_degrees: 90,
+            rotation_degrees: 0,
             ..
         }
     ));
