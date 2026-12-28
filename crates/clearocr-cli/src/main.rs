@@ -52,6 +52,13 @@ struct Args {
     #[cfg(feature = "neural")]
     #[arg(long, default_value = "libonnxruntime.so")]
     ort_lib: PathBuf,
+    /// Enable the selective router to route uncertain regions to a fallback engine.
+    ///
+    /// When set, lines with any glyph below the acceptance threshold are routed
+    /// to the specified fallback engine. If the fallback engine is unavailable,
+    /// uncertain lines abstain. This makes routing decisions observable end-to-end.
+    #[arg(long)]
+    router_fallback: Option<String>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -119,6 +126,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             args.min_score,
             args.json,
             &args.engine,
+            args.router_fallback.as_deref(),
             #[cfg(feature = "neural")]
             &args.model_dir,
             #[cfg(feature = "neural")]
@@ -133,6 +141,7 @@ fn run_ocr(
     min_score: f32,
     json: bool,
     engine: &str,
+    router_fallback: Option<&str>,
     #[cfg(feature = "neural")] model_dir: &std::path::Path,
     #[cfg(feature = "neural")] ort_lib: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -159,7 +168,15 @@ fn run_ocr(
         {
             let registry = clearocr_app::registry_with_neural(model_dir, ort_lib)
                 .map_err(|e| format!("neural engine unavailable: {e}"))?;
-            OcrService::with_engine(options, registry, NEURAL_ENGINE_ID)
+            let service = OcrService::with_engine(options, registry, NEURAL_ENGINE_ID);
+            if let Some(fallback) = router_fallback {
+                service.with_router(clearocr_app::router::RouterConfig {
+                    accept_threshold: min_score,
+                    fallback_engine: Some(fallback.to_owned()),
+                })
+            } else {
+                service
+            }
         }
         #[cfg(not(feature = "neural"))]
         {
@@ -169,7 +186,15 @@ fn run_ocr(
             .into());
         }
     } else {
-        OcrService::with_engine(options, clearocr_app::default_registry(), engine)
+        let service = OcrService::with_engine(options, clearocr_app::default_registry(), engine);
+        if let Some(fallback) = router_fallback {
+            service.with_router(clearocr_app::router::RouterConfig {
+                accept_threshold: min_score,
+                fallback_engine: Some(fallback.to_owned()),
+            })
+        } else {
+            service
+        }
     };
 
     let document = service.recognize_document(&bytes, "cli-document")?;
