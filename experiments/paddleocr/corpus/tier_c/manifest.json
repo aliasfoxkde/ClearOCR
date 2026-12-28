@@ -21,7 +21,9 @@
       "height": 2398,
       "lines": 18,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p006",
@@ -33,7 +35,9 @@
       "height": 2398,
       "lines": 26,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p008",
@@ -45,7 +49,9 @@
       "height": 2398,
       "lines": 59,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "nixon_1974_resignation",
@@ -57,7 +63,9 @@
       "height": 3150,
       "lines": 10,
       "license": "Public domain (US federal government record; Wikimedia Commons scan)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p005",
@@ -69,7 +77,9 @@
       "height": 2342,
       "lines": 91,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p006",
@@ -81,7 +91,9 @@
       "height": 2331,
       "lines": 44,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p007",
@@ -93,7 +105,9 @@
       "height": 2345,
       "lines": 192,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p006_blur",
@@ -106,7 +120,9 @@
       "lines": 26,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "blur"
+      "degradation": "blur",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p006_noise",
@@ -119,7 +135,9 @@
       "lines": 26,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "noise"
+      "degradation": "noise",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p006_low_contrast",
@@ -132,7 +150,9 @@
       "lines": 26,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "low_contrast"
+      "degradation": "low_contrast",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p006_rotate",
@@ -145,7 +165,9 @@
       "lines": 26,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "rotate"
+      "degradation": "rotate",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "nixon_1974_resignation_blur",
@@ -158,7 +180,9 @@
       "lines": 10,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "blur"
+      "degradation": "blur",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "nixon_1974_resignation_noise",
@@ -171,7 +195,9 @@
       "lines": 10,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "noise"
+      "degradation": "noise",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "nixon_1974_resignation_low_contrast",
@@ -184,7 +210,9 @@
       "lines": 10,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "low_contrast"
+      "degradation": "low_contrast",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "nixon_1974_resignation_rotate",
@@ -197,7 +225,9 @@
       "lines": 10,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "rotate"
+      "degradation": "rotate",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p006_blur",
@@ -210,7 +240,9 @@
       "lines": 44,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "blur"
+      "degradation": "blur",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p006_noise",
@@ -223,7 +255,9 @@
       "lines": 44,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "noise"
+      "degradation": "noise",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p006_low_contrast",
@@ -236,7 +270,9 @@
       "lines": 44,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "low_contrast"
+      "degradation": "low_contrast",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "tiger_1900_p006_rotate",
@@ -249,7 +285,9 @@
       "lines": 44,
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
-      "degradation": "rotate"
+      "degradation": "rotate",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p025",
@@ -261,7 +299,9 @@
       "height": 2420,
       "lines": 48,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p026",
@@ -273,7 +313,9 @@
       "height": 2398,
       "lines": 49,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p029",
@@ -285,7 +327,9 @@
       "height": 2420,
       "lines": 38,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p030",
@@ -297,7 +341,9 @@
       "height": 2398,
       "lines": 36,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     },
     {
       "id": "boas_1896_p031",
@@ -309,7 +355,9 @@
       "height": 2420,
       "lines": 37,
       "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
-      "redistribution": "redistributable"
+      "redistribution": "redistributable",
+      "split": "development",
+      "permission": "redistribution permitted"
     }
   ],
   "rights_evidence": "RIGHTS_EVIDENCE.md",
