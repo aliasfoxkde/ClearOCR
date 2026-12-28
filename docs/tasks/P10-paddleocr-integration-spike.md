@@ -250,6 +250,51 @@ cheap: Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB. The missing piece is the
 see Consolidated benchmark follow-up below). That transport is the prerequisite
 for any on-demand/routing scheme, not the adapters.
 
+## Tier-C pilot corpus — 2026-12-27
+
+**Status:** Pilot batch acquired and benchmarked; full corpus expansion pending.
+
+**Sources (3 families, all public domain / redistributable):**
+1. *The Tiger* student newspaper, Colorado College, 1900–1912 (Internet Archive scans, PD pre-1929 US publication)
+2. *Text Book of Zoology* by Dr. J. E. V. Boas, 1896 English translation (Internet Archive scan b21981899, PD)
+3. Nixon resignation letter, August 9, 1974 (US federal government record, PD; Wikimedia Commons scan)
+
+**Pilot batch:** 7 fixtures, 412 transcribed lines, 3 source families.
+- 4 newspaper pages (masthead, body, ads, society page)
+- 3 book pages (title, preface, contents)
+- 1 typewritten letter (Nixon resignation)
+
+**Rights evidence:** `experiments/paddleocr/corpus/tier_c/RIGHTS_EVIDENCE.md`
+**Manifest:** `experiments/paddleocr/corpus/tier_c/manifest.json`
+**Ground truth:** `experiments/paddleocr/corpus/tier_c/ground_truth.json` (consolidated) + per-fixture files in `fixtures/`
+
+**Baseline benchmark (PP-OCRv6 Small FP32, native CPU ONNX Runtime):**
+
+| Slice | Recall | Exact | CER |
+|-------|--------|-------|-----|
+| letter_typewritten | 1.000 | 1.000 | 0.000 |
+| book_title_page | 0.222 | 1.000 | 0.000 |
+| newspaper_masthead | 0.636 | 0.571 | 0.337 |
+| newspaper_body | 0.526 | 0.168 | 0.676 |
+| newspaper_ads | 0.000 | 0.000 | 0.000 |
+| book_body_text | 0.500 | 0.154 | 0.713 |
+| book_contents | 0.258 | 0.250 | 0.918 |
+
+**Findings:**
+1. Clean modern typewritten text: perfect (100% recall, 100% exact, 0% CER).
+2. Large decorative text: 100% exact on matched lines; detector misses small text.
+3. Dense historical newspaper: moderate recall; hand-drawn GT quads fail IoU≥0.5 matching.
+4. Book body text: detector line segmentation differs from GT transcription.
+5. Contents page with dot leaders: segmentation mismatch dominates.
+
+**GT quality note:** Hand-transcribed quads are approximate. The newspaper_ads slice shows 0% recall despite 93 detected lines — GT quad estimates don't overlap detected quads at IoU≥0.5. Future transcription should use detected line positions as anchors or accept lower matching thresholds for pilot evaluation.
+
+**Next steps:**
+- Refine GT quads using detected line positions as anchors.
+- Expand to ≥20 documents across 3+ families.
+- Add synthetic degradation fixtures (scan noise, rotation, compression).
+- Re-run benchmark with refined GT for fair comparison.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
@@ -260,6 +305,7 @@ for any on-demand/routing scheme, not the adapters.
 - 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
 - 2026-12-24: Evaluated model routing (dynamic rung) and per-category LoRA proposals; recorded evidence-based recommendations (heuristic router first; LoRA deferred — detection-recall gap, CNN rec, non-zero cost)
 - 2026-12-24: Implemented MOD-005 model download transport (explicit fetch, SHA-256 verify, atomic install, quota, bounded retry, safe recovery) with CLI `model fetch|status|clear|license`; validated end-to-end against real Hugging Face artifacts
+- 2026-12-27: Tier-C pilot corpus acquired (7 fixtures, 412 lines, 3 PD families); baseline benchmarked (PP-OCRv6 Small FP32); GT quad refinement identified as next step
 
 ## Consolidated benchmark follow-up — 2026-12-23
 

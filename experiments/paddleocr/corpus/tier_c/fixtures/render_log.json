@@ -1,0 +1,182 @@
+[
+ {
+  "id": "tiger_1900_p005",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p005.png",
+  "sha256": "5261000a58e65fc2a9131507333fe527de95899394514a8470b60b6944b126cc",
+  "width": 1737,
+  "height": 2342,
+  "dpi": 200,
+  "source_page": 5
+ },
+ {
+  "id": "tiger_1900_p006",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p006.png",
+  "sha256": "b690cd9354d1fc9b0461384784931f72d5b9ef70b5c2d92ddb219f87bdafe0fb",
+  "width": 1709,
+  "height": 2331,
+  "dpi": 200,
+  "source_page": 6
+ },
+ {
+  "id": "tiger_1900_p007",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p007.png",
+  "sha256": "ba0711dad3b96616aeb3529f303e5a6cebd0b20165331e811cc048b8b59df494",
+  "width": 1737,
+  "height": 2345,
+  "dpi": 200,
+  "source_page": 7
+ },
+ {
+  "id": "tiger_1900_p008",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p008.png",
+  "sha256": "c027cf2152b8b54624b2061e210e4073d84b4d3fc0d92a5076b9449b9a48bd9b",
+  "width": 1709,
+  "height": 2331,
+  "dpi": 200,
+  "source_page": 8
+ },
+ {
+  "id": "tiger_1900_p009",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p009.png",
+  "sha256": "1c2e35391f3492f74a339bd1a53a16a4989aae38199b2e540b720bae01445df7",
+  "width": 1737,
+  "height": 2345,
+  "dpi": 200,
+  "source_page": 9
+ },
+ {
+  "id": "tiger_1900_p010",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p010.png",
+  "sha256": "5dd837b9c82a73a23f11c3dffad380525a77719e94f07e66d1a40710b1e98ee4",
+  "width": 1709,
+  "height": 2331,
+  "dpi": 200,
+  "source_page": 10
+ },
+ {
+  "id": "tiger_1900_p011",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p011.png",
+  "sha256": "fd2e1effba31e340b34f1cb8b71d23997e239a939a090fadb58d63b29c9124ba",
+  "width": 1737,
+  "height": 2345,
+  "dpi": 200,
+  "source_page": 11
+ },
+ {
+  "id": "tiger_1900_p012",
+  "family": "tiger-newspaper",
+  "file": "fixtures/images/tiger_1900_p012.png",
+  "sha256": "4f83090d60b8dcef52c2590a8f4256cfcdf1653622f60863c246b99f06eeb785",
+  "width": 1709,
+  "height": 2331,
+  "dpi": 200,
+  "source_page": 12
+ },
+ {
+  "id": "boas_1896_p004",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p004.png",
+  "sha256": "fe1b4215fd327c232156d691072e71889cf98117fc5ae1e3688d21c85703caed",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 4
+ },
+ {
+  "id": "boas_1896_p006",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p006.png",
+  "sha256": "e8295f82aa277a0cce46718853e27ea4964a00f3abf12e6dd1780cd7983493dc",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 6
+ },
+ {
+  "id": "boas_1896_p007",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p007.png",
+  "sha256": "4b80b62e43cf84eb126aa4634d3bf21a51def67923a0e01091ff43cff18f2cd5",
+  "width": 1445,
+  "height": 2420,
+  "dpi": 200,
+  "source_page": 7
+ },
+ {
+  "id": "boas_1896_p008",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p008.png",
+  "sha256": "dde2d8337e20e75d8358026e3ee1d63698524cbf160292dd8053693b12ea9b29",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 8
+ },
+ {
+  "id": "boas_1896_p009",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p009.png",
+  "sha256": "b16dd6768ab646da0733b403b7fe1472852e8833977aa3186227e8e735868c3f",
+  "width": 1445,
+  "height": 2420,
+  "dpi": 200,
+  "source_page": 9
+ },
+ {
+  "id": "boas_1896_p012",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p012.png",
+  "sha256": "3867cbdcd07495e368ac4772ce5c392e2ef959443eac2e737745af7a34fe9cd4",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 12
+ },
+ {
+  "id": "boas_1896_p013",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p013.png",
+  "sha256": "ab7eb28c61b5becc0592628486dc58458bdfb95da240d2e9144de151b894da71",
+  "width": 1445,
+  "height": 2420,
+  "dpi": 200,
+  "source_page": 13
+ },
+ {
+  "id": "boas_1896_p020",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p020.png",
+  "sha256": "f73ae6ad29798d3dd7d51628a9b4e561dfbba22ff03018bce6bf9a15a6312ed9",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 20
+ },
+ {
+  "id": "boas_1896_p030",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p030.png",
+  "sha256": "5388c66884221c91a92d97d0905193168f9883e0095c4a2c41e8d658ac9ef765",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 30
+ },
+ {
+  "id": "boas_1896_p050",
+  "family": "boas-zoology-1896",
+  "file": "fixtures/images/boas_1896_p050.png",
+  "sha256": "6402c3e08caf74705bb2029b7f3cb944f90c518dc3b35e0c6cf4390b83dbb839",
+  "width": 1375,
+  "height": 2398,
+  "dpi": 200,
+  "source_page": 50
+ }
+]

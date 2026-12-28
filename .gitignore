@@ -22,6 +22,9 @@ Thumbs.db
 /experiments/paddleocr/models/
 /experiments/paddleocr/corpus/images/
 /experiments/paddleocr/corpus/tier_b/images/
+/experiments/paddleocr/corpus/tier_c/sources/images/
+/experiments/paddleocr/corpus/tier_c/sources/*.pdf
+/experiments/paddleocr/corpus/tier_c/fixtures/images/
 /experiments/paddleocr/browser/node_modules/
 /experiments/paddleocr/browser/dist/
 /experiments/paddleocr/browser/assets/

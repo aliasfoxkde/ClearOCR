@@ -1,0 +1,937 @@
+{
+ "id": "tiger_1900_p006",
+ "family": "tiger-newspaper",
+ "slice": "newspaper_masthead",
+ "image": "fixtures/images/tiger_1900_p006.png",
+ "width": 1709,
+ "height": 2331,
+ "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
+ "permission": "evaluation and redistribution",
+ "redistribution": "redistributable",
+ "lines": [
+  {
+   "text": "THE TIGER",
+   "quad": [
+    [
+     447,
+     186
+    ],
+    [
+     1266,
+     186
+    ],
+    [
+     1266,
+     283
+    ],
+    [
+     447,
+     283
+    ]
+   ]
+  },
+  {
+   "text": "VOL. 111.",
+   "quad": [
+    [
+     156,
+     331
+    ],
+    [
+     276,
+     331
+    ],
+    [
+     276,
+     355
+    ],
+    [
+     156,
+     355
+    ]
+   ]
+  },
+  {
+   "text": "COLORADO COLLEGE, SEPTEMBER 19, 1900.",
+   "quad": [
+    [
+     581,
+     331
+    ],
+    [
+     1132,
+     331
+    ],
+    [
+     1132,
+     355
+    ],
+    [
+     581,
+     355
+    ]
+   ]
+  },
+  {
+   "text": "NO. 1.",
+   "quad": [
+    [
+     1468,
+     331
+    ],
+    [
+     1557,
+     331
+    ],
+    [
+     1557,
+     355
+    ],
+    [
+     1468,
+     355
+    ]
+   ]
+  },
+  {
+   "text": "The Opening Reception.",
+   "quad": [
+    [
+     164,
+     390
+    ],
+    [
+     581,
+     390
+    ],
+    [
+     581,
+     425
+    ],
+    [
+     164,
+     425
+    ]
+   ]
+  },
+  {
+   "text": "The opening reception on Saturday",
+   "quad": [
+    [
+     156,
+     447
+    ],
+    [
+     603,
+     447
+    ],
+    [
+     603,
+     472
+    ],
+    [
+     156,
+     472
+    ]
+   ]
+  },
+  {
+   "text": "night, given under the direction of the",
+   "quad": [
+    [
+     156,
+     472
+    ],
+    [
+     603,
+     472
+    ],
+    [
+     603,
+     498
+    ],
+    [
+     156,
+     498
+    ]
+   ]
+  },
+  {
+   "text": "two Christian Associations of the col-",
+   "quad": [
+    [
+     156,
+     498
+    ],
+    [
+     603,
+     498
+    ],
+    [
+     603,
+     523
+    ],
+    [
+     156,
+     523
+    ]
+   ]
+  },
+  {
+   "text": "lege, was in all ways a success. The at-",
+   "quad": [
+    [
+     156,
+     523
+    ],
+    [
+     603,
+     523
+    ],
+    [
+     603,
+     548
+    ],
+    [
+     156,
+     548
+    ]
+   ]
+  },
+  {
+   "text": "tendance was large, both old and new",
+   "quad": [
+    [
+     156,
+     548
+    ],
+    [
+     603,
+     548
+    ],
+    [
+     603,
+     574
+    ],
+    [
+     156,
+     574
+    ]
+   ]
+  },
+  {
+   "text": "students being well represented. The",
+   "quad": [
+    [
+     156,
+     574
+    ],
+    [
+     603,
+     574
+    ],
+    [
+     603,
+     599
+    ],
+    [
+     156,
+     599
+    ]
+   ]
+  },
+  {
+   "text": "library room was well filled, and even",
+   "quad": [
+    [
+     156,
+     599
+    ],
+    [
+     603,
+     599
+    ],
+    [
+     603,
+     624
+    ],
+    [
+     156,
+     624
+    ]
+   ]
+  },
+  {
+   "text": "the up-stairs alcoves had their share of",
+   "quad": [
+    [
+     156,
+     624
+    ],
+    [
+     603,
+     624
+    ],
+    [
+     603,
+     650
+    ],
+    [
+     156,
+     650
+    ]
+   ]
+  },
+  {
+   "text": "the guests.",
+   "quad": [
+    [
+     156,
+     650
+    ],
+    [
+     603,
+     650
+    ],
+    [
+     603,
+     675
+    ],
+    [
+     156,
+     675
+    ]
+   ]
+  },
+  {
+   "text": "work there were nine men from the",
+   "quad": [
+    [
+     626,
+     390
+    ],
+    [
+     1155,
+     390
+    ],
+    [
+     1155,
+     416
+    ],
+    [
+     626,
+     416
+    ]
+   ]
+  },
+  {
+   "text": "previous year's team on hand. This",
+   "quad": [
+    [
+     626,
+     416
+    ],
+    [
+     1155,
+     416
+    ],
+    [
+     1155,
+     441
+    ],
+    [
+     626,
+     441
+    ]
+   ]
+  },
+  {
+   "text": "year we have only six, or maybe seven,",
+   "quad": [
+    [
+     626,
+     441
+    ],
+    [
+     1155,
+     441
+    ],
+    [
+     1155,
+     466
+    ],
+    [
+     626,
+     466
+    ]
+   ]
+  },
+  {
+   "text": "to count on for the back-bone of the",
+   "quad": [
+    [
+     626,
+     466
+    ],
+    [
+     1155,
+     466
+    ],
+    [
+     1155,
+     492
+    ],
+    [
+     626,
+     492
+    ]
+   ]
+  },
+  {
+   "text": "team.",
+   "quad": [
+    [
+     626,
+     492
+    ],
+    [
+     1155,
+     492
+    ],
+    [
+     1155,
+     517
+    ],
+    [
+     626,
+     517
+    ]
+   ]
+  },
+  {
+   "text": "CLASS SCRAPS.",
+   "quad": [
+    [
+     1214,
+     390
+    ],
+    [
+     1430,
+     390
+    ],
+    [
+     1430,
+     417
+    ],
+    [
+     1214,
+     417
+    ]
+   ]
+  },
+  {
+   "text": "The following resolutions, known in",
+   "quad": [
+    [
+     1177,
+     447
+    ],
+    [
+     1565,
+     447
+    ],
+    [
+     1565,
+     472
+    ],
+    [
+     1177,
+     472
+    ]
+   ]
+  },
+  {
+   "text": "our college vernacular as the \"Scrap",
+   "quad": [
+    [
+     1177,
+     472
+    ],
+    [
+     1565,
+     472
+    ],
+    [
+     1565,
+     498
+    ],
+    [
+     1177,
+     498
+    ]
+   ]
+  },
+  {
+   "text": "Resolutions,\" will be of especial interest",
+   "quad": [
+    [
+     1177,
+     498
+    ],
+    [
+     1565,
+     498
+    ],
+    [
+     1565,
+     523
+    ],
+    [
+     1177,
+     523
+    ]
+   ]
+  },
+  {
+   "text": "to all new students, and a careful read-",
+   "quad": [
+    [
+     1177,
+     523
+    ],
+    [
+     1565,
+     523
+    ],
+    [
+     1565,
+     548
+    ],
+    [
+     1177,
+     548
+    ]
+   ]
+  },
+  {
+   "text": "ing and consideration may save a large",
+   "quad": [
+    [
+     1177,
+     548
+    ],
+    [
+     1565,
+     548
+    ],
+    [
+     1565,
+     574
+    ],
+    [
+     1177,
+     574
+    ]
+   ]
+  },
+  {
+   "text": "amount of trouble for the uninitiated.",
+   "quad": [
+    [
+     1177,
+     574
+    ],
+    [
+     1565,
+     574
+    ],
+    [
+     1565,
+     599
+    ],
+    [
+     1177,
+     599
+    ]
+   ]
+  },
+  {
+   "text": "Previous to Sept. 27, 1899, the aim of",
+   "quad": [
+    [
+     1177,
+     599
+    ],
+    [
+     1565,
+     599
+    ],
+    [
+     1565,
+     624
+    ],
+    [
+     1177,
+     624
+    ]
+   ]
+  },
+  {
+   "text": "each of the two lower classes was to get",
+   "quad": [
+    [
+     1177,
+     624
+    ],
+    [
+     1565,
+     624
+    ],
+    [
+     1565,
+     650
+    ],
+    [
+     1177,
+     650
+    ]
+   ]
+  },
+  {
+   "text": "ahead of its rival. This class spirit",
+   "quad": [
+    [
+     1177,
+     650
+    ],
+    [
+     1565,
+     650
+    ],
+    [
+     1565,
+     675
+    ],
+    [
+     1177,
+     675
+    ]
+   ]
+  },
+  {
+   "text": "FOOTBALL.",
+   "quad": [
+    [
+     417,
+     1900
+    ],
+    [
+     581,
+     1900
+    ],
+    [
+     581,
+     1930
+    ],
+    [
+     417,
+     1930
+    ]
+   ]
+  },
+  {
+   "text": "The Tigers of 1900 have donned their",
+   "quad": [
+    [
+     156,
+     1952
+    ],
+    [
+     603,
+     1952
+    ],
+    [
+     603,
+     1977
+    ],
+    [
+     156,
+     1977
+    ]
+   ]
+  },
+  {
+   "text": "football uniforms and are preparing for",
+   "quad": [
+    [
+     156,
+     1977
+    ],
+    [
+     603,
+     1977
+    ],
+    [
+     603,
+     2003
+    ],
+    [
+     156,
+     2003
+    ]
+   ]
+  },
+  {
+   "text": "the coming struggle for the intercol-",
+   "quad": [
+    [
+     156,
+     2003
+    ],
+    [
+     603,
+     2003
+    ],
+    [
+     603,
+     2028
+    ],
+    [
+     156,
+     2028
+    ]
+   ]
+  },
+  {
+   "text": "legiate championship. The coach has",
+   "quad": [
+    [
+     156,
+     2028
+    ],
+    [
+     603,
+     2028
+    ],
+    [
+     603,
+     2053
+    ],
+    [
+     156,
+     2053
+    ]
+   ]
+  },
+  {
+   "text": "not yet arrived, but under Captain Grif-",
+   "quad": [
+    [
+     156,
+     2053
+    ],
+    [
+     603,
+     2053
+    ],
+    [
+     603,
+     2079
+    ],
+    [
+     156,
+     2079
+    ]
+   ]
+  },
+  {
+   "text": "fith's leadership about thirty men have",
+   "quad": [
+    [
+     156,
+     2079
+    ],
+    [
+     603,
+     2079
+    ],
+    [
+     603,
+     2104
+    ],
+    [
+     156,
+     2104
+    ]
+   ]
+  },
+  {
+   "text": "been working hard every night to get",
+   "quad": [
+    [
+     156,
+     2104
+    ],
+    [
+     603,
+     2104
+    ],
+    [
+     603,
+     2129
+    ],
+    [
+     156,
+     2129
+    ]
+   ]
+  },
+  {
+   "text": "into shape for the season's work.",
+   "quad": [
+    [
+     156,
+     2129
+    ],
+    [
+     603,
+     2129
+    ],
+    [
+     603,
+     2155
+    ],
+    [
+     156,
+     2155
+    ]
+   ]
+  },
+  {
+   "text": "THE FIRST SKIRMISH.",
+   "quad": [
+    [
+     1214,
+     2041
+    ],
+    [
+     1505,
+     2041
+    ],
+    [
+     1505,
+     2071
+    ],
+    [
+     1214,
+     2071
+    ]
+   ]
+  },
+  {
+   "text": "The first war cloud to darken the",
+   "quad": [
+    [
+     1177,
+     2093
+    ],
+    [
+     1565,
+     2093
+    ],
+    [
+     1565,
+     2119
+    ],
+    [
+     1177,
+     2119
+    ]
+   ]
+  },
+  {
+   "text": "peaceful skies of the college year ap-",
+   "quad": [
+    [
+     1177,
+     2119
+    ],
+    [
+     1565,
+     2119
+    ],
+    [
+     1565,
+     2144
+    ],
+    [
+     1177,
+     2144
+    ]
+   ]
+  },
+  {
+   "text": "peared Monday afternoon, and for a",
+   "quad": [
+    [
+     1177,
+     2144
+    ],
+    [
+     1565,
+     2144
+    ],
+    [
+     1565,
+     2169
+    ],
+    [
+     1177,
+     2169
+    ]
+   ]
+  },
+  {
+   "text": "time it seemed as if a pitched battle was",
+   "quad": [
+    [
+     1177,
+     2169
+    ],
+    [
+     1565,
+     2169
+    ],
+    [
+     1565,
+     2195
+    ],
+    [
+     1177,
+     2195
+    ]
+   ]
+  },
+  {
+   "text": "imminent. By some mistake both Fresh-",
+   "quad": [
+    [
+     1177,
+     2195
+    ],
+    [
+     1565,
+     2195
+    ],
+    [
+     1565,
+     2220
+    ],
+    [
+     1177,
+     2220
+    ]
+   ]
+  }
+ ]
+}

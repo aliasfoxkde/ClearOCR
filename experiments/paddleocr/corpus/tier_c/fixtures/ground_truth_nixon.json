@@ -1,0 +1,223 @@
+{
+ "id": "nixon_1974_resignation",
+ "family": "nixon-resignation-1974",
+ "slice": "letter_typewritten",
+ "image": "sources/images/Letter_of_Resignation_of_Richard_M._Nixon_1974.jpg",
+ "width": 2398,
+ "height": 3150,
+ "license": "Public domain (US federal government record; Wikimedia Commons scan)",
+ "permission": "evaluation and redistribution",
+ "redistribution": "redistributable",
+ "lines": [
+  {
+   "text": "THE WHITE HOUSE",
+   "quad": [
+    [
+     918,
+     468
+    ],
+    [
+     1478,
+     468
+    ],
+    [
+     1478,
+     508
+    ],
+    [
+     918,
+     508
+    ]
+   ]
+  },
+  {
+   "text": "WASHINGTON",
+   "quad": [
+    [
+     1038,
+     558
+    ],
+    [
+     1358,
+     558
+    ],
+    [
+     1358,
+     592
+    ],
+    [
+     1038,
+     592
+    ]
+   ]
+  },
+  {
+   "text": "August 9, 1974",
+   "quad": [
+    [
+     958,
+     688
+    ],
+    [
+     1438,
+     688
+    ],
+    [
+     1438,
+     728
+    ],
+    [
+     958,
+     728
+    ]
+   ]
+  },
+  {
+   "text": "Dear Mr. Secretary:",
+   "quad": [
+    [
+     498,
+     938
+    ],
+    [
+     1118,
+     938
+    ],
+    [
+     1118,
+     978
+    ],
+    [
+     498,
+     978
+    ]
+   ]
+  },
+  {
+   "text": "I hereby resign the Office of President of the",
+   "quad": [
+    [
+     498,
+     1088
+    ],
+    [
+     1838,
+     1088
+    ],
+    [
+     1838,
+     1128
+    ],
+    [
+     498,
+     1128
+    ]
+   ]
+  },
+  {
+   "text": "United States.",
+   "quad": [
+    [
+     498,
+     1148
+    ],
+    [
+     918,
+     1148
+    ],
+    [
+     918,
+     1188
+    ],
+    [
+     498,
+     1188
+    ]
+   ]
+  },
+  {
+   "text": "Sincerely,",
+   "quad": [
+    [
+     1078,
+     1298
+    ],
+    [
+     1358,
+     1298
+    ],
+    [
+     1358,
+     1338
+    ],
+    [
+     1078,
+     1338
+    ]
+   ]
+  },
+  {
+   "text": "The Honorable Henry A. Kissinger",
+   "quad": [
+    [
+     498,
+     1828
+    ],
+    [
+     1538,
+     1828
+    ],
+    [
+     1538,
+     1868
+    ],
+    [
+     498,
+     1868
+    ]
+   ]
+  },
+  {
+   "text": "The Secretary of State",
+   "quad": [
+    [
+     498,
+     1888
+    ],
+    [
+     1178,
+     1888
+    ],
+    [
+     1178,
+     1928
+    ],
+    [
+     498,
+     1928
+    ]
+   ]
+  },
+  {
+   "text": "Washington, D. C.  20520",
+   "quad": [
+    [
+     498,
+     1948
+    ],
+    [
+     1258,
+     1948
+    ],
+    [
+     1258,
+     1988
+    ],
+    [
+     498,
+     1988
+    ]
+   ]
+  }
+ ]
+}
