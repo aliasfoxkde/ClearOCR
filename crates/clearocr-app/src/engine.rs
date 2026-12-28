@@ -19,7 +19,7 @@ use thiserror::Error;
 ///
 /// These are capability *claims*, not quality guarantees. The deterministic
 /// engine is experimental and must not be presented as production OCR.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[allow(clippy::struct_excessive_bools)]
 pub struct EngineCapabilities {
     /// Whether the engine can abstain on uncertain regions.
@@ -63,12 +63,19 @@ pub enum EngineError {
     /// Image decoding failed before the engine ran.
     #[error("decode failed: {0}")]
     Decode(#[from] clearocr_core::ImageDecodeError),
+    /// The engine's model assets or runtime could not be loaded.
+    ///
+    /// Only produced by the optional neural engine (feature `inference`);
+    /// the deterministic classical engine never loads model assets.
+    #[cfg(feature = "inference")]
+    #[error("model load failed: {0}")]
+    Model(#[from] clearocr_model::ModelError),
 }
 
 /// An OCR engine provider registered in the [`EngineRegistry`].
 ///
 /// Implementations must be deterministic and must not perform network access.
-pub trait EngineProvider: Send + Sync {
+pub trait EngineProvider: Send + Sync + std::fmt::Debug {
     /// Stable engine identifier, e.g. `classical-template-baseline`.
     fn id(&self) -> &'static str;
 
@@ -131,10 +138,12 @@ pub struct EngineRegistry {
 }
 
 impl std::fmt::Debug for EngineRegistry {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("EngineRegistry")
-            .field("providers", &self.ids())
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EngineRegistry")
+            .field(
+                "providers",
+                &self.providers.iter().map(|p| p.id()).collect::<Vec<_>>(),
+            )
             .finish()
     }
 }
@@ -243,6 +252,7 @@ mod tests {
 
     /// A test-only fake provider. Not a real engine; used to exercise the
     /// registry without network access or model assets.
+    #[derive(Debug)]
     struct FakeEngine {
         id: &'static str,
         available: bool,
@@ -274,16 +284,12 @@ mod tests {
         }
     }
 
-    fn fake(
-        id: &'static str,
-        available: bool,
-        caps: EngineCapabilities,
-    ) -> Box<dyn EngineProvider> {
-        Box::new(FakeEngine {
+    fn fake(id: &'static str, available: bool, caps: EngineCapabilities) -> FakeEngine {
+        FakeEngine {
             id,
             available,
             capabilities: caps,
-        })
+        }
     }
 
     fn blank_image() -> DynamicImage {
@@ -302,34 +308,34 @@ mod tests {
     #[test]
     fn select_unknown_engine_is_typed_error() {
         let registry = default_registry();
-        assert!(matches!(
-            registry.select("nope"),
-            Err(EngineError::UnknownEngine(id)) if id == "nope"
-        ));
+        let err = registry.select("nope").unwrap_err();
+        assert!(matches!(err, EngineError::UnknownEngine(id) if id == "nope"));
     }
 
     #[test]
     fn unavailable_provider_is_rejected() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("offline", false, EngineCapabilities::default()));
-        assert!(matches!(
-            registry.select("offline"),
-            Err(EngineError::Unavailable(id)) if id == "offline"
-        ));
+        registry.register(Box::new(fake(
+            "offline",
+            false,
+            EngineCapabilities::default(),
+        )));
+        let err = registry.select("offline").unwrap_err();
+        assert!(matches!(err, EngineError::Unavailable(id) if id == "offline"));
     }
 
     #[test]
     fn capability_selection_picks_first_match() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("plain", true, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake("plain", true, EngineCapabilities::default())));
+        registry.register(Box::new(fake(
             "calibrated",
             true,
             EngineCapabilities {
                 calibrated: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         let provider = registry
             .select_by_capability(EngineCapabilities {
                 calibrated: true,
@@ -342,15 +348,19 @@ mod tests {
     #[test]
     fn capability_selection_skips_unavailable() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("offline", false, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake(
+            "offline",
+            false,
+            EngineCapabilities::default(),
+        )));
+        registry.register(Box::new(fake(
             "online",
             true,
             EngineCapabilities {
                 abstention: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         let provider = registry
             .select_by_capability(EngineCapabilities {
                 abstention: true,
@@ -363,19 +373,20 @@ mod tests {
     #[test]
     fn capability_selection_without_match_is_error() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("plain", true, EngineCapabilities::default()));
-        assert!(matches!(
-            registry.select_by_capability(EngineCapabilities {
+        registry.register(Box::new(fake("plain", true, EngineCapabilities::default())));
+        let err = registry
+            .select_by_capability(EngineCapabilities {
                 multilingual: true,
                 ..EngineCapabilities::default()
-            }),
-            Err(EngineError::UnknownEngine(_))
-        ));
+            })
+            .unwrap_err();
+        assert!(matches!(err, EngineError::UnknownEngine(_)));
     }
 
     #[test]
     fn error_isolation_between_providers() {
         // A provider that always fails must not affect other providers.
+        #[derive(Debug)]
         struct FailingEngine;
         impl EngineProvider for FailingEngine {
             fn id(&self) -> &'static str {
@@ -454,15 +465,15 @@ mod tests {
     #[test]
     fn registration_replaces_same_id() {
         let mut registry = EngineRegistry::new();
-        registry.register(fake("dup", true, EngineCapabilities::default()));
-        registry.register(fake(
+        registry.register(Box::new(fake("dup", true, EngineCapabilities::default())));
+        registry.register(Box::new(fake(
             "dup",
             true,
             EngineCapabilities {
                 calibrated: true,
                 ..EngineCapabilities::default()
             },
-        ));
+        )));
         assert_eq!(registry.ids().len(), 1);
         assert!(registry.select("dup").unwrap().capabilities().calibrated);
     }

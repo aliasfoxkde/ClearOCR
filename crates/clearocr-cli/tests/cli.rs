@@ -168,3 +168,181 @@ fn cli_analyze_non_image_exits_nonzero() {
     assert!(!output.status.success());
     assert_eq!(output.status.code(), Some(2));
 }
+
+#[test]
+fn cli_model_status_reports_unavailable_for_missing_dir() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args([
+            "model",
+            "status",
+            "--dir",
+            "/nonexistent/clearocr-model-dir",
+        ])
+        .output()
+        .unwrap();
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("unavailable"));
+    assert!(stdout.contains("det.onnx missing"));
+}
+
+#[test]
+fn cli_model_status_flags_checksum_mismatch_for_corrupt_files() {
+    let dir = std::env::temp_dir().join(format!("clearocr-model-corrupt-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // Present files with wrong content must be flagged as checksum mismatches.
+    for name in ["det.onnx", "rec.onnx", "rec.yml"] {
+        std::fs::write(dir.join(name), b"corrupt").unwrap();
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "status", "--dir"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(stdout.matches("CHECKSUM MISMATCH").count(), 3);
+}
+
+#[test]
+fn cli_model_fetch_help_documents_explicit_download() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "fetch", "--help"])
+        .output()
+        .unwrap();
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("explicit"));
+    assert!(stdout.contains("SHA-256"));
+}
+
+#[test]
+fn cli_model_license_displays_apache_provenance() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "license"])
+        .output()
+        .unwrap();
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Apache-2.0"));
+    assert!(stdout.contains("PaddlePaddle"));
+    assert!(stdout.contains("huggingface.co"));
+}
+
+#[test]
+fn cli_model_clear_removes_present_files() {
+    let dir = std::env::temp_dir().join(format!("clearocr-model-clear-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["det.onnx", "rec.onnx", "rec.yml"] {
+        std::fs::write(dir.join(name), b"x").unwrap();
+    }
+
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "clear", "--dir"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Removed 3 model file(s)"));
+    assert!(!dir.join("det.onnx").exists());
+    assert!(!dir.join("rec.onnx").exists());
+    assert!(!dir.join("rec.yml").exists());
+}
+
+#[test]
+fn cli_model_clear_on_empty_dir_reports_none() {
+    let dir =
+        std::env::temp_dir().join(format!("clearocr-model-clear-empty-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "clear", "--dir"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("No model files present"));
+}
+
+#[test]
+fn cli_explicit_classical_engine_id_succeeds() {
+    let path = write_fixture();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .arg("--engine")
+        .arg("classical-template-baseline")
+        .arg("--json")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(
+        json["provenance"]["engine"]["id"],
+        "classical-template-baseline"
+    );
+}
+
+#[test]
+fn cli_unknown_engine_id_is_rejected() {
+    let path = write_fixture();
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .arg("--engine")
+        .arg("nonexistent-engine")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("nonexistent-engine"), "stderr: {stderr}");
+}
+
+#[cfg(feature = "neural")]
+#[test]
+fn cli_neural_engine_without_models_reports_unavailable() {
+    let path = write_fixture();
+    let dir = std::env::temp_dir().join(format!("clearocr-neural-empty-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&path)
+        .arg("--engine")
+        .arg("ppocrv6-small-neural")
+        .arg("--model-dir")
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // The neural engine requires model assets; with an empty dir it must fail
+    // with a clear error rather than silently falling back.
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("neural engine unavailable") || stderr.contains("neural"),
+        "stderr: {stderr}"
+    );
+}

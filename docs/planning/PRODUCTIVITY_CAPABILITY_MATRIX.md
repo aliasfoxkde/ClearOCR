@@ -2,7 +2,7 @@
 
 **Status:** Planning matrix only; no proposed capability below is a release claim.  
 **Evidence date:** 2026-12-28
-**Authority:** P11 shipped/current state remains in [APP_CAPABILITY_MATRIX.md](APP_CAPABILITY_MATRIX.md). This matrix tracks post-v1 product proposals and must not overwrite the frozen P11 capability contract.
+**Authority:** P11 implementation/release status remains in [APP_CAPABILITY_MATRIX.md](APP_CAPABILITY_MATRIX.md) and [P11 tasks](../tasks/P11-ocr-application.md). This matrix tracks post-v1 product proposals and must not overwrite the frozen v1 scope.
 
 ## Status vocabulary
 
@@ -16,14 +16,14 @@
 
 | Area | Current evidence | Important limitation |
 |---|---|---|
-| Rust domain/application | Shared Rust workspace, application service and versioned OcrDocument contract, schema v2. | OCR/document IR does not yet represent full semantic document structure, table cells or business-field extraction. |
-| CLI | Local raster image OCR and JSON output. | No portable profile runner, folder watcher or structured extraction workflow. |
-| HTTP | Local loopback server with /health and /v1/ocr. | No profile/job/history API. |
-| MCP | Stdio adapter with the OCR tool baseline. | No profile, history or document-field tools. |
-| WASM | Shared browser-safe binding runs the experimental deterministic recognizer through the application service. | Recognition is not representative-quality production OCR; provider progress/cancel and broader engine decision remain open. |
-| Web UI | Responsive shell, bounded local raster queue, experimental worker OCR, session review/edit, TXT/versioned JSON export, offline shell, and selected/range PDF raster intake. | PDF results use raster-pixel geometry; complete PDF mapping/routing, durable OCR history, PWA lifecycle and release acceptance remain open. |
-| PDF | Pinned self-hosted PDF.js supports bounded local inspection, embedded-text preview and selected/range raster queueing to OCR. | PDF-point mapping, mixed-page policy, representative coverage and packaged native PDFium remain open. |
-| Desktop | Tauri decision/prototype and packaging are P11 work. | No claim that a fully packaged ClearOCR Local product is available. |
+| Rust domain/application | Shared Rust workspace, schema-v2 document/page contract, engine registry, optional PP-OCRv6 provider and selective router. | No full semantic document IR, typed table cells or business-field extraction; neural quality and router calibration gates remain. |
+| CLI | Local raster OCR, engine selection and optional model acquisition; Linux CLI `.deb` packaging is implemented. | No portable profile runner or folder automation; native PDFium runtime and broader package acceptance remain open. |
+| HTTP | Loopback `/health` and `/v1/ocr` with engine selection. | No profile/job/history API. |
+| MCP | Stdio OCR tool with engine selection. | No profile, history or structured-field tools. |
+| WASM | Shared browser binding runs the experimental deterministic recognizer through the application service. | Not representative-quality general OCR; neural inference is not a Web/WASM capability. |
+| Web UI | Bounded raster/PDF intake, worker OCR, source-linked review, split/merge/order, text and searchable-PDF export, opt-in Studio storage, model manager and offline app shell. | Recognition remains experimental; durable OCR job/result history and broad mobile/browser acceptance remain open. |
+| PDF | PDF.js page rendering, embedded-text extraction, per-page OCR policy and searchable-PDF output are implemented in Web. | Native PDFium runtime packaging and platform acceptance remain open. |
+| Desktop | Tauri 2 is selected and the shared-service prototype builds; Linux CLI `.deb` exists. | Clean-VM desktop QA and GUI installers remain open; no packaged ClearOCR Local GUI claim. |
 
 ## Proposed capability by deployment surface
 

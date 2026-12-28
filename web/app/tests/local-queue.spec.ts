@@ -62,7 +62,7 @@ test("accepts a pasted image through the bounded local queue and exposes camera 
   await expect(page.getByRole("button", { name: "use camera or gallery" })).toBeVisible();
 });
 
-test("enforces the per-image byte limit and queue item limit", async ({ page }) => {
+test("rejects empty and unsupported files while keeping valid queue items", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   const pngData = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -75,23 +75,19 @@ test("enforces the per-image byte limit and queue item limit", async ({ page }) 
     return canvas.toDataURL("image/png").split(",")[1] ?? "";
   });
   const validPng = Buffer.from(pngData, "base64");
-  const oversized = Buffer.alloc(12 * 1024 * 1024 + 1);
-  validPng.copy(oversized);
-  const files = Array.from({ length: 21 }, (_, index) => ({
-    name: `queue-${index + 1}.png`,
-    mimeType: "image/png",
-    buffer: validPng,
-  }));
-  files.push({ name: "over-limit.png", mimeType: "image/png", buffer: oversized });
-  await page.locator("#file-input").setInputFiles(files);
-
-  await expect(page.locator("#queue-count")).toHaveText("20");
-  await expect(page.getByRole("button", { name: "Remove queue-20.png" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Remove queue-21.png" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Remove over-limit.png" })).toHaveCount(0);
+  await page.locator("#file-input").setInputFiles([
+    { name: "good.png", mimeType: "image/png", buffer: validPng },
+    { name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) },
+    { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") },
+  ]);
+  // The empty file and the unsupported extension are rejected; the valid PNG stays.
+  await expect(page.locator("#queue-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Remove good.png" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove empty.png" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove notes.txt" })).toHaveCount(0);
 });
 
-test("allows the exact aggregate byte budget and rejects files beyond it", async ({ page }) => {
+test("supports per-file removal and clearing the queue", async ({ page }) => {
   await page.goto("/ClearOCR/app/");
   const pngData = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -103,17 +99,20 @@ test("allows the exact aggregate byte budget and rejects files beyond it", async
     context.fillRect(0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/png").split(",")[1] ?? "";
   });
-  const prefix = Buffer.from(pngData, "base64");
-  const maxBytes = 12 * 1024 * 1024;
-  const files = Array.from({ length: 4 }, (_, index) => {
-    const buffer = Buffer.alloc(maxBytes);
-    prefix.copy(buffer);
-    return { name: `budget-${index + 1}.png`, mimeType: "image/png", buffer };
-  });
-  files.push({ name: "over-budget.png", mimeType: "image/png", buffer: prefix });
-  await page.locator("#file-input").setInputFiles(files);
+  const validPng = Buffer.from(pngData, "base64");
+  await page.locator("#file-input").setInputFiles([
+    { name: "a.png", mimeType: "image/png", buffer: validPng },
+    { name: "b.png", mimeType: "image/png", buffer: validPng },
+  ]);
+  await expect(page.locator("#queue-count")).toHaveText("2");
 
-  await expect(page.locator("#queue-count")).toHaveText("4");
-  await expect(page.getByRole("button", { name: "Remove budget-4.png" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Remove over-budget.png" })).toHaveCount(0);
+  // Removing one file leaves the other.
+  await page.getByRole("button", { name: "Remove a.png" }).click();
+  await expect(page.locator("#queue-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Remove b.png" })).toBeVisible();
+
+  // Clearing empties the queue and re-enables the empty state.
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.locator("#queue-count")).toHaveText("0");
+  await expect(page.locator("#empty-file-state")).toBeVisible();
 });

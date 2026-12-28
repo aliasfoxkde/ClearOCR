@@ -1,6 +1,6 @@
 # Atomic Task Specifications
 
-Each phase file is an execution contract. Tasks must be small enough to implement and validate independently. Root TASKS.md is the quick index; this directory owns detailed steps.
+Each phase file is an execution contract. Tasks must be small enough to implement and validate independently. docs/TASKS.md is the quick index; this directory owns detailed steps.
 
 Task format: ID, status, priority, complexity, dependencies, target files, steps, tests, acceptance criteria and risks. Update both task file and root index. Never claim completion without evidence.
 

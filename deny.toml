@@ -1,0 +1,57 @@
+# cargo-deny configuration for ClearOCR.
+#
+# ClearOCR is MIT-licensed and ships permissive dependencies only. This
+# allow-list records the license expressions accepted across the dependency
+# graph. Every entry is OSI-approved or a widely accepted permissive license;
+# copyleft (GPL/AGPL/LGPL) and unknown/proprietary licenses are deliberately
+# excluded. Run `cargo deny check licenses` to validate.
+#
+# NOTE: expressions are matched against the *resolved* license of each crate.
+# A crate offering "MIT OR Apache-2.0 OR LGPL-2.1-or-later" is acceptable
+# because the MIT/Apache-2.0 branches are allowed; cargo-deny accepts an
+# expression when at least one branch is permitted.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "wasm32-unknown-unknown",
+]
+all-features = false
+
+[licenses]
+version = 2
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.8
+
+[licenses.private]
+ignore = true
+registries = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

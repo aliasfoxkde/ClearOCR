@@ -1,0 +1,26 @@
+{
+  "name": "ClearOCR Workspace",
+  "short_name": "ClearOCR",
+  "description": "Local-first OCR workspace. Documents stay in this browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0c1118",
+  "background_color": "#0c1118",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

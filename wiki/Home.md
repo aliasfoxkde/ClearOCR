@@ -2,7 +2,7 @@
 
 ClearOCR is a local-first OCR project for images and multi-page documents, built around shared Rust application logic, explicit uncertainty and local processing.
 
-> **Status:** early implementation. The classical recognizer is an experimental fixed 5×7 template baseline for clean, high-contrast uppercase Latin letters and digits. A PP-OCRv6 Small native ONNX inference prototype exists but is not integrated into the application. The browser UI is a static preview; PDF support is planned, not implemented.
+> **Status:** developer preview (`v0.3.0`). The web app includes a PDF workbench (page rendering, embedded-text extraction, per-page OCR routing) and a local Studio library for Markdown/text, metadata, tags, revisions and exports. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay with split/merge/delete/reorder, TXT/Markdown/JSON/searchable-PDF export). The classical recognizer remains an experimental fixed 5×7 template baseline for clean, high-contrast Latin letters (upper and lower case) and digits. An optional PP-OCRv6 Small neural engine is integrated behind explicit model acquisition (opt-in, checksum-verified, not enabled by default).
 
 ## Start here
 - [[Getting Started]]
@@ -13,7 +13,9 @@ ClearOCR is a local-first OCR project for images and multi-page documents, built
 - [[Privacy and Security]]
 - [[Development and Roadmap]]
 - [Project website](https://aliasfoxkde.github.io/ClearOCR/)
-- [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/release/pdf-application-prep)
+- [Studio preview](https://aliasfoxkde.github.io/ClearOCR/app/)
+- [Latest developer preview release](https://github.com/aliasfoxkde/ClearOCR/releases)
+- [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/main)
 - [Source repository](https://github.com/aliasfoxkde/ClearOCR)
 
 ## Principles

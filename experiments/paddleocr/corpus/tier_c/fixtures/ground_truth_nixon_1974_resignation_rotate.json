@@ -1,0 +1,225 @@
+{
+  "id": "nixon_1974_resignation_rotate",
+  "slice": "letter_typewritten",
+  "family": "nixon-resignation-1974",
+  "image": "fixtures/images/nixon_1974_resignation_rotate.png",
+  "sha256": "ac18be48dbe2b5c19fd3fd75688256aa0018a61c76d59f6d51528dcd0ffd854c",
+  "width": 2398,
+  "height": 3150,
+  "lines": [
+    {
+      "text": "THE WHITE HOUSE",
+      "quad": [
+        [
+          874,
+          468
+        ],
+        [
+          1446,
+          448
+        ],
+        [
+          1448,
+          502
+        ],
+        [
+          876,
+          522
+        ]
+      ]
+    },
+    {
+      "text": "WASHINGTON",
+      "quad": [
+        [
+          1010,
+          557
+        ],
+        [
+          1322,
+          546
+        ],
+        [
+          1324,
+          592
+        ],
+        [
+          1012,
+          603
+        ]
+      ]
+    },
+    {
+      "text": "August 9, 1974",
+      "quad": [
+        [
+          936,
+          681
+        ],
+        [
+          1383,
+          665
+        ],
+        [
+          1385,
+          726
+        ],
+        [
+          938,
+          742
+        ]
+      ]
+    },
+    {
+      "text": "Dear Mr. Secretary:",
+      "quad": [
+        [
+          469,
+          963
+        ],
+        [
+          1094,
+          947
+        ],
+        [
+          1095,
+          1008
+        ],
+        [
+          471,
+          1023
+        ]
+      ]
+    },
+    {
+      "text": "I hereby resign the Office of President of the",
+      "quad": [
+        [
+          467,
+          1100
+        ],
+        [
+          1814,
+          1056
+        ],
+        [
+          1816,
+          1117
+        ],
+        [
+          469,
+          1161
+        ]
+      ]
+    },
+    {
+      "text": "United States.",
+      "quad": [
+        [
+          474,
+          1166
+        ],
+        [
+          891,
+          1155
+        ],
+        [
+          893,
+          1214
+        ],
+        [
+          475,
+          1224
+        ]
+      ]
+    },
+    {
+      "text": "Sincerely,",
+      "quad": [
+        [
+          1061,
+          1280
+        ],
+        [
+          1368,
+          1277
+        ],
+        [
+          1368,
+          1342
+        ],
+        [
+          1061,
+          1345
+        ]
+      ]
+    },
+    {
+      "text": "The Honorable Henry A. Kissinger",
+      "quad": [
+        [
+          499,
+          1838
+        ],
+        [
+          1535,
+          1807
+        ],
+        [
+          1538,
+          1872
+        ],
+        [
+          500,
+          1903
+        ]
+      ]
+    },
+    {
+      "text": "The Secretary of State",
+      "quad": [
+        [
+          504,
+          1912
+        ],
+        [
+          1167,
+          1889
+        ],
+        [
+          1169,
+          1943
+        ],
+        [
+          506,
+          1966
+        ]
+      ]
+    },
+    {
+      "text": "Washington, D. C.  20520",
+      "quad": [
+        [
+          505,
+          1975
+        ],
+        [
+          1259,
+          1949
+        ],
+        [
+          1261,
+          2011
+        ],
+        [
+          507,
+          2037
+        ]
+      ]
+    }
+  ],
+  "degradation": "rotate",
+  "degradation_params": {
+    "angle": 2.0
+  }
+}

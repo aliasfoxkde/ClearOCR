@@ -17,16 +17,20 @@ function setView(view: View): void {
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((button) => {
     const selected = button.dataset.view === view;
     button.classList.toggle("active", selected);
-    if (button.matches(".nav-item")) {
-      if (selected) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    }
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
   document.querySelectorAll<HTMLElement>("[data-view-panel]").forEach((panel) => {
     const selected = panel.dataset.viewPanel === view;
     panel.hidden = !selected;
     panel.classList.toggle("active", selected);
   });
+  const activePanel = document.querySelector<HTMLElement>(`[data-view-panel="${view}"]`);
+  const heading = activePanel?.querySelector<HTMLElement>("h1");
+  if (heading) {
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
   window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 

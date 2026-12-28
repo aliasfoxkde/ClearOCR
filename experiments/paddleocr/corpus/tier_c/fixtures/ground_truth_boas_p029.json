@@ -1,0 +1,809 @@
+{
+  "id": "boas_1896_p029",
+  "slice": "book_body_text",
+  "family": "boas-zoology-1896",
+  "image": "fixtures/images/boas_1896_p029.png",
+  "sha256": "4214108e760f37992162b9b0c88db19ffc6d23cc65b56251251235f4176cea1d",
+  "width": 1445,
+  "height": 2420,
+  "lines": [
+    {
+      "text": "8 General Part.",
+      "quad": [
+        [
+          219,
+          171
+        ],
+        [
+          883,
+          171
+        ],
+        [
+          883,
+          207
+        ],
+        [
+          219,
+          207
+        ]
+      ]
+    },
+    {
+      "text": "be more precise, it is many cells deep, for the cells are generally not",
+      "quad": [
+        [
+          220,
+          245
+        ],
+        [
+          1322,
+          245
+        ],
+        [
+          1322,
+          290
+        ],
+        [
+          220,
+          290
+        ]
+      ]
+    },
+    {
+      "text": "arranged in layers. Whilst the deeper-lying cells are usually",
+      "quad": [
+        [
+          221,
+          291
+        ],
+        [
+          1322,
+          291
+        ],
+        [
+          1322,
+          331
+        ],
+        [
+          221,
+          331
+        ]
+      ]
+    },
+    {
+      "text": "undifferentiated, the most superficial, or several of the outer layers,",
+      "quad": [
+        [
+          221,
+          334
+        ],
+        [
+          1324,
+          334
+        ],
+        [
+          1324,
+          372
+        ],
+        [
+          221,
+          372
+        ]
+      ]
+    },
+    {
+      "text": "exhibit many modifications. Sometimes they are flattened, and the",
+      "quad": [
+        [
+          222,
+          370
+        ],
+        [
+          1324,
+          370
+        ],
+        [
+          1324,
+          416
+        ],
+        [
+          222,
+          416
+        ]
+      ]
+    },
+    {
+      "text": "epithelium is termed stratified squamous epithelium or the outermost",
+      "quad": [
+        [
+          222,
+          416
+        ],
+        [
+          1326,
+          416
+        ],
+        [
+          1326,
+          457
+        ],
+        [
+          222,
+          457
+        ]
+      ]
+    },
+    {
+      "text": "cells, when is known ;",
+      "quad": [
+        [
+          709,
+          439
+        ],
+        [
+          1112,
+          439
+        ],
+        [
+          1112,
+          499
+        ],
+        [
+          709,
+          499
+        ]
+      ]
+    },
+    {
+      "text": "layer consists of cylindrical it as stratified",
+      "quad": [
+        [
+          221,
+          462
+        ],
+        [
+          1326,
+          462
+        ],
+        [
+          1326,
+          497
+        ],
+        [
+          221,
+          497
+        ]
+      ]
+    },
+    {
+      "text": "columnar epithelium.",
+      "quad": [
+        [
+          224,
+          501
+        ],
+        [
+          553,
+          501
+        ],
+        [
+          553,
+          539
+        ],
+        [
+          224,
+          539
+        ]
+      ]
+    },
+    {
+      "text": "The free surfaces of the cells, whether of simple or of stratified",
+      "quad": [
+        [
+          279,
+          541
+        ],
+        [
+          1327,
+          541
+        ],
+        [
+          1327,
+          581
+        ],
+        [
+          279,
+          581
+        ]
+      ]
+    },
+    {
+      "text": "epithelium, may be provided with cilia, delicate hair-like processes,",
+      "quad": [
+        [
+          223,
+          579
+        ],
+        [
+          1326,
+          579
+        ],
+        [
+          1326,
+          625
+        ],
+        [
+          223,
+          625
+        ]
+      ]
+    },
+    {
+      "text": "which are in constant motion. These are called ciliate cells,",
+      "quad": [
+        [
+          223,
+          625
+        ],
+        [
+          1328,
+          625
+        ],
+        [
+          1328,
+          665
+        ],
+        [
+          223,
+          665
+        ]
+      ]
+    },
+    {
+      "text": "or if only one large hair, a flagellum, is present, flagellate cells.",
+      "quad": [
+        [
+          225,
+          663
+        ],
+        [
+          1327,
+          663
+        ],
+        [
+          1327,
+          707
+        ],
+        [
+          225,
+          707
+        ]
+      ]
+    },
+    {
+      "text": "Sometimes isolated groups of such cells are found in simple, or in the",
+      "quad": [
+        [
+          226,
+          710
+        ],
+        [
+          1328,
+          710
+        ],
+        [
+          1328,
+          749
+        ],
+        [
+          226,
+          749
+        ]
+      ]
+    },
+    {
+      "text": "superficial layer of stratified epithelium or, again, they may compose",
+      "quad": [
+        [
+          225,
+          747
+        ],
+        [
+          1329,
+          747
+        ],
+        [
+          1329,
+          791
+        ],
+        [
+          225,
+          791
+        ]
+      ]
+    },
+    {
+      "text": "whole, almost the whole, layer ; the outer layer",
+      "quad": [
+        [
+          298,
+          775
+        ],
+        [
+          1329,
+          775
+        ],
+        [
+          1329,
+          832
+        ],
+        [
+          298,
+          832
+        ]
+      ]
+    },
+    {
+      "text": "the or (of course,",
+      "quad": [
+        [
+          224,
+          798
+        ],
+        [
+          1062,
+          798
+        ],
+        [
+          1062,
+          832
+        ],
+        [
+          224,
+          832
+        ]
+      ]
+    },
+    {
+      "text": "only in stratified epithelium) This is commonly called ciliate",
+      "quad": [
+        [
+          226,
+          832
+        ],
+        [
+          1330,
+          832
+        ],
+        [
+          1330,
+          874
+        ],
+        [
+          226,
+          874
+        ]
+      ]
+    },
+    {
+      "text": "epithelium. .",
+      "quad": [
+        [
+          227,
+          855
+        ],
+        [
+          715,
+          855
+        ],
+        [
+          715,
+          918
+        ],
+        [
+          227,
+          918
+        ]
+      ]
+    },
+    {
+      "text": "Fig. 6. with a cuticular plate (c).—Orig. A Ciliated cells. B Columnar cells,",
+      "quad": [
+        [
+          684,
+          946
+        ],
+        [
+          1246,
+          946
+        ],
+        [
+          1246,
+          1016
+        ],
+        [
+          684,
+          1016
+        ]
+      ]
+    },
+    {
+      "text": ";-.0: :0;",
+      "quad": [
+        [
+          848,
+          1172
+        ],
+        [
+          1078,
+          1172
+        ],
+        [
+          1078,
+          1188
+        ],
+        [
+          848,
+          1188
+        ]
+      ]
+    },
+    {
+      "text": "Fig. 7. Simple epithelium, with a cuticle (c).",
+      "quad": [
+        [
+          688,
+          1216
+        ],
+        [
+          1247,
+          1216
+        ],
+        [
+          1247,
+          1245
+        ],
+        [
+          688,
+          1245
+        ]
+      ]
+    },
+    {
+      "text": "Orig.",
+      "quad": [
+        [
+          941,
+          1247
+        ],
+        [
+          998,
+          1247
+        ],
+        [
+          998,
+          1271
+        ],
+        [
+          941,
+          1271
+        ]
+      ]
+    },
+    {
+      "text": "Not infrequently the epithelial cells secrete, at their free edge, a",
+      "quad": [
+        [
+          285,
+          1309
+        ],
+        [
+          1336,
+          1309
+        ],
+        [
+          1336,
+          1354
+        ],
+        [
+          285,
+          1354
+        ]
+      ]
+    },
+    {
+      "text": "firmer substance, a cuticular plate (often called the cuticular",
+      "quad": [
+        [
+          231,
+          1349
+        ],
+        [
+          1335,
+          1349
+        ],
+        [
+          1335,
+          1396
+        ],
+        [
+          231,
+          1396
+        ]
+      ]
+    },
+    {
+      "text": "border) ; the cuticular deposits of neighbouring cells usually become",
+      "quad": [
+        [
+          231,
+          1391
+        ],
+        [
+          1335,
+          1391
+        ],
+        [
+          1335,
+          1437
+        ],
+        [
+          231,
+          1437
+        ]
+      ]
+    },
+    {
+      "text": "closely connected, so as to form a continuous covering or cuticle,",
+      "quad": [
+        [
+          233,
+          1431
+        ],
+        [
+          1336,
+          1431
+        ],
+        [
+          1336,
+          1480
+        ],
+        [
+          233,
+          1480
+        ]
+      ]
+    },
+    {
+      "text": "which occasionally attains a considerable thickness and hardness.",
+      "quad": [
+        [
+          232,
+          1476
+        ],
+        [
+          1259,
+          1476
+        ],
+        [
+          1259,
+          1523
+        ],
+        [
+          232,
+          1523
+        ]
+      ]
+    },
+    {
+      "text": "Fig. 8. A Columnar",
+      "quad": [
+        [
+          306,
+          1646
+        ],
+        [
+          577,
+          1646
+        ],
+        [
+          577,
+          1686
+        ],
+        [
+          306,
+          1686
+        ]
+      ]
+    },
+    {
+      "text": "epithelium, with goblet",
+      "quad": [
+        [
+          279,
+          1683
+        ],
+        [
+          577,
+          1683
+        ],
+        [
+          577,
+          1711
+        ],
+        [
+          279,
+          1711
+        ]
+      ]
+    },
+    {
+      "text": "cells, from one of these B",
+      "quad": [
+        [
+          279,
+          1712
+        ],
+        [
+          578,
+          1712
+        ],
+        [
+          578,
+          1769
+        ],
+        [
+          279,
+          1769
+        ]
+      ]
+    },
+    {
+      "text": "mucus Other gland cells.—Orig. is escaping.",
+      "quad": [
+        [
+          279,
+          1738
+        ],
+        [
+          578,
+          1738
+        ],
+        [
+          578,
+          1803
+        ],
+        [
+          279,
+          1803
+        ]
+      ]
+    },
+    {
+      "text": "The primary function of the epithelium is to form a protecting",
+      "quad": [
+        [
+          294,
+          1922
+        ],
+        [
+          1342,
+          1922
+        ],
+        [
+          1342,
+          1971
+        ],
+        [
+          294,
+          1971
+        ]
+      ]
+    },
+    {
+      "text": "covering for the other tissues, but it often performs a second, viz.,",
+      "quad": [
+        [
+          240,
+          1965
+        ],
+        [
+          1341,
+          1965
+        ],
+        [
+          1341,
+          2012
+        ],
+        [
+          240,
+          2012
+        ]
+      ]
+    },
+    {
+      "text": "that of secreting materials, usually fluids, which are either of great",
+      "quad": [
+        [
+          239,
+          2004
+        ],
+        [
+          1342,
+          2004
+        ],
+        [
+          1342,
+          2056
+        ],
+        [
+          239,
+          2056
+        ]
+      ]
+    },
+    {
+      "text": "importance to the body, or else need to be discharged from it (urea).",
+      "quad": [
+        [
+          241,
+          2046
+        ],
+        [
+          1340,
+          2046
+        ],
+        [
+          1340,
+          2095
+        ],
+        [
+          241,
+          2095
+        ]
+      ]
+    },
+    {
+      "text": "Isolated gland cells, usually of a peculiar form, are often met with in",
+      "quad": [
+        [
+          242,
+          2085
+        ],
+        [
+          1340,
+          2085
+        ],
+        [
+          1340,
+          2139
+        ],
+        [
+          242,
+          2139
+        ]
+      ]
+    },
+    {
+      "text": "epithelia, such are the g o b 1 e t c e 1 1 s of many animals. They have a",
+      "quad": [
+        [
+          241,
+          2126
+        ],
+        [
+          1343,
+          2126
+        ],
+        [
+          1343,
+          2180
+        ],
+        [
+          241,
+          2180
+        ]
+      ]
+    }
+  ]
+}

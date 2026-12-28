@@ -1,0 +1,391 @@
+{
+ "id": "boas_1896_p004",
+ "family": "boas-zoology-1896",
+ "slice": "book_title_page",
+ "image": "fixtures/images/boas_1896_p004.png",
+ "width": 1375,
+ "height": 2398,
+ "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
+ "permission": "evaluation and redistribution",
+ "redistribution": "redistributable",
+ "lines": [
+  {
+   "text": "TEXT BOOK OF ZOOLOGY",
+   "quad": [
+    [
+     68,
+     168
+    ],
+    [
+     1198,
+     168
+    ],
+    [
+     1198,
+     228
+    ],
+    [
+     68,
+     228
+    ]
+   ]
+  },
+  {
+   "text": "BY",
+   "quad": [
+    [
+     618,
+     498
+    ],
+    [
+     758,
+     498
+    ],
+    [
+     758,
+     528
+    ],
+    [
+     618,
+     528
+    ]
+   ]
+  },
+  {
+   "text": "DR. J. E. V. BOAS",
+   "quad": [
+    [
+     368,
+     558
+    ],
+    [
+     1008,
+     558
+    ],
+    [
+     1008,
+     608
+    ],
+    [
+     368,
+     608
+    ]
+   ]
+  },
+  {
+   "text": "Lecturer in Zoology in the Royal College of Agriculture, etc.,",
+   "quad": [
+    [
+     138,
+     658
+    ],
+    [
+     1238,
+     658
+    ],
+    [
+     1238,
+     698
+    ],
+    [
+     138,
+     698
+    ]
+   ]
+  },
+  {
+   "text": "Copenhagen.",
+   "quad": [
+    [
+     538,
+     718
+    ],
+    [
+     838,
+     718
+    ],
+    [
+     838,
+     758
+    ],
+    [
+     538,
+     758
+    ]
+   ]
+  },
+  {
+   "text": "TRANSLATED BY",
+   "quad": [
+    [
+     498,
+     908
+    ],
+    [
+     878,
+     908
+    ],
+    [
+     878,
+     938
+    ],
+    [
+     498,
+     938
+    ]
+   ]
+  },
+  {
+   "text": "J. W. KIRKALDY",
+   "quad": [
+    [
+     418,
+     968
+    ],
+    [
+     958,
+     968
+    ],
+    [
+     958,
+     1008
+    ],
+    [
+     418,
+     1008
+    ]
+   ]
+  },
+  {
+   "text": "Tutor in Natural Science to the Association for the Education of Women, Oxford.",
+   "quad": [
+    [
+     138,
+     1038
+    ],
+    [
+     1238,
+     1038
+    ],
+    [
+     1238,
+     1068
+    ],
+    [
+     138,
+     1068
+    ]
+   ]
+  },
+  {
+   "text": "AND",
+   "quad": [
+    [
+     618,
+     1118
+    ],
+    [
+     758,
+     1118
+    ],
+    [
+     758,
+     1148
+    ],
+    [
+     618,
+     1148
+    ]
+   ]
+  },
+  {
+   "text": "E. C. POLLARD, B.Sc., Lond.,",
+   "quad": [
+    [
+     318,
+     1178
+    ],
+    [
+     1058,
+     1178
+    ],
+    [
+     1058,
+     1218
+    ],
+    [
+     318,
+     1218
+    ]
+   ]
+  },
+  {
+   "text": "Assistant Lecturer in Biology, University Extension College, Reading.",
+   "quad": [
+    [
+     218,
+     1268
+    ],
+    [
+     1158,
+     1268
+    ],
+    [
+     1158,
+     1298
+    ],
+    [
+     218,
+     1298
+    ]
+   ]
+  },
+  {
+   "text": "WITH 427 FIGURES",
+   "quad": [
+    [
+     418,
+     1568
+    ],
+    [
+     958,
+     1568
+    ],
+    [
+     958,
+     1608
+    ],
+    [
+     418,
+     1608
+    ]
+   ]
+  },
+  {
+   "text": "LONDON",
+   "quad": [
+    [
+     558,
+     1878
+    ],
+    [
+     818,
+     1878
+    ],
+    [
+     818,
+     1908
+    ],
+    [
+     558,
+     1908
+    ]
+   ]
+  },
+  {
+   "text": "SAMPSON LOW, MARSTON & COMPANY",
+   "quad": [
+    [
+     218,
+     1938
+    ],
+    [
+     1158,
+     1938
+    ],
+    [
+     1158,
+     1978
+    ],
+    [
+     218,
+     1978
+    ]
+   ]
+  },
+  {
+   "text": "Limited",
+   "quad": [
+    [
+     558,
+     1998
+    ],
+    [
+     818,
+     1998
+    ],
+    [
+     818,
+     2028
+    ],
+    [
+     558,
+     2028
+    ]
+   ]
+  },
+  {
+   "text": "St. Dunstan's House",
+   "quad": [
+    [
+     458,
+     2048
+    ],
+    [
+     918,
+     2048
+    ],
+    [
+     918,
+     2078
+    ],
+    [
+     458,
+     2078
+    ]
+   ]
+  },
+  {
+   "text": "FETTER LANE, FLEET STREET, E.C.",
+   "quad": [
+    [
+     368,
+     2098
+    ],
+    [
+     1008,
+     2098
+    ],
+    [
+     1008,
+     2128
+    ],
+    [
+     368,
+     2128
+    ]
+   ]
+  },
+  {
+   "text": "1896.",
+   "quad": [
+    [
+     588,
+     2148
+    ],
+    [
+     788,
+     2148
+    ],
+    [
+     788,
+     2178
+    ],
+    [
+     588,
+     2178
+    ]
+   ]
+  }
+ ]
+}

@@ -72,8 +72,11 @@ Integrate **PP-OCRv6 Small** as the primary neural OCR backend with:
 
 ### Pending
 - ⏳ Real-world corpus validation with licensed test images
-- ⏳ Production integration into `clearocr-app` service
 - ⏳ WebGPU support validation in production browsers
+
+### In progress (branch `feat/p11-completion`, 2026-12-25)
+- 🔧 Neural path wired into `clearocr-app` behind the `inference` feature: `PpOcrV6Engine` (`crates/clearocr-app/src/neural.rs`) registers as `ppocrv6-small-neural` in the shared `EngineRegistry`. Line-centric neural output is converted to the glyph-centric contract with documented synthesized-glyph semantics (line score/bounds per glyph, `neural-synthesized-glyphs` warning). Gated on explicit model assets plus ONNX Runtime library; nothing is downloaded automatically. 10 unit tests cover the conversion; gated integration tests require `CLEAROCR_TEST_MODELS` + `ONNXRUNTIME_LIB`.
+- 🔧 APP-027 benchmark harness: fixture-format corpus manifest (`corpus/build_manifest.py`), deterministic benchmark runner (`run_benchmark.py`) emitting corpus/model/runtime hashes and provenance, harness tests in CI.
 
 ### Completed (2026-12-23)
 - ✅ Model quantization evaluation (INT8 dynamic quantization)
@@ -124,6 +127,14 @@ proper preprocessing.
   det latency cost.
 - `fp16 det + int8_dyn rec` (10.5 MB, -33%) is the smallest viable option if
   space dropout is acceptable.
+
+**Cross-tier FP16 (2026-12-24, validated post-NAS-reconnect):** FP16 is
+lossless at every tier — Tiny 6.2→3.2 MB, Small 31.0→15.6 MB, Medium
+138.6→69.4 MB, with identical FP32/FP16 scores per tier. Medium is *not* a
+free accuracy upgrade over Small on this corpus: it loses on receipt (75.0%
+vs 100% exact) and table recall (0.833 vs 0.889) while winning detection IoU
+on degraded/dense slices. The Medium INT8 follow-up plan should be revisited
+against this slice-dependent evidence.
 
 **Decision:** Use FP16 for production integration. FP32 remains the fallback.
 Hybrid options documented for future size-constrained targets.
@@ -214,4 +225,33 @@ Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB 
 
 **Decision unchanged:** FP32 Small remains the model comparison reference. Do not select Medium INT8 for production until static quantization loads with dynamic shapes and passes identical-corpus quality, latency, memory and size gates.
 
-The model acquisition module contains a pinned manifest and local SHA256 verification primitives, but no download transport or model installation workflow. Do not describe model download/acquisition as implemented.
+## Model acquisition transport — implemented 2026-12-24
+
+The model acquisition module now contains a pinned manifest, local SHA-256
+verification primitives, **and** an explicit download transport
+(`crates/clearocr-model/src/transport.rs`). The transport implements MOD-005:
+
+- **Explicit, user-initiated download only.** Nothing is fetched automatically;
+  the CLI `model fetch` command is the sole trigger.
+- **Pinned revisions.** Each URL pins an immutable Hugging Face commit.
+- **SHA-256 verification.** Every artifact is verified against its recorded
+  digest before it is accepted.
+- **Atomic writes.** Files are written to a `.part` temporary path and renamed
+  onto the final path only after verification succeeds.
+- **Disk quota.** A configurable total-bytes cap is enforced before fetching.
+- **Bounded retries.** Per-file retries with a small delay; an interrupted or
+  corrupt download is safely recoverable (the `.part` file is overwritten on the
+  next attempt, and a corrupt final file is re-downloaded).
+- **Clear/remove and license display.** `clearocr model clear` removes downloaded
+  files; `clearocr model license` shows the Apache-2.0 provenance.
+
+The transport is exercised by unit tests with an in-memory fake fetcher
+(checksum mismatch, truncation, interruption, quota, retry, idempotent skip) and
+validated end-to-end against the real Hugging Face artifacts: all three PP-OCRv6
+Small files download, verify, and re-fetch idempotently.
+
+**Remaining production gap:** the transport is implemented and tested, and the
+neural path is now wired into the `clearocr-app` shared service behind the
+`inference` feature (branch `feat/p11-completion`, see Implementation Status
+above); real-world licensed-corpus validation is still required before
+production integration (see the validation constraints above).

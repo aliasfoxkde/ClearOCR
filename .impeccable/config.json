@@ -15,17 +15,8 @@
         "files": [
           "site/index.html"
         ],
-        "createdAt": "2026-12-24T20:35:30.526Z",
-        "reason": "Agent: detector treats the full-width section backgrounds as unpadded content containers, but their children are inside the 24px inset .wrap; metric-row right padding was fixed separately."
-      },
-      {
-        "rule": "flat-type-hierarchy",
-        "value": "*",
-        "files": [
-          "site/app/index.html"
-        ],
-        "createdAt": "2026-12-24T20:35:30.536Z",
-        "reason": "Agent: detector cannot resolve the production /ClearOCR/app/ hashed stylesheet; built CSS defines body at 13px and page headings at clamp(27px, 3vw, 35px)."
+        "createdAt": "2026-12-24T22:10:01.148Z",
+        "reason": "Codex triage: wrapper-level detector false positive; rendered 1440px and 390px captures show strip/features content inset from full-bleed surfaces, and strip divider padding was explicitly increased."
       }
     ]
   }

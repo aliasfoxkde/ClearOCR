@@ -123,7 +123,7 @@ All tasks retain deterministic-first, local-first and explicit-model-acquisition
 - P9 must not block OCR MVP milestones.
 - Do not commit model binaries; use pinned manifests and explicit checksum-verified acquisition.
 - Avoid a new crate until a real dependency/platform boundary justifies it.
-- Update root TASKS.md and ROADMAP.md with status changes.
+- Update docs/TASKS.md and docs/ROADMAP.md with status changes.
 
 ## Execution status (2026-12-22)
 

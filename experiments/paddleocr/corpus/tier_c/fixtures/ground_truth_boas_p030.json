@@ -1,0 +1,767 @@
+{
+  "id": "boas_1896_p030",
+  "slice": "book_body_text",
+  "family": "boas-zoology-1896",
+  "image": "fixtures/images/boas_1896_p030.png",
+  "sha256": "c9c21365426924f61aa1e5849b391b605ba5eda239b3a0313e741d3114c21e3d",
+  "width": 1375,
+  "height": 2398,
+  "lines": [
+    {
+      "text": "Cells and Tissues. 9",
+      "quad": [
+        [
+          459,
+          178
+        ],
+        [
+          1148,
+          178
+        ],
+        [
+          1148,
+          218
+        ],
+        [
+          459,
+          218
+        ]
+      ]
+    },
+    {
+      "text": "central cavity, wherein is contained the substance separated from the",
+      "quad": [
+        [
+          45,
+          258
+        ],
+        [
+          1147,
+          258
+        ],
+        [
+          1147,
+          297
+        ],
+        [
+          45,
+          297
+        ]
+      ]
+    },
+    {
+      "text": "protoplasm {e.g., mucus), and this escapes to the exterior through an",
+      "quad": [
+        [
+          44,
+          300
+        ],
+        [
+          1146,
+          300
+        ],
+        [
+          1146,
+          339
+        ],
+        [
+          44,
+          339
+        ]
+      ]
+    },
+    {
+      "text": "aperture. Secreting- cells commonly consist of a long thin neck,",
+      "quad": [
+        [
+          44,
+          341
+        ],
+        [
+          1145,
+          341
+        ],
+        [
+          1145,
+          381
+        ],
+        [
+          44,
+          381
+        ]
+      ]
+    },
+    {
+      "text": "wedged between the adjacent epithelial cells, and a wide sac-shaped",
+      "quad": [
+        [
+          43,
+          383
+        ],
+        [
+          1146,
+          383
+        ],
+        [
+          1146,
+          423
+        ],
+        [
+          43,
+          423
+        ]
+      ]
+    },
+    {
+      "text": "inner part, lying in the deeper tissues. All secreting cells derived",
+      "quad": [
+        [
+          43,
+          429
+        ],
+        [
+          1145,
+          429
+        ],
+        [
+          1145,
+          464
+        ],
+        [
+          43,
+          464
+        ]
+      ]
+    },
+    {
+      "text": "from the general epithelium are called glandular cells, for",
+      "quad": [
+        [
+          42,
+          461
+        ],
+        [
+          1145,
+          461
+        ],
+        [
+          1145,
+          510
+        ],
+        [
+          42,
+          510
+        ]
+      ]
+    },
+    {
+      "text": "any part of the animal body which forms a secretion is considered",
+      "quad": [
+        [
+          42,
+          509
+        ],
+        [
+          1145,
+          509
+        ],
+        [
+          1145,
+          549
+        ],
+        [
+          42,
+          549
+        ]
+      ]
+    },
+    {
+      "text": "to be a gland. Sometimes glandular activity is distributed over",
+      "quad": [
+        [
+          41,
+          552
+        ],
+        [
+          1144,
+          552
+        ],
+        [
+          1144,
+          591
+        ],
+        [
+          41,
+          591
+        ]
+      ]
+    },
+    {
+      "text": "a large, continuous area of the epithelium, which is usually",
+      "quad": [
+        [
+          41,
+          594
+        ],
+        [
+          1143,
+          594
+        ],
+        [
+          1143,
+          632
+        ],
+        [
+          41,
+          632
+        ]
+      ]
+    },
+    {
+      "text": "invaginated into the subjacent connective tissue ; such are true",
+      "quad": [
+        [
+          40,
+          638
+        ],
+        [
+          1143,
+          638
+        ],
+        [
+          1143,
+          674
+        ],
+        [
+          40,
+          674
+        ]
+      ]
+    },
+    {
+      "text": "glands. In its simplest form the gland is a flat patch of cells,",
+      "quad": [
+        [
+          41,
+          673
+        ],
+        [
+          1142,
+          673
+        ],
+        [
+          1142,
+          716
+        ],
+        [
+          41,
+          716
+        ]
+      ]
+    },
+    {
+      "text": "a pit, a small sac, or a longer tube; but the tube itself may form",
+      "quad": [
+        [
+          40,
+          716
+        ],
+        [
+          1143,
+          716
+        ],
+        [
+          1143,
+          761
+        ],
+        [
+          40,
+          761
+        ]
+      ]
+    },
+    {
+      "text": "evaginations, and these on their part may possess branches, and so",
+      "quad": [
+        [
+          40,
+          757
+        ],
+        [
+          1142,
+          757
+        ],
+        [
+          1142,
+          802
+        ],
+        [
+          40,
+          802
+        ]
+      ]
+    },
+    {
+      "text": "3 4 5",
+      "quad": [
+        [
+          123,
+          1281
+        ],
+        [
+          493,
+          1281
+        ],
+        [
+          493,
+          1311
+        ],
+        [
+          123,
+          1311
+        ]
+      ]
+    },
+    {
+      "text": "Fig. 9. Diagrams of different true glands. The secreting cells are dotted. 1 The",
+      "quad": [
+        [
+          75,
+          1319
+        ],
+        [
+          1137,
+          1319
+        ],
+        [
+          1137,
+          1357
+        ],
+        [
+          75,
+          1357
+        ]
+      ]
+    },
+    {
+      "text": "simplest form ; the secreting cells are not invaginated. 7 Eacemose gland.—Orig. 2—5 Different kinds of simple",
+      "quad": [
+        [
+          34,
+          1345
+        ],
+        [
+          1136,
+          1345
+        ],
+        [
+          1136,
+          1418
+        ],
+        [
+          34,
+          1418
+        ]
+      ]
+    },
+    {
+      "text": "glands. 6 Branched tubular gland.",
+      "quad": [
+        [
+          33,
+          1376
+        ],
+        [
+          456,
+          1376
+        ],
+        [
+          456,
+          1406
+        ],
+        [
+          33,
+          1406
+        ]
+      ]
+    },
+    {
+      "text": "on; SO that a compound gland is made up of a complex ' system of",
+      "quad": [
+        [
+          33,
+          1433
+        ],
+        [
+          1137,
+          1433
+        ],
+        [
+          1137,
+          1480
+        ],
+        [
+          33,
+          1480
+        ]
+      ]
+    },
+    {
+      "text": "canals (the wails of which consist of a single layer of epithelium),",
+      "quad": [
+        [
+          33,
+          1477
+        ],
+        [
+          1133,
+          1477
+        ],
+        [
+          1133,
+          1520
+        ],
+        [
+          33,
+          1520
+        ]
+      ]
+    },
+    {
+      "text": "held together and supported by connective tissue (see below). In",
+      "quad": [
+        [
+          31,
+          1517
+        ],
+        [
+          1135,
+          1517
+        ],
+        [
+          1135,
+          1565
+        ],
+        [
+          31,
+          1565
+        ]
+      ]
+    },
+    {
+      "text": "these large glands, the ends of the branches only secrete, whilst the",
+      "quad": [
+        [
+          30,
+          1561
+        ],
+        [
+          1135,
+          1561
+        ],
+        [
+          1135,
+          1606
+        ],
+        [
+          30,
+          1606
+        ]
+      ]
+    },
+    {
+      "text": "rest of the .system serves as a reservoir and as a means of exit.",
+      "quad": [
+        [
+          30,
+          1604
+        ],
+        [
+          1132,
+          1604
+        ],
+        [
+          1132,
+          1648
+        ],
+        [
+          30,
+          1648
+        ]
+      ]
+    },
+    {
+      "text": "Such a distinction into secreting portion and duct, may be",
+      "quad": [
+        [
+          31,
+          1639
+        ],
+        [
+          1133,
+          1639
+        ],
+        [
+          1133,
+          1692
+        ],
+        [
+          31,
+          1692
+        ]
+      ]
+    },
+    {
+      "text": "noticed even in very simple glands. Sometimes the ends of the",
+      "quad": [
+        [
+          29,
+          1685
+        ],
+        [
+          1133,
+          1685
+        ],
+        [
+          1133,
+          1731
+        ],
+        [
+          29,
+          1731
+        ]
+      ]
+    },
+    {
+      "text": "canals exhibit a rounded enlargement, when the gland is called",
+      "quad": [
+        [
+          29,
+          1727
+        ],
+        [
+          1133,
+          1727
+        ],
+        [
+          1133,
+          1773
+        ],
+        [
+          29,
+          1773
+        ]
+      ]
+    },
+    {
+      "text": "racemose, to distinguish it from the tubular gland, which",
+      "quad": [
+        [
+          28,
+          1760
+        ],
+        [
+          1085,
+          1760
+        ],
+        [
+          1085,
+          1816
+        ],
+        [
+          28,
+          1816
+        ]
+      ]
+    },
+    {
+      "text": "without this expansion. is",
+      "quad": [
+        [
+          29,
+          1788
+        ],
+        [
+          1131,
+          1788
+        ],
+        [
+          1131,
+          1847
+        ],
+        [
+          29,
+          1847
+        ]
+      ]
+    },
+    {
+      "text": "For the development of sensory epithelium, see \" Sense-organs.\"",
+      "quad": [
+        [
+          73,
+          1847
+        ],
+        [
+          943,
+          1847
+        ],
+        [
+          943,
+          1891
+        ],
+        [
+          73,
+          1891
+        ]
+      ]
+    },
+    {
+      "text": "2. Skeletal tissue is characterized by the great prominence",
+      "quad": [
+        [
+          84,
+          1880
+        ],
+        [
+          1129,
+          1880
+        ],
+        [
+          1129,
+          1934
+        ],
+        [
+          84,
+          1934
+        ]
+      ]
+    },
+    {
+      "text": "of the intercellular substance. In an early stage of develop-",
+      "quad": [
+        [
+          29,
+          1920
+        ],
+        [
+          1129,
+          1920
+        ],
+        [
+          1129,
+          1975
+        ],
+        [
+          29,
+          1975
+        ]
+      ]
+    },
+    {
+      "text": "ment it consists, like epithelia, of cells only; but the",
+      "quad": [
+        [
+          28,
+          1964
+        ],
+        [
+          1029,
+          1964
+        ],
+        [
+          1029,
+          2017
+        ],
+        [
+          28,
+          2017
+        ]
+      ]
+    },
+    {
+      "text": "though they always remain simple and undifferentiated themselves, later, cells,",
+      "quad": [
+        [
+          28,
+          1987
+        ],
+        [
+          1128,
+          1987
+        ],
+        [
+          1128,
+          2059
+        ],
+        [
+          28,
+          2059
+        ]
+      ]
+    },
+    {
+      "text": "secrete some form of intercellular substance which constitutes the",
+      "quad": [
+        [
+          28,
+          2051
+        ],
+        [
+          1126,
+          2051
+        ],
+        [
+          1126,
+          2100
+        ],
+        [
+          28,
+          2100
+        ]
+      ]
+    },
+    {
+      "text": "chief part of the hard structures, and gives them their great",
+      "quad": [
+        [
+          27,
+          2095
+        ],
+        [
+          1127,
+          2095
+        ],
+        [
+          1127,
+          2142
+        ],
+        [
+          27,
+          2142
+        ]
+      ]
+    },
+    {
+      "text": "importance in the animal body. Of skeletal tissues, connective",
+      "quad": [
+        [
+          27,
+          2133
+        ],
+        [
+          1127,
+          2133
+        ],
+        [
+          1127,
+          2183
+        ],
+        [
+          27,
+          2183
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1019 @@
+{
+  "id": "boas_1896_p025",
+  "slice": "book_body_text",
+  "family": "boas-zoology-1896",
+  "image": "fixtures/images/boas_1896_p025.png",
+  "sha256": "b527408f6abf4301db71e1fb73d67c0b049454fcd13e88cd3c4b55b4441fa658",
+  "width": 1445,
+  "height": 2420,
+  "lines": [
+    {
+      "text": "4 General Part.",
+      "quad": [
+        [
+          242,
+          183
+        ],
+        [
+          905,
+          183
+        ],
+        [
+          905,
+          224
+        ],
+        [
+          242,
+          224
+        ]
+      ]
+    },
+    {
+      "text": "external stimulus, this similarly gives the organism an occasion for",
+      "quad": [
+        [
+          243,
+          268
+        ],
+        [
+          1342,
+          268
+        ],
+        [
+          1342,
+          307
+        ],
+        [
+          243,
+          307
+        ]
+      ]
+    },
+    {
+      "text": "moving. , The power of reacting to stimuli is called irritability.",
+      "quad": [
+        [
+          241,
+          305
+        ],
+        [
+          1342,
+          305
+        ],
+        [
+          1342,
+          350
+        ],
+        [
+          241,
+          350
+        ]
+      ]
+    },
+    {
+      "text": "The Amoeba is further characterised by building up its own substance",
+      "quad": [
+        [
+          242,
+          346
+        ],
+        [
+          1342,
+          346
+        ],
+        [
+          1342,
+          392
+        ],
+        [
+          242,
+          392
+        ]
+      ]
+    },
+    {
+      "text": "from materials which it has taken from the environment, i.e., it",
+      "quad": [
+        [
+          241,
+          390
+        ],
+        [
+          1344,
+          390
+        ],
+        [
+          1344,
+          431
+        ],
+        [
+          241,
+          431
+        ]
+      ]
+    },
+    {
+      "text": "feeds: it does this by surrounding other little organisms, and",
+      "quad": [
+        [
+          241,
+          428
+        ],
+        [
+          1342,
+          428
+        ],
+        [
+          1342,
+          474
+        ],
+        [
+          241,
+          474
+        ]
+      ]
+    },
+    {
+      "text": "inanimate particles, with its pseudopodia, and absorbing them into",
+      "quad": [
+        [
+          241,
+          474
+        ],
+        [
+          1342,
+          474
+        ],
+        [
+          1342,
+          516
+        ],
+        [
+          241,
+          516
+        ]
+      ]
+    },
+    {
+      "text": "its protoplasm, expelling, after a time, that part of the food which",
+      "quad": [
+        [
+          239,
+          519
+        ],
+        [
+          1342,
+          519
+        ],
+        [
+          1342,
+          557
+        ],
+        [
+          239,
+          557
+        ]
+      ]
+    },
+    {
+      "text": "cannot be assimilated. Besides these solid particles, the Amoeba",
+      "quad": [
+        [
+          241,
+          558
+        ],
+        [
+          1344,
+          558
+        ],
+        [
+          1344,
+          600
+        ],
+        [
+          241,
+          600
+        ]
+      ]
+    },
+    {
+      "text": "absorbs water, and also free oxygen, which is present in all natural",
+      "quad": [
+        [
+          240,
+          593
+        ],
+        [
+          1342,
+          593
+        ],
+        [
+          1342,
+          640
+        ],
+        [
+          240,
+          640
+        ]
+      ]
+    },
+    {
+      "text": "waters, and which is absolutely necessary for its existence, since it",
+      "quad": [
+        [
+          239,
+          640
+        ],
+        [
+          1344,
+          640
+        ],
+        [
+          1344,
+          681
+        ],
+        [
+          239,
+          681
+        ]
+      ]
+    },
+    {
+      "text": "cannot live in water which does not contain this gas, even if all other",
+      "quad": [
+        [
+          241,
+          683
+        ],
+        [
+          1344,
+          683
+        ],
+        [
+          1344,
+          724
+        ],
+        [
+          241,
+          724
+        ]
+      ]
+    },
+    {
+      "text": "necessary conditions are fulfilled. The oxygen unites with some of",
+      "quad": [
+        [
+          239,
+          724
+        ],
+        [
+          1344,
+          724
+        ],
+        [
+          1344,
+          765
+        ],
+        [
+          239,
+          765
+        ]
+      ]
+    },
+    {
+      "text": "the carbon present in the protoplasm, forming carbon dioxide, which",
+      "quad": [
+        [
+          239,
+          770
+        ],
+        [
+          1342,
+          770
+        ],
+        [
+          1342,
+          808
+        ],
+        [
+          239,
+          808
+        ]
+      ]
+    },
+    {
+      "text": "is got rid of ; the Amoeba is, as it were, a little machine, in which,",
+      "quad": [
+        [
+          239,
+          808
+        ],
+        [
+          1343,
+          808
+        ],
+        [
+          1343,
+          850
+        ],
+        [
+          239,
+          850
+        ]
+      ]
+    },
+    {
+      "text": "just as in a steam-engine, carbon is burnt ; a certain amount of",
+      "quad": [
+        [
+          239,
+          851
+        ],
+        [
+          1344,
+          851
+        ],
+        [
+          1344,
+          892
+        ],
+        [
+          239,
+          892
+        ]
+      ]
+    },
+    {
+      "text": "energy is liberated by this combustion, and is manifest as motion. So",
+      "quad": [
+        [
+          240,
+          893
+        ],
+        [
+          1343,
+          893
+        ],
+        [
+          1343,
+          934
+        ],
+        [
+          240,
+          934
+        ]
+      ]
+    },
+    {
+      "text": "much is clear and certain, but there are many unknown steps in the",
+      "quad": [
+        [
+          239,
+          932
+        ],
+        [
+          1344,
+          932
+        ],
+        [
+          1344,
+          978
+        ],
+        [
+          239,
+          978
+        ]
+      ]
+    },
+    {
+      "text": "activity of the little machine : by the combination of the oxygen and",
+      "quad": [
+        [
+          239,
+          978
+        ],
+        [
+          1344,
+          978
+        ],
+        [
+          1344,
+          1018
+        ],
+        [
+          239,
+          1018
+        ]
+      ]
+    },
+    {
+      "text": "carbon, the complex constituents of protoplasm are broken down, and",
+      "quad": [
+        [
+          240,
+          1020
+        ],
+        [
+          1344,
+          1020
+        ],
+        [
+          1344,
+          1060
+        ],
+        [
+          240,
+          1060
+        ]
+      ]
+    },
+    {
+      "text": "simultaneously, new compounds, principally water and nitrogenous",
+      "quad": [
+        [
+          240,
+          1060
+        ],
+        [
+          1344,
+          1060
+        ],
+        [
+          1344,
+          1104
+        ],
+        [
+          240,
+          1104
+        ]
+      ]
+    },
+    {
+      "text": "matter (uric acid), are formed. The latter is of no use to the Amoeba,",
+      "quad": [
+        [
+          239,
+          1102
+        ],
+        [
+          1342,
+          1102
+        ],
+        [
+          1342,
+          1144
+        ],
+        [
+          239,
+          1144
+        ]
+      ]
+    },
+    {
+      "text": "but must be got rid of; it collects, as waste material dissolved in",
+      "quad": [
+        [
+          239,
+          1148
+        ],
+        [
+          1343,
+          1148
+        ],
+        [
+          1343,
+          1188
+        ],
+        [
+          239,
+          1188
+        ]
+      ]
+    },
+    {
+      "text": "water, in little cavities in the protoplasm, called vacuoles, and by",
+      "quad": [
+        [
+          239,
+          1184
+        ],
+        [
+          1343,
+          1184
+        ],
+        [
+          1343,
+          1229
+        ],
+        [
+          239,
+          1229
+        ]
+      ]
+    },
+    {
+      "text": "their contraction (or rather, the contraction of the protoplasm round",
+      "quad": [
+        [
+          239,
+          1230
+        ],
+        [
+          1344,
+          1230
+        ],
+        [
+          1344,
+          1271
+        ],
+        [
+          239,
+          1271
+        ]
+      ]
+    },
+    {
+      "text": "them) the contents are expelled. It is evident, therefore, that a",
+      "quad": [
+        [
+          239,
+          1275
+        ],
+        [
+          1344,
+          1275
+        ],
+        [
+          1344,
+          1314
+        ],
+        [
+          239,
+          1314
+        ]
+      ]
+    },
+    {
+      "text": "partial destruction of the complicated materials of the Amoeba is",
+      "quad": [
+        [
+          239,
+          1310
+        ],
+        [
+          1344,
+          1310
+        ],
+        [
+          1344,
+          1354
+        ],
+        [
+          239,
+          1354
+        ]
+      ]
+    },
+    {
+      "text": "constantly going on, so that its mass is diminished, but the food",
+      "quad": [
+        [
+          241,
+          1356
+        ],
+        [
+          1343,
+          1356
+        ],
+        [
+          1343,
+          1397
+        ],
+        [
+          241,
+          1397
+        ]
+      ]
+    },
+    {
+      "text": "taken the Amoeba grows—it in makes good this loss, and even produces a surplus, so",
+      "quad": [
+        [
+          239,
+          1397
+        ],
+        [
+          1343,
+          1397
+        ],
+        [
+          1343,
+          1488
+        ],
+        [
+          239,
+          1488
+        ]
+      ]
+    },
+    {
+      "text": "that actually increases in bulk. In close",
+      "quad": [
+        [
+          239,
+          1440
+        ],
+        [
+          1343,
+          1440
+        ],
+        [
+          1343,
+          1482
+        ],
+        [
+          239,
+          1482
+        ]
+      ]
+    },
+    {
+      "text": "relation with this is the last important quality of the Amoeba, its",
+      "quad": [
+        [
+          239,
+          1479
+        ],
+        [
+          1343,
+          1479
+        ],
+        [
+          1343,
+          1524
+        ],
+        [
+          239,
+          1524
+        ]
+      ]
+    },
+    {
+      "text": "power of multiplying by fission. In this process the nucleus",
+      "quad": [
+        [
+          240,
+          1518
+        ],
+        [
+          1343,
+          1518
+        ],
+        [
+          1343,
+          1568
+        ],
+        [
+          240,
+          1568
+        ]
+      ]
+    },
+    {
+      "text": "first breaks in two, a constriction of the protoplasm follows, and",
+      "quad": [
+        [
+          241,
+          1563
+        ],
+        [
+          1343,
+          1563
+        ],
+        [
+          1343,
+          1609
+        ],
+        [
+          241,
+          1609
+        ]
+      ]
+    },
+    {
+      "text": "finally, it is separated into two nearly equal pieces, each with its own",
+      "quad": [
+        [
+          241,
+          1602
+        ],
+        [
+          1342,
+          1602
+        ],
+        [
+          1342,
+          1649
+        ],
+        [
+          241,
+          1649
+        ]
+      ]
+    },
+    {
+      "text": "nucleus.",
+      "quad": [
+        [
+          240,
+          1659
+        ],
+        [
+          365,
+          1659
+        ],
+        [
+          365,
+          1692
+        ],
+        [
+          240,
+          1692
+        ]
+      ]
+    },
+    {
+      "text": "All the characters just mentioned distinguish the Amoeba as",
+      "quad": [
+        [
+          296,
+          1686
+        ],
+        [
+          1343,
+          1686
+        ],
+        [
+          1343,
+          1733
+        ],
+        [
+          296,
+          1733
+        ]
+      ]
+    },
+    {
+      "text": "living, as an organism (though of the simplest kind), in contrast",
+      "quad": [
+        [
+          241,
+          1727
+        ],
+        [
+          1343,
+          1727
+        ],
+        [
+          1343,
+          1779
+        ],
+        [
+          241,
+          1779
+        ]
+      ]
+    },
+    {
+      "text": "to the lifeless particles which occur near it in the water. Death,",
+      "quad": [
+        [
+          241,
+          1774
+        ],
+        [
+          1342,
+          1774
+        ],
+        [
+          1342,
+          1819
+        ],
+        [
+          241,
+          1819
+        ]
+      ]
+    },
+    {
+      "text": "which is caused by a change in the external conditions {e.g. by too",
+      "quad": [
+        [
+          241,
+          1813
+        ],
+        [
+          1342,
+          1813
+        ],
+        [
+          1342,
+          1862
+        ],
+        [
+          241,
+          1862
+        ]
+      ]
+    },
+    {
+      "text": "great heat), deprives the Amoeba of all these qualities.",
+      "quad": [
+        [
+          243,
+          1858
+        ],
+        [
+          1106,
+          1858
+        ],
+        [
+          1106,
+          1903
+        ],
+        [
+          243,
+          1903
+        ]
+      ]
+    },
+    {
+      "text": "In their principal features the rest of the Protozoa are",
+      "quad": [
+        [
+          299,
+          1890
+        ],
+        [
+          1342,
+          1890
+        ],
+        [
+          1342,
+          1945
+        ],
+        [
+          299,
+          1945
+        ]
+      ]
+    },
+    {
+      "text": "the Amoeba. A few variations may",
+      "quad": [
+        [
+          691,
+          1928
+        ],
+        [
+          1342,
+          1928
+        ],
+        [
+          1342,
+          1985
+        ],
+        [
+          691,
+          1985
+        ]
+      ]
+    },
+    {
+      "text": "all essentially similar to",
+      "quad": [
+        [
+          243,
+          1951
+        ],
+        [
+          659,
+          1951
+        ],
+        [
+          659,
+          1986
+        ],
+        [
+          243,
+          1986
+        ]
+      ]
+    },
+    {
+      "text": "arise by the formation of a hard, protecting part (skeleton) of",
+      "quad": [
+        [
+          243,
+          1985
+        ],
+        [
+          1342,
+          1985
+        ],
+        [
+          1342,
+          2030
+        ],
+        [
+          243,
+          2030
+        ]
+      ]
+    },
+    {
+      "text": "lime or silica, in, or round, the protoplasm : or its outer layer",
+      "quad": [
+        [
+          242,
+          2025
+        ],
+        [
+          1342,
+          2025
+        ],
+        [
+          1342,
+          2071
+        ],
+        [
+          242,
+          2071
+        ]
+      ]
+    },
+    {
+      "text": "may be of a firmer consistency than the rest, so that, although",
+      "quad": [
+        [
+          243,
+          2064
+        ],
+        [
+          1340,
+          2064
+        ],
+        [
+          1340,
+          2117
+        ],
+        [
+          243,
+          2117
+        ]
+      ]
+    },
+    {
+      "text": "retains its mobility (the movements of the granules and rough",
+      "quad": [
+        [
+          287,
+          2104
+        ],
+        [
+          1340,
+          2104
+        ],
+        [
+          1340,
+          2154
+        ],
+        [
+          287,
+          2154
+        ]
+      ]
+    },
+    {
+      "text": "it alterations of shape, affecting the whole body, may still be observed),",
+      "quad": [
+        [
+          243,
+          2130
+        ],
+        [
+          1340,
+          2130
+        ],
+        [
+          1340,
+          2196
+        ],
+        [
+          243,
+          2196
+        ]
+      ]
+    }
+  ]
+}

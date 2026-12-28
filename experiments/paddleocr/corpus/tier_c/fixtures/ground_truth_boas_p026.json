@@ -1,0 +1,1040 @@
+{
+  "id": "boas_1896_p026",
+  "slice": "book_body_text",
+  "family": "boas-zoology-1896",
+  "image": "fixtures/images/boas_1896_p026.png",
+  "sha256": "cd1e3a6599bc89b2149055bb90881199f19411a79647b686c16373e512d2cf62",
+  "width": 1375,
+  "height": 2398,
+  "lines": [
+    {
+      "text": "Cells and Tissues. 5",
+      "quad": [
+        [
+          477,
+          192
+        ],
+        [
+          1168,
+          192
+        ],
+        [
+          1168,
+          232
+        ],
+        [
+          477,
+          232
+        ]
+      ]
+    },
+    {
+      "text": "there is no protrusion of true pseudopodia. Oil-globules and like",
+      "quad": [
+        [
+          64,
+          270
+        ],
+        [
+          1164,
+          270
+        ],
+        [
+          1164,
+          313
+        ],
+        [
+          64,
+          313
+        ]
+      ]
+    },
+    {
+      "text": "matters may be differentiated in the protoplasm : the surface of the",
+      "quad": [
+        [
+          63,
+          311
+        ],
+        [
+          1163,
+          311
+        ],
+        [
+          1163,
+          356
+        ],
+        [
+          63,
+          356
+        ]
+      ]
+    },
+    {
+      "text": "body may be covered with fine^ hair-like protoplasmic structures,",
+      "quad": [
+        [
+          63,
+          354
+        ],
+        [
+          1164,
+          354
+        ],
+        [
+          1164,
+          399
+        ],
+        [
+          63,
+          399
+        ]
+      ]
+    },
+    {
+      "text": "details, see special part—\" Protozoa,^^ p. 85) called cilia, which exhibit constant waving movements, etc. (For",
+      "quad": [
+        [
+          63,
+          396
+        ],
+        [
+          1164,
+          396
+        ],
+        [
+          1164,
+          482
+        ],
+        [
+          63,
+          482
+        ]
+      ]
+    },
+    {
+      "text": "All other animals, the Metazoa, begin life as ova, small",
+      "quad": [
+        [
+          117,
+          474
+        ],
+        [
+          1164,
+          474
+        ],
+        [
+          1164,
+          523
+        ],
+        [
+          117,
+          523
+        ]
+      ]
+    },
+    {
+      "text": "corpuscles of living protoplasm provided with a nucleus, and at this",
+      "quad": [
+        [
+          62,
+          522
+        ],
+        [
+          1163,
+          522
+        ],
+        [
+          1163,
+          562
+        ],
+        [
+          62,
+          562
+        ]
+      ]
+    },
+    {
+      "text": "stage agree, in all essential respects, with the Amoeba. Unlike",
+      "quad": [
+        [
+          61,
+          565
+        ],
+        [
+          1162,
+          565
+        ],
+        [
+          1162,
+          604
+        ],
+        [
+          61,
+          604
+        ]
+      ]
+    },
+    {
+      "text": "Protozoa, however, they do not remain in this state : the ovum or egg",
+      "quad": [
+        [
+          61,
+          603
+        ],
+        [
+          1163,
+          603
+        ],
+        [
+          1163,
+          647
+        ],
+        [
+          61,
+          647
+        ]
+      ]
+    },
+    {
+      "text": "divides into a number of segments, each with its own nucleus, but,",
+      "quad": [
+        [
+          61,
+          646
+        ],
+        [
+          1161,
+          646
+        ],
+        [
+          1161,
+          689
+        ],
+        [
+          61,
+          689
+        ]
+      ]
+    },
+    {
+      "text": "instead of separating from one another, they remain in connection",
+      "quad": [
+        [
+          59,
+          692
+        ],
+        [
+          1145,
+          692
+        ],
+        [
+          1145,
+          730
+        ],
+        [
+          59,
+          730
+        ]
+      ]
+    },
+    {
+      "text": "such segments are called cells; the essential properties of the ovum,",
+      "quad": [
+        [
+          60,
+          732
+        ],
+        [
+          1159,
+          732
+        ],
+        [
+          1159,
+          772
+        ],
+        [
+          60,
+          772
+        ]
+      ]
+    },
+    {
+      "text": "as also of the Amoeba, are possessed by each one, and the body of the",
+      "quad": [
+        [
+          59,
+          773
+        ],
+        [
+          1160,
+          773
+        ],
+        [
+          1160,
+          814
+        ],
+        [
+          59,
+          814
+        ]
+      ]
+    },
+    {
+      "text": "Metazoon attains its definite form by repeated division and differen-",
+      "quad": [
+        [
+          58,
+          816
+        ],
+        [
+          1159,
+          816
+        ],
+        [
+          1159,
+          856
+        ],
+        [
+          58,
+          856
+        ]
+      ]
+    },
+    {
+      "text": "tiation of the cells. The perfect Metazoon, then, is an intimate",
+      "quad": [
+        [
+          56,
+          858
+        ],
+        [
+          1159,
+          858
+        ],
+        [
+          1159,
+          898
+        ],
+        [
+          56,
+          898
+        ]
+      ]
+    },
+    {
+      "text": "association of cells like an Amoeba, but showing greater or smaller",
+      "quad": [
+        [
+          56,
+          902
+        ],
+        [
+          1159,
+          902
+        ],
+        [
+          1159,
+          940
+        ],
+        [
+          56,
+          940
+        ]
+      ]
+    },
+    {
+      "text": "modifications.",
+      "quad": [
+        [
+          55,
+          948
+        ],
+        [
+          264,
+          948
+        ],
+        [
+          264,
+          979
+        ],
+        [
+          55,
+          979
+        ]
+      ]
+    },
+    {
+      "text": "Cells consist of protoplasm, like that of the Amoeba, either",
+      "quad": [
+        [
+          108,
+          980
+        ],
+        [
+          1158,
+          980
+        ],
+        [
+          1158,
+          1026
+        ],
+        [
+          108,
+          1026
+        ]
+      ]
+    },
+    {
+      "text": "throughout their existence, or only in the young stages. There is,",
+      "quad": [
+        [
+          53,
+          1026
+        ],
+        [
+          1156,
+          1026
+        ],
+        [
+          1156,
+          1066
+        ],
+        [
+          53,
+          1066
+        ]
+      ]
+    },
+    {
+      "text": "in the protoplasm, a vesicular nucleus con-",
+      "quad": [
+        [
+          51,
+          1064
+        ],
+        [
+          832,
+          1064
+        ],
+        [
+          832,
+          1111
+        ],
+        [
+          51,
+          1111
+        ]
+      ]
+    },
+    {
+      "text": "taining a watery liquid (a chromatin), and a",
+      "quad": [
+        [
+          51,
+          1109
+        ],
+        [
+          832,
+          1109
+        ],
+        [
+          832,
+          1154
+        ],
+        [
+          51,
+          1154
+        ]
+      ]
+    },
+    {
+      "text": "network of delicate threads (the chromatin).",
+      "quad": [
+        [
+          51,
+          1151
+        ],
+        [
+          830,
+          1151
+        ],
+        [
+          830,
+          1196
+        ],
+        [
+          51,
+          1196
+        ]
+      ]
+    },
+    {
+      "text": "One or more rounded nucleoli are also frequently",
+      "quad": [
+        [
+          53,
+          1193
+        ],
+        [
+          830,
+          1193
+        ],
+        [
+          830,
+          1235
+        ],
+        [
+          53,
+          1235
+        ]
+      ]
+    },
+    {
+      "text": "present, often appearing as thickened spots in fc>l-V",
+      "quad": [
+        [
+          51,
+          1239
+        ],
+        [
+          955,
+          1239
+        ],
+        [
+          955,
+          1277
+        ],
+        [
+          51,
+          1277
+        ]
+      ]
+    },
+    {
+      "text": "the network. The cells are capable of di- kttlW^^^",
+      "quad": [
+        [
+          49,
+          1279
+        ],
+        [
+          1077,
+          1279
+        ],
+        [
+          1077,
+          1329
+        ],
+        [
+          49,
+          1329
+        ]
+      ]
+    },
+    {
+      "text": "V i d i n g ; division is preceded by peculiar",
+      "quad": [
+        [
+          49,
+          1318
+        ],
+        [
+          831,
+          1318
+        ],
+        [
+          831,
+          1368
+        ],
+        [
+          49,
+          1368
+        ]
+      ]
+    },
+    {
+      "text": "changes in the network, then the nucleus y^i^^'t^^iK^t",
+      "quad": [
+        [
+          50,
+          1363
+        ],
+        [
+          1107,
+          1363
+        ],
+        [
+          1107,
+          1407
+        ],
+        [
+          50,
+          1407
+        ]
+      ]
+    },
+    {
+      "text": "divides, and finally the protoplasm separates ^--^.j^^-^-^^jii^-^i^",
+      "quad": [
+        [
+          49,
+          1404
+        ],
+        [
+          1098,
+          1404
+        ],
+        [
+          1098,
+          1445
+        ],
+        [
+          49,
+          1445
+        ]
+      ]
+    },
+    {
+      "text": "into two pieces. The cell exhibits, all the other Fig. 2. A cell, n",
+      "quad": [
+        [
+          48,
+          1445
+        ],
+        [
+          1151,
+          1445
+        ],
+        [
+          1151,
+          1490
+        ],
+        [
+          48,
+          1490
+        ]
+      ]
+    },
+    {
+      "text": "essential properties \\ of the Amoeba: it absorbs ^'nucleolus,",
+      "quad": [
+        [
+          48,
+          1487
+        ],
+        [
+          1151,
+          1487
+        ],
+        [
+          1151,
+          1554
+        ],
+        [
+          48,
+          1554
+        ]
+      ]
+    },
+    {
+      "text": "oxygen, takes m food, and p -, unclear thread, p",
+      "quad": [
+        [
+          47,
+          1513
+        ],
+        [
+          1149,
+          1513
+        ],
+        [
+          1149,
+          1574
+        ],
+        [
+          47,
+          1574
+        ]
+      ]
+    },
+    {
+      "text": "so on. protoplasm.—Orig.",
+      "quad": [
+        [
+          512,
+          1539
+        ],
+        [
+          1099,
+          1539
+        ],
+        [
+          1099,
+          1570
+        ],
+        [
+          512,
+          1570
+        ]
+      ]
+    },
+    {
+      "text": "It has recently been shown for many cells that the",
+      "quad": [
+        [
+          91,
+          1569
+        ],
+        [
+          828,
+          1569
+        ],
+        [
+          828,
+          1609
+        ],
+        [
+          91,
+          1609
+        ]
+      ]
+    },
+    {
+      "text": "protoplasm consists of a homogeneous matrix, and of numerous fine threads",
+      "quad": [
+        [
+          46,
+          1606
+        ],
+        [
+          1147,
+          1606
+        ],
+        [
+          1147,
+          1649
+        ],
+        [
+          46,
+          1649
+        ]
+      ]
+    },
+    {
+      "text": "besides the granules just mentioned. Sometimes many nuclei are present",
+      "quad": [
+        [
+          45,
+          1641
+        ],
+        [
+          1148,
+          1641
+        ],
+        [
+          1148,
+          1684
+        ],
+        [
+          45,
+          1684
+        ]
+      ]
+    },
+    {
+      "text": "in a cell, which is then considered to be an incompletely divided cell-mass",
+      "quad": [
+        [
+          45,
+          1676
+        ],
+        [
+          1133,
+          1676
+        ],
+        [
+          1133,
+          1719
+        ],
+        [
+          45,
+          1719
+        ]
+      ]
+    },
+    {
+      "text": "the nucleus has divided, but no division of the ceU body has resulted.",
+      "quad": [
+        [
+          44,
+          1711
+        ],
+        [
+          984,
+          1711
+        ],
+        [
+          984,
+          1751
+        ],
+        [
+          44,
+          1751
+        ]
+      ]
+    },
+    {
+      "text": "The division of the nucleus is, in a few cases, direct; it simply",
+      "quad": [
+        [
+          89,
+          1737
+        ],
+        [
+          1145,
+          1737
+        ],
+        [
+          1145,
+          1790
+        ],
+        [
+          89,
+          1790
+        ]
+      ]
+    },
+    {
+      "text": "constricts in one place, and then separates into two pieces. As a i-ule, however,",
+      "quad": [
+        [
+          43,
+          1782
+        ],
+        [
+          1144,
+          1782
+        ],
+        [
+          1144,
+          1826
+        ],
+        [
+          43,
+          1826
+        ]
+      ]
+    },
+    {
+      "text": "nuclear division is indirect, and then it takes place in a compHcated way,'",
+      "quad": [
+        [
+          43,
+          1816
+        ],
+        [
+          1144,
+          1816
+        ],
+        [
+          1144,
+          1860
+        ],
+        [
+          43,
+          1860
+        ]
+      ]
+    },
+    {
+      "text": "as foUows: First, the whole nuclear network forms a long coiled thread",
+      "quad": [
+        [
+          43,
+          1850
+        ],
+        [
+          1143,
+          1850
+        ],
+        [
+          1143,
+          1896
+        ],
+        [
+          43,
+          1896
+        ]
+      ]
+    },
+    {
+      "text": "(Fig. 3,1), which breaks up into a number of rod-like or curved pieces,",
+      "quad": [
+        [
+          43,
+          1886
+        ],
+        [
+          1142,
+          1886
+        ],
+        [
+          1142,
+          1930
+        ],
+        [
+          43,
+          1930
+        ]
+      ]
+    },
+    {
+      "text": "the chromosomes; next, the nuclear membrane disappeai-s",
+      "quad": [
+        [
+          42,
+          1909
+        ],
+        [
+          925,
+          1909
+        ],
+        [
+          925,
+          1962
+        ],
+        [
+          42,
+          1962
+        ]
+      ]
+    },
+    {
+      "text": "each (Fig. 3,2), and",
+      "quad": [
+        [
+          41,
+          1933
+        ],
+        [
+          1141,
+          1933
+        ],
+        [
+          1141,
+          1984
+        ],
+        [
+          41,
+          1984
+        ]
+      ]
+    },
+    {
+      "text": "chi-omosome splits lengthways in two (Fig. 3, a) but before this, two",
+      "quad": [
+        [
+          121,
+          1956
+        ],
+        [
+          1141,
+          1956
+        ],
+        [
+          1141,
+          2002
+        ],
+        [
+          121,
+          2002
+        ]
+      ]
+    },
+    {
+      "text": "little bodies, the centrosomes, from which fine thi-eads radiate to the chromo- ;",
+      "quad": [
+        [
+          41,
+          1983
+        ],
+        [
+          1140,
+          1983
+        ],
+        [
+          1140,
+          2035
+        ],
+        [
+          41,
+          2035
+        ]
+      ]
+    },
+    {
+      "text": "somes, may be noticed in the protoplasm.* Then these thi-eads shorten,",
+      "quad": [
+        [
+          41,
+          2019
+        ],
+        [
+          1141,
+          2019
+        ],
+        [
+          1141,
+          2069
+        ],
+        [
+          41,
+          2069
+        ]
+      ]
+    },
+    {
+      "text": "* One or two centrosomes may be noticed lying near the nucleus in many resting",
+      "quad": [
+        [
+          81,
+          2093
+        ],
+        [
+          1140,
+          2093
+        ],
+        [
+          1140,
+          2140
+        ],
+        [
+          81,
+          2140
+        ]
+      ]
+    },
+    {
+      "text": "nJnlvV\" +° constituent oi the cell as is the nucleus. ^\"\"^ \"\"f* \"\"^^^y ^\"\"^ division). Possibly they are as constant I",
+      "quad": [
+        [
+          39,
+          2135
+        ],
+        [
+          1139,
+          2135
+        ],
+        [
+          1139,
+          2187
+        ],
+        [
+          39,
+          2187
+        ]
+      ]
+    }
+  ]
+}

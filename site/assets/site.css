@@ -5,3 +5,10 @@
 @media(max-width:360px){.cards{grid-template-columns:1fr}.feature-tall{grid-column:auto}}
 
 .cards .feature h2{margin:10px 0;font-size:20px;line-height:1.3}
+
+/* Keep text inside the full-bleed section surfaces and away from dividers. */
+.strip-grid{padding-inline:12px}
+.strip-grid div{padding-right:12px}
+.features>.wrap{padding-inline:12px}
+@media(max-width:680px){.strip-grid div{padding:12px;border:0}}
+.strip,.features{padding-inline:12px}

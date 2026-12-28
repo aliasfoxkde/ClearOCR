@@ -180,3 +180,53 @@ The scored synthetic set reports 100% exact-line accuracy and zero CER/WER acros
 **Confidence caveat:** the raw prediction artifact currently records the same small line `score` value (`0.0001`) across returned lines. Audit score semantics and the scoring/export path before using it for confidence routing. Do not treat it as a recognition probability or feed it to calibration without validation.
 
 Dynamic INT8 Small is not production-usable because detector Resize inputs cause shape mismatches; no quantized accuracy result exists. Medium INT8 static quantization remains future research, not the selected model.
+
+## Tier-B expanded controlled corpus — 2026-12-27
+
+The APP-027 Tier-B corpus (`corpus/generate_tier_b.py`, 26 documents, 25 slices,
+14 source families) expands the controlled variables beyond the Tier-A smoke
+baseline: font family/weight/size, rendered DPI, small text, document classes
+(letter, form, receipt, invoice table, multi-column, dense, sparse), and
+systematic geometric (rotate, skew, perspective) and photometric (blur, noise,
+low contrast, faint text, uneven illumination, JPEG, colored background,
+shadow) degradations, plus combined geometric+photometric cases. Ground truth
+is exact by construction; geometric degradations transform the ground-truth
+quads with the same affine/perspective mapping so IoU matching stays valid.
+
+Run: `python3 native/pipeline.py --tier small --corpus corpus/tier_b --out
+results/native_tier_b_small.json` then `corpus/score.py`. Peak RSS 673.9 MB.
+
+### Aggregate by split (PP-OCRv6 Small FP32)
+
+| Split | Recall | IoU | Exact | CER | WER | Det ms | Rec ms |
+|-------|--------|-----|-------|-----|-----|--------|--------|
+| development | 0.941 | 0.677 | 0.941 | 0.0000 | 0.0057 | 132.1 | 436.5 |
+| validation | 1.000 | 0.622 | 1.000 | 0.0000 | 0.0000 | 74.1 | 562.9 |
+| held-out | 0.944 | 0.591 | 0.975 | 0.0240 | 0.0167 | 76.1 | 437.7 |
+
+### Findings
+
+- **24 of 25 slices reach 100% exact-line.** The model is robust across fonts,
+  weights, sizes, DPI variation, document classes, and most photometric
+  degradations (blur, noise, low contrast, faint text, uneven illumination,
+  JPEG, colored background, shadow all 100% exact).
+- **Perspective warp defeats detection.** `geometric_perspective` scores 0%
+  exact / 0% recall: the detector returns 3 garbage crops ('1','1','1') for a
+  5-line page. PP-OCRv6 Small's DB detector does not tolerate perspective
+  distortion. This is a genuine model limitation, not a corpus bug — the
+  ground-truth quads are within bounds and the base render is clean.
+- **Small isolated table cells are missed.** `table` (invoice) reaches 77.8%
+  detection recall: short numeric cells ('4','2','1') are not reliably
+  detected as standalone lines. Realistic table-OCR limitation.
+- **Receipt columnar segments:** 90% exact (one right-column segment
+  mismatch), 9.6% CER — tight monospace columns remain the hardest clean case.
+- **JPEG/noise introduce small CER** (0.0488) without breaking exact-line
+  matching on most lines.
+
+### Caveats
+
+Synthetic corpus only; results are NOT production or real-world accuracy. The
+perspective and table findings are directionally useful (they name failure
+modes) but absolute numbers depend on the synthetic render style. Tier-C
+licensed real-world material remains required before any production accuracy
+claim. See docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md.

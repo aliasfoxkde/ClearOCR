@@ -69,6 +69,42 @@ pub fn ppocrv6_small_manifest() -> Vec<ModelFile> {
     ]
 }
 
+/// License and provenance metadata for a model manifest.
+///
+/// Carries the information needed for the license display requirement
+/// (MOD-005): the SPDX identifier, publisher, source location, and any
+/// redistribution notice.
+#[derive(Debug, Clone)]
+pub struct ModelLicense {
+    /// SPDX license identifier (e.g., `Apache-2.0`).
+    pub spdx: String,
+    /// Publisher / copyright holder of the model artifacts.
+    pub publisher: String,
+    /// Source repository or model-card URLs.
+    pub source: String,
+    /// Redistribution notice or attribution requirement.
+    pub notice: String,
+}
+
+/// License and provenance for the PP-OCRv6 Small manifest.
+///
+/// Both the detection and recognition artifacts are published by `PaddlePaddle`
+/// under the Apache-2.0 license.
+#[must_use]
+pub fn ppocrv6_small_license() -> ModelLicense {
+    ModelLicense {
+        spdx: "Apache-2.0".to_string(),
+        publisher: "PaddlePaddle".to_string(),
+        source: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx, \
+                 https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx"
+            .to_string(),
+        notice: "PP-OCRv6 Small detection and recognition models are Apache-2.0 \
+                 licensed. Retain the license and attribution when redistributing \
+                 model artifacts."
+            .to_string(),
+    }
+}
+
 /// Compute the SHA256 hash of a file as lowercase hex.
 ///
 /// # Errors
@@ -172,6 +208,15 @@ mod tests {
                 entry.filename
             );
         }
+    }
+
+    #[test]
+    fn test_ppocrv6_small_license_metadata() {
+        let license = ppocrv6_small_license();
+        assert_eq!(license.spdx, "Apache-2.0");
+        assert_eq!(license.publisher, "PaddlePaddle");
+        assert!(license.source.contains("huggingface.co"));
+        assert_ne!(license.notice, "");
     }
 
     #[test]

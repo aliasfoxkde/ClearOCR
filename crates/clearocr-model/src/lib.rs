@@ -2,8 +2,11 @@
 //! No weights, downloader, or inference runtime are bundled.
 
 pub mod acquisition;
+#[cfg(feature = "inference")]
 pub mod inference;
+#[cfg(feature = "inference")]
 pub mod postprocess;
+pub mod transport;
 
 use serde::Serialize;
 use std::path::Path;
@@ -30,9 +33,11 @@ pub enum ModelError {
     #[error("required model file missing: {0}")]
     ModelFileMissing(String),
     /// An error occurred during ONNX runtime execution.
+    #[cfg(feature = "inference")]
     #[error("ONNX runtime error: {0}")]
     Runtime(#[from] ort::Error),
     /// Failed to load the ONNX runtime dynamic library.
+    #[cfg(feature = "inference")]
     #[error("ONNX runtime load error: {0}")]
     RuntimeLoad(#[from] ort::LoadDynamicError),
     /// The model files are invalid or incompatible.

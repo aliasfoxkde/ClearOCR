@@ -1,0 +1,364 @@
+[
+  {
+    "id": "tiger_1900_p005",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p005.png",
+    "sha256": "5261000a58e65fc2a9131507333fe527de95899394514a8470b60b6944b126cc",
+    "width": 1737,
+    "height": 2342,
+    "dpi": 200,
+    "source_page": 5
+  },
+  {
+    "id": "tiger_1900_p006",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p006.png",
+    "sha256": "b690cd9354d1fc9b0461384784931f72d5b9ef70b5c2d92ddb219f87bdafe0fb",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": 6
+  },
+  {
+    "id": "tiger_1900_p007",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p007.png",
+    "sha256": "ba0711dad3b96616aeb3529f303e5a6cebd0b20165331e811cc048b8b59df494",
+    "width": 1737,
+    "height": 2345,
+    "dpi": 200,
+    "source_page": 7
+  },
+  {
+    "id": "tiger_1900_p008",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p008.png",
+    "sha256": "c027cf2152b8b54624b2061e210e4073d84b4d3fc0d92a5076b9449b9a48bd9b",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": 8
+  },
+  {
+    "id": "tiger_1900_p009",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p009.png",
+    "sha256": "1c2e35391f3492f74a339bd1a53a16a4989aae38199b2e540b720bae01445df7",
+    "width": 1737,
+    "height": 2345,
+    "dpi": 200,
+    "source_page": 9
+  },
+  {
+    "id": "tiger_1900_p010",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p010.png",
+    "sha256": "5dd837b9c82a73a23f11c3dffad380525a77719e94f07e66d1a40710b1e98ee4",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": 10
+  },
+  {
+    "id": "tiger_1900_p011",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p011.png",
+    "sha256": "fd2e1effba31e340b34f1cb8b71d23997e239a939a090fadb58d63b29c9124ba",
+    "width": 1737,
+    "height": 2345,
+    "dpi": 200,
+    "source_page": 11
+  },
+  {
+    "id": "tiger_1900_p012",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p012.png",
+    "sha256": "4f83090d60b8dcef52c2590a8f4256cfcdf1653622f60863c246b99f06eeb785",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": 12
+  },
+  {
+    "id": "boas_1896_p004",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p004.png",
+    "sha256": "fe1b4215fd327c232156d691072e71889cf98117fc5ae1e3688d21c85703caed",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 4
+  },
+  {
+    "id": "boas_1896_p006",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p006.png",
+    "sha256": "e8295f82aa277a0cce46718853e27ea4964a00f3abf12e6dd1780cd7983493dc",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 6
+  },
+  {
+    "id": "boas_1896_p007",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p007.png",
+    "sha256": "4b80b62e43cf84eb126aa4634d3bf21a51def67923a0e01091ff43cff18f2cd5",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 7
+  },
+  {
+    "id": "boas_1896_p008",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p008.png",
+    "sha256": "dde2d8337e20e75d8358026e3ee1d63698524cbf160292dd8053693b12ea9b29",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 8
+  },
+  {
+    "id": "boas_1896_p009",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p009.png",
+    "sha256": "b16dd6768ab646da0733b403b7fe1472852e8833977aa3186227e8e735868c3f",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 9
+  },
+  {
+    "id": "boas_1896_p012",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p012.png",
+    "sha256": "3867cbdcd07495e368ac4772ce5c392e2ef959443eac2e737745af7a34fe9cd4",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 12
+  },
+  {
+    "id": "boas_1896_p013",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p013.png",
+    "sha256": "ab7eb28c61b5becc0592628486dc58458bdfb95da240d2e9144de151b894da71",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 13
+  },
+  {
+    "id": "boas_1896_p020",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p020.png",
+    "sha256": "f73ae6ad29798d3dd7d51628a9b4e561dfbba22ff03018bce6bf9a15a6312ed9",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 20
+  },
+  {
+    "id": "boas_1896_p030",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p030.png",
+    "sha256": "5388c66884221c91a92d97d0905193168f9883e0095c4a2c41e8d658ac9ef765",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 30
+  },
+  {
+    "id": "boas_1896_p050",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p050.png",
+    "sha256": "6402c3e08caf74705bb2029b7f3cb944f90c518dc3b35e0c6cf4390b83dbb839",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 50
+  },
+  {
+    "id": "boas_1896_p025",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p025.png",
+    "sha256": "b527408f6abf4301db71e1fb73d67c0b049454fcd13e88cd3c4b55b4441fa658",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 25
+  },
+  {
+    "id": "boas_1896_p026",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p026.png",
+    "sha256": "cd1e3a6599bc89b2149055bb90881199f19411a79647b686c16373e512d2cf62",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 26
+  },
+  {
+    "id": "boas_1896_p029",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p029.png",
+    "sha256": "4214108e760f37992162b9b0c88db19ffc6d23cc65b56251251235f4176cea1d",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 29
+  },
+  {
+    "id": "boas_1896_p030",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p030.png",
+    "sha256": "c9c21365426924f61aa1e5849b391b605ba5eda239b3a0313e741d3114c21e3d",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": 30
+  },
+  {
+    "id": "boas_1896_p031",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p031.png",
+    "sha256": "9effc42ef55765f8f0797d6308271ecf247aadac339272939cde4be32b77a84a",
+    "width": 1445,
+    "height": 2420,
+    "dpi": 200,
+    "source_page": 31
+  },
+  {
+    "id": "boas_1896_p006_blur",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p006_blur.png",
+    "sha256": "48c33b89fb135b16dc8e14608cc42bd0f9b0aad61aa1ba77027607d143567ba2",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "blur"
+  },
+  {
+    "id": "boas_1896_p006_noise",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p006_noise.png",
+    "sha256": "d9b764bf040360e7ee61d01135d8f9d022fc7e42aafcb1a5e672058355334104",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "noise"
+  },
+  {
+    "id": "boas_1896_p006_low_contrast",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p006_low_contrast.png",
+    "sha256": "955caaceff77ac002385937b51ae59eceb3c3aa1b2112ed3d26f4be8e9c6b950",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "low_contrast"
+  },
+  {
+    "id": "boas_1896_p006_rotate",
+    "family": "boas-zoology-1896",
+    "file": "fixtures/images/boas_1896_p006_rotate.png",
+    "sha256": "8018fec46a6e6b87c6c03bd2834559864f64497a26acfa17d212c76f46ce32af",
+    "width": 1375,
+    "height": 2398,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "rotate"
+  },
+  {
+    "id": "nixon_1974_resignation_blur",
+    "family": "nixon-resignation-1974",
+    "file": "fixtures/images/nixon_1974_resignation_blur.png",
+    "sha256": "1218020f4e7050bf3dac9510a0006f50ec302d0f215c93ebbbb797d3e03d465c",
+    "width": 2398,
+    "height": 3150,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "blur"
+  },
+  {
+    "id": "nixon_1974_resignation_noise",
+    "family": "nixon-resignation-1974",
+    "file": "fixtures/images/nixon_1974_resignation_noise.png",
+    "sha256": "f662b6ee286bf13509c5454e7b7a20833397c8d7c31c13679c93c70774e3e62d",
+    "width": 2398,
+    "height": 3150,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "noise"
+  },
+  {
+    "id": "nixon_1974_resignation_low_contrast",
+    "family": "nixon-resignation-1974",
+    "file": "fixtures/images/nixon_1974_resignation_low_contrast.png",
+    "sha256": "b21d1736eaef6d2fa0bc550aaa18c2195da97ecf190a1c33f30428bd06f151e4",
+    "width": 2398,
+    "height": 3150,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "low_contrast"
+  },
+  {
+    "id": "nixon_1974_resignation_rotate",
+    "family": "nixon-resignation-1974",
+    "file": "fixtures/images/nixon_1974_resignation_rotate.png",
+    "sha256": "ac18be48dbe2b5c19fd3fd75688256aa0018a61c76d59f6d51528dcd0ffd854c",
+    "width": 2398,
+    "height": 3150,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "rotate"
+  },
+  {
+    "id": "tiger_1900_p006_blur",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p006_blur.png",
+    "sha256": "432df59c2e296a45e46f8e1d325d96b413a319fbefb0a56f8b3607ac9ea0a92b",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "blur"
+  },
+  {
+    "id": "tiger_1900_p006_noise",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p006_noise.png",
+    "sha256": "9ee46b15161db6df0835c8b87c96211b5843d32d17a3e205c552bef276318533",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "noise"
+  },
+  {
+    "id": "tiger_1900_p006_low_contrast",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p006_low_contrast.png",
+    "sha256": "46bd6629054df0a445ce12384567f751b29fcc1a5eb7a98344ae5e6bea9a3e0e",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "low_contrast"
+  },
+  {
+    "id": "tiger_1900_p006_rotate",
+    "family": "tiger-newspaper",
+    "file": "fixtures/images/tiger_1900_p006_rotate.png",
+    "sha256": "8719f99c09a87760a54359394d95290af5795f39acba85e6ebf3df1e2d2ad31d",
+    "width": 1709,
+    "height": 2331,
+    "dpi": 200,
+    "source_page": "derived",
+    "degradation": "rotate"
+  }
+]

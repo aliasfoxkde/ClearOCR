@@ -1,0 +1,18 @@
+{
+  "bundle": {
+    "windows": {
+      "wix": {
+        "language": ["en-US"],
+        "fragment_paths": ["assets/"],
+        "component_group_ref": "MainGroup",
+        "component_refs": ["MainComponent"]
+      },
+      "nsis": {
+        "install_mode": "perMachine",
+        "languages": ["English"],
+        "display_language_selector": false,
+        "template": "installer.nsi"
+      }
+    }
+  }
+}

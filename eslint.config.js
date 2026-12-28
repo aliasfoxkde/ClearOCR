@@ -11,6 +11,12 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    // The service worker template is plain JS under web/app/public; it runs in
+    // a ServiceWorkerGlobalScope, so it needs the service-worker globals.
+    files: ["web/app/public/sw.js"],
+    languageOptions: { globals: { ...globals.browser, ...globals.serviceworker } },
+  },
+  {
     files: ["vite.config.ts", "scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },

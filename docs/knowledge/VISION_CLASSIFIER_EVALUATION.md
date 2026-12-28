@@ -33,7 +33,7 @@ A candidate is only adopted if **all** hold:
    agreed thresholds. Thresholds are set on validation, not test.
 3. **License.** Weights and any training data are under a license that permits the
    intended use and redistribution terms are recorded in
-   `THIRD_PARTY_LICENSES.md`. SPDX identifier recorded in the manifest.
+   `docs/THIRD_PARTY_LICENSES.md`. SPDX identifier recorded in the manifest.
 4. **Runtime.** Runs on the target runtimes: native CPU and the browser/WASM path
    (ONNX Runtime Web or equivalent), with the operators/opset supported.
 5. **Size/latency.** Artifact size and cold/warm latency fit the product budget.

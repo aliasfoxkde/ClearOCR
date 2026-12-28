@@ -29,8 +29,8 @@ guarantee of correctness.
 | BMP | Available | Decoded and bounded; regression-tested. |
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
-| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text. A selected page can enter the existing OCR queue as a bounded raster; review geometry is raster-pixel based and is not mapped back to PDF points. Native PDFium is not production-packaged. See APP-020 evidence and remaining gates. |
-| PDF-to-OCR workflow | Planned | Browser can rasterize a selected page or ordered range of up to 20 pages sequentially into the existing bounded OCR queue. Exact source boxes/transforms, PDFium native integration, embedded-text/mixed-page policy and representative acceptance remain incomplete. |
+| PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text with reading-order reconstruction and a not-OCR provenance label. Native PDFium is not production-ready. See APP-020/APP-022 evidence and their remaining gates. |
+| PDF-to-OCR workflow | Experimental | Browser PDF pages render to bounded rasters and route through the shared OCR service by page, with embedded-text provenance and per-page routing. Searchable-PDF export uses reviewed text and mapped source geometry. Native PDFium packaging and cross-platform acceptance remain open. See APP-020–023 evidence. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
 
@@ -42,10 +42,10 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Engine | v1 status | Evidence / scope |
 |---|---|---|
-| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast uppercase Latin and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
+| Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast Latin (upper/lower) and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
 | Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
 | Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
-| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code exists in clearocr-model; it is not connected to clearocr-app. Manifest/hash primitives exist, but model download transport and real-world quality/licence/runtime gates remain open. Not approved for release. |
+| Neural OCR (PP-OCRv6 Small) | Experimental | Integrated with the shared engine registry behind the optional `inference` feature and exposed through CLI/HTTP/MCP. Model acquisition is explicit and checksum-verified. Accuracy remains limited to the recorded corpus evidence; no broad quality claim is approved. |
 | OCRia-nano and licensed derivatives | Unsupported | Excluded without separate written licensing; its model licence restricts competing OCR/document-parsing service use. |
 
 ## Scripts and languages
@@ -64,11 +64,10 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 | Capability | v1 status | Evidence / scope |
 |---|---|---|
-| Browser raster OCR through WASM worker | Experimental | Selected raster images run through the shared Rust application service in a browser worker. Synthetic fixture coverage verifies local WASM loading, result provenance, progress and cancellation. The deterministic 5×7 recognizer is limited to clean high-contrast uppercase Latin letters and digits; no representative real-world accuracy claim. |
 | Text output with per-glyph diagnostics | Available | CLI/HTTP/MCP/WASM return text, threshold, acceptance flag, and per-glyph boxes/scores. |
 | Explicit uncertainty / abstention | Available | Uncertain glyphs are rejected or flagged; replacement characters emitted. |
-| Editable text / region overlay | Experimental | Browser raster results show line bounding regions over the selected source, support source/text selection and text correction, and expose original OCR text. Full page transforms and split/merge/reorder/undo workflows remain incomplete (APP-010). |
-| Copy all and TXT/versioned review JSON export | Experimental | Web exports the current reviewed raster result and keeps raw OCR/current text, line state, geometry and provenance. Region/page selection, Markdown projection and cross-adapter parity remain open (APP-011). |
+| Editable text / region overlay | Planned | P11 review workflow (APP-010). |
+| Copy / selection, TXT / Markdown / JSON export | Experimental | Web app review export with all/selection/page scopes; Playwright round-trip, Unicode, long-text, ordering and selection tests (APP-011, 2026-12-25). |
 | Searchable PDF export | Planned | New PDF with reviewed text overlay; requires PDF geometry mapping and review editor. Not advertised until implemented and cross-reader tested. |
 | CSV / DOCX export | Planned | CSV depends on validated table structure; DOCX depends on demonstrated layout fidelity. Not v1 baseline. |
 
@@ -79,12 +78,13 @@ policy. Desktop and mobile-class memory measurement is pending.
 | CLI | Available | JSON output and exit codes; integration-tested. |
 | Local HTTP API (loopback) | Available | `/health`, `/v1/ocr`, OpenAPI/Swagger UI; contract-tested. |
 | MCP stdio adapter | Available | Handshake, tool call, malformed-protocol and oversized-frame tests. |
-| WASM binding | Available | The browser app loads the shared Rust service through a local worker; contract serialization is tested in native and browser E2E paths. |
-| Web application | Experimental | `/app/` has bounded local raster intake and runs the experimental deterministic baseline through WASM in a worker. Bounded grayscale, brightness, contrast, fixed threshold and right-angle rotation preserve source bytes and record transform provenance; rotation maps OCR regions back to original raster pixels through schema-v2 source transforms. Worker restart after a crash is tested. It displays source-linked line boxes, allows session text edits, preserves raw OCR and reports uncalibrated scores. It exports TXT and versioned review JSON. A selected PDF page or ordered range of up to 20 pages can be queued as bounded rasters and sent sequentially to the same worker; output geometry remains raster-pixel based. The static shell, WASM and self-hosted PDF.js assets cache for offline reload after an online visit. Exact PDF-point mapping, embedded-text policy, crop/deskew/scale, full review operations, mobile PWA/update acceptance and OCR job/result history are incomplete. |
-| Web/PWA production OCR workflow | Planned | Production engine decision, representative corpus gates, PDF-to-OCR, review/export and PWA lifecycle remain incomplete. |
-| Windows x64 | Available | CI-validated. |
-| Linux x64 | Available | CI-validated. |
-| macOS | Unsupported | Deferred by standing decision; removed from CI matrix. |
+| WASM binding | Available | Pure core exercised by native tests; browser worker integration live since PR #42. |
+| Web application preview | Experimental | `/app/` is a responsive TypeScript/Vite app with Workspace, Studio, History, Models and Settings. It supports local PDF inspection and per-page OCR routing, an opt-in Markdown Studio library with editable filename classification, tags and revision history, a verified PP-OCRv6 Small model manager, and experimental on-device raster OCR (queue, WASM worker, review overlay, export). |
+| Web/PWA OCR workflow | Experimental | Browser OCR handoff and worker execution are connected (PR #42); the PWA lifecycle/offline shell precaches the app and reports offline/update state (APP-013). |
+| Windows x64 CLI/MCP | Available | Published in v0.1.0-beta.1; release asset checksum verified. |
+| Linux x64/arm64 CLI/MCP | Available | Published in v0.1.0-beta.1; x64 CLI and MCP launch smoke passed. |
+| macOS CLI/MCP binaries | Planned | Not included in v0.1.0-beta.1: Intel package build did not complete in the hosted runner window and ARM did not acquire a runner. |
+| macOS desktop GUI | Unsupported | No native desktop shell is implemented or release-ready. |
 | Mobile (iOS/Android) | Planned | Touch-first review and PWA validation pending (APP-015). |
 | Desktop host (Tauri) | Planned | Decision/prototype pending (APP-016). |
 
@@ -95,7 +95,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Local processing by default | Available | No account, cloud OCR, telemetry, or hidden uploads in the core path. |
 | No document network egress | Available | Network access is explicit and outside core OCR execution. |
 | Session-memory-only default | Available | History is opt-in; deletion removes derived objects. |
-| Opt-in local history | Planned | P11 local data controls (APP-012). |
+| Opt-in local Studio history | Experimental | Markdown/text revisions and metadata are stored in IndexedDB after explicit opt-in. OCR job history and durable source-file storage remain unimplemented. |
 | Model manager / cache | Planned | P11 model lifecycle (APP-014); no hidden download. |
 
 ## Non-goals for v1
@@ -109,7 +109,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 
 ## v1 vs post-v1
 
-**v1 (MVP target):** bounded raster and multi-page PDF ingestion, explicit embedded-text extraction vs OCR, a production-validated OCR engine, page-level review, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local processing, and honest capability disclosure. PDF remains Planned until browser and native acceptance tests pass.
+**v1 (MVP target):** bounded raster and multi-page PDF ingestion, explicit embedded-text extraction vs OCR, a production-validated OCR engine, page-level review, CLI/HTTP/MCP/WASM adapters on Windows/Linux, local processing, and honest capability disclosure. Browser PDF ingestion and embedded-text extraction are implemented and tested (APP-020/022); the native PDFium path and production-validated engine acceptance remain open.
 
 **Post-v1:** advanced layout/table understanding, handwriting, broader languages/scripts beyond model/corpus evidence, PDF/A or PDF/UA conformance claims, form editing/signatures/attachments, image understanding (P9), cloud processing and macOS. Searchable PDF is a planned v1 release-train feature after review/geometry gates.
 

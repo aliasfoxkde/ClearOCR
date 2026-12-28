@@ -1,0 +1,3514 @@
+[
+  {
+    "image": "corpus/tier_b/images/font_letter.png",
+    "det_ms": 143.6,
+    "rec_ms": 1169.2,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0142,
+        "quad": [
+          [
+            24.0,
+            33.0
+          ],
+          [
+            804.0,
+            33.0
+          ],
+          [
+            804.0,
+            58.0
+          ],
+          [
+            24.0,
+            58.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            23.0,
+            78.0
+          ],
+          [
+            794.0,
+            79.0
+          ],
+          [
+            794.0,
+            106.0
+          ],
+          [
+            23.0,
+            105.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0162,
+        "quad": [
+          [
+            23.0,
+            123.0
+          ],
+          [
+            761.0,
+            125.0
+          ],
+          [
+            761.0,
+            152.0
+          ],
+          [
+            23.0,
+            150.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0162,
+        "quad": [
+          [
+            24.0,
+            169.0
+          ],
+          [
+            782.0,
+            171.0
+          ],
+          [
+            781.0,
+            199.0
+          ],
+          [
+            24.0,
+            197.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0241,
+        "quad": [
+          [
+            23.0,
+            216.0
+          ],
+          [
+            527.0,
+            218.0
+          ],
+          [
+            527.0,
+            245.0
+          ],
+          [
+            23.0,
+            244.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_letter",
+    "slice": "letter"
+  },
+  {
+    "image": "corpus/tier_b/images/font_letter_bold.png",
+    "det_ms": 120.8,
+    "rec_ms": 870.2,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0142,
+        "quad": [
+          [
+            24.0,
+            31.0
+          ],
+          [
+            908.0,
+            33.0
+          ],
+          [
+            908.0,
+            60.0
+          ],
+          [
+            24.0,
+            59.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0137,
+        "quad": [
+          [
+            24.0,
+            78.0
+          ],
+          [
+            897.0,
+            78.0
+          ],
+          [
+            897.0,
+            105.0
+          ],
+          [
+            24.0,
+            105.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0132,
+        "quad": [
+          [
+            25.0,
+            125.0
+          ],
+          [
+            857.0,
+            125.0
+          ],
+          [
+            857.0,
+            150.0
+          ],
+          [
+            25.0,
+            150.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0148,
+        "quad": [
+          [
+            24.0,
+            169.0
+          ],
+          [
+            885.0,
+            170.0
+          ],
+          [
+            885.0,
+            199.0
+          ],
+          [
+            24.0,
+            198.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0209,
+        "quad": [
+          [
+            24.0,
+            216.0
+          ],
+          [
+            589.0,
+            218.0
+          ],
+          [
+            589.0,
+            245.0
+          ],
+          [
+            24.0,
+            243.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_letter_bold",
+    "slice": "letter_bold"
+  },
+  {
+    "image": "corpus/tier_b/images/font_letter_serif.png",
+    "det_ms": 44.4,
+    "rec_ms": 412.0,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0179,
+        "quad": [
+          [
+            23.0,
+            32.0
+          ],
+          [
+            606.0,
+            34.0
+          ],
+          [
+            606.0,
+            58.0
+          ],
+          [
+            23.0,
+            56.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0191,
+        "quad": [
+          [
+            24.0,
+            75.0
+          ],
+          [
+            592.0,
+            76.0
+          ],
+          [
+            592.0,
+            101.0
+          ],
+          [
+            24.0,
+            99.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0192,
+        "quad": [
+          [
+            23.0,
+            118.0
+          ],
+          [
+            562.0,
+            119.0
+          ],
+          [
+            562.0,
+            143.0
+          ],
+          [
+            23.0,
+            142.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0194,
+        "quad": [
+          [
+            23.0,
+            161.0
+          ],
+          [
+            590.0,
+            163.0
+          ],
+          [
+            589.0,
+            187.0
+          ],
+          [
+            23.0,
+            186.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0292,
+        "quad": [
+          [
+            23.0,
+            204.0
+          ],
+          [
+            402.0,
+            206.0
+          ],
+          [
+            402.0,
+            232.0
+          ],
+          [
+            23.0,
+            229.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_letter_serif",
+    "slice": "letter_serif"
+  },
+  {
+    "image": "corpus/tier_b/images/font_form_bold.png",
+    "det_ms": 48.1,
+    "rec_ms": 316.5,
+    "lines": [
+      {
+        "text": "Name: Jonathan Reed",
+        "score": 0.0403,
+        "quad": [
+          [
+            23.0,
+            32.0
+          ],
+          [
+            255.0,
+            32.0
+          ],
+          [
+            255.0,
+            53.0
+          ],
+          [
+            23.0,
+            53.0
+          ]
+        ]
+      },
+      {
+        "text": "Date of birth: 1987-03-14",
+        "score": 0.0383,
+        "quad": [
+          [
+            22.0,
+            71.0
+          ],
+          [
+            280.0,
+            69.0
+          ],
+          [
+            280.0,
+            92.0
+          ],
+          [
+            22.0,
+            93.0
+          ]
+        ]
+      },
+      {
+        "text": "Policy number: CO-2026-77310",
+        "score": 0.0274,
+        "quad": [
+          [
+            23.0,
+            111.0
+          ],
+          [
+            347.0,
+            111.0
+          ],
+          [
+            347.0,
+            131.0
+          ],
+          [
+            23.0,
+            131.0
+          ]
+        ]
+      },
+      {
+        "text": "Coverage type: comprehensive",
+        "score": 0.0322,
+        "quad": [
+          [
+            22.0,
+            150.0
+          ],
+          [
+            351.0,
+            148.0
+          ],
+          [
+            351.0,
+            173.0
+          ],
+          [
+            22.0,
+            174.0
+          ]
+        ]
+      },
+      {
+        "text": "Premium due: 142.88 USD",
+        "score": 0.0341,
+        "quad": [
+          [
+            23.0,
+            189.0
+          ],
+          [
+            296.0,
+            189.0
+          ],
+          [
+            296.0,
+            210.0
+          ],
+          [
+            23.0,
+            210.0
+          ]
+        ]
+      },
+      {
+        "text": "Signature: J. Reed",
+        "score": 0.0538,
+        "quad": [
+          [
+            22.0,
+            226.0
+          ],
+          [
+            218.0,
+            226.0
+          ],
+          [
+            218.0,
+            251.0
+          ],
+          [
+            22.0,
+            251.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_form_bold",
+    "slice": "form_bold"
+  },
+  {
+    "image": "corpus/tier_b/images/font_form_mono.png",
+    "det_ms": 43.8,
+    "rec_ms": 283.9,
+    "lines": [
+      {
+        "text": "Name: Jonathan Reed",
+        "score": 0.036,
+        "quad": [
+          [
+            23.0,
+            31.0
+          ],
+          [
+            253.0,
+            31.0
+          ],
+          [
+            253.0,
+            50.0
+          ],
+          [
+            23.0,
+            50.0
+          ]
+        ]
+      },
+      {
+        "text": "Date of birth: 1987-03-14",
+        "score": 0.0306,
+        "quad": [
+          [
+            22.0,
+            65.0
+          ],
+          [
+            326.0,
+            66.0
+          ],
+          [
+            326.0,
+            87.0
+          ],
+          [
+            22.0,
+            86.0
+          ]
+        ]
+      },
+      {
+        "text": "Policy number: CO-2026-77310",
+        "score": 0.0282,
+        "quad": [
+          [
+            22.0,
+            102.0
+          ],
+          [
+            361.0,
+            102.0
+          ],
+          [
+            361.0,
+            124.0
+          ],
+          [
+            22.0,
+            124.0
+          ]
+        ]
+      },
+      {
+        "text": "Coverage type: comprehensive",
+        "score": 0.0278,
+        "quad": [
+          [
+            22.0,
+            138.0
+          ],
+          [
+            361.0,
+            138.0
+          ],
+          [
+            361.0,
+            160.0
+          ],
+          [
+            22.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Premium due: 142.88 USD",
+        "score": 0.0338,
+        "quad": [
+          [
+            22.0,
+            173.0
+          ],
+          [
+            302.0,
+            173.0
+          ],
+          [
+            302.0,
+            195.0
+          ],
+          [
+            22.0,
+            195.0
+          ]
+        ]
+      },
+      {
+        "text": "Signature: J. Reed",
+        "score": 0.0423,
+        "quad": [
+          [
+            22.0,
+            209.0
+          ],
+          [
+            242.0,
+            209.0
+          ],
+          [
+            242.0,
+            231.0
+          ],
+          [
+            22.0,
+            231.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_form_mono",
+    "slice": "form_mono"
+  },
+  {
+    "image": "corpus/tier_b/images/font_letter_large.png",
+    "det_ms": 113.4,
+    "rec_ms": 567.8,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0131,
+        "quad": [
+          [
+            23.0,
+            41.0
+          ],
+          [
+            1080.0,
+            41.0
+          ],
+          [
+            1080.0,
+            72.0
+          ],
+          [
+            23.0,
+            72.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.013,
+        "quad": [
+          [
+            22.0,
+            95.0
+          ],
+          [
+            1080.0,
+            95.0
+          ],
+          [
+            1080.0,
+            126.0
+          ],
+          [
+            22.0,
+            126.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0147,
+        "quad": [
+          [
+            22.0,
+            146.0
+          ],
+          [
+            1046.0,
+            147.0
+          ],
+          [
+            1046.0,
+            181.0
+          ],
+          [
+            22.0,
+            180.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0144,
+        "quad": [
+          [
+            22.0,
+            201.0
+          ],
+          [
+            1062.0,
+            202.0
+          ],
+          [
+            1062.0,
+            236.0
+          ],
+          [
+            22.0,
+            235.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0224,
+        "quad": [
+          [
+            23.0,
+            254.0
+          ],
+          [
+            690.0,
+            258.0
+          ],
+          [
+            690.0,
+            291.0
+          ],
+          [
+            23.0,
+            288.0
+          ]
+        ]
+      }
+    ],
+    "id": "font_letter_large",
+    "slice": "letter_large"
+  },
+  {
+    "image": "corpus/tier_b/images/small_text.png",
+    "det_ms": 33.4,
+    "rec_ms": 436.2,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0174,
+        "quad": [
+          [
+            22.0,
+            27.0
+          ],
+          [
+            384.0,
+            27.0
+          ],
+          [
+            384.0,
+            41.0
+          ],
+          [
+            22.0,
+            41.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            23.0,
+            49.0
+          ],
+          [
+            379.0,
+            49.0
+          ],
+          [
+            379.0,
+            61.0
+          ],
+          [
+            23.0,
+            61.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.016,
+        "quad": [
+          [
+            23.0,
+            70.0
+          ],
+          [
+            365.0,
+            70.0
+          ],
+          [
+            365.0,
+            82.0
+          ],
+          [
+            23.0,
+            82.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0178,
+        "quad": [
+          [
+            23.0,
+            90.0
+          ],
+          [
+            373.0,
+            91.0
+          ],
+          [
+            373.0,
+            105.0
+          ],
+          [
+            23.0,
+            104.0
+          ]
+        ]
+      }
+    ],
+    "id": "small_text",
+    "slice": "small_text"
+  },
+  {
+    "image": "corpus/tier_b/images/dpi_downscaled.png",
+    "det_ms": 20.0,
+    "rec_ms": 359.9,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0179,
+        "quad": [
+          [
+            12.0,
+            15.0
+          ],
+          [
+            370.0,
+            17.0
+          ],
+          [
+            370.0,
+            30.0
+          ],
+          [
+            12.0,
+            29.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0176,
+        "quad": [
+          [
+            11.0,
+            37.0
+          ],
+          [
+            368.0,
+            37.0
+          ],
+          [
+            368.0,
+            51.0
+          ],
+          [
+            11.0,
+            51.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0182,
+        "quad": [
+          [
+            12.0,
+            59.0
+          ],
+          [
+            353.0,
+            59.0
+          ],
+          [
+            353.0,
+            73.0
+          ],
+          [
+            12.0,
+            73.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0148,
+        "quad": [
+          [
+            12.0,
+            82.0
+          ],
+          [
+            360.0,
+            82.0
+          ],
+          [
+            360.0,
+            93.0
+          ],
+          [
+            12.0,
+            93.0
+          ]
+        ]
+      }
+    ],
+    "id": "dpi_downscaled",
+    "slice": "dpi_variation"
+  },
+  {
+    "image": "corpus/tier_b/images/receipt.png",
+    "det_ms": 56.3,
+    "rec_ms": 208.0,
+    "lines": [
+      {
+        "text": "INV 88213",
+        "score": 0.0786,
+        "quad": [
+          [
+            299.0,
+            25.0
+          ],
+          [
+            409.0,
+            27.0
+          ],
+          [
+            409.0,
+            48.0
+          ],
+          [
+            299.0,
+            47.0
+          ]
+        ]
+      },
+      {
+        "text": "NORTHWIND",
+        "score": 0.0797,
+        "quad": [
+          [
+            22.0,
+            26.0
+          ],
+          [
+            133.0,
+            28.0
+          ],
+          [
+            133.0,
+            47.0
+          ],
+          [
+            22.0,
+            46.0
+          ]
+        ]
+      },
+      {
+        "text": "TRADERS",
+        "score": 0.09,
+        "quad": [
+          [
+            140.0,
+            28.0
+          ],
+          [
+            227.0,
+            28.0
+          ],
+          [
+            227.0,
+            46.0
+          ],
+          [
+            140.0,
+            46.0
+          ]
+        ]
+      },
+      {
+        "text": "54.97",
+        "score": 0.1252,
+        "quad": [
+          [
+            298.0,
+            55.0
+          ],
+          [
+            362.0,
+            56.0
+          ],
+          [
+            361.0,
+            78.0
+          ],
+          [
+            298.0,
+            77.0
+          ]
+        ]
+      },
+      {
+        "text": "3 GADGETS",
+        "score": 0.0791,
+        "quad": [
+          [
+            21.0,
+            56.0
+          ],
+          [
+            133.0,
+            56.0
+          ],
+          [
+            133.0,
+            77.0
+          ],
+          [
+            21.0,
+            77.0
+          ]
+        ]
+      },
+      {
+        "text": "SHIPPING",
+        "score": 0.089,
+        "quad": [
+          [
+            22.0,
+            86.0
+          ],
+          [
+            121.0,
+            87.0
+          ],
+          [
+            121.0,
+            108.0
+          ],
+          [
+            22.0,
+            107.0
+          ]
+        ]
+      },
+      {
+        "text": "6.00",
+        "score": 0.1466,
+        "quad": [
+          [
+            298.0,
+            86.0
+          ],
+          [
+            350.0,
+            86.0
+          ],
+          [
+            350.0,
+            108.0
+          ],
+          [
+            298.0,
+            108.0
+          ]
+        ]
+      },
+      {
+        "text": "VAT 20%",
+        "score": 0.0906,
+        "quad": [
+          [
+            22.0,
+            116.0
+          ],
+          [
+            111.0,
+            116.0
+          ],
+          [
+            111.0,
+            137.0
+          ],
+          [
+            22.0,
+            137.0
+          ]
+        ]
+      },
+      {
+        "text": "12.19",
+        "score": 0.1215,
+        "quad": [
+          [
+            297.0,
+            117.0
+          ],
+          [
+            360.0,
+            117.0
+          ],
+          [
+            360.0,
+            138.0
+          ],
+          [
+            297.0,
+            138.0
+          ]
+        ]
+      },
+      {
+        "text": "73.16",
+        "score": 0.1252,
+        "quad": [
+          [
+            299.0,
+            146.0
+          ],
+          [
+            360.0,
+            146.0
+          ],
+          [
+            360.0,
+            168.0
+          ],
+          [
+            299.0,
+            168.0
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL DUE",
+        "score": 0.0779,
+        "quad": [
+          [
+            22.0,
+            147.0
+          ],
+          [
+            132.0,
+            147.0
+          ],
+          [
+            132.0,
+            168.0
+          ],
+          [
+            22.0,
+            168.0
+          ]
+        ]
+      }
+    ],
+    "id": "receipt",
+    "slice": "receipt"
+  },
+  {
+    "image": "corpus/tier_b/images/invoice_table.png",
+    "det_ms": 79.1,
+    "rec_ms": 356.0,
+    "lines": [
+      {
+        "text": "QTY",
+        "score": 0.1981,
+        "quad": [
+          [
+            254.0,
+            18.0
+          ],
+          [
+            307.0,
+            18.0
+          ],
+          [
+            307.0,
+            52.0
+          ],
+          [
+            254.0,
+            52.0
+          ]
+        ]
+      },
+      {
+        "text": "PRICE",
+        "score": 0.1534,
+        "quad": [
+          [
+            346.0,
+            18.0
+          ],
+          [
+            416.0,
+            18.0
+          ],
+          [
+            416.0,
+            50.0
+          ],
+          [
+            346.0,
+            50.0
+          ]
+        ]
+      },
+      {
+        "text": "REF",
+        "score": 0.1981,
+        "quad": [
+          [
+            18.0,
+            19.0
+          ],
+          [
+            67.0,
+            19.0
+          ],
+          [
+            67.0,
+            49.0
+          ],
+          [
+            18.0,
+            49.0
+          ]
+        ]
+      },
+      {
+        "text": "DESC",
+        "score": 0.1534,
+        "quad": [
+          [
+            84.0,
+            20.0
+          ],
+          [
+            149.0,
+            20.0
+          ],
+          [
+            149.0,
+            49.0
+          ],
+          [
+            84.0,
+            49.0
+          ]
+        ]
+      },
+      {
+        "text": "A1",
+        "score": 0.2796,
+        "quad": [
+          [
+            17.0,
+            56.0
+          ],
+          [
+            56.0,
+            56.0
+          ],
+          [
+            56.0,
+            88.0
+          ],
+          [
+            17.0,
+            88.0
+          ]
+        ]
+      },
+      {
+        "text": "31.00",
+        "score": 0.148,
+        "quad": [
+          [
+            346.0,
+            57.0
+          ],
+          [
+            415.0,
+            57.0
+          ],
+          [
+            415.0,
+            88.0
+          ],
+          [
+            346.0,
+            88.0
+          ]
+        ]
+      },
+      {
+        "text": "4",
+        "score": 0.2797,
+        "quad": [
+          [
+            253.0,
+            58.0
+          ],
+          [
+            278.0,
+            58.0
+          ],
+          [
+            278.0,
+            88.0
+          ],
+          [
+            253.0,
+            88.0
+          ]
+        ]
+      },
+      {
+        "text": "Sensor board",
+        "score": 0.0792,
+        "quad": [
+          [
+            86.0,
+            59.0
+          ],
+          [
+            226.0,
+            59.0
+          ],
+          [
+            226.0,
+            86.0
+          ],
+          [
+            86.0,
+            86.0
+          ]
+        ]
+      },
+      {
+        "text": "B2",
+        "score": 0.2797,
+        "quad": [
+          [
+            17.0,
+            95.0
+          ],
+          [
+            56.0,
+            95.0
+          ],
+          [
+            56.0,
+            126.0
+          ],
+          [
+            17.0,
+            126.0
+          ]
+        ]
+      },
+      {
+        "text": "12.50",
+        "score": 0.1534,
+        "quad": [
+          [
+            346.0,
+            95.0
+          ],
+          [
+            415.0,
+            95.0
+          ],
+          [
+            415.0,
+            126.0
+          ],
+          [
+            346.0,
+            126.0
+          ]
+        ]
+      },
+      {
+        "text": "2",
+        "score": 0.2797,
+        "quad": [
+          [
+            251.0,
+            96.0
+          ],
+          [
+            278.0,
+            96.0
+          ],
+          [
+            278.0,
+            126.0
+          ],
+          [
+            251.0,
+            126.0
+          ]
+        ]
+      },
+      {
+        "text": "Cable harness",
+        "score": 0.0706,
+        "quad": [
+          [
+            86.0,
+            97.0
+          ],
+          [
+            236.0,
+            99.0
+          ],
+          [
+            236.0,
+            125.0
+          ],
+          [
+            86.0,
+            123.0
+          ]
+        ]
+      },
+      {
+        "text": "8.75",
+        "score": 0.1981,
+        "quad": [
+          [
+            345.0,
+            132.0
+          ],
+          [
+            402.0,
+            132.0
+          ],
+          [
+            402.0,
+            164.0
+          ],
+          [
+            345.0,
+            164.0
+          ]
+        ]
+      },
+      {
+        "text": "C3",
+        "score": 0.2797,
+        "quad": [
+          [
+            17.0,
+            133.0
+          ],
+          [
+            56.0,
+            133.0
+          ],
+          [
+            56.0,
+            165.0
+          ],
+          [
+            17.0,
+            165.0
+          ]
+        ]
+      },
+      {
+        "text": "Mounting kit",
+        "score": 0.0885,
+        "quad": [
+          [
+            84.0,
+            133.0
+          ],
+          [
+            221.0,
+            135.0
+          ],
+          [
+            220.0,
+            166.0
+          ],
+          [
+            84.0,
+            165.0
+          ]
+        ]
+      },
+      {
+        "text": "1",
+        "score": 0.2797,
+        "quad": [
+          [
+            253.0,
+            133.0
+          ],
+          [
+            278.0,
+            133.0
+          ],
+          [
+            278.0,
+            164.0
+          ],
+          [
+            253.0,
+            164.0
+          ]
+        ]
+      },
+      {
+        "text": "TOTAL",
+        "score": 0.148,
+        "quad": [
+          [
+            254.0,
+            172.0
+          ],
+          [
+            328.0,
+            172.0
+          ],
+          [
+            328.0,
+            201.0
+          ],
+          [
+            254.0,
+            201.0
+          ]
+        ]
+      },
+      {
+        "text": "155.25",
+        "score": 0.141,
+        "quad": [
+          [
+            346.0,
+            172.0
+          ],
+          [
+            425.0,
+            172.0
+          ],
+          [
+            425.0,
+            201.0
+          ],
+          [
+            346.0,
+            201.0
+          ]
+        ]
+      }
+    ],
+    "id": "invoice_table",
+    "slice": "table"
+  },
+  {
+    "image": "corpus/tier_b/images/multicolumn.png",
+    "det_ms": 134.5,
+    "rec_ms": 776.9,
+    "lines": [
+      {
+        "text": "Section 1: the detector locates text regions",
+        "score": 0.0212,
+        "quad": [
+          [
+            24.0,
+            33.0
+          ],
+          [
+            401.0,
+            33.0
+          ],
+          [
+            401.0,
+            51.0
+          ],
+          [
+            24.0,
+            51.0
+          ]
+        ]
+      },
+      {
+        "text": "Section 3: confidence gating routes uncertain",
+        "score": 0.02,
+        "quad": [
+          [
+            508.0,
+            33.0
+          ],
+          [
+            908.0,
+            33.0
+          ],
+          [
+            908.0,
+            51.0
+          ],
+          [
+            508.0,
+            51.0
+          ]
+        ]
+      },
+      {
+        "text": "regions to the optional neural fallback path.",
+        "score": 0.0238,
+        "quad": [
+          [
+            506.0,
+            68.0
+          ],
+          [
+            889.0,
+            67.0
+          ],
+          [
+            889.0,
+            88.0
+          ],
+          [
+            506.0,
+            89.0
+          ]
+        ]
+      },
+      {
+        "text": "and returns quadrilateral polygons for each line.",
+        "score": 0.0191,
+        "quad": [
+          [
+            23.0,
+            68.0
+          ],
+          [
+            447.0,
+            68.0
+          ],
+          [
+            447.0,
+            86.0
+          ],
+          [
+            23.0,
+            86.0
+          ]
+        ]
+      },
+      {
+        "text": "Section 4: abstention is a successful outcome and",
+        "score": 0.0178,
+        "quad": [
+          [
+            505.0,
+            104.0
+          ],
+          [
+            954.0,
+            104.0
+          ],
+          [
+            954.0,
+            122.0
+          ],
+          [
+            505.0,
+            122.0
+          ]
+        ]
+      },
+      {
+        "text": "Section 2: the recognizer decodes each crop with",
+        "score": 0.0184,
+        "quad": [
+          [
+            23.0,
+            105.0
+          ],
+          [
+            463.0,
+            105.0
+          ],
+          [
+            463.0,
+            123.0
+          ],
+          [
+            23.0,
+            123.0
+          ]
+        ]
+      },
+      {
+        "text": "a connectionist temporal classification head.",
+        "score": 0.0208,
+        "quad": [
+          [
+            23.0,
+            141.0
+          ],
+          [
+            414.0,
+            141.0
+          ],
+          [
+            414.0,
+            159.0
+          ],
+          [
+            23.0,
+            159.0
+          ]
+        ]
+      },
+      {
+        "text": "never treated as a recognition failure.",
+        "score": 0.0238,
+        "quad": [
+          [
+            507.0,
+            141.0
+          ],
+          [
+            838.0,
+            141.0
+          ],
+          [
+            838.0,
+            159.0
+          ],
+          [
+            507.0,
+            159.0
+          ]
+        ]
+      }
+    ],
+    "id": "multicolumn",
+    "slice": "multicolumn"
+  },
+  {
+    "image": "corpus/tier_b/images/dense.png",
+    "det_ms": 70.4,
+    "rec_ms": 627.4,
+    "lines": [
+      {
+        "text": "The first line of a dense paragraph of printed text.",
+        "score": 0.0192,
+        "quad": [
+          [
+            21.0,
+            28.0
+          ],
+          [
+            526.0,
+            31.0
+          ],
+          [
+            526.0,
+            52.0
+          ],
+          [
+            21.0,
+            50.0
+          ]
+        ]
+      },
+      {
+        "text": "The second line continues the same justified block.",
+        "score": 0.0179,
+        "quad": [
+          [
+            22.0,
+            65.0
+          ],
+          [
+            535.0,
+            67.0
+          ],
+          [
+            535.0,
+            87.0
+          ],
+          [
+            22.0,
+            86.0
+          ]
+        ]
+      },
+      {
+        "text": "The third line carries a number 42817 in its middle.",
+        "score": 0.0179,
+        "quad": [
+          [
+            22.0,
+            101.0
+          ],
+          [
+            537.0,
+            102.0
+          ],
+          [
+            537.0,
+            123.0
+          ],
+          [
+            22.0,
+            122.0
+          ]
+        ]
+      },
+      {
+        "text": "The fourth line ends with a period and a short word.",
+        "score": 0.0167,
+        "quad": [
+          [
+            22.0,
+            138.0
+          ],
+          [
+            543.0,
+            138.0
+          ],
+          [
+            543.0,
+            158.0
+          ],
+          [
+            22.0,
+            158.0
+          ]
+        ]
+      },
+      {
+        "text": "The fifth line mentions a date: 2026-12-27 exactly.",
+        "score": 0.0175,
+        "quad": [
+          [
+            22.0,
+            174.0
+          ],
+          [
+            529.0,
+            174.0
+          ],
+          [
+            529.0,
+            194.0
+          ],
+          [
+            22.0,
+            194.0
+          ]
+        ]
+      },
+      {
+        "text": "The sixth line is shorter than the lines above it.",
+        "score": 0.0186,
+        "quad": [
+          [
+            23.0,
+            210.0
+          ],
+          [
+            494.0,
+            210.0
+          ],
+          [
+            494.0,
+            230.0
+          ],
+          [
+            23.0,
+            230.0
+          ]
+        ]
+      },
+      {
+        "text": "The seventh line closes the dense paragraph cleanly.",
+        "score": 0.0174,
+        "quad": [
+          [
+            21.0,
+            246.0
+          ],
+          [
+            553.0,
+            247.0
+          ],
+          [
+            553.0,
+            268.0
+          ],
+          [
+            21.0,
+            266.0
+          ]
+        ]
+      }
+    ],
+    "id": "dense",
+    "slice": "dense"
+  },
+  {
+    "image": "corpus/tier_b/images/sparse.png",
+    "det_ms": 28.1,
+    "rec_ms": 96.3,
+    "lines": [
+      {
+        "text": "CONFIDENTIAL",
+        "score": 0.0541,
+        "quad": [
+          [
+            23.0,
+            37.0
+          ],
+          [
+            306.0,
+            37.0
+          ],
+          [
+            306.0,
+            74.0
+          ],
+          [
+            23.0,
+            74.0
+          ]
+        ]
+      },
+      {
+        "text": "Page 1 of 1",
+        "score": 0.0838,
+        "quad": [
+          [
+            20.0,
+            92.0
+          ],
+          [
+            244.0,
+            95.0
+          ],
+          [
+            243.0,
+            144.0
+          ],
+          [
+            20.0,
+            141.0
+          ]
+        ]
+      }
+    ],
+    "id": "sparse",
+    "slice": "sparse"
+  },
+  {
+    "image": "corpus/tier_b/images/geo_rotate.png",
+    "det_ms": 175.8,
+    "rec_ms": 409.3,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0162,
+        "quad": [
+          [
+            68.0,
+            138.0
+          ],
+          [
+            842.0,
+            36.0
+          ],
+          [
+            846.0,
+            65.0
+          ],
+          [
+            71.0,
+            167.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0163,
+        "quad": [
+          [
+            73.0,
+            184.0
+          ],
+          [
+            839.0,
+            83.0
+          ],
+          [
+            843.0,
+            112.0
+          ],
+          [
+            77.0,
+            213.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0168,
+        "quad": [
+          [
+            79.0,
+            229.0
+          ],
+          [
+            814.0,
+            132.0
+          ],
+          [
+            818.0,
+            161.0
+          ],
+          [
+            82.0,
+            258.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0175,
+        "quad": [
+          [
+            86.0,
+            276.0
+          ],
+          [
+            838.0,
+            175.0
+          ],
+          [
+            842.0,
+            205.0
+          ],
+          [
+            90.0,
+            306.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.026,
+        "quad": [
+          [
+            91.0,
+            321.0
+          ],
+          [
+            594.0,
+            256.0
+          ],
+          [
+            598.0,
+            286.0
+          ],
+          [
+            95.0,
+            350.0
+          ]
+        ]
+      }
+    ],
+    "id": "geo_rotate",
+    "slice": "geometric_rotate"
+  },
+  {
+    "image": "corpus/tier_b/images/geo_skew.png",
+    "det_ms": 137.0,
+    "rec_ms": 438.5,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0155,
+        "quad": [
+          [
+            69.0,
+            87.0
+          ],
+          [
+            848.0,
+            88.0
+          ],
+          [
+            848.0,
+            115.0
+          ],
+          [
+            69.0,
+            113.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0153,
+        "quad": [
+          [
+            65.0,
+            134.0
+          ],
+          [
+            835.0,
+            134.0
+          ],
+          [
+            835.0,
+            161.0
+          ],
+          [
+            65.0,
+            161.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0161,
+        "quad": [
+          [
+            59.0,
+            179.0
+          ],
+          [
+            798.0,
+            180.0
+          ],
+          [
+            798.0,
+            207.0
+          ],
+          [
+            59.0,
+            206.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0151,
+        "quad": [
+          [
+            56.0,
+            226.0
+          ],
+          [
+            813.0,
+            226.0
+          ],
+          [
+            813.0,
+            252.0
+          ],
+          [
+            56.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.024,
+        "quad": [
+          [
+            51.0,
+            271.0
+          ],
+          [
+            555.0,
+            273.0
+          ],
+          [
+            555.0,
+            301.0
+          ],
+          [
+            51.0,
+            299.0
+          ]
+        ]
+      }
+    ],
+    "id": "geo_skew",
+    "slice": "geometric_skew"
+  },
+  {
+    "image": "corpus/tier_b/images/geo_perspective.png",
+    "det_ms": 147.7,
+    "rec_ms": 44.0,
+    "lines": [
+      {
+        "text": "1",
+        "score": 0.3531,
+        "quad": [
+          [
+            206.0,
+            21.0
+          ],
+          [
+            282.0,
+            21.0
+          ],
+          [
+            284.0,
+            361.0
+          ],
+          [
+            207.0,
+            362.0
+          ]
+        ]
+      },
+      {
+        "text": "1",
+        "score": 0.3396,
+        "quad": [
+          [
+            539.0,
+            24.0
+          ],
+          [
+            615.0,
+            23.0
+          ],
+          [
+            618.0,
+            352.0
+          ],
+          [
+            542.0,
+            353.0
+          ]
+        ]
+      },
+      {
+        "text": "1",
+        "score": 0.398,
+        "quad": [
+          [
+            430.0,
+            25.0
+          ],
+          [
+            499.0,
+            25.0
+          ],
+          [
+            499.0,
+            344.0
+          ],
+          [
+            430.0,
+            344.0
+          ]
+        ]
+      }
+    ],
+    "id": "geo_perspective",
+    "slice": "geometric_perspective"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_blur.png",
+    "det_ms": 146.8,
+    "rec_ms": 466.8,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0149,
+        "quad": [
+          [
+            80.0,
+            89.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            115.0
+          ],
+          [
+            80.0,
+            115.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0153,
+        "quad": [
+          [
+            80.0,
+            134.0
+          ],
+          [
+            850.0,
+            134.0
+          ],
+          [
+            850.0,
+            161.0
+          ],
+          [
+            80.0,
+            161.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0156,
+        "quad": [
+          [
+            80.0,
+            180.0
+          ],
+          [
+            817.0,
+            182.0
+          ],
+          [
+            817.0,
+            207.0
+          ],
+          [
+            80.0,
+            206.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0169,
+        "quad": [
+          [
+            79.0,
+            225.0
+          ],
+          [
+            838.0,
+            226.0
+          ],
+          [
+            838.0,
+            255.0
+          ],
+          [
+            79.0,
+            254.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0233,
+        "quad": [
+          [
+            80.0,
+            273.0
+          ],
+          [
+            583.0,
+            274.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            79.0,
+            300.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_blur",
+    "slice": "photometric_blur"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_noise.png",
+    "det_ms": 174.4,
+    "rec_ms": 424.9,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0159,
+        "quad": [
+          [
+            78.0,
+            85.0
+          ],
+          [
+            860.0,
+            87.0
+          ],
+          [
+            860.0,
+            115.0
+          ],
+          [
+            78.0,
+            113.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            78.0,
+            133.0
+          ],
+          [
+            849.0,
+            133.0
+          ],
+          [
+            849.0,
+            160.0
+          ],
+          [
+            78.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.016,
+        "quad": [
+          [
+            77.0,
+            178.0
+          ],
+          [
+            818.0,
+            179.0
+          ],
+          [
+            818.0,
+            206.0
+          ],
+          [
+            77.0,
+            205.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0162,
+        "quad": [
+          [
+            77.0,
+            224.0
+          ],
+          [
+            837.0,
+            226.0
+          ],
+          [
+            837.0,
+            253.0
+          ],
+          [
+            77.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, theClearOCR support group",
+        "score": 0.0249,
+        "quad": [
+          [
+            77.0,
+            270.0
+          ],
+          [
+            584.0,
+            272.0
+          ],
+          [
+            584.0,
+            301.0
+          ],
+          [
+            77.0,
+            298.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_noise",
+    "slice": "photometric_noise"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_low_contrast.png",
+    "det_ms": 168.2,
+    "rec_ms": 451.7,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0142,
+        "quad": [
+          [
+            79.0,
+            89.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            114.0
+          ],
+          [
+            79.0,
+            114.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0153,
+        "quad": [
+          [
+            80.0,
+            134.0
+          ],
+          [
+            849.0,
+            134.0
+          ],
+          [
+            849.0,
+            161.0
+          ],
+          [
+            80.0,
+            161.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.016,
+        "quad": [
+          [
+            80.0,
+            179.0
+          ],
+          [
+            817.0,
+            180.0
+          ],
+          [
+            817.0,
+            207.0
+          ],
+          [
+            80.0,
+            206.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0158,
+        "quad": [
+          [
+            80.0,
+            226.0
+          ],
+          [
+            836.0,
+            227.0
+          ],
+          [
+            836.0,
+            254.0
+          ],
+          [
+            80.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0232,
+        "quad": [
+          [
+            80.0,
+            272.0
+          ],
+          [
+            583.0,
+            275.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            80.0,
+            298.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_low_contrast",
+    "slice": "photometric_low_contrast"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_faint_text.png",
+    "det_ms": 128.3,
+    "rec_ms": 448.0,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0141,
+        "quad": [
+          [
+            79.0,
+            89.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            114.0
+          ],
+          [
+            79.0,
+            114.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            80.0,
+            134.0
+          ],
+          [
+            850.0,
+            134.0
+          ],
+          [
+            850.0,
+            161.0
+          ],
+          [
+            80.0,
+            161.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0161,
+        "quad": [
+          [
+            79.0,
+            180.0
+          ],
+          [
+            818.0,
+            180.0
+          ],
+          [
+            818.0,
+            207.0
+          ],
+          [
+            79.0,
+            207.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0158,
+        "quad": [
+          [
+            79.0,
+            226.0
+          ],
+          [
+            837.0,
+            227.0
+          ],
+          [
+            837.0,
+            254.0
+          ],
+          [
+            79.0,
+            253.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0225,
+        "quad": [
+          [
+            79.0,
+            272.0
+          ],
+          [
+            583.0,
+            275.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            79.0,
+            298.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_faint_text",
+    "slice": "photometric_faint_text"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_uneven_illumination.png",
+    "det_ms": 154.5,
+    "rec_ms": 419.3,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0147,
+        "quad": [
+          [
+            79.0,
+            87.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            115.0
+          ],
+          [
+            79.0,
+            113.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            80.0,
+            133.0
+          ],
+          [
+            850.0,
+            135.0
+          ],
+          [
+            850.0,
+            161.0
+          ],
+          [
+            80.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0161,
+        "quad": [
+          [
+            79.0,
+            180.0
+          ],
+          [
+            818.0,
+            180.0
+          ],
+          [
+            818.0,
+            207.0
+          ],
+          [
+            79.0,
+            207.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.015,
+        "quad": [
+          [
+            79.0,
+            226.0
+          ],
+          [
+            837.0,
+            227.0
+          ],
+          [
+            837.0,
+            253.0
+          ],
+          [
+            79.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0233,
+        "quad": [
+          [
+            79.0,
+            272.0
+          ],
+          [
+            583.0,
+            274.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            78.0,
+            299.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_uneven_illumination",
+    "slice": "photometric_uneven_illumination"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_jpeg.png",
+    "det_ms": 118.7,
+    "rec_ms": 572.3,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0155,
+        "quad": [
+          [
+            79.0,
+            88.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            116.0
+          ],
+          [
+            79.0,
+            114.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0136,
+        "quad": [
+          [
+            80.0,
+            136.0
+          ],
+          [
+            849.0,
+            136.0
+          ],
+          [
+            849.0,
+            160.0
+          ],
+          [
+            80.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.016,
+        "quad": [
+          [
+            80.0,
+            180.0
+          ],
+          [
+            818.0,
+            180.0
+          ],
+          [
+            818.0,
+            207.0
+          ],
+          [
+            80.0,
+            207.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0159,
+        "quad": [
+          [
+            79.0,
+            226.0
+          ],
+          [
+            837.0,
+            227.0
+          ],
+          [
+            837.0,
+            254.0
+          ],
+          [
+            79.0,
+            253.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCRsupport group",
+        "score": 0.0233,
+        "quad": [
+          [
+            80.0,
+            273.0
+          ],
+          [
+            583.0,
+            274.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            79.0,
+            300.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_jpeg",
+    "slice": "photometric_jpeg"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_colored_bg.png",
+    "det_ms": 164.8,
+    "rec_ms": 459.6,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0147,
+        "quad": [
+          [
+            79.0,
+            88.0
+          ],
+          [
+            860.0,
+            89.0
+          ],
+          [
+            860.0,
+            115.0
+          ],
+          [
+            79.0,
+            114.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            80.0,
+            134.0
+          ],
+          [
+            849.0,
+            134.0
+          ],
+          [
+            849.0,
+            161.0
+          ],
+          [
+            80.0,
+            161.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0153,
+        "quad": [
+          [
+            79.0,
+            180.0
+          ],
+          [
+            817.0,
+            181.0
+          ],
+          [
+            817.0,
+            207.0
+          ],
+          [
+            79.0,
+            205.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.015,
+        "quad": [
+          [
+            80.0,
+            227.0
+          ],
+          [
+            837.0,
+            227.0
+          ],
+          [
+            837.0,
+            253.0
+          ],
+          [
+            80.0,
+            253.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0232,
+        "quad": [
+          [
+            80.0,
+            273.0
+          ],
+          [
+            583.0,
+            275.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            80.0,
+            299.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_colored_bg",
+    "slice": "photometric_colored_bg"
+  },
+  {
+    "image": "corpus/tier_b/images/photo_shadow.png",
+    "det_ms": 140.7,
+    "rec_ms": 436.5,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0147,
+        "quad": [
+          [
+            79.0,
+            87.0
+          ],
+          [
+            859.0,
+            89.0
+          ],
+          [
+            859.0,
+            115.0
+          ],
+          [
+            79.0,
+            113.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0151,
+        "quad": [
+          [
+            80.0,
+            133.0
+          ],
+          [
+            850.0,
+            135.0
+          ],
+          [
+            850.0,
+            161.0
+          ],
+          [
+            80.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0161,
+        "quad": [
+          [
+            79.0,
+            180.0
+          ],
+          [
+            818.0,
+            180.0
+          ],
+          [
+            818.0,
+            207.0
+          ],
+          [
+            79.0,
+            207.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0149,
+        "quad": [
+          [
+            79.0,
+            226.0
+          ],
+          [
+            837.0,
+            227.0
+          ],
+          [
+            837.0,
+            253.0
+          ],
+          [
+            79.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0233,
+        "quad": [
+          [
+            79.0,
+            272.0
+          ],
+          [
+            583.0,
+            274.0
+          ],
+          [
+            583.0,
+            301.0
+          ],
+          [
+            78.0,
+            299.0
+          ]
+        ]
+      }
+    ],
+    "id": "photo_shadow",
+    "slice": "photometric_shadow"
+  },
+  {
+    "image": "corpus/tier_b/images/combo_rotate_noise.png",
+    "det_ms": 155.0,
+    "rec_ms": 419.5,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0162,
+        "quad": [
+          [
+            77.0,
+            87.0
+          ],
+          [
+            859.0,
+            85.0
+          ],
+          [
+            859.0,
+            113.0
+          ],
+          [
+            77.0,
+            116.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            78.0,
+            135.0
+          ],
+          [
+            849.0,
+            131.0
+          ],
+          [
+            850.0,
+            158.0
+          ],
+          [
+            78.0,
+            162.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0165,
+        "quad": [
+          [
+            77.0,
+            180.0
+          ],
+          [
+            818.0,
+            176.0
+          ],
+          [
+            818.0,
+            204.0
+          ],
+          [
+            77.0,
+            208.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0161,
+        "quad": [
+          [
+            78.0,
+            226.0
+          ],
+          [
+            837.0,
+            223.0
+          ],
+          [
+            838.0,
+            251.0
+          ],
+          [
+            78.0,
+            254.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0224,
+        "quad": [
+          [
+            80.0,
+            273.0
+          ],
+          [
+            584.0,
+            273.0
+          ],
+          [
+            584.0,
+            299.0
+          ],
+          [
+            80.0,
+            299.0
+          ]
+        ]
+      }
+    ],
+    "id": "combo_rotate_noise",
+    "slice": "combined"
+  },
+  {
+    "image": "corpus/tier_b/images/combo_skew_noise.png",
+    "det_ms": 172.9,
+    "rec_ms": 514.8,
+    "lines": [
+      {
+        "text": "Dear Ms. Alvarez, thank you for your continued partnership.",
+        "score": 0.0157,
+        "quad": [
+          [
+            73.0,
+            85.0
+          ],
+          [
+            854.0,
+            87.0
+          ],
+          [
+            854.0,
+            115.0
+          ],
+          [
+            73.0,
+            113.0
+          ]
+        ]
+      },
+      {
+        "text": "We are pleased to confirm receipt of your revised proposal.",
+        "score": 0.0152,
+        "quad": [
+          [
+            70.0,
+            133.0
+          ],
+          [
+            841.0,
+            133.0
+          ],
+          [
+            841.0,
+            160.0
+          ],
+          [
+            70.0,
+            160.0
+          ]
+        ]
+      },
+      {
+        "text": "Please review the attached schedule before Friday's call.",
+        "score": 0.0161,
+        "quad": [
+          [
+            67.0,
+            178.0
+          ],
+          [
+            807.0,
+            179.0
+          ],
+          [
+            807.0,
+            206.0
+          ],
+          [
+            67.0,
+            205.0
+          ]
+        ]
+      },
+      {
+        "text": "Our team will follow up regarding the outstanding invoice.",
+        "score": 0.0157,
+        "quad": [
+          [
+            65.0,
+            225.0
+          ],
+          [
+            824.0,
+            226.0
+          ],
+          [
+            824.0,
+            253.0
+          ],
+          [
+            65.0,
+            252.0
+          ]
+        ]
+      },
+      {
+        "text": "Sincerely, the ClearOCR support group",
+        "score": 0.0249,
+        "quad": [
+          [
+            63.0,
+            270.0
+          ],
+          [
+            569.0,
+            272.0
+          ],
+          [
+            569.0,
+            301.0
+          ],
+          [
+            63.0,
+            298.0
+          ]
+        ]
+      }
+    ],
+    "id": "combo_skew_noise",
+    "slice": "combined"
+  }
+]

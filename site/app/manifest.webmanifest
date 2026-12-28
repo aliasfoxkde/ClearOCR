@@ -1,18 +1,26 @@
 {
-  "name": "ClearOCR",
+  "name": "ClearOCR Workspace",
   "short_name": "ClearOCR",
-  "description": "Local browser OCR with explicit review and uncertainty.",
-  "start_url": "/ClearOCR/app/",
-  "scope": "/ClearOCR/app/",
+  "description": "Local-first OCR workspace. Documents stay in this browser.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0c1118",
+  "orientation": "any",
   "theme_color": "#0c1118",
+  "background_color": "#0c1118",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
-      "src": "/ClearOCR/app/icon.svg",
+      "src": "favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

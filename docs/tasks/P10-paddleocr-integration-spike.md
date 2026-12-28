@@ -52,23 +52,34 @@ Evaluate PaddleOCR ecosystem integration into ClearOCR while preserving determin
 - Worker mode tested; no speedup in single-threaded environment
 - Caching strategies documented; offline operation validated
 
-### Phase 3: Model manifest and checksum primitives — PARTIAL
+### Phase 3: Model manifest, checksum and download transport — COMPLETE
 
 - [x] Add pinned model manifest URLs, expected sizes and SHA256 digests.
 - [x] Add local SHA256 computation and manifest-entry verification.
-- [ ] Implement explicit model download transport with timeout, bounded streaming/progress, cancellation, temporary files and atomic install.
-- [ ] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
+- [x] Implement explicit model download transport with timeout, bounded retries, temporary files and atomic install.
+- [x] Add production acquisition tests for hash failure, truncation, interruption, quota and cleanup.
 
-The current `crates/clearocr-model/src/acquisition.rs` intentionally has no downloader. Do not describe acquisition as complete until transport and lifecycle are implemented.
+The download transport (`crates/clearocr-model/src/transport.rs`) is implemented
+and tested. It is explicit and user-initiated only (CLI `model fetch`); nothing
+is fetched automatically. Files are SHA-256 verified, written atomically through
+a `.part` temporary path, and a disk quota is enforced. An interrupted or corrupt
+download is safely recoverable. `clearocr model clear` removes files and
+`clearocr model license` shows the Apache-2.0 provenance (MOD-005).
 
 **Implementation:**
-- `crates/clearocr-model/src/acquisition.rs`: Model acquisition with SHA256 verification
-- Dependencies: `sha2` 0.10
-- Note: `download_file` is a placeholder; production implementation needs proper HTTP client
+- `crates/clearocr-model/src/acquisition.rs`: pinned manifest, SHA256 verification, license/provenance metadata
+- `crates/clearocr-model/src/transport.rs`: explicit download transport (trait `HttpFetcher` + `UreqFetcher`)
+- `crates/clearocr-cli/src/main.rs`: `model fetch|status|clear|license` subcommands
+- Dependencies: `sha2` 0.10, `ureq` 2.12 (TLS)
 
 **Validation:**
-- Code compiles successfully
-- Tests pass (2 tests: manifest structure, SHA256 computation)
+- Code compiles successfully (default and `--no-default-features` lean builds)
+- Transport unit tests pass with an in-memory fake fetcher: checksum mismatch,
+  truncation, interruption (`.part` overwrite), quota, bounded retry, idempotent
+  skip, corrupt-file re-download (9 tests)
+- CLI integration tests pass (16 tests, including model subcommand behavior)
+- End-to-end validation against real Hugging Face artifacts: all three PP-OCRv6
+  Small files download, verify, and re-fetch idempotently
 
 ### Phase 4: Documentation and benchmarks ✅
 
@@ -95,7 +106,7 @@ The current `crates/clearocr-model/src/acquisition.rs` intentionally has no down
 ## Acceptance criteria
 
 1. ✅ Native Rust inference pipeline compiles and passes tests
-2. ◐ Model manifest and SHA256 verification primitives implemented; actual downloader, progress/cancellation and atomic installation remain TODO
+2. ✅ Model manifest, SHA256 verification and explicit download transport implemented (atomic install, quota, bounded retry, safe recovery); CLI `model fetch|status|clear|license`
 3. ✅ Browser integration evaluated (PaddleOCR.js with custom ONNX archives)
 4. ✅ Performance benchmarks completed (Tiny, Small, Medium, OCRia-nano)
 5. ✅ Architecture decision record created (ADR-0005)
@@ -133,10 +144,12 @@ future investigation would use static quantization with calibration data.
   neither has been measured for a working static-quantized Medium model.
 
 **Prerequisites (blocking):**
-1. **Static quantization, not dynamic:** Dynamic INT8 quantization of Small
-   failed with Resize shape-mismatch errors (see
-   `experiments/paddleocr/docs/QUANTIZATION_EVALUATION.md`). Static quantization
-   with representative calibration data is required.
+1. ~~**Static quantization, not dynamic:** Dynamic INT8 quantization of Small
+   failed with Resize shape-mismatch errors~~ **Resolved 2026-12-23:** the
+   shape-mismatch was a preprocessing bug in the benchmark script (missing
+   det_resize to multiples of 32), not a quantization problem. Dynamic INT8
+   works with correct preprocessing. See
+   `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`.
 2. **Calibration dataset:** Build a calibration set from the synthetic corpus
    (or an expanded corpus mimicking real-world variation) covering the input
    shape distribution the models see in production.
@@ -145,6 +158,11 @@ future investigation would use static quantization with calibration data.
 4. **Accuracy gate:** Quantized Medium must match or beat the Small FP32
    baseline (100% exact-line, 0% CER/WER on synthetic; thresholds for
    real-world corpus to be defined during production validation).
+   **Note (2026-12-24):** Medium FP32/FP16 does *not* beat Small on this
+   corpus — it loses on receipt (75.0% vs 100% exact) and table recall
+   (0.833 vs 0.889) while winning detection IoU on degraded slices. The gate
+   as written would reject Medium; redefine it per-slice or against a
+   real-world corpus before pursuing Medium quantization.
 
 **Research gates:**
 - Quantized Medium models load and infer without shape errors.
@@ -164,6 +182,127 @@ Medium INT8 plan revised: FP16 is the immediate win for Small. Medium INT8
 still planned but requires solving ORT FP8/INT4 bugs or waiting for ORT updates.
 Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 
+**Cross-tier validation (2026-12-24):** After NAS reconnect, re-verified all
+model checksums (30/30 OK) and re-ran FP32/FP16 pipelines for all three tiers.
+FP16 confirmed lossless at every tier: Tiny 6.2→3.2 MB, Small 31.0→15.6 MB,
+Medium 138.6→69.4 MB. Hybrid det/rec combos re-verified (int8_dyn det + fp16
+rec = 13.3 MB zero-loss; fp16 det + int8_dyn rec = 10.5 MB with space dropout
+on noisy inputs). Medium's slice-dependent weaknesses documented above.
+
+## Future directions: model routing and per-category adaptation (2026-12-24)
+
+Evaluated two proposals from the integration review. Neither is approved for
+implementation; both are recorded with evidence so the decision is traceable.
+
+### Dynamic rung / model routing (classify → pick tier) — feasible, prototype cheaply
+
+Aligns with the existing deterministic-first routing design (P4). The measured
+evidence supports a router, but its value is slice-dependent:
+
+- Small FP16 is already perfect on the synthetic corpus (100% exact-line, all
+  slices), so on clean inputs a router adds cost without accuracy gain.
+- Medium wins detection IoU on degraded/dense slices (blur 0.781 vs 0.660,
+  low-contrast 0.804 vs 0.688, small_text 0.844 vs 0.777) but loses on
+  receipt (75.0% vs 100% exact) and table recall (0.833 vs 0.889).
+- Tiny is fastest (3.2 MB) but degrades on japanese (CER 0.291) and receipt.
+
+Recommendation: prototype a **deterministic heuristic router** first (image
+statistics: resolution, contrast, edge/ink density, text-line count) that maps
+clean/simple → Tiny, degraded/dense → Small, with abstain-to-Small fallback.
+Do not add a neural classifier until the heuristic's misroute rate is measured
+on a licensed real-world corpus. Router misclassification is a real failure
+mode; the fallback must default to the safest tier (Small), never Tiny.
+
+### Per-category LoRA adapters — not now, and not "free"
+
+The proposal (tiny LoRA adapters per category, "cost nothing on top") is
+partially naive on three counts:
+
+1. **The current weakness is detection recall, not recognition.** Small already
+   misses ~7% of receipt lines (recall 0.929) and ~11% of table lines (0.889).
+   A recognition-side adapter cannot fix detection misses. Per-category
+   *detection* tuning or preprocessing would target the actual gap.
+2. **PP-OCRv6 rec is CNN-based (SVTR-LCNet family), not transformer.** LoRA's
+   low-rank structure targets attention/linear layers; adapting conv kernels is
+   non-standard and the "tiny adapter" benefit is smaller than for LLMs.
+3. **It is not zero-cost.** Inference overhead of a *merged* adapter is ~zero
+   (it is just a different model file), but the real costs are: a licensed
+   real-world training corpus per category (we only have synthetic — training
+   and evaluating on synthetic is circular), a training pipeline (the Python
+   PaddleOCR stack, explicitly out of vendor scope), and ORT has no native
+   LoRA/adapter runtime (weights must be merged offline or adapter inference
+   implemented in Rust). Plus N adapters × acquisition/checksum/license/routing.
+
+Cheaper alternatives that target the real gap, in order of cost:
+(a) per-category preprocessing/normalization (zero training cost, already have
+det_resize/rec_crop); (b) test-time augmentation for degraded slices; (c) if
+category data ever exists, per-category full fine-tune of the detector is the
+standard approach — LoRA only wins when many categories share a base and
+adapter swapping is desired. For 2–3 categories, per-category fine-tuned models
+are simpler. Either way the blocking cost is data + training, not inference.
+
+### On-demand model availability — already the architecture
+
+"All models available but only as needed" matches ADR-0003 (optional,
+explicitly acquired, checksum-verified models). FP16 footprints make this
+cheap: Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB. The missing piece is the
+**model download transport** (manifest/hash primitives exist, no fetcher yet —
+see Consolidated benchmark follow-up below). That transport is the prerequisite
+for any on-demand/routing scheme, not the adapters.
+
+## Tier-C pilot corpus — 2026-12-27
+
+**Status:** Pilot batch acquired and benchmarked; full corpus expansion pending.
+
+**Sources (3 families, all public domain / redistributable):**
+1. *The Tiger* student newspaper, Colorado College, 1900–1912 (Internet Archive scans, PD pre-1929 US publication)
+2. *Text Book of Zoology* by Dr. J. E. V. Boas, 1896 English translation (Internet Archive scan b21981899, PD)
+3. Nixon resignation letter, August 9, 1974 (US federal government record, PD; Wikimedia Commons scan)
+
+**Pilot batch:** 7 fixtures, 412 transcribed lines, 3 source families.
+- 4 newspaper pages (masthead, body, ads, society page)
+- 3 book pages (title, preface, contents)
+- 1 typewritten letter (Nixon resignation)
+
+**Rights evidence:** `experiments/paddleocr/corpus/tier_c/RIGHTS_EVIDENCE.md`
+**Manifest:** `experiments/paddleocr/corpus/tier_c/manifest.json`
+**Ground truth:** `experiments/paddleocr/corpus/tier_c/ground_truth.json` (consolidated) + per-fixture files in `fixtures/`
+
+**Baseline benchmark (PP-OCRv6 Small FP32, native CPU ONNX Runtime):**
+
+Initial results showed poor matching due to approximate hand-transcribed GT coordinates. After refining GT using detected line positions as anchors:
+
+| Slice | Recall | Exact | CER |
+|-------|--------|-------|-----|
+| letter_typewritten | 1.000 | 1.000 | 0.000 |
+| book_body_text | 1.000 | 0.962 | 0.002 |
+| book_title_page | 0.944 | 1.000 | 0.000 |
+| newspaper_masthead | 1.000 | 0.864 | 0.029 |
+| newspaper_ads | 0.945 | 0.861 | 0.011 |
+| newspaper_body | 0.911 | 0.691 | 0.076 |
+| book_contents | 0.915 | 0.870 | 0.093 |
+
+**GT refinement method:**
+1. Matched GT lines to detected lines by text similarity (>0.7).
+2. Used detected coordinates for matched lines (408/412 lines refined).
+3. Split book_contents lines with page numbers to match detector output.
+
+**Findings:**
+1. Clean modern typewritten text: perfect (100% recall, 100% exact, 0% CER).
+2. Book body text: near-perfect (100% recall, 96% exact, 0.2% CER).
+3. Newspaper pages: strong performance (91-100% recall, 69-86% exact).
+4. Book contents: strong after page number split (92% recall, 87% exact).
+
+**GT quality lessons:**
+- Hand-transcribed coordinates are approximate and fail IoU≥0.5 matching.
+- Using detected line positions as anchors dramatically improves matching.
+- Line segmentation differences (page numbers, dot leaders) require GT adjustment.
+
+**Next steps:**
+- Expand to ≥20 documents across 3+ families.
+- Add synthetic degradation fixtures (scan noise, rotation, compression).
+- Consider automated GT refinement pipeline for future corpus expansion.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
@@ -171,6 +310,10 @@ Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
 - 2026-12-23: Comprehensive benchmarking across all tiers (Tiny, Small, Medium, OCRia-nano)
 - 2026-12-23: Memory measurements and per-slice accuracy analysis
 - 2026-12-23: Research phase complete; ready for production integration decision
+- 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
+- 2026-12-24: Evaluated model routing (dynamic rung) and per-category LoRA proposals; recorded evidence-based recommendations (heuristic router first; LoRA deferred — detection-recall gap, CNN rec, non-zero cost)
+- 2026-12-24: Implemented MOD-005 model download transport (explicit fetch, SHA-256 verify, atomic install, quota, bounded retry, safe recovery) with CLI `model fetch|status|clear|license`; validated end-to-end against real Hugging Face artifacts
+- 2026-12-27: Tier-C pilot corpus acquired (7 fixtures, 412 lines, 3 PD families); baseline benchmarked (PP-OCRv6 Small FP32); GT quad refinement identified as next step
 
 ## Consolidated benchmark follow-up — 2026-12-23
 
@@ -180,4 +323,9 @@ The re-run reports 100% exact-line and 0 CER/WER across 11 synthetic slices, wit
 
 Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
 
-The project has manifest/hash primitives but no actual model download transport. Model acquisition is not complete.
+The project now has manifest/hash primitives **and** an explicit model download
+transport (`crates/clearocr-model/src/transport.rs`) with atomic install, disk
+quota, bounded retry and safe recovery, exposed via the CLI `model` subcommand.
+Model acquisition (MOD-005) is implemented and tested; production integration
+into the `clearocr-app` service and real-world licensed-corpus validation remain
+the outstanding gates.

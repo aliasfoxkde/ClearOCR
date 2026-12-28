@@ -1,0 +1,559 @@
+{
+ "id": "boas_1896_p006",
+ "family": "boas-zoology-1896",
+ "slice": "book_body_text",
+ "image": "fixtures/images/boas_1896_p006.png",
+ "width": 1375,
+ "height": 2398,
+ "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
+ "permission": "evaluation and redistribution",
+ "redistribution": "redistributable",
+ "lines": [
+  {
+   "text": "PREFACE.",
+   "quad": [
+    [
+     398,
+     568
+    ],
+    [
+     978,
+     568
+    ],
+    [
+     978,
+     628
+    ],
+    [
+     398,
+     628
+    ]
+   ]
+  },
+  {
+   "text": "AN English translation of Dr. Boas's \" Lehrbuch der Zoologie,\"",
+   "quad": [
+    [
+     68,
+     938
+    ],
+    [
+     1308,
+     938
+    ],
+    [
+     1308,
+     978
+    ],
+    [
+     68,
+     978
+    ]
+   ]
+  },
+  {
+   "text": "which has already appeared in two Danish and two German",
+   "quad": [
+    [
+     68,
+     978
+    ],
+    [
+     1308,
+     978
+    ],
+    [
+     1308,
+     1012
+    ],
+    [
+     68,
+     1012
+    ]
+   ]
+  },
+  {
+   "text": "editions, has been arranged in the hope that it may prove",
+   "quad": [
+    [
+     68,
+     1012
+    ],
+    [
+     1308,
+     1012
+    ],
+    [
+     1308,
+     1046
+    ],
+    [
+     68,
+     1046
+    ]
+   ]
+  },
+  {
+   "text": "useful to yet a larger public.",
+   "quad": [
+    [
+     68,
+     1046
+    ],
+    [
+     1308,
+     1046
+    ],
+    [
+     1308,
+     1080
+    ],
+    [
+     68,
+     1080
+    ]
+   ]
+  },
+  {
+   "text": "The translation is designed, in the first place, to assist",
+   "quad": [
+    [
+     118,
+     1098
+    ],
+    [
+     1308,
+     1098
+    ],
+    [
+     1308,
+     1132
+    ],
+    [
+     118,
+     1132
+    ]
+   ]
+  },
+  {
+   "text": "beginners in the study of Zoology ; but the needs of students of",
+   "quad": [
+    [
+     68,
+     1132
+    ],
+    [
+     1308,
+     1132
+    ],
+    [
+     1308,
+     1166
+    ],
+    [
+     68,
+     1166
+    ]
+   ]
+  },
+  {
+   "text": "Medicine, of Veterinary Surgery, and of Forestry have also",
+   "quad": [
+    [
+     68,
+     1166
+    ],
+    [
+     1308,
+     1166
+    ],
+    [
+     1308,
+     1200
+    ],
+    [
+     68,
+     1200
+    ]
+   ]
+  },
+  {
+   "text": "been kept in view. It will be noticed that Dr. Boas gives",
+   "quad": [
+    [
+     68,
+     1200
+    ],
+    [
+     1308,
+     1200
+    ],
+    [
+     1308,
+     1234
+    ],
+    [
+     68,
+     1234
+    ]
+   ]
+  },
+  {
+   "text": "prominence to facts rather than to theories, and of these,",
+   "quad": [
+    [
+     68,
+     1234
+    ],
+    [
+     1308,
+     1234
+    ],
+    [
+     1308,
+     1268
+    ],
+    [
+     68,
+     1268
+    ]
+   ]
+  },
+  {
+   "text": "such as should be of use to one or other of the classes of",
+   "quad": [
+    [
+     68,
+     1268
+    ],
+    [
+     1308,
+     1268
+    ],
+    [
+     1308,
+     1302
+    ],
+    [
+     68,
+     1302
+    ]
+   ]
+  },
+  {
+   "text": "readers just enumerated, or as should be most convenient for",
+   "quad": [
+    [
+     68,
+     1302
+    ],
+    [
+     1308,
+     1302
+    ],
+    [
+     1308,
+     1336
+    ],
+    [
+     68,
+     1336
+    ]
+   ]
+  },
+  {
+   "text": "verification.",
+   "quad": [
+    [
+     68,
+     1336
+    ],
+    [
+     1308,
+     1336
+    ],
+    [
+     1308,
+     1370
+    ],
+    [
+     68,
+     1370
+    ]
+   ]
+  },
+  {
+   "text": "In the German edition lists of the more important forms",
+   "quad": [
+    [
+     118,
+     1388
+    ],
+    [
+     1308,
+     1388
+    ],
+    [
+     1308,
+     1422
+    ],
+    [
+     118,
+     1422
+    ]
+   ]
+  },
+  {
+   "text": "belonging to the German fauna are appended to the descriptions",
+   "quad": [
+    [
+     68,
+     1422
+    ],
+    [
+     1308,
+     1422
+    ],
+    [
+     1308,
+     1456
+    ],
+    [
+     68,
+     1456
+    ]
+   ]
+  },
+  {
+   "text": "of the several groups : these have been replaced here by species",
+   "quad": [
+    [
+     68,
+     1456
+    ],
+    [
+     1308,
+     1456
+    ],
+    [
+     1308,
+     1490
+    ],
+    [
+     68,
+     1490
+    ]
+   ]
+  },
+  {
+   "text": "met with in the British Isles, and it is hoped that they will be",
+   "quad": [
+    [
+     68,
+     1490
+    ],
+    [
+     1308,
+     1490
+    ],
+    [
+     1308,
+     1524
+    ],
+    [
+     68,
+     1524
+    ]
+   ]
+  },
+  {
+   "text": "of special service to Naturalists. For this amount of the",
+   "quad": [
+    [
+     68,
+     1524
+    ],
+    [
+     1308,
+     1524
+    ],
+    [
+     1308,
+     1558
+    ],
+    [
+     68,
+     1558
+    ]
+   ]
+  },
+  {
+   "text": "subject-matter, and for this alone, are the Translators re-",
+   "quad": [
+    [
+     68,
+     1558
+    ],
+    [
+     1308,
+     1558
+    ],
+    [
+     1308,
+     1592
+    ],
+    [
+     68,
+     1592
+    ]
+   ]
+  },
+  {
+   "text": "sponsible : in all other respects they have merely endeavoured",
+   "quad": [
+    [
+     68,
+     1592
+    ],
+    [
+     1308,
+     1592
+    ],
+    [
+     1308,
+     1626
+    ],
+    [
+     68,
+     1626
+    ]
+   ]
+  },
+  {
+   "text": "to give a faithful rendering of the German text. Certain",
+   "quad": [
+    [
+     68,
+     1626
+    ],
+    [
+     1308,
+     1626
+    ],
+    [
+     1308,
+     1660
+    ],
+    [
+     68,
+     1660
+    ]
+   ]
+  },
+  {
+   "text": "differences appear between the English and the German, as the",
+   "quad": [
+    [
+     68,
+     1660
+    ],
+    [
+     1308,
+     1660
+    ],
+    [
+     1308,
+     1694
+    ],
+    [
+     68,
+     1694
+    ]
+   ]
+  },
+  {
+   "text": "book has undergone a thorough revision at the Author's hands,",
+   "quad": [
+    [
+     68,
+     1694
+    ],
+    [
+     1308,
+     1694
+    ],
+    [
+     1308,
+     1728
+    ],
+    [
+     68,
+     1728
+    ]
+   ]
+  },
+  {
+   "text": "and certain portions have been deleted, whilst new matter has",
+   "quad": [
+    [
+     68,
+     1728
+    ],
+    [
+     1308,
+     1728
+    ],
+    [
+     1308,
+     1762
+    ],
+    [
+     68,
+     1762
+    ]
+   ]
+  },
+  {
+   "text": "been introduced.",
+   "quad": [
+    [
+     68,
+     1762
+    ],
+    [
+     1308,
+     1762
+    ],
+    [
+     1308,
+     1796
+    ],
+    [
+     68,
+     1796
+    ]
+   ]
+  },
+  {
+   "text": "a 2",
+   "quad": [
+    [
+     1048,
+     2178
+    ],
+    [
+     1108,
+     2178
+    ],
+    [
+     1108,
+     2208
+    ],
+    [
+     1048,
+     2208
+    ]
+   ]
+  }
+ ]
+}

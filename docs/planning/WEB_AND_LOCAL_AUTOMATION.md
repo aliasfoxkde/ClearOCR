@@ -1,7 +1,7 @@
 # ClearOCR Web and Local Automation Architecture
 
 **Status:** Proposed architecture.  
-**Date:** 2026-12-24  
+**Date:** 2026-12-28
 **Constraint:** Default web deployment is static, free-to-use, client-side Web/WASM. No SSR or ClearOCR-hosted document processing.
 
 ## 1. Product deployment model
@@ -57,11 +57,11 @@ The browser's File System Access API is an enhancement, not a baseline dependenc
 ## 2.1 Existing ClearOCR baseline versus proposed extension
 
 At the reviewed branch state:
-- The Rust workspace already has the shared core/application service and CLI, local HTTP, MCP and WASM adapters.
-- The current CLI processes local raster images; current HTTP surface is the loopback server with /health and /v1/ocr; the current MCP baseline exposes OCR, not profile automation.
-- The TypeScript/Vite app runs the experimental deterministic recognizer in a browser worker for bounded raster input and selected/range PDF pages rasterized locally. PDF OCR results use raster-pixel geometry; full PDF-point mapping, mixed-page routing and production acceptance remain incomplete.
-- PDF.js inspection and raster queueing are experimental. A native PDFium adapter prototype exists, but runtime packaging and platform acceptance remain open.
-- P11 APP-016/017 already owns the desktop-host decision and native packaging work.
+- Rust core/application services are shared by CLI, loopback HTTP, MCP and WASM adapters. PP-OCRv6 Small is optional behind the `inference` feature, with explicit checksum-verified acquisition; it is never fetched automatically.
+- CLI/HTTP/MCP expose engine selection. Portable profile execution, job/history APIs and structured extraction remain unimplemented.
+- The static TypeScript/Vite app runs bounded experimental raster OCR in a WASM worker and supports local PDF inspection, embedded-text extraction, selected-page OCR, per-page policy, and searchable-PDF export. Source geometry is retained for browser PDF export.
+- Web PWA assets are self-hosted and cached without caching document content. Cross-browser/mobile install and update validation remain open.
+- Native PDFium has an adapter prototype, but the version-matched runtime is not packaged. The Tauri host prototype and native packaging still need clean Windows/Linux acceptance under P11 APP-016/017.
 
 Therefore "ClearOCR Local" is a product/deployment label for extending the existing native tooling and planned desktop package—not a claim that a separate installer/service currently exists. P13 should add use cases to the existing adapters rather than introduce parallel CLI/server/MCP implementations.
 

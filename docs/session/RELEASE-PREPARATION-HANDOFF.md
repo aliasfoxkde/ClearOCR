@@ -1,15 +1,17 @@
 # ClearOCR — Consolidated Release and Publication Handoff
 
-**Branch:** `release/pdf-application-prep`
+> **Historical audit snapshot:** The original branch inventory and implementation sequence date from 2026-12-23. For current P11 status and evidence use [P11 tasks](../tasks/P11-ocr-application.md) and the [2026-12-28 branch handoff](PRODUCTIVITY-WORKBENCH-HANDOFF.md).
+
+**Branch:** `main` (the former `release/pdf-application-prep` delivery branch was fully merged via PRs #33–#38 and deleted; this handoff is retained as the consolidated release record)
 **Base:** `main` at `c87b0d043d67882d6f46602707daaa7db940b6ca`
 **Branch head at start of audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`
 **Audit date:** 2026-12-23 (America/Chicago)
 **Audit checkpoint after plan/task consolidation:** `023a69766c7cc258f4588fa92980d7c889a38f1d` (61 commits ahead of `main`, 0 behind, before this final metadata reconciliation).
-**Status:** Implementation in progress. APP-003/004 and APP-019 are complete; APP-020 and APP-021 have experimental adapter slices. PDF-to-OCR integration, native runtime packaging/validation, OCR engine validation, review/export and release packaging remain open.
+**Status:** Implementation in progress. APP-003/004, APP-007 and APP-019 are complete; APP-020 and APP-021 have experimental adapter slices. Since this audit, main additionally carries the PP-OCRv6 model download transport (PR #32), image-quality diagnostics (PR #30), and the browser OCR worker/review/export port (PR #42). PDF-to-OCR integration, native runtime packaging/validation, OCR engine validation and release packaging remain open.
 
 ## Copy/paste instructions for the same agent
 
-Continue on `release/pdf-application-prep`. Treat this as the consolidated delivery branch for the next ClearOCR release. Do not start a competing branch or rewrite completed design work.
+Work from current `main` on a focused branch. This handoff records the consolidated release track; the former `release/pdf-application-prep` branch is merged and deleted. Do not start a competing branch or rewrite completed design work.
 
 The end goal is a working local-first OCR product, not just a Rust library or a polished mockup:
 - real OCR in the web app, CLI, HTTP and MCP through one shared application service;
@@ -64,7 +66,7 @@ Current local inventory after reconciliation (2026-12-24): the release worktree 
 - Original input remains immutable. Render/process pages incrementally; bound bytes/pages/pixels/memory/time/concurrency. No PDF JavaScript/actions, remote resource fetches, attachment extraction or cloud rendering.
 - Deterministic fast path is an optimization for regions it can prove it handles, not the general engine. Improve diagnostics, adaptive preprocessing, segmentation and glyph features; do not merely add ad-hoc template exceptions.
 - Evaluate pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and `ocrs` against existing PP-OCRv6 Small. Select at most one general fallback based on identical-corpus results and native/WASM viability. No dependency gets added solely because it compiles.
-- PP-OCRv6 Small prototype is not integrated into `clearocr-app`. Model manifest/hash-verification primitives exist, but download transport is explicitly not implemented. No silent model download.
+- PP-OCRv6 Small prototype is not integrated into `clearocr-app`. Explicit checksum-verified model acquisition transport exists, but inference integration and quality/runtime/licensing gates remain open. No silent model download.
 - Medium INT8 is not the target production model until static quantization, dynamic-shape compatibility, accuracy, latency and memory are measured. Dynamic INT8 Small currently fails shape compatibility.
 - Confidence is a routing signal; use held-out calibration and false-acceptance/coverage analysis. Preserve raw engine scores and route reasons. Disagreement triggers review, not automatic truth selection.
 - P9 image understanding, handwriting, table extraction, PDF/A/PDF-UA and macOS remain out of this release scope.
@@ -120,7 +122,7 @@ The Pages workflow now runs the locked Vite build before deploying `site/` on pu
 
 ### Current truth
 
-The browser app is a production-built responsive shell with experimental deterministic OCR in a browser worker, selected/range PDF raster intake, and an opt-in local Markdown library. PDF results currently use raster-pixel coordinates and are not mapped back to PDF points. OCR job/result history is not implemented; PWA install/update acceptance is incomplete. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
+The current integrated Web app runs bounded experimental raster OCR in a self-hosted WASM worker and supports PDF.js page rendering, embedded-text extraction, per-page OCR routing and searchable-PDF export. Review, split/merge/order, local Studio storage, explicit model acquisition and the PWA offline/update shell are implemented. PP-OCRv6 Small is integrated behind the optional `inference` feature and shared adapters; model acquisition is explicit and checksum-verified. The 24-fixture Tier-C pilot has rights evidence and benchmark reports, but all fixtures are development data and corpus expansion/held-out evaluation remain open. Native PDFium runtime packaging, Tauri clean-VM QA, GUI release packages, current-source deployment and release consolidation remain open. The deterministic and neural paths remain experimental within their recorded domains; no broad accuracy claim is approved.
 
 ## Implementation progress — 2026-12-23
 
@@ -136,3 +138,14 @@ The browser app is a production-built responsive shell with experimental determi
 
 - **APP-012 partial implementation:** added an explicit opt-in local Markdown library in IndexedDB with create/import, safe Markdown preview/editor, filename-derived categories that can be overridden, Markdown/TXT exports, source-filename-only image/PDF references, per-document revisions, restore, delete and erase controls. It does not store original image/PDF bytes or imply OCR output. Browser storage is not encrypted and may be evicted. `npm run verify` passes five Chromium E2E scenarios, including reload persistence, revision restore, filename classification and filename-only source references. Quota/eviction behavior and OCR job/result integration remain open.
 - **APP-028 progress:** shared `clearocr-site-nav` and `clearocr-site-footer` components now drive the landing page, docs hub and app. All share Home/Docs/GitHub navigation; the footer has project, app, docs, roadmap, licensing, contribution and release links. The landing page says the browser app is an experimental local preview. Shared links were inspected on served landing/docs routes; app production output and E2E pass at `/ClearOCR/app/`. Deployment and release acceptance remain open.
+
+## Release delivery evidence — 2026-12-24
+
+- PRs #33–#38 were merged. `main` is at `24316d13ce7ac2637b31371e3ee57e69a5f52b80`; release source tag `v0.1.0-beta.1` points to `ab5293f97477ac0380ef3b2f5eba180c6bf14968`. GitHub Pages deployment `51661662189` and release workflow run `51673048879` succeeded.
+- Published release: [v0.1.0-beta.1](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1). It contains Linux x64/arm64 and Windows x64 CLI+MCP archives, a WASM package, a static web preview, two CycloneDX SBOMs, manifests, notices, release notes and SHA256SUMS. All 18 checksummed assets passed `sha256sum -c`; GitHub REST attestation records were present for all 18 digests. The local GitHub CLI (2.46.0) lacks `gh attestation`, so client-side CLI verification was unavailable.
+- Linux x64 archive smoke check passed: `clearocr --version` reported `clearocr 0.1.0`; `clearocr-mcp` returned a valid initialize response. No macOS package was produced: the Intel build started but did not finish within the hosted runner window, and the ARM job did not acquire a runner. macOS remains unavailable.
+- Live Pages checks returned HTTP 200 and showed the updated landing page, docs hub and Studio at `/ClearOCR/app/`. The landing page links to Studio and the project; app, docs and footer share navigation/footer components.
+- `npm run verify` passed lint, typecheck, production build, Pages-subpath asset checks and five Chromium E2E tests. `actionlint .github/workflows/release.yml` and Python compile of the packaging script passed. Rust CI on merged PRs passed workspace fmt/Clippy/test/docs and WASM checks.
+- The release is a developer preview. Browser OCR, OCR job/result history, native desktop GUI, native PDFium shipping, searchable PDF export and PWA/offline support are not delivered. PDF inspection is experimental. Neural model acquisition is explicit and checksum-verified, but PP-OCRv6 inference remains unintegrated. Existing quality and acceptance gaps remain; see the task ledger and capability matrix.
+- Scriptum Studio-inspired interface notes are in `APP_UX_AND_INTERACTION.md`; implemented scope is source provenance, editable classification/tags, Markdown editing, revision restore and exports. Region comparison, OCR-region review and export preview remain planned.
+- Impeccable findings on `web/index.html` and `web/styles.css` were marked attribution unknown. Running the current detector on both files returned no findings; no ignore/suppression was added.

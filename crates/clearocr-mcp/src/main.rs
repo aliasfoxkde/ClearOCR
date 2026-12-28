@@ -33,6 +33,26 @@ fn error(id: &Value, code: i64, message: &str) -> Value {
     })
 }
 
+/// Engine ids advertised in the tool schema and capabilities resource.
+/// Lean builds (no `neural` feature) only offer the deterministic engine.
+fn engine_ids() -> Vec<&'static str> {
+    let mut ids = vec!["classical-template-baseline"];
+    #[cfg(feature = "neural")]
+    ids.push("ppocrv6-small-neural");
+    ids
+}
+
+fn engine_description() -> &'static str {
+    #[cfg(feature = "neural")]
+    {
+        "Engine id: 'classical-template-baseline' (default) or 'ppocrv6-small-neural' (requires model assets)"
+    }
+    #[cfg(not(feature = "neural"))]
+    {
+        "Engine id: 'classical-template-baseline' (default; neural engine not compiled in)"
+    }
+}
+
 #[allow(clippy::unwrap_used, clippy::too_many_lines)]
 fn handle(message: &Value) -> Option<Value> {
     if message.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
@@ -66,7 +86,7 @@ fn handle(message: &Value) -> Option<Value> {
             json!({
                 "tools": [{
                     "name": "ocr_image",
-                    "description": "Run local deterministic OCR on a base64 image. Initial scope is clean high-contrast uppercase Latin letters and digits; ambiguous glyphs are marked rejected.",
+                    "description": "Run local deterministic OCR on a base64 image. Scope is clean high-contrast Latin letters (upper and lower case) and digits; ambiguous glyphs are marked rejected.",
                     "inputSchema": {
                         "type": "object",
                         "properties": {
@@ -79,6 +99,11 @@ fn handle(message: &Value) -> Option<Value> {
                                 "minimum": 0,
                                 "maximum": 1,
                                 "default": 0.66
+                            },
+                            "engine": {
+                                "type": "string",
+                                "description": engine_description(),
+                                "enum": engine_ids()
                             }
                         },
                         "required": ["image_base64"],
@@ -109,10 +134,11 @@ fn handle(message: &Value) -> Option<Value> {
 
             let data = json!({
                 "engine": "classical-template-baseline",
-                "scripts": ["Latin uppercase", "digits"],
+                "engines": engine_ids(),
+                "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
                 "handwriting": false,
                 "multilingual": false,
-                "neural_fallback": false,
+                "neural_fallback": true,
                 "confidence": "uncalibrated template similarity; rejected glyphs require review"
             });
             Some(response(
@@ -159,10 +185,51 @@ fn handle(message: &Value) -> Option<Value> {
             let Ok(bytes) = STANDARD.decode(encoded) else {
                 return Some(error(&request_id, -32602, "Invalid base64 image"));
             };
-            let service = OcrService::new(OcrOptions {
+
+            let engine = args
+                .get("engine")
+                .and_then(Value::as_str)
+                .unwrap_or("classical-template-baseline");
+
+            let options = OcrOptions {
                 min_glyph_score: score,
                 ..Default::default()
-            });
+            };
+
+            let service = match engine {
+                "classical-template-baseline" => {
+                    OcrService::with_engine(options, clearocr_app::default_registry(), engine)
+                }
+                #[cfg(feature = "neural")]
+                "ppocrv6-small-neural" => {
+                    let model_dir =
+                        std::env::var("CLEAROCR_MODEL_DIR").unwrap_or_else(|_| "models".to_owned());
+                    let ort_lib = std::env::var("CLEAROCR_ORT_LIB")
+                        .unwrap_or_else(|_| "libonnxruntime.so".to_owned());
+                    match clearocr_app::registry_with_neural(
+                        std::path::Path::new(&model_dir),
+                        std::path::Path::new(&ort_lib),
+                    ) {
+                        Ok(registry) => {
+                            OcrService::with_engine(options, registry, "ppocrv6-small-neural")
+                        }
+                        Err(e) => {
+                            return Some(error(
+                                &request_id,
+                                -32603,
+                                &format!("neural engine unavailable: {e}"),
+                            ));
+                        }
+                    }
+                }
+                other => {
+                    return Some(error(
+                        &request_id,
+                        -32602,
+                        &format!("unknown engine id: {other}"),
+                    ));
+                }
+            };
 
             match service.recognize_document(&bytes, "mcp-document") {
                 Ok(document) => Some(response(
@@ -462,6 +529,74 @@ mod tests {
         .unwrap();
         assert_eq!(reply["result"]["isError"], false);
         assert!(reply["result"]["content"][0]["text"].is_string());
+    }
+
+    fn blank_png_base64() -> String {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        let image =
+            image::DynamicImage::ImageLuma8(image::GrayImage::from_pixel(8, 8, image::Luma([255])));
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        STANDARD.encode(bytes.into_inner())
+    }
+
+    #[test]
+    fn explicit_classical_engine_id_succeeds() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":14,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{
+                "image_base64": blank_png_base64(),
+                "engine": "classical-template-baseline"
+            }}
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        assert_eq!(
+            reply["result"]["structuredContent"]["provenance"]["engine"]["id"],
+            "classical-template-baseline"
+        );
+    }
+
+    #[test]
+    fn unknown_engine_id_is_rejected() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":15,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{
+                "image_base64": blank_png_base64(),
+                "engine": "nonexistent-engine"
+            }}
+        }))
+        .unwrap();
+        // Parameter validation errors use the JSON-RPC error shape (same as
+        // min_score validation), not a tool-result isError.
+        assert!(reply["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("nonexistent-engine"));
+    }
+
+    #[test]
+    fn neural_engine_without_models_reports_error() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":16,
+            "method":"tools/call",
+            "params":{"name":"ocr_image","arguments":{
+                "image_base64": blank_png_base64(),
+                "engine": "ppocrv6-small-neural"
+            }}
+        }))
+        .unwrap();
+        // Without model assets the neural engine must fail clearly rather than
+        // silently fall back to classical.
+        assert!(reply["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("neural"));
     }
 
     #[test]

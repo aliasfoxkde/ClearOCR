@@ -2,7 +2,7 @@
 
 ## Required reading order
 1. [README.md](README.md) — project overview and progressive navigation.
-2. [TASKS.md](TASKS.md) — phase/task index and current status.
+2. [TASKS.md](docs/TASKS.md) — phase/task index and current status.
 3. [docs/README.md](docs/README.md) — documentation map and source-of-truth rules.
 4. Relevant phase task file in `docs/tasks/`.
 5. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), applicable ADRs and knowledge notes.

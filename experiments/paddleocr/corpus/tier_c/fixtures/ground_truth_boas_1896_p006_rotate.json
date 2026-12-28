@@ -1,0 +1,561 @@
+{
+  "id": "boas_1896_p006_rotate",
+  "slice": "book_body_text",
+  "family": "boas-zoology-1896",
+  "image": "fixtures/images/boas_1896_p006_rotate.png",
+  "sha256": "8018fec46a6e6b87c6c03bd2834559864f64497a26acfa17d212c76f46ce32af",
+  "width": 1375,
+  "height": 2398,
+  "lines": [
+    {
+      "text": "PREFACE.",
+      "quad": [
+        [
+          373,
+          583
+        ],
+        [
+          827,
+          567
+        ],
+        [
+          829,
+          637
+        ],
+        [
+          376,
+          653
+        ]
+      ]
+    },
+    {
+      "text": "AN English translation of Dr. Boas's \" Lehrbuch der Zoologie,\"",
+      "quad": [
+        [
+          62,
+          946
+        ],
+        [
+          1170,
+          904
+        ],
+        [
+          1171,
+          947
+        ],
+        [
+          63,
+          989
+        ]
+      ]
+    },
+    {
+      "text": "which has already appeared in two Danish and two German",
+      "quad": [
+        [
+          64,
+          999
+        ],
+        [
+          1169,
+          960
+        ],
+        [
+          1170,
+          1002
+        ],
+        [
+          65,
+          1041
+        ]
+      ]
+    },
+    {
+      "text": "editions, has been arranged in the hope that it may prove",
+      "quad": [
+        [
+          64,
+          1054
+        ],
+        [
+          1174,
+          1015
+        ],
+        [
+          1175,
+          1057
+        ],
+        [
+          65,
+          1096
+        ]
+      ]
+    },
+    {
+      "text": "useful to yet a larger public.",
+      "quad": [
+        [
+          68,
+          1111
+        ],
+        [
+          557,
+          1093
+        ],
+        [
+          558,
+          1128
+        ],
+        [
+          69,
+          1146
+        ]
+      ]
+    },
+    {
+      "text": "The translation is designed, in the first place, to assist",
+      "quad": [
+        [
+          130,
+          1156
+        ],
+        [
+          1180,
+          1120
+        ],
+        [
+          1181,
+          1162
+        ],
+        [
+          132,
+          1198
+        ]
+      ]
+    },
+    {
+      "text": "beginners in the study of Zoology ; but the needs of students of",
+      "quad": [
+        [
+          71,
+          1214
+        ],
+        [
+          1182,
+          1172
+        ],
+        [
+          1184,
+          1215
+        ],
+        [
+          73,
+          1256
+        ]
+      ]
+    },
+    {
+      "text": "Medicine, of Veterinary Surgery, and of Forestry have also",
+      "quad": [
+        [
+          71,
+          1266
+        ],
+        [
+          1181,
+          1227
+        ],
+        [
+          1183,
+          1269
+        ],
+        [
+          72,
+          1308
+        ]
+      ]
+    },
+    {
+      "text": "been kept in view. It will be noticed that Dr. Boas gives",
+      "quad": [
+        [
+          77,
+          1320
+        ],
+        [
+          1181,
+          1282
+        ],
+        [
+          1182,
+          1317
+        ],
+        [
+          78,
+          1355
+        ]
+      ]
+    },
+    {
+      "text": "prominence to facts rather than to theories, and of these,",
+      "quad": [
+        [
+          76,
+          1374
+        ],
+        [
+          1184,
+          1333
+        ],
+        [
+          1185,
+          1372
+        ],
+        [
+          77,
+          1412
+        ]
+      ]
+    },
+    {
+      "text": "such as should be of use to one or other of the classes of",
+      "quad": [
+        [
+          78,
+          1426
+        ],
+        [
+          1188,
+          1385
+        ],
+        [
+          1189,
+          1423
+        ],
+        [
+          79,
+          1464
+        ]
+      ]
+    },
+    {
+      "text": "readers just enumerated, or as should be most convenient for",
+      "quad": [
+        [
+          79,
+          1479
+        ],
+        [
+          1187,
+          1441
+        ],
+        [
+          1188,
+          1477
+        ],
+        [
+          81,
+          1515
+        ]
+      ]
+    },
+    {
+      "text": "verification.",
+      "quad": [
+        [
+          81,
+          1529
+        ],
+        [
+          285,
+          1522
+        ],
+        [
+          286,
+          1561
+        ],
+        [
+          83,
+          1568
+        ]
+      ]
+    },
+    {
+      "text": "In the German edition lists of the more important forms",
+      "quad": [
+        [
+          144,
+          1578
+        ],
+        [
+          1195,
+          1546
+        ],
+        [
+          1197,
+          1589
+        ],
+        [
+          145,
+          1621
+        ]
+      ]
+    },
+    {
+      "text": "belonging to the German fauna are appended to the descriptions",
+      "quad": [
+        [
+          84,
+          1638
+        ],
+        [
+          1194,
+          1600
+        ],
+        [
+          1196,
+          1641
+        ],
+        [
+          85,
+          1679
+        ]
+      ]
+    },
+    {
+      "text": "of the several groups : these have been replaced here by species",
+      "quad": [
+        [
+          83,
+          1690
+        ],
+        [
+          1196,
+          1652
+        ],
+        [
+          1198,
+          1694
+        ],
+        [
+          84,
+          1732
+        ]
+      ]
+    },
+    {
+      "text": "met with in the British Isles, and it is hoped that they will be",
+      "quad": [
+        [
+          85,
+          1743
+        ],
+        [
+          1198,
+          1704
+        ],
+        [
+          1199,
+          1745
+        ],
+        [
+          86,
+          1784
+        ]
+      ]
+    },
+    {
+      "text": "of special service to Naturalists. For this amount of the",
+      "quad": [
+        [
+          87,
+          1794
+        ],
+        [
+          1202,
+          1759
+        ],
+        [
+          1203,
+          1799
+        ],
+        [
+          89,
+          1834
+        ]
+      ]
+    },
+    {
+      "text": "subject-matter, and for this alone, are the Translators re-",
+      "quad": [
+        [
+          88,
+          1847
+        ],
+        [
+          1202,
+          1812
+        ],
+        [
+          1203,
+          1853
+        ],
+        [
+          90,
+          1887
+        ]
+      ]
+    },
+    {
+      "text": "sponsible : in all other respects they have merely endeavoured",
+      "quad": [
+        [
+          90,
+          1899
+        ],
+        [
+          1207,
+          1865
+        ],
+        [
+          1208,
+          1907
+        ],
+        [
+          92,
+          1942
+        ]
+      ]
+    },
+    {
+      "text": "to give a faithful rendering of the German text. Certain",
+      "quad": [
+        [
+          94,
+          1952
+        ],
+        [
+          1206,
+          1918
+        ],
+        [
+          1207,
+          1961
+        ],
+        [
+          95,
+          1995
+        ]
+      ]
+    },
+    {
+      "text": "differences appear between the English and the German, as the",
+      "quad": [
+        [
+          96,
+          2004
+        ],
+        [
+          1208,
+          1971
+        ],
+        [
+          1209,
+          2014
+        ],
+        [
+          97,
+          2047
+        ]
+      ]
+    },
+    {
+      "text": "book has undergone a thorough revision at the Author's hands,",
+      "quad": [
+        [
+          98,
+          2056
+        ],
+        [
+          1210,
+          2023
+        ],
+        [
+          1211,
+          2067
+        ],
+        [
+          99,
+          2099
+        ]
+      ]
+    },
+    {
+      "text": "and certain portions have been deleted, whilst new matter has",
+      "quad": [
+        [
+          97,
+          2109
+        ],
+        [
+          1211,
+          2077
+        ],
+        [
+          1212,
+          2119
+        ],
+        [
+          99,
+          2151
+        ]
+      ]
+    },
+    {
+      "text": "been introduced.",
+      "quad": [
+        [
+          104,
+          2164
+        ],
+        [
+          382,
+          2154
+        ],
+        [
+          383,
+          2189
+        ],
+        [
+          106,
+          2199
+        ]
+      ]
+    },
+    {
+      "text": "a 2",
+      "quad": [
+        [
+          1078,
+          2182
+        ],
+        [
+          1150,
+          2179
+        ],
+        [
+          1152,
+          2223
+        ],
+        [
+          1079,
+          2226
+        ]
+      ]
+    }
+  ],
+  "degradation": "rotate",
+  "degradation_params": {
+    "angle": 2.0
+  }
+}

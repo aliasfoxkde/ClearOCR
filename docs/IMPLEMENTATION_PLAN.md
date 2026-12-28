@@ -3,7 +3,7 @@
 The project is in planning/foundation stage. This document describes intended work; it does not imply code exists.
 
 - [Phase plan and exit gates](planning/PHASES.md)
-- [Root task quick index](../TASKS.md)
+- [Root task quick index](TASKS.md)
 - [Atomic task specifications](tasks/README.md)
 - [Release acceptance criteria](planning/RELEASE_CRITERIA.md)
 - [Risk register](planning/RISK_REGISTER.md)

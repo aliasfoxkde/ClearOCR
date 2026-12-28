@@ -55,8 +55,7 @@ General users extract text from screenshots/scans/photos. Office users process r
 - Batch queue with bounded concurrency, pause/resume/cancel and page-level errors.
 - Region/text-synchronized editing, undo/redo, split/merge and ordering.
 - TXT/Markdown/JSON, CSV for validated tables and searchable PDF. DOCX only with proven layout fidelity.
-- Opt-in local history/recent projects with inspect/export/delete/clear.
-- Opt-in local document library for user-authored/imported Markdown, filename-derived editable category suggestions, safe preview and bounded revision history. Keep this distinct from OCR job history until the OCR workflow is connected.
+- Opt-in local Studio library for user-authored/imported Markdown, filename-derived editable classification suggestions, bounded user-authored tags, source/date metadata, safe preview, export and revision history. Keep this distinct from OCR job history until the OCR workflow is connected; image/PDF source references remain filename-only until source handling is integrated.
 - Optional model manager: exact version, languages, size/hash/license, download progress/cache/remove.
 - Deterministic image diagnostics for blur, contrast, skew, resolution and text scale.
 - Accessibility, keyboard shortcuts, theme, localization-ready UI and reduced motion.
@@ -79,9 +78,9 @@ Existing byte/dimension/pixel tests are a starting point, not final resource pol
 
 ## Engine strategy
 
-The current Otsu + connected-component + fixed 5×7 uppercase/digit recognizer remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
+The current Otsu + connected-component + fixed 5×7 template recognizer (upper/lowercase Latin, digits) remains experimental and is not general OCR. Improve it as a narrow fast path with bounded diagnostics, adaptive preprocessing, more robust line/word segmentation and interpretable glyph features; do not expand it through unmeasured special cases.
 
-A PP-OCRv6 Small native ONNX prototype exists in clearocr-model but is not connected to clearocr-app. Its manifest/hash verification primitives exist, but actual download transport and real-world quality validation remain open. Compare it with pure-Rust LSTM candidates (`tesseract-core`, `tesseroxide`) and the learned Rust `ocrs` engine before selecting the general fallback. Do not add all engines by default. Engine selection must consider language/model coverage, native and WASM build/runtime, model/data licences, quality, cold/warm latency, memory and artifacts.
+PP-OCRv6 Small is integrated with `clearocr-app` behind the optional `inference` feature and is exposed through the shared engine registry and CLI/HTTP/MCP adapters. Model acquisition is explicit and checksum-verified. The 24-fixture Tier-C pilot provides initial evidence but is not a broad production claim; corpus expansion, held-out calibration, supported-platform runtime checks and release acceptance remain open. ADR-0005 records the no-go decision for adding a second general OCR engine before the quality and maturity triggers are met.
 
 The engine capability contract must include ID/version, scripts/languages validated, input types, geometry, runtime, model identity/hash, calibration semantics and feature flags. Do not use OCRia-nano or licensed derivatives without separate written licensing. Raw scores are not probabilities unless calibrated; preserve score type, route provenance, abstention reason and user edits.
 
