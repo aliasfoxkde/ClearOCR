@@ -1018,7 +1018,7 @@
     ]
    },
    {
-    "text": "I. Cells and Tissues (Histology) 3",
+    "text": "I. Cells and Tissues (Histology)",
     "quad": [
      [
       111.0,
@@ -1039,7 +1039,28 @@
     ]
    },
    {
-    "text": "II. Organs 13",
+    "text": "3",
+    "quad": [
+     [
+      1160.0,
+      1044.0
+     ],
+     [
+      1186.0,
+      1044.0
+     ],
+     [
+      1186.0,
+      1069.0
+     ],
+     [
+      1160.0,
+      1069.0
+     ]
+    ]
+   },
+   {
+    "text": "II. Organs",
     "quad": [
      [
       118,
@@ -1060,7 +1081,28 @@
     ]
    },
    {
-    "text": "1. Skin 14",
+    "text": "13",
+    "quad": [
+     [
+      1148.0,
+      1080.0
+     ],
+     [
+      1185.0,
+      1080.0
+     ],
+     [
+      1185.0,
+      1111.0
+     ],
+     [
+      1148.0,
+      1111.0
+     ]
+    ]
+   },
+   {
+    "text": "1. Skin",
     "quad": [
      [
       203.0,
@@ -1081,7 +1123,28 @@
     ]
    },
    {
-    "text": "2. Skeleton 15",
+    "text": "14",
+    "quad": [
+     [
+      1148.0,
+      1120.0
+     ],
+     [
+      1185.0,
+      1120.0
+     ],
+     [
+      1185.0,
+      1151.0
+     ],
+     [
+      1148.0,
+      1151.0
+     ]
+    ]
+   },
+   {
+    "text": "2. Skeleton",
     "quad": [
      [
       203.0,
@@ -1102,7 +1165,28 @@
     ]
    },
    {
-    "text": "3. Musculature 16",
+    "text": "15",
+    "quad": [
+     [
+      1148.0,
+      1157.0
+     ],
+     [
+      1185.0,
+      1157.0
+     ],
+     [
+      1185.0,
+      1188.0
+     ],
+     [
+      1148.0,
+      1188.0
+     ]
+    ]
+   },
+   {
+    "text": "3. Musculature",
     "quad": [
      [
       206.0,
@@ -1123,7 +1207,28 @@
     ]
    },
    {
-    "text": "4. Nervous system 17",
+    "text": "16",
+    "quad": [
+     [
+      1148.0,
+      1194.0
+     ],
+     [
+      1185.0,
+      1194.0
+     ],
+     [
+      1185.0,
+      1229.0
+     ],
+     [
+      1148.0,
+      1229.0
+     ]
+    ]
+   },
+   {
+    "text": "4. Nervous system",
     "quad": [
      [
       205.0,
@@ -1144,7 +1249,28 @@
     ]
    },
    {
-    "text": "5. Sense organs 18",
+    "text": "17",
+    "quad": [
+     [
+      1148.0,
+      1234.0
+     ],
+     [
+      1182.0,
+      1234.0
+     ],
+     [
+      1182.0,
+      1268.0
+     ],
+     [
+      1148.0,
+      1268.0
+     ]
+    ]
+   },
+   {
+    "text": "5. Sense organs",
     "quad": [
      [
       206.0,
@@ -1165,7 +1291,28 @@
     ]
    },
    {
-    "text": "6. Alimentary canal 23",
+    "text": "18",
+    "quad": [
+     [
+      1148.0,
+      1272.0
+     ],
+     [
+      1185.0,
+      1272.0
+     ],
+     [
+      1185.0,
+      1306.0
+     ],
+     [
+      1148.0,
+      1306.0
+     ]
+    ]
+   },
+   {
+    "text": "6. Alimentary canal",
     "quad": [
      [
       205.0,
@@ -1186,7 +1333,28 @@
     ]
    },
    {
-    "text": "7. Vascular system 25",
+    "text": "23",
+    "quad": [
+     [
+      1145.0,
+      1312.0
+     ],
+     [
+      1185.0,
+      1312.0
+     ],
+     [
+      1185.0,
+      1344.0
+     ],
+     [
+      1145.0,
+      1344.0
+     ]
+    ]
+   },
+   {
+    "text": "7. Vascular system",
     "quad": [
      [
       205.0,
@@ -1207,7 +1375,28 @@
     ]
    },
    {
-    "text": "8. Respiratory organs 27",
+    "text": "25",
+    "quad": [
+     [
+      1145.0,
+      1349.0
+     ],
+     [
+      1186.0,
+      1349.0
+     ],
+     [
+      1186.0,
+      1384.0
+     ],
+     [
+      1145.0,
+      1384.0
+     ]
+    ]
+   },
+   {
+    "text": "8. Respiratory organs",
     "quad": [
      [
       203.0,
@@ -1228,7 +1417,28 @@
     ]
    },
    {
-    "text": "9. Excretory or urinary organs 30",
+    "text": "27",
+    "quad": [
+     [
+      1145.0,
+      1389.0
+     ],
+     [
+      1185.0,
+      1389.0
+     ],
+     [
+      1185.0,
+      1421.0
+     ],
+     [
+      1145.0,
+      1421.0
+     ]
+    ]
+   },
+   {
+    "text": "9. Excretory or urinary organs",
     "quad": [
      [
       203.0,
@@ -1249,7 +1459,28 @@
     ]
    },
    {
-    "text": "10. Reproduction and reproductive organs 31",
+    "text": "30",
+    "quad": [
+     [
+      1145.0,
+      1426.0
+     ],
+     [
+      1186.0,
+      1426.0
+     ],
+     [
+      1186.0,
+      1462.0
+     ],
+     [
+      1145.0,
+      1462.0
+     ]
+    ]
+   },
+   {
+    "text": "10. Reproduction and reproductive organs",
     "quad": [
      [
       196.0,
@@ -1270,7 +1501,28 @@
     ]
    },
    {
-    "text": "11. The relations of the organs to one another.—The body cavity 39",
+    "text": "31",
+    "quad": [
+     [
+      1145.0,
+      1466.0
+     ],
+     [
+      1186.0,
+      1466.0
+     ],
+     [
+      1186.0,
+      1502.0
+     ],
+     [
+      1145.0,
+      1502.0
+     ]
+    ]
+   },
+   {
+    "text": "11. The relations of the organs to one another.—The body cavity",
     "quad": [
      [
       193.0,
@@ -1291,7 +1543,28 @@
     ]
    },
    {
-    "text": "12. Rudimentary organs. 40",
+    "text": "39",
+    "quad": [
+     [
+      1145.0,
+      1507.0
+     ],
+     [
+      1185.0,
+      1507.0
+     ],
+     [
+      1185.0,
+      1538.0
+     ],
+     [
+      1145.0,
+      1538.0
+     ]
+    ]
+   },
+   {
+    "text": "12. Rudimentary organs.",
     "quad": [
      [
       193.0,
@@ -1312,7 +1585,28 @@
     ]
    },
    {
-    "text": "III. Fundamental Form and External Configuration of the Body 40",
+    "text": "40",
+    "quad": [
+     [
+      1145.0,
+      1584.0
+     ],
+     [
+      1185.0,
+      1584.0
+     ],
+     [
+      1185.0,
+      1616.0
+     ],
+     [
+      1145.0,
+      1616.0
+     ]
+    ]
+   },
+   {
+    "text": "III. Fundamental Form and External Configuration of the Body",
     "quad": [
      [
       91.0,
@@ -1333,7 +1627,28 @@
     ]
    },
    {
-    "text": "IV. Embryology or Ontogeny 42",
+    "text": "40",
+    "quad": [
+     [
+      1145.0,
+      1584.0
+     ],
+     [
+      1185.0,
+      1584.0
+     ],
+     [
+      1185.0,
+      1616.0
+     ],
+     [
+      1145.0,
+      1616.0
+     ]
+    ]
+   },
+   {
+    "text": "IV. Embryology or Ontogeny",
     "quad": [
      [
       93.0,
@@ -1354,7 +1669,28 @@
     ]
    },
    {
-    "text": "V. Affinities of Animals—Classification—The Doctrine of Descent 53",
+    "text": "42",
+    "quad": [
+     [
+      1145.0,
+      1624.0
+     ],
+     [
+      1185.0,
+      1624.0
+     ],
+     [
+      1185.0,
+      1656.0
+     ],
+     [
+      1145.0,
+      1656.0
+     ]
+    ]
+   },
+   {
+    "text": "V. Affinities of Animals—Classification—The Doctrine of Descent",
     "quad": [
      [
       103.0,
@@ -1375,7 +1711,28 @@
     ]
    },
    {
-    "text": "VI. Biology 58",
+    "text": "53",
+    "quad": [
+     [
+      1145.0,
+      1661.0
+     ],
+     [
+      1185.0,
+      1661.0
+     ],
+     [
+      1185.0,
+      1693.0
+     ],
+     [
+      1145.0,
+      1693.0
+     ]
+    ]
+   },
+   {
+    "text": "VI. Biology",
     "quad": [
      [
       96.0,
@@ -1396,7 +1753,28 @@
     ]
    },
    {
-    "text": "1. Dispersal of animals 58",
+    "text": "58",
+    "quad": [
+     [
+      1142.0,
+      1738.0
+     ],
+     [
+      1186.0,
+      1738.0
+     ],
+     [
+      1186.0,
+      1774.0
+     ],
+     [
+      1142.0,
+      1774.0
+     ]
+    ]
+   },
+   {
+    "text": "1. Dispersal of animals",
     "quad": [
      [
       206.0,
@@ -1417,7 +1795,28 @@
     ]
    },
    {
-    "text": "2. Different kinds of food and their effect on the form of the body.—Parasitism 62",
+    "text": "58",
+    "quad": [
+     [
+      1142.0,
+      1738.0
+     ],
+     [
+      1186.0,
+      1738.0
+     ],
+     [
+      1186.0,
+      1774.0
+     ],
+     [
+      1142.0,
+      1774.0
+     ]
+    ]
+   },
+   {
+    "text": "2. Different kinds of food and their effect on the form of the body.—Parasitism",
     "quad": [
      [
       193.0,
@@ -1438,7 +1837,28 @@
     ]
    },
    {
-    "text": "3. Different kinds of locomotion.—Their effects upon the structures of animals.—Sessile forms 65",
+    "text": "62",
+    "quad": [
+     [
+      1145.0,
+      1816.0
+     ],
+     [
+      1186.0,
+      1816.0
+     ],
+     [
+      1186.0,
+      1851.0
+     ],
+     [
+      1145.0,
+      1851.0
+     ]
+    ]
+   },
+   {
+    "text": "3. Different kinds of locomotion.—Their effects upon the structures of animals.—Sessile forms",
     "quad": [
      [
       206.0,
@@ -1459,7 +1879,28 @@
     ]
    },
    {
-    "text": "4. The transforming effects of the environment 66",
+    "text": "65",
+    "quad": [
+     [
+      1145.0,
+      1893.0
+     ],
+     [
+      1186.0,
+      1893.0
+     ],
+     [
+      1186.0,
+      1929.0
+     ],
+     [
+      1145.0,
+      1929.0
+     ]
+    ]
+   },
+   {
+    "text": "4. The transforming effects of the environment",
     "quad": [
      [
       207.0,
@@ -1480,7 +1921,28 @@
     ]
    },
    {
-    "text": "5. Stages of life.—Duration of life 68",
+    "text": "66",
+    "quad": [
+     [
+      1145.0,
+      1931.0
+     ],
+     [
+      1186.0,
+      1931.0
+     ],
+     [
+      1186.0,
+      1966.0
+     ],
+     [
+      1145.0,
+      1966.0
+     ]
+    ]
+   },
+   {
+    "text": "5. Stages of life.—Duration of life",
     "quad": [
      [
       208.0,
@@ -1501,7 +1963,28 @@
     ]
    },
    {
-    "text": "6. Protective adaptations 70",
+    "text": "68",
+    "quad": [
+     [
+      1145.0,
+      1971.0
+     ],
+     [
+      1185.0,
+      1971.0
+     ],
+     [
+      1185.0,
+      2003.0
+     ],
+     [
+      1145.0,
+      2003.0
+     ]
+    ]
+   },
+   {
+    "text": "6. Protective adaptations",
     "quad": [
      [
       209.0,
@@ -1522,7 +2005,28 @@
     ]
    },
    {
-    "text": "7. The power of resisting unfavourable conditions 72",
+    "text": "70",
+    "quad": [
+     [
+      1145.0,
+      2008.0
+     ],
+     [
+      1186.0,
+      2008.0
+     ],
+     [
+      1186.0,
+      2044.0
+     ],
+     [
+      1145.0,
+      2044.0
+     ]
+    ]
+   },
+   {
+    "text": "7. The power of resisting unfavourable conditions",
     "quad": [
      [
       207.0,
@@ -1543,28 +2047,28 @@
     ]
    },
    {
-    "text": "VII. Geographical Distribution 73",
+    "text": "72",
     "quad": [
      [
-      207.0,
-      2045.0
-     ],
-     [
-      862.0,
+      1145.0,
       2049.0
      ],
      [
-      862.0,
-      2084.0
+      1185.0,
+      2049.0
      ],
      [
-      207.0,
-      2079.0
+      1185.0,
+      2080.0
+     ],
+     [
+      1145.0,
+      2080.0
      ]
     ]
    },
    {
-    "text": "VIII. Geological Distribution 76",
+    "text": "VII. Geographical Distribution",
     "quad": [
      [
       83.0,
@@ -1585,7 +2089,70 @@
     ]
    },
    {
-    "text": "Appendix.—Resemblances and differences between plants and animals 80",
+    "text": "73",
+    "quad": [
+     [
+      1142.0,
+      2086.0
+     ],
+     [
+      1185.0,
+      2086.0
+     ],
+     [
+      1185.0,
+      2118.0
+     ],
+     [
+      1142.0,
+      2118.0
+     ]
+    ]
+   },
+   {
+    "text": "VIII. Geological Distribution",
+    "quad": [
+     [
+      83.0,
+      2079.0
+     ],
+     [
+      550.0,
+      2086.0
+     ],
+     [
+      549.0,
+      2124.0
+     ],
+     [
+      82.0,
+      2117.0
+     ]
+    ]
+   },
+   {
+    "text": "76",
+    "quad": [
+     [
+      1142.0,
+      2126.0
+     ],
+     [
+      1185.0,
+      2126.0
+     ],
+     [
+      1185.0,
+      2158.0
+     ],
+     [
+      1142.0,
+      2158.0
+     ]
+    ]
+   },
+   {
+    "text": "Appendix.—Resemblances and differences between plants and animals",
     "quad": [
      [
       74.0,
@@ -1602,6 +2169,27 @@
      [
       74.0,
       2192.0
+     ]
+    ]
+   },
+   {
+    "text": "80",
+    "quad": [
+     [
+      1142.0,
+      2163.0
+     ],
+     [
+      1185.0,
+      2163.0
+     ],
+     [
+      1185.0,
+      2196.0
+     ],
+     [
+      1142.0,
+      2196.0
      ]
     ]
    }
