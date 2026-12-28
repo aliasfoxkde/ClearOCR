@@ -1,0 +1,80 @@
+{
+  "task": "APP-024 - Deterministic fast-path quality upgrade",
+  "timestamp": "2026-12-28T14:52:07.377303Z",
+  "status": "corpus_gate_blocked",
+  "completed_components": {
+    "diagnostics": {
+      "location": "crates/clearocr-core/src/vision/diagnostics.rs",
+      "features": [
+        "brightness",
+        "contrast",
+        "sharpness (Laplacian variance)",
+        "clipping ratio",
+        "skew estimate (\u00b15\u00b0, downsampled search)",
+        "text-scale estimate"
+      ],
+      "integration": "OcrService::recognize_document attaches diagnostics to every PageResult",
+      "status": "complete"
+    },
+    "classical_engine": {
+      "location": "crates/clearocr-classical/src/lib.rs",
+      "features": [
+        "Otsu binarization",
+        "connected-component segmentation with size filtering",
+        "wide-component valley splitting",
+        "vertical-overlap line grouping",
+        "space insertion",
+        "62-template alphabet (A-Z, 0-9, a-z)"
+      ],
+      "tests": "15 unit tests covering pipeline behavior, abstention, resource limits and segmentation",
+      "status": "complete"
+    }
+  },
+  "blocked_components": {
+    "adaptive_preprocessing": {
+      "reason": "Requires corpus matched to engine's scope (5\u00d77 template alphabet)",
+      "note": "Tier-A corpus is neural-scope (real fonts, mixed case); template-rendered slice would be circular",
+      "status": "blocked_on_corpus_evidence"
+    },
+    "deskew_application": {
+      "reason": "Requires corpus evidence to justify deskew application",
+      "note": "Skew estimation exists in diagnostics but application is not implemented",
+      "status": "blocked_on_corpus_evidence"
+    },
+    "morphology": {
+      "reason": "Requires corpus evidence to justify morphological operations",
+      "status": "blocked_on_corpus_evidence"
+    },
+    "segmentation_upgrades": {
+      "reason": "Requires corpus evidence to justify segmentation changes",
+      "note": "Current segmentation is complete and tested; upgrades need held-out benefit evidence",
+      "status": "blocked_on_corpus_evidence"
+    }
+  },
+  "known_limitations": [
+    "bbox-stretch classifier distorts narrow glyphs (e.g. '1' at 3px wide samples to pattern matching 'J')",
+    "thin-stroke templates fragment under component filter at 1px/cell",
+    "engine's guarantee is exact-template rendering, not arbitrary fonts",
+    "real-font accuracy requires neural path (APP-008) or future feature-based classifier"
+  ],
+  "corpus_gate": {
+    "acceptance_criterion": "reproducible held-out benefit without regressions on unaffected inputs",
+    "requirement": "corpus matched to engine's scope (5\u00d77 template alphabet)",
+    "current_status": "Tier-A corpus is neural-scope; Tier-C corpus is public-domain historical documents",
+    "resolution": "Need template-rendered corpus slice or accept that classical engine is limited to exact-template rendering",
+    "status": "blocked"
+  },
+  "next_steps": [
+    "Document corpus gate limitation in task file",
+    "Consider creating template-rendered corpus slice for classical engine evaluation",
+    "Accept that classical engine is limited to exact-template rendering without corpus expansion",
+    "Focus on neural path (APP-008) for real-font accuracy"
+  ],
+  "notes": [
+    "Diagnostics foundation is complete and integrated",
+    "Classical engine is complete with 62-template alphabet",
+    "Adaptive preprocessing, deskew application, morphology and segmentation upgrades are blocked on corpus evidence",
+    "The corpus gate is a fundamental limitation: the classical engine's 5\u00d77 template alphabet cannot be evaluated on real-font corpora without circular validation",
+    "This is a recorded limitation, not a failure to implement"
+  ]
+}

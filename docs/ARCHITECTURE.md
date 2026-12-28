@@ -10,11 +10,12 @@ Pure algorithmic OCR has a real boundary: reliable arbitrary-font recognition ac
 
 The current workspace separates domain, application orchestration, engines, and adapters:
 
-- clearocr-classical: grayscale binarization, connected components, rough line grouping, fixed 5x7 templates (A-Z, a-z, 0-9), and per-glyph abstention.
-- clearocr-core: bounded image decoding and shared OCR domain contracts.
-- clearocr-app: shared byte-to-result application service and pure job lifecycle reducer.
-- clearocr-model: PP-OCRv6 detector/recognizer ONNX inference prototype, postprocessing, pinned manifest and SHA-256 verification. The prototype is not wired into clearocr-app; the acquisition HTTP transport is not implemented.
-- clearocr-cli, clearocr-server, clearocr-mcp, and clearocr-wasm: adapters that call clearocr-app rather than reimplementing the pipeline.
+- clearocr-classical: grayscale/Otsu preprocessing, connected-component segmentation, line grouping and spacing, fixed 5×7 templates (A-Z, a-z, 0-9), and per-glyph abstention. It remains an experimental narrow recognizer.
+- clearocr-core: bounded image decoding and versioned shared OCR document/page contracts, including typed PDF source geometry, provenance and routing metadata.
+- clearocr-app: shared byte-to-result service, provider registry and selective region router. The PP-OCRv6 Small provider is optional behind the `inference` feature and requires explicitly acquired model files.
+- clearocr-model: PP-OCRv6 ONNX inference, pinned model manifest, SHA-256 verification and explicit bounded acquisition transport. Neural quality, runtime and licensing remain release gates.
+- clearocr-pdf: native PDFium adapter prototype; a version-matched runtime and clean-platform packaging remain open.
+- clearocr-cli, clearocr-server, clearocr-mcp, and clearocr-wasm: adapters that call clearocr-app rather than reimplementing the pipeline. The browser app runs the shared WASM path locally.
 
 The classical recognizer is an experimental baseline. Its isolated-component assumptions make it unsuitable for detached marks, touching characters, most punctuation, lowercase, arbitrary fonts, and general documents.
 
@@ -31,22 +32,20 @@ Keep this deliberately small:
 - no reducer in pixel or glyph loops;
 - no large image buffers in state snapshots.
 
-## Intended full pipeline
+## Implemented path and release gates
 
-1. Decode and validate: supported raster formats, metadata, bounded dimensions, and memory.
-2. Image diagnostics: blur, contrast, skew, foreground density, and estimated text scale.
-3. Preprocess: grayscale, local/adaptive threshold, morphology, deskew, and scale normalization.
-4. Segment: connected components; geometric filtering; line/word grouping; glyph split/merge.
-5. Classical recognition: deterministic templates and interpretable feature scoring.
-6. Confidence gate: score margin, geometry, segmentation quality, line consistency, optional lexicon checks, and image quality.
-7. Optional neural path: integrate PP-OCRv6 Small through the engine registry only after licence/runtime and real-world corpus gates; otherwise abstain.
-8. Assemble: reading order, text, boxes, confidence signals, warnings, and engine provenance.
+1. Raster intake validates supported types, dimensions and resource bounds before decoding.
+2. Deterministic preprocessing, diagnostics, segmentation and template recognition produce typed results with explicit abstention semantics.
+3. Optional PP-OCRv6 Small inference is registered only when the `inference` feature is enabled and verified model assets are present.
+4. The selective router records attempts and route reasons. The Tier-C pilot now has family-isolated development/validation/held-out partitions, but only one source family in each split; calibration and general quality claims remain open pending a larger multi-family corpus.
+5. Browser PDF.js supports bounded page rendering, embedded-text extraction with provenance, selected-page OCR and reviewed searchable-PDF export. Native PDFium runtime packaging and PDF-point acceptance remain open.
+6. Browser storage is opt-in for the Studio library; OCR documents and source content are not uploaded. P12/P13 capabilities remain proposed until P11 release acceptance.
 
 ## Confidence and routing
 
 Confidence is a routing signal, not a calibrated probability by default. Preserve engine-specific raw scores and meanings. Calibrate on held-out data, measure false fast-path acceptance against accepted coverage, and route at region level where geometry permits. Engine agreement is not independent proof. The route must support fallback, abstention and human review.
 
-The target stages are: trusted PDF text extraction (separately attributed), bounded diagnostics, deterministic fast path, confidence gate, selected pure-Rust LSTM fallback, optional PP-OCRv6 provider for unresolved/out-of-envelope cases, and review. Do not run every engine on every page. Keep region provenance and ordered engine attempts.
+The current stages are separately attributed PDF text extraction, bounded diagnostics, deterministic fast path, optional confidence-based fallback, and user review. PP-OCRv6 is the selected optional model provider; pure-Rust LSTM candidates were evaluated as a feasibility track and are not active dependencies. Do not run every engine on every page. Keep region provenance and ordered engine attempts. Production thresholds require frozen validation and held-out evidence.
 
 Detailed algorithm and contract requirements are in [OCR pipeline and routing](planning/OCR_PIPELINE_AND_ROUTING.md); candidate status is in [OCR engine research](knowledge/OCR_ENGINE_CANDIDATES.md).
 

@@ -20,6 +20,7 @@ Thumbs.db
 
 # P10 PaddleOCR spike: downloaded model artifacts and generated corpus images
 /experiments/paddleocr/models/
+/experiments/paddleocr/models
 /experiments/paddleocr/corpus/images/
 /experiments/paddleocr/corpus/tier_b/images/
 /experiments/paddleocr/corpus/tier_c/sources/images/

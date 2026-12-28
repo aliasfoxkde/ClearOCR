@@ -1,6 +1,6 @@
 # ClearOCR — PDF Application and Release Preparation Plan
 
-**Status:** Implementation in progress. APP-003/004 and APP-019 are complete. APP-020/021 have experimental browser/native adapter slices; PDF-to-OCR intake and native runtime packaging remain open.
+**Status:** Browser P11 workflow implementation is substantially complete; release acceptance remains open. Native PDFium packaging, clean-VM desktop validation, GUI installers, adequate multi-family corpus validation/held-out evaluation and exact-source release publication are still gated. Tier-C now has split labels and a descriptive single-family held-out score; it remains below the ≥50-document/≥5-family acceptance target.
 **Baseline:** main at c87b0d043d67882d6f46602707daaa7db940b6ca (PR #23 merged).  
 **Branch:** release/pdf-application-prep  
 **Scope:** first-party functional application, first-class multi-page PDF input, OCR engine integration, review/export, web/PWA and Windows/Linux distribution.
@@ -26,10 +26,10 @@ Build one cohesive local-first OCR application. PDF is a first-class v1 input, n
 - Current main CI is green on Ubuntu/Windows and the WASM compile check.
 - Static Pages landing page and /app/ preview exist; the preview does not execute OCR.
 - clearocr-model contains PP-OCRv6 detection/recognition pipeline and postprocessing prototypes, plus a pinned manifest and SHA-256 verification. Its acquisition module intentionally has no HTTP downloader.
-- clearocr-app::OcrService still invokes the classical engine directly; neural inference is not in the shared application engine registry.
+- `OcrService::recognize_document` now selects providers through the shared application registry; the default classical provider remains experimental, and no neural provider is integrated or production validated.
 - P10's 14-image synthetic benchmark is feasibility evidence only, not real-world release evidence.
 - No PDF parser, renderer, page scheduler or PDF tests are integrated.
-- Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview and embedded-text inspection. It does not hand page rasters to the shared OCR service; full APP-020 acceptance is still open.
+- Current branch progress: APP-020 pins PDF.js 6.5.438, self-hosts parser/renderer and support assets, and provides bounded local page preview, embedded-text extraction with provenance, selected/range OCR and per-page routing. APP-022 defines explicit embedded-text/OCR policy, and APP-023 exports a new searchable PDF with reviewed text and mapped geometry. Browser PDF coverage and failure/resource guards are implemented; native PDFium remains gated on packaged runtime/platform tests.
 - Current branch progress: APP-021 adds `clearocr-pdf` with exact `pdfium-render` 0.9.8 / `pdfium_8179` bindings, explicit runtime-path binding, bounded rendering and shared PDF geometry. Runtime binaries and native integration evidence are not yet available.
 - macOS is deferred; preserve that constraint.
 

@@ -26,7 +26,7 @@ assert.ok([...assetNames].some((name) => /^ocr-worker-.*\.js$/.test(name)), "OCR
 assert.ok([...assetNames].some((name) => /^clearocr_wasm_bg-.*\.wasm$/.test(name)), "The shared Rust OCR service must be bundled as WASM");
 
 // PWA shell: manifest, service worker and the build-time substitutions.
-assert.match(html, /href="\.\/manifest\.webmanifest"/, "HTML must link the web app manifest");
+assert.match(html, /href="\/ClearOCR\/app\/manifest\.webmanifest"/, "HTML must link the app manifest at the app subpath");
 const manifest = JSON.parse(await readFile(resolve(outputDirectory, "manifest.webmanifest"), "utf8"));
 assert.equal(manifest.name, "ClearOCR Workspace");
 assert.equal(manifest.display, "standalone");

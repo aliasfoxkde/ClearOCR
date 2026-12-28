@@ -1,12 +1,12 @@
 # Tier-C Licensed Real-World Corpus — Acquisition Plan
 
-**Status:** Actionable acquisition plan; acquisition itself is pending rights clearance.
+**Status:** Pilot batch acquired and rights-reviewed; expansion and frozen validation/test splits remain open.
 **Owner:** APP-027 (licensed OCR corpus) / APP-008 (real-world accuracy gate) / APP-026 (router calibration).
 **Policy source:** [OCR Corpus and Benchmark Plan](OCR_CORPUS_AND_BENCHMARK_PLAN.md) §"Tier C — Licensed real-world corpus".
 
 ## Why this matters
 
-Tier-C is the single largest unblock in the post-P11 plan. Three recorded gates are blocked on it simultaneously:
+Tier-C is a partial unblock for the post-P11 quality gates. The public-domain pilot provides initial real-document evidence, but it is too small and currently has no validation/held-out split; calibration and broad product claims remain blocked.
 
 | Gate | What Tier-C unblocks |
 |---|---|
@@ -14,7 +14,7 @@ Tier-C is the single largest unblock in the post-P11 plan. Three recorded gates 
 | **APP-026** router calibration | Confidence calibration must use only a real validation split; synthetic calibration is not admissible. |
 | **APP-024** fast-path upgrades | "Reproducible held-out benefit" for preprocessing/segmentation requires a corpus matched to real inputs. |
 
-Until Tier-C exists, the deterministic recognizer and the PP-OCRv6 Small neural path remain **experimental** and no production accuracy claim is admissible.
+The deterministic recognizer and PP-OCRv6 Small neural path remain **experimental**. No production accuracy claim is admissible from the current pilot alone.
 
 ## Corpus requirements (from the policy plan)
 
@@ -82,6 +82,6 @@ Split policy (from the plan): split by **source-document family**, not by image 
 
 ## Immediate next action
 
-**Pilot batch complete (2026-12-27/28):** 24 fixtures (968 lines) across 3 public-domain families (Tiger newspaper 1900-1919, Boas zoology 1896, Nixon resignation letter 1974). Rights clearance verified for all 3 sources. GT refinement complete (408/412 lines refined using detected positions as anchors). Benchmark run complete (PP-OCRv6 Small FP32): 91-100% recall, 69-100% exact accuracy across slices.
+**Pilot acquisition and initial development benchmark (2026-12-27/28):** 24 fixtures (968 lines) across three rights-reviewed public-domain families (Tiger newspaper 1900-1919, Boas zoology 1896, Nixon resignation letter 1974). The 408/412 coordinate refinements and detailed per-slice metrics recorded in `RIGHTS_EVIDENCE.md` describe an earlier seven-fixture/412-line development subset. Tiger masthead/headline transcription remains pending, and every current manifest item is development data. These results are exploratory only; the pilot is not a complete or held-out validation set.
 
-**Next: Expand to full corpus.** The pilot batch exercises the harness end to end and validates the acquisition pipeline. To unblock production accuracy claims, router calibration, and fast-path validation, expand to ≥50 documents across 5+ diverse source families (government documents, CC-BY/CC0 scans, partner documents, self-generated scans). Each new source must complete the rights clearance checklist before fixture generation.
+**Next: Expand and split by source family.** The current 24-fixture/968-line pilot has three source families and all items are assigned to the development split. Expand to at least 50 documents across five or more diverse, rights-cleared families, then freeze family-isolated development, validation and held-out splits before tuning. Complete the pending Tiger ground-truth transcription and verify hashes/benchmark reproduction from a clean checkout. Only then can APP-026 calibration and APP-008/024 release claims be evaluated.

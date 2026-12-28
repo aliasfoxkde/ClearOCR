@@ -18,6 +18,7 @@ pub mod classify;
 pub mod diagnostics;
 pub mod metadata;
 pub mod metrics;
+pub mod ocr_manifest;
 pub mod taxonomy;
 
 pub use analysis::{
@@ -32,6 +33,10 @@ pub use classify::deterministic_tags;
 pub use diagnostics::{compute as compute_diagnostics, QualityDiagnostics};
 pub use metadata::{extract as extract_metadata, sniff_format, ImageMetadata};
 pub use metrics::{evaluate as evaluate_metrics, ClassCounts, Metrics, Sample};
+pub use ocr_manifest::{
+    validate_ocr_manifest, verify_ocr_manifest_item, ManifestError, OCR_CORPUS_SCHEMA_VERSION,
+    SPLITS,
+};
 pub use taxonomy::{
     is_known_label, label_by_id, TaxonomyLabel, LABELS, TAXONOMY_VERSION, UNKNOWN_LABEL_ID,
 };

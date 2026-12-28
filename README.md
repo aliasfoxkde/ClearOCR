@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast Latin (upper and lower case) and digits. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model` with an explicit model download transport, but it is not yet connected to `clearocr-app` or approved for production. The web app runs the experimental deterministic OCR end to end (queue, WASM worker, review overlay, export) and has experimental local PDF inspection and an opt-in Markdown document library; PDF pages are not connected to OCR.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5×7 template baseline for clean, high-contrast Latin letters and digits. PP-OCRv6 Small is integrated behind the optional `inference` feature and uses explicit, checksum-verified model acquisition; its production quality gate remains open. The Web app runs the deterministic baseline locally in a WASM worker and supports bounded PDF page OCR and searchable-PDF export. OCR remains experimental, and PDF-to-source mapping and native PDFium packaging have separate acceptance gates.
 
 ## Current foundation
 
@@ -16,7 +16,7 @@
 - Optional loopback HTTP API. Generated OpenAPI 3.1 JSON and interactive Swagger UI are exposed by the server.
 - Initial MCP stdio server with an OCR tool and a capabilities resource.
 - Browser interface and WASM binding using the shared application service.
-- Experimental PP-OCRv6 Small native ONNX detector/recognizer prototype and explicit checksum-verified CLI model acquisition (`clearocr model fetch|status|clear|license`). The model is not connected to `clearocr-app` or approved for production.
+- Optional PP-OCRv6 Small ONNX detector/recognizer integrated with the shared engine registry behind `inference`; explicit checksum-verified CLI model acquisition (`clearocr model fetch|status|clear|license`). The neural engine requires locally acquired assets and remains subject to the documented quality gate.
 - CI baseline for formatting, Clippy, tests, docs, and WASM compilation.
 
 ## Quick start
@@ -36,8 +36,8 @@ Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio u
 |---|---|---|
 | clearocr-classical | Segmentation and deterministic template recognizer | Experimental baseline |
 | clearocr-core | Shared domain API and bounded image decoding | Initial implementation |
-| clearocr-app | Shared OCR service and reducer-based job state | Initial implementation |
-| clearocr-model | Optional neural backend | PP-OCRv6 inference prototype; not integrated into clearocr-app |
+| clearocr-app | Shared OCR service, engine registry and selective router | Shared adapters; optional PP-OCRv6 provider behind `inference` |
+| clearocr-model | Optional neural backend and explicit model acquisition | PP-OCRv6 assets are opt-in and checksum verified |
 | clearocr-cli | Command-line interface | Initial implementation |
 | clearocr-server | Local HTTP API and generated interactive docs | Initial implementation |
 | clearocr-mcp | MCP stdio adapter | Initial implementation; client interoperability pending |
@@ -63,7 +63,19 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Studio, History, Models and Settings views. Studio provides opt-in local Markdown/text editing, filename-derived editable classification, user-authored tags, source/date metadata and revision history in IndexedDB. The Workspace runs the experimental deterministic OCR end to end: bounded image queue, on-device WASM recognition with cancellation, synchronized region review overlay, and copy/TXT/JSON export. PDF inspection is experimental; PDF pages are not connected to OCR. PWA installation and OCR job/result history are not implemented.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Studio, History, Models and Settings views. Studio provides opt-in local Markdown/text editing, filename-derived editable classification, user-authored tags, source/date metadata and revision history in IndexedDB. The Workspace runs experimental deterministic OCR locally with bounded intake, a cancellable WASM worker, source-linked review and text/JSON export. PDF.js supports bounded page rendering, embedded-text extraction and per-page OCR routing; searchable-PDF export preserves page artwork and adds a reviewed text layer. PDFium native packaging and clean-platform acceptance remain open. PWA cache and update behavior is implemented, while platform install behavior and OCR job/result history remain incomplete.
+
+## Productivity workbench expansion
+
+P12/P13 remain proposed post-P11 work. The product direction, Web/Local boundary, document IR, capability matrix and validation protocol are tracked separately from the frozen v1 capability contract.
+
+- [Productivity workbench plan](docs/planning/PRODUCTIVITY_WORKBENCH.md)
+- [Structured document IR and extraction](docs/planning/DOCUMENT_IR_AND_EXTRACTION.md)
+- [Static Web vs Local automation](docs/planning/WEB_AND_LOCAL_AUTOMATION.md)
+- [Productivity capability matrix](docs/planning/PRODUCTIVITY_CAPABILITY_MATRIX.md)
+- [Productivity validation plan](docs/planning/PRODUCTIVITY_VALIDATION.md)
+- [P12/P13 atomic task specification](docs/tasks/P12-P13-productivity.md)
+- [Current workbench handoff](docs/session/PRODUCTIVITY-WORKBENCH-HANDOFF.md)
 
 Preview package contents and platform availability are listed in [release capabilities](docs/RELEASE_ARTIFACTS.md) and the [GitHub Releases page](https://github.com/aliasfoxkde/ClearOCR/releases).
 

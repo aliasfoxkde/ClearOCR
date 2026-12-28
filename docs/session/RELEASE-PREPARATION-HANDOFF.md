@@ -1,5 +1,7 @@
 # ClearOCR — Consolidated Release and Publication Handoff
 
+> **Historical audit snapshot:** The original branch inventory and implementation sequence date from 2026-12-23. For current P11 status and evidence use [P11 tasks](../tasks/P11-ocr-application.md) and the [2026-12-28 branch handoff](PRODUCTIVITY-WORKBENCH-HANDOFF.md).
+
 **Branch:** `main` (the former `release/pdf-application-prep` delivery branch was fully merged via PRs #33–#38 and deleted; this handoff is retained as the consolidated release record)
 **Base:** `main` at `c87b0d043d67882d6f46602707daaa7db940b6ca`
 **Branch head at start of audit:** `8ad6dabde079cba7e64f983baf00698d649b55b2`
@@ -120,7 +122,7 @@ The Pages workflow now runs the locked Vite build before deploying `site/` on pu
 
 ### Current truth
 
-The browser app is a production-built responsive shell with experimental PDF.js inspection, an opt-in local Studio Markdown/text library, and — since PR #42 (2026-12-25) — an experimental deterministic OCR flow: bounded raster queue, self-hosted WASM worker with cancellation/progress, synchronized region review overlay, and copy/TXT/versioned-JSON export. Studio supports editable filename-derived classification, tags, safe Markdown preview, revisions, restore and text exports; it does not store original document bytes. It does not install as a PWA. OCR job/result history is not implemented; PDF pages are not connected to the shared OCR service. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, and PP-OCRv6 inference is not integrated into the shared service (the model download transport is implemented, PR #32). A developer-preview release exists (`v0.1.0-beta.1`, 2026-12-24); it is not a production general OCR release.
+The current integrated Web app runs bounded experimental raster OCR in a self-hosted WASM worker and supports PDF.js page rendering, embedded-text extraction, per-page OCR routing and searchable-PDF export. Review, split/merge/order, local Studio storage, explicit model acquisition and the PWA offline/update shell are implemented. PP-OCRv6 Small is integrated behind the optional `inference` feature and shared adapters; model acquisition is explicit and checksum-verified. The 24-fixture Tier-C pilot has rights evidence, family-isolated development/validation/held-out labels, and a descriptive score for its one-family held-out split. Corpus expansion and adequate multi-family evaluation remain open. Native PDFium runtime packaging, Tauri clean-VM QA, GUI release packages, current-source deployment and release consolidation remain open. The deterministic and neural paths remain experimental within their recorded domains; no broad accuracy claim is approved.
 
 ## Implementation progress — 2026-12-23
 

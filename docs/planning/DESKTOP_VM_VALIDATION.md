@@ -10,6 +10,7 @@
 - `run_ocr` is wired to `clearocr_app::OcrService::recognize_document` — the same shared service as the CLI/HTTP/MCP adapters (no second OCR implementation).
 - Config migrated to Tauri 2: top-level `identifier`/`version`/`productName`, `app.security.csp`, `frontendDist`, capabilities-based permissions.
 - `Cargo.lock` pins Tauri 2.13.1.
+- **Host-local build evidence (2026-12-28):** on Debian 13 x86_64 (WebKitGTK 2.54.0, GTK 3.24.49), managed offline `cargo check --manifest-path desktop/src-tauri/Cargo.toml` and `cargo build --manifest-path desktop/src-tauri/Cargo.toml` pass. The tracked desktop lockfile was refreshed to include the shared application service's current dependency graph while retaining Tauri 2.13.1. These checks do not cover GUI launch, rendering parity, installers or clean-VM gates.
 - Icon is a placeholder 32×32 RGBA; a branded icon set is a packaging follow-up.
 
 ## Gate 1 — WebKitGTK rendering parity (two clean Linux distributions)

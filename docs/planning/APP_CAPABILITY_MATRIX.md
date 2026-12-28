@@ -30,7 +30,7 @@ guarantee of correctness.
 | TIFF | Available | Decoded and bounded; multi-frame behavior not yet defined. |
 | WebP | Available | Decoded and bounded; regression-tested. |
 | PDF inspection in browser | Experimental | Pinned, self-hosted PDF.js can open bounded local PDFs, navigate pages, render a bounded preview and explicitly extract embedded text with reading-order reconstruction and a not-OCR provenance label. Native PDFium is not production-ready. See APP-020/APP-022 evidence and their remaining gates. |
-| PDF-to-OCR workflow | Experimental | Browser PDF pages render to bounded rasters and route to the experimental deterministic OCR engine per selected page or page range, with embedded-text extraction kept separate and re-OCR replacing rather than duplicating results. Exact source boxes/transforms, PDFium native integration and the mixed-page policy remain incomplete. See APP-022 evidence. |
+| PDF-to-OCR workflow | Experimental | Browser PDF pages render to bounded rasters and route through the shared OCR service by page, with embedded-text provenance and per-page routing. Searchable-PDF export uses reviewed text and mapped source geometry. Native PDFium packaging and cross-platform acceptance remain open. See APP-020–023 evidence. |
 | HEIC/HEIF | Unsupported | Platform decoder/licensing review required. |
 | SVG | Unsupported | Excluded initially; sanitized rasterization only if revisited. |
 
@@ -45,7 +45,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 | Deterministic classical OCR (Otsu + connected components + 5×7 templates) | Experimental | Narrow clean/high-contrast Latin (upper/lower) and digits baseline. Planned fast-path improvements are not implemented. No broad accuracy claim. |
 | Pure-Rust LSTM OCR (`tesseract-core`, `tesseroxide`) | Planned evaluation | External crates under feasibility review; not integrated. Exact language/model, WASM, licence and resource support must be tested. |
 | Rust ONNX OCR (`ocrs`) | Planned evaluation | External Rust/RTen OCR candidate; model-backed and early preview; not integrated or approved. |
-| Neural OCR (PP-OCRv6 Small) | Experimental prototype | Native ONNX detector/recognizer code and explicit checksum-verified CLI model acquisition exist in clearocr-model/clearocr. It is not connected to clearocr-app; real-world quality, licence, runtime, and routing gates remain open. Not approved for OCR use in the release. |
+| Neural OCR (PP-OCRv6 Small) | Experimental | Integrated with the shared engine registry behind the optional `inference` feature and exposed through CLI/HTTP/MCP. Model acquisition is explicit and checksum-verified. Accuracy remains limited to the recorded corpus evidence; no broad quality claim is approved. |
 | OCRia-nano and licensed derivatives | Unsupported | Excluded without separate written licensing; its model licence restricts competing OCR/document-parsing service use. |
 
 ## Scripts and languages

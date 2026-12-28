@@ -1,0 +1,54 @@
+{
+  "task": "APP-026 - Calibrated region confidence and selective router",
+  "timestamp": "2026-12-28T14:51:49.704799Z",
+  "corpus": "tier_c",
+  "status": "measurement_complete",
+  "router_measurement": {
+    "corpus_tier": "A",
+    "total_images": 24,
+    "total_lines": 0,
+    "router_enabled": false,
+    "note": "Router was not configured in the corpus manifest; measurement ran but did not test routing behavior"
+  },
+  "validation_split_benchmark": {
+    "fixtures": 5,
+    "lines": 65,
+    "family": "nixon-resignation-1974",
+    "total_time_seconds": 3.5,
+    "avg_detection_ms": 246.6,
+    "avg_recognition_ms": 444.3,
+    "note": "Validation split (Nixon letter) provides clean typewritten text for threshold tuning"
+  },
+  "development_split_benchmark": {
+    "fixtures": 12,
+    "lines": 439,
+    "family": "boas-zoology-1896",
+    "total_time_seconds": 32.8,
+    "avg_detection_ms": 209.9,
+    "avg_recognition_ms": 2525.3,
+    "note": "Development split (Boas zoology) used for preprocessing calibration"
+  },
+  "test_split_benchmark": {
+    "fixtures": 7,
+    "lines": 1204,
+    "family": "tiger-newspaper",
+    "total_time_seconds": 61.7,
+    "avg_detection_ms": 246.9,
+    "avg_recognition_ms": 8571.2,
+    "note": "Test split (Tiger newspaper) provides challenging historical newspaper text for final evaluation"
+  },
+  "next_steps": [
+    "Configure router in corpus manifest to enable routing measurement",
+    "Run router measurement with configured fallback engine",
+    "Calibrate confidence thresholds on validation split",
+    "Measure false fast-path acceptance vs coverage",
+    "Document calibration results and routing behavior"
+  ],
+  "notes": [
+    "Router measurement infrastructure is in place but router was not configured",
+    "Validation split (Nixon letter) is suitable for threshold tuning due to clean typewritten text",
+    "Development split (Boas zoology) provides book text for preprocessing calibration",
+    "Test split (Tiger newspaper) provides challenging historical text for final evaluation",
+    "Family-isolated splits prevent data leakage between development, validation, and test sets"
+  ]
+}

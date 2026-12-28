@@ -48,9 +48,12 @@ def run_ocr(image_path: Path) -> Dict:
             str(BINARY),
             str(image_path),
             "--json",
+            "--router-fallback",
+            "synthetic",
         ],
         capture_output=True,
         text=True,
+        timeout=300,
     )
     if result.returncode != 0:
         raise RuntimeError(f"OCR failed: {result.stderr}")
@@ -58,14 +61,33 @@ def run_ocr(image_path: Path) -> Dict:
 
 
 def load_ground_truth(corpus_dir: Path) -> Dict[str, Dict]:
-    """Load ground truth data and index by fixture ID."""
-    gt_file = corpus_dir / "ground_truth.json"
-    if not gt_file.exists():
-        return {}
-    with open(gt_file) as f:
-        gt_list = json.load(f)
-    # Index by fixture ID.
-    return {item["id"]: item for item in gt_list}
+    """Load ground truth data and index by fixture ID.
+
+    Supports both layouts:
+    - Single ``ground_truth.json`` list (Tier-A/B).
+    - Per-fixture ``ground_truth_<fixture_id>.json`` files (Tier-C),
+      each containing ``{"id": ..., "lines": [...]}`` or a bare list.
+      Per-fixture files only fill gaps; the canonical list wins.
+    """
+    gt: Dict[str, Dict] = {}
+    single = corpus_dir / "ground_truth.json"
+    if single.exists():
+        with open(single) as f:
+            gt_list = json.load(f)
+        for item in gt_list:
+            gt[item["id"]] = item
+    gt_dirs = [corpus_dir, corpus_dir / "fixtures"]
+    gt_files = sorted(f for d in gt_dirs for f in d.glob("ground_truth_*.json"))
+    for gt_file in gt_files:
+        fixture_id = gt_file.stem[len("ground_truth_"):]
+        with open(gt_file) as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            for item in data:
+                gt.setdefault(item["id"], item)
+        elif isinstance(data, dict):
+            gt.setdefault(data.get("id", fixture_id), data)
+    return gt
 
 
 def measure_routing(corpus_dir: Path) -> Dict:
@@ -75,7 +97,7 @@ def measure_routing(corpus_dir: Path) -> Dict:
     ground_truth = load_ground_truth(corpus_dir)
 
     stats = {
-        "corpus_tier": manifest.get("tier", "A"),
+        "corpus_tier": manifest.get("tier") or corpus_dir.name,
         "total_images": len(fixtures),
         "total_lines": 0,
         "accepted": 0,
@@ -125,11 +147,26 @@ def measure_routing(corpus_dir: Path) -> Dict:
                 continue
 
             stats["router_enabled"] = True
+            lines = page.get("lines", [])
             for decision in routing:
                 stats["total_lines"] += 1
                 reason = decision.get("reason", "unknown")
                 if reason in stats:
                     stats[reason] += 1
+
+                # False fast-path: router-accepted lines that don't match GT.
+                # Resolve the line index from the decision's stable line_id
+                # ("line-N") rather than list position.
+                if reason == "accepted":
+                    line_id = decision.get("line_id", "")
+                    suffix = line_id.rsplit("-", 1)[-1]
+                    if suffix.isdigit():
+                        line_idx = int(suffix)
+                        if line_idx < len(lines) and line_idx < len(page_gt_lines):
+                            ocr_text = lines[line_idx].get("text", "").strip()
+                            gt_text = page_gt_lines[line_idx].get("text", "").strip()
+                            if ocr_text != gt_text:
+                                stats["false_fast_path"] += 1
 
     return stats
 

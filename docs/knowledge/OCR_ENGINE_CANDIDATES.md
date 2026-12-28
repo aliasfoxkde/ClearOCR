@@ -1,11 +1,11 @@
 # OCR Engine Candidate Review
 
-**Reviewed:** 2026-12-23; feasibility spike results added 2026-12-25
-**Status:** Evaluation shortlist plus the APP-025 feasibility-spike decision. No new engine is approved for production by this document; the spike recorded a no-go for immediate integration (see below).
+**Reviewed:** 2026-12-28
+**Status:** Research record plus the APP-025 feasibility-spike decision. PP-OCRv6 Small is integrated behind the optional `inference` feature, but production quality remains gated on representative held-out evidence. No third engine is approved.
 
 ## Decision summary
 
-Keep a deterministic, model-free path for the narrow cases it can solve cheaply. Evaluate a pure-Rust LSTM engine as the general CPU fallback, and retain PP-OCRv6 Small as the stronger detector/recognizer comparison. Do not add all candidates to the product. The feasibility spike must select one useful general fallback or document why none meets the release gates.
+Keep a deterministic, model-free path for the narrow cases it can solve cheaply. PP-OCRv6 Small is the selected optional model fallback and is integrated behind the `inference` feature. The pure-Rust feasibility spike recorded no-go for immediate third-engine integration; do not add another engine without evidence that it clears the existing quality/runtime gates.
 
 The terms matter:
 
@@ -21,7 +21,7 @@ The terms matter:
 | `tesseract-core` 5.5.3-0 | Pure-Rust port of Tesseract 5 LSTM | Stable public API; documented no C compilation or `*-sys` dependencies; wasm-safe core; page segmentation, thresholding and dictionaries | Current docs state the `eng` LSTM model is supported; legacy OEM 0 is not implemented; pre-release version and limited docs coverage; verify registry availability/features in a clean build | High-priority feasibility candidate, especially for English CPU/WASM |
 | `tesseroxide` 0.1.0 | Pure-Rust Tesseract 5.5.4 / Leptonica 1.87 port | Reads external `.traineddata`; line/page recognition, layout analysis, PSM and result hierarchy; documents a multilang module | Very early API; confirm actual language combinations, wasm32 build/runtime, dependencies, licence and memory; no models bundled | Evaluate alongside tesseract-core; do not assume multilang/WASM parity |
 | `ocrs` 0.14.0 | Rust OCR pipeline using learned ONNX models through RTen | Rust library with wasm-bindgen path; detection + recognition pipeline; MIT OR Apache-2.0 crate metadata | Upstream labels it early preview; current language support is Latin alphabet; requires separate model artifacts and explicit model lifecycle; learned model, not deterministic OCR | Secondary benchmark candidate if useful against Tesseract/PP-OCRv6 |
-| PP-OCRv6 Small | Existing ClearOCR native ONNX detector/recognizer prototype; browser PaddleOCR.js proof-of-concept | Existing pipeline and preprocessing/decoding work; multilingual comparison; strongest current model-based candidate in project research | Not integrated into `clearocr-app`; explicit acquisition transport is implemented (PR #32); browser/native runtime and real-world quality gates remain open | Retain as the model fallback benchmark and likely integration candidate |
+| PP-OCRv6 Small | Existing ClearOCR native ONNX detector/recognizer prototype; browser PaddleOCR.js proof-of-concept | Existing pipeline and preprocessing/decoding work; multilingual comparison; strongest current model-based candidate in project research | Integrated into `clearocr-app` behind `inference`; explicit checksum-verified acquisition is implemented. Real-world held-out quality and native runtime/package gates remain open | Keep as the optional model fallback; no production-quality claim |
 | `tesseract-rs` 0.6.x | Rust bindings around compiled/system C++ Tesseract and Leptonica | Useful native reference implementation and compatibility/oracle path | Not pure Rust; C/C++ toolchain and native packaging burden; not the shared WASM engine | Optional native-only comparison, not the default cross-platform architecture |
 
 ## Model artifacts are a separate decision

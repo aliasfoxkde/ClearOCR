@@ -2,7 +2,7 @@
 
 ClearOCR is a local-first OCR project for images and multi-page documents, built around shared Rust application logic, explicit uncertainty and local processing.
 
-> **Status:** developer preview (`v0.2.0`). The web app includes a PDF workbench (page rendering, embedded-text extraction, per-page OCR routing) and a local Studio library for Markdown/text, metadata, tags, revisions and exports. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay with split/merge/delete/reorder, TXT/Markdown/JSON/searchable-PDF export). The classical recognizer remains an experimental fixed 5×7 template baseline for clean, high-contrast Latin letters (upper and lower case) and digits. An optional PP-OCRv6 Small neural engine is integrated behind explicit model acquisition (opt-in, checksum-verified, not enabled by default).
+> **Status:** developer preview (`v0.3.0`). The web app includes a PDF workbench (page rendering, embedded-text extraction, per-page OCR routing) and a local Studio library for Markdown/text, metadata, tags, revisions and exports. The Workspace runs experimental on-device OCR end to end (queue, WASM worker, review overlay with split/merge/delete/reorder, TXT/Markdown/JSON/searchable-PDF export). The classical recognizer remains an experimental fixed 5×7 template baseline for clean, high-contrast Latin letters (upper and lower case) and digits. An optional PP-OCRv6 Small neural engine is integrated behind explicit model acquisition (opt-in, checksum-verified, not enabled by default).
 
 ## Start here
 - [[Getting Started]]
@@ -14,7 +14,7 @@ ClearOCR is a local-first OCR project for images and multi-page documents, built
 - [[Development and Roadmap]]
 - [Project website](https://aliasfoxkde.github.io/ClearOCR/)
 - [Studio preview](https://aliasfoxkde.github.io/ClearOCR/app/)
-- [Latest developer preview release](https://github.com/aliasfoxkde/ClearOCR/releases/tag/v0.1.0-beta.1)
+- [Latest developer preview release](https://github.com/aliasfoxkde/ClearOCR/releases)
 - [PDF/release architecture and handoff](https://github.com/aliasfoxkde/ClearOCR/tree/main)
 - [Source repository](https://github.com/aliasfoxkde/ClearOCR)
 

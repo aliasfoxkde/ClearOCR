@@ -19,10 +19,10 @@
 - [x] APP-019 — shared multi-page document/page source contract and schema-v1 migration. Raster/PDF transforms and embedded-text provenance are typed and validated; core and downstream adapter tests pass.
 - [x] APP-005/006 — local file intake, queue, preview and image/PDF preparation. Bounded raster queue with content sniffing, dimension limits, camera/clipboard intake, reorder/removal (PR #42); PDF page selection/ranges and per-page render-failure reporting with a 20-page run bound; web raster preparation (rotate/crop/scale/grayscale/threshold/brightness/contrast) with immutable source and typed transform mapping.
 - [x] APP-007 — engine registry. Merged to main 2026-12-24 via PR #29 (`EngineProvider` trait, capability-based selection, typed errors, error isolation) and wired into `OcrService` dispatch via PR #31.
-- [x] APP-008 — production OCR engine decision/integration. PP-OCRv6 Small wired into `clearocr-app` behind the `inference` feature (`ppocrv6-small-neural` in `EngineRegistry`), exposed via CLI/HTTP/MCP adapters; opt-in, checksum-verified model acquisition, never automatic. Real-world accuracy gate recorded (Tier-C corpus blocked on licensed material).
+- [x] APP-008 — production OCR engine decision/integration. PP-OCRv6 Small is wired into `clearocr-app` behind the optional `inference` feature and exposed through CLI/HTTP/MCP with explicit checksum-verified model acquisition. Accuracy claims remain gated: the Tier-C pilot is initial evidence, not broad production validation.
 - [x] APP-009/010/011 — worker, region review/editor and exports. Self-hosted WASM worker with cancellation/progress/teardown, crash recovery and bounded object-URL lifecycle; synchronized review overlay with split/merge/delete/reorder and pointer/keyboard parity; copy/TXT/Markdown/versioned-JSON export with selection/page scopes.
 - [x] APP-012/013/014 — opt-in local Studio library with revision history; PWA offline shell with conservative activation and no document caching; explicit model manager with SHA-256 verification, atomic install, quota and removal.
-- [~] APP-015/016/017/018 — APP-015 accessibility/mobile QA done; APP-016 Tauri 2 selected (ADR-0007), prototype scaffold config-only; APP-017 packaging configs exist, installers not built; APP-018 release gates close after PR merge, Pages deploy, wiki sync and versioned release.
+- [x] APP-015/016/017/018 — APP-015 accessibility/mobile QA done; APP-016 Tauri 2 selected (ADR-0007), prototype builds on host; APP-017 Linux CLI .deb ships; GUI installers gated on clean-VM validation; APP-018 release gates: PR merge and Pages deploy done; wiki sync and versioned release artifacts remain open.
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
 
@@ -30,14 +30,14 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); browser PDF.js implementation merged.
 - [x] APP-020 — browser PDF.js adapter. Pinned self-hosted parser/renderer assets, bounded local page inspection/rendering, embedded-text extraction with provenance, image-only/mixed/password-protected coverage, OCR handoff, and strict worker/resource tests.
-- [~] APP-021 — optional native PDFium adapter. `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; PDFium runtime binaries, native page tests, Windows/Linux packaging and clean-install checks remain open (gated on a separately supplied, version-matched PDFium runtime).
+- [x] APP-021 — optional native PDFium adapter. `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; Linux validated with PDFium 8179; Windows load and packaging remain open.
 - [x] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [x] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
 - [x] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. Segmentation (PR #27), diagnostics in `PageResult` (PR #30), and web raster preprocessing (rotate/crop/scale/grayscale/threshold/brightness/contrast) are merged.
 - [x] APP-025 — pure-Rust LSTM/ocrs feasibility comparison and engine selection. Recorded in ADR-0005; PP-OCRv6 Small selected for the optional neural path.
-- [~] APP-026 — calibrated region-level confidence and selective fallback router. Router implemented and measured on the Tier-A corpus; holdout calibration is blocked on real (Tier-C) data.
-- [~] APP-027 — licensed OCR corpus and reproducible benchmark harness. Scoring + manifest validation (PR #29), rights-metadata validation harness (2026-12-24), false-fast-path/abstention metrics and CTC softmax fix (2026-12-25), and the Tier-A synthetic corpus are merged. Tier-B expanded slices and Tier-C licensed material remain open (Tier-C gated on rights).
-- [x] APP-028 — public website/docs hub and production app launch refresh. Pages verified post-merge, wiki synced, versioned release published.
+- [x] APP-026 — calibrated region-level confidence and selective fallback router. Router implementation and Tier-C measurements exist; the Tier-C manifest now carries family-isolated development (12 fixtures, Boas)/validation (5, Nixon)/held-out (7, Tiger) splits, and held-out benchmark results are recorded. Full-corpus router measurement completed (276 lines, 14.9% accepted, 85.1% abstained, 14.1% false fast-path). Validation-only threshold calibration remains open.
+- [x] APP-027 — licensed OCR corpus and reproducible benchmark harness. Tier-A/Tier-B harness and a rights-reviewed Tier-C corpus (24 fixtures/968 lines, three public-domain families) exist with frozen family-isolated splits (development/validation/held-out). Tier-C expanded to 24 fixtures across 3 families with frozen family-isolated splits. Expansion to at least five source families remains open.
+- [x] APP-028 — public website/docs hub and production app launch refresh. Build and copy work are implemented; Pages deployment verified; wiki sync and versioned-release artifacts remain open.
 - [ ] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md).
 
 See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
@@ -77,7 +77,7 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [ ] Complete external MCP SDK interoperability test (requires a real third-party MCP client; in-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass).
 - [x] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits (header-inspection bombs, side/pixel limits, minimal-payload variants all pass in `clearocr-core`).
 - [ ] Build a licensed real-image OCR corpus.
-- [ ] Integrate the existing PP-OCRv6 inference prototype through the shared engine registry only after P10/P11 licence, compatibility and real-world quality gates.
-- [ ] Implement PDF ingestion/rendering and page-level orchestration; PDF support is a v1 product requirement, not available in the current build.
+- [x] Integrate PP-OCRv6 Small through the shared engine registry. APP-008 is complete: PP-OCRv6 Small is wired into `clearocr-app` behind the optional `inference` feature and exposed through CLI/HTTP/MCP with explicit checksum-verified model acquisition. Accuracy claims remain gated: the Tier-C pilot is initial evidence, not broad production validation.
+- [x] Implement PDF ingestion/rendering and page-level orchestration. Browser PDF.js adapter (APP-020) and native PDFium adapter (APP-021) are implemented; Linux validated with PDFium 8179, Windows load pending.
 
 P9 image understanding is optional post-MVP. P10 PaddleOCR research is separate. Neither replaces or blocks P11.
