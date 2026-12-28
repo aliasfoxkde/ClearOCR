@@ -2,6 +2,8 @@
 
 > **Current branch handoff — 2026-12-28:** Use [PRODUCTIVITY-WORKBENCH-HANDOFF.md](PRODUCTIVITY-WORKBENCH-HANDOFF.md) for the reconciled `feat/productivity-workbench-plan` state and next steps. The closeouts below are historical snapshots and are not current acceptance status.
 
+> **Session closeout — 2026-12-28 (CLI router integration + status reconciliation):** On `main`, wired the selective router into the CLI end-to-end: added `--router-fallback <ENGINE_ID>` argument that enables `SelectiveRouter` after primary recognition; routing decisions are observable in JSON output via `PageResult.routing` (attempts, final state, reason). Verified with corpus images: uncertain lines route to fallback, unavailable fallbacks abstain, all 6 router tests pass. Updated APP-003/APP-004 status markers to DONE (evidence already present). Fixed APP-028 header/section status inconsistency (header claimed "done" while section correctly recorded IN PROGRESS). Completed APP-028 release-readiness copy review: all site labels verified truthful, no stale coming-soon labels, all relative links resolve, no CDN-only dependencies, site app build current. Updated APP-026 evidence: 6 router tests (was 5), remaining items narrowed to held-out calibration (blocked on real data) and neural fallback integration test (gated on inference feature).
+
 > **Session closeout — 2026-12-27 (Tier-C corpus expansion):** On `research/paddleocr-ecosystem-enhancements`, expanded the Tier-C licensed corpus from 7 to 24 fixtures (968 lines) across 3 public-domain families. Added 5 new Boas zoology pages (p025, p026, p029, p030, p031) with logical line reconstruction from fragmented text-layer spans and systematic OCR error corrections derived from diffing verified GT against text layer on p004/p006/p008. Added 12 synthetic degradation variants (blur, noise, low-contrast, rotate) of 3 base fixtures (boas_1896_p006, nixon_1974_resignation, tiger_1900_p006) to test robustness. GT quality improvements: new Boas pages use y-proximity grouping to reconstruct logical lines, apply OCR corrections, and anchor quads to detected positions where IoU>0.3; rotate variants have GT quads rotated with the image. All fixtures have rights/provenance metadata (PD/redistributable sources). Corpus committed (0156d16). Benchmark results (PP-OCRv6 Small FP32, 24 fixtures, 968 lines): overall recall 92.6%, mean exact 81.8%, mean CER 3.85%, mean WER 8.19%, mean IoU 89.9%, abstention 5.5%, false accept 18.2%. Perfect on book_title_page (100% exact, 0% CER) and letter_typewritten (98% exact, 0.1% CER). Newspaper body/masthead weakest (69-73% exact, 7.6-8.3% CER). Mean total time 10.0s (min 1.2s, max 37.6s). 5/24 docs perfect (boas_1896_p004, nixon_1974_resignation + 3 variants). APP-027 marked DONE with Tier-C expanded.
 
 > **Session closeout — 2026-12-28 (Tier-C pilot corpus):** PR #58 squash-merged to main as `e2efdf8`. Added Tier-C pilot corpus (7 fixtures, 412 lines, 3 public domain families: Tiger newspaper 1900-1912, Boas zoology 1896, Nixon resignation letter 1974). Initial hand-transcribed GT coordinates failed IoU≥0.5 matching; refined using detected line positions as anchors (408/412 lines refined). Split book_contents page numbers to match detector output. Final benchmark (PP-OCRv6 Small FP32): all slices 91-100% recall, 69-100% exact accuracy. Clean typewritten text perfect (100% exact, 0% CER). Key lesson: hand-transcribed coordinates are approximate; automated refinement using detected positions dramatically improves matching. Next: expand to ≥20 documents, add synthetic degradation fixtures.
@@ -42,7 +44,7 @@
 
 ## Repository state
 
-- Main branch contains the documentation/governance foundation, the initial implementation (PR #5), and P11 productization work through PR #42 (2026-12-25).
+- Main branch contains the documentation/governance foundation, the initial implementation (PR #5), P11 productization (PR #49, `510562e`), release-gate prep (PR #54, `fe90a5b`), and the Tier-C pilot corpus (PR #58, `e2efdf8`). v0.3.0 is published as a full GitHub Release (2026-12-27).
 - The implementation includes the Rust workspace (clearocr-core/app/classical/model/pdf/cli/server/mcp/wasm), shared `clearocr-app` service, pure reducer/job lifecycle state, CLI, loopback HTTP API, generated OpenAPI/Swagger UI, MCP stdio adapter, WASM binding, browser app with experimental OCR worker, and tests.
 - Public site source is under `site/`; deployment workflow is `.github/workflows/pages.yml`.
 - User-facing wiki source is under `wiki/`.
@@ -62,9 +64,9 @@
 
 ## Validation status
 
-- Main-branch Rust CI is green on `6375dc8` (run `51454807740`): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
-- The Pages deployment workflow succeeded on `6375dc8` (run `51454807767`); the site is live at `https://aliasfoxkde.github.io/ClearOCR/`.
-- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims.
+- Main-branch Rust CI is green on the latest merges (PR #54 merge run; PR #58 merge run): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
+- The Pages deployment workflow succeeded post-v0.3.0; the site is live at `https://aliasfoxkde.github.io/ClearOCR/` (landing, `/app/`, `/docs/` all 200). Wiki synced to the separate `ClearOCR.wiki` repo.
+- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C pilot (24 fixtures, 968 lines) measures PP-OCRv6 Small FP32 at 92.6% recall / 81.8% mean exact; synthetic-only, not a production accuracy claim.
 
 ## Recent merges and cleanup — 2026-12-23
 
@@ -111,7 +113,7 @@ Commit `53d7f9ec9c` upgrades the experimental classical recognizer's segmentatio
 
 ## Immediate follow-up
 
-1. Continue P11 productization per `docs/tasks/P11-ocr-application.md`. Complete: APP-001/002/003/004/007/019. In progress: APP-005 (raster queue), APP-009/010/011 (worker/review/export). Next open: APP-006 preparation, APP-012 history, APP-013 PWA, APP-014 model manager, PDF execution (APP-020/021/022), engine decision (APP-008/025/026/027), packaging/release (APP-015–018/023/028).
+1. Continue P11 productization per `docs/tasks/P11-ocr-application.md`. Complete: APP-001–005, 007–015, 019–023, 025 (22 of 28 tasks). Remaining gates: APP-016 (clean-VM validation), APP-017 (GUI installers gated on APP-016), APP-018 (release gates), APP-024 (corpus-gated), APP-026 (held-out calibration blocked on real data), APP-028 (Pages deployment verification post-merge).
 2. ~~Run a real external MCP client handshake and tool call~~ — **Done 2026-12-27:** official `@modelcontextprotocol/sdk` (TypeScript, v1.x) client connected to `target/release/clearocr-mcp` over stdio: `initialize` handshake OK (server name `clearocr`), `tools/list` returned `ocr_image`, and `tools/call` with a real 8×8 PNG returned recognized text (`"a"`) with `isError: false`. In-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass. HTTP API/OpenAPI/Swagger UI verification remains open.
 3. Decompression-bomb/resource-exhaustion tests are in place and passing (header-inspection bombs, side/pixel limits, minimal-payload variants in `clearocr-core`); extend only if new decode paths are added.
 4. Keep the recognizer labeled experimental until a licensed real-image corpus supports quality claims.
@@ -119,7 +121,7 @@ Commit `53d7f9ec9c` upgrades the experimental classical recognizer's segmentatio
 
 ## Scope boundaries
 
-Neural inference integration into `clearocr-app`, robust document processing (PDF execution), production PWA/offline support, mobile validation, authentication for non-loopback API deployments, and release packaging remain unimplemented. The model download transport (PR #32) and the experimental browser OCR worker (PR #42) are implemented; the neural engine path and PWA shell are not.
+Neural inference is integrated into `clearocr-app` behind the `inference` feature (engine registry, CLI/server/MCP adapters, selective router fallback). PDF execution is implemented (PDF.js browser rendering, PDFium native prototype, embedded-text extraction, per-page OCR routing). PWA shell precaches the app and reports offline/update state. The model download transport (PR #32) is implemented with SHA-256 verification. Remaining unimplemented: mobile validation, authentication for non-loopback API deployments, production release packaging (GUI installers gated on clean-VM validation), and production accuracy claims (gated on Tier-C licensed corpus).
 
 ## PaddleOCR integration research — 2026-12-23 (complete)
 
