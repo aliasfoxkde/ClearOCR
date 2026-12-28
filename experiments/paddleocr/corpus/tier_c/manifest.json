@@ -78,7 +78,7 @@
       "lines": 91,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan)",
       "redistribution": "redistributable",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -92,7 +92,7 @@
       "lines": 44,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -106,7 +106,7 @@
       "lines": 192,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -241,7 +241,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "blur",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -256,7 +256,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "noise",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -271,7 +271,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "low_contrast",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -286,7 +286,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "rotate",
-      "split": "test",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -374,7 +374,7 @@
     "assignments": {
       "boas-zoology-1896": "development",
       "nixon-resignation-1974": "validation",
-      "tiger-newspaper": "test"
+      "tiger-newspaper": "held-out"
     }
   },
   "split_statistics": {
@@ -392,7 +392,7 @@
         "nixon-resignation-1974"
       ]
     },
-    "test": {
+    "held-out": {
       "fixtures": 7,
       "lines": 503,
       "families": [

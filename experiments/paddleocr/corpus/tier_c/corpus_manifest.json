@@ -53,7 +53,7 @@
       "lines": 10,
       "license": "Public domain (US federal government record; Wikimedia Commons scan)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -67,7 +67,7 @@
       "lines": 91,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -81,7 +81,7 @@
       "lines": 44,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -95,7 +95,7 @@
       "lines": 192,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -170,7 +170,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "blur",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -185,7 +185,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "noise",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -200,7 +200,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "low_contrast",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -215,7 +215,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "rotate",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -230,7 +230,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "blur",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -245,7 +245,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "noise",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -260,7 +260,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "low_contrast",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
@@ -275,7 +275,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "rotate",
-      "split": "development",
+      "split": "held-out",
       "permission": "redistribution permitted"
     },
     {
