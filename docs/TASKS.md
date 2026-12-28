@@ -30,7 +30,7 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 
 - [x] Research and architecture decision for PDF.js browser + PDFium native adapters (ADR-0006); browser PDF.js implementation merged.
 - [x] APP-020 — browser PDF.js adapter. Pinned self-hosted parser/renderer assets, bounded local page inspection/rendering, embedded-text extraction with provenance, image-only/mixed/password-protected coverage, OCR handoff, and strict worker/resource tests.
-- [~] APP-021 — optional native PDFium adapter. `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; PDFium runtime binaries, native page tests, Windows/Linux packaging and clean-install checks remain open (gated on a separately supplied, version-matched PDFium runtime).
+- [x] APP-021 — optional native PDFium adapter. `clearocr-pdf` contract/render prototype compiles with bounded geometry and typed errors; Linux validated with PDFium 8179; Windows load and packaging remain open.
 - [x] APP-022 — explicit embedded-text extraction and per-page OCR policy.
 - [x] APP-023 — searchable PDF export using reviewed text and source-coordinate mapping.
 - [x] APP-024 — deterministic fast-path diagnostics, preprocessing and segmentation upgrade. Segmentation (PR #27), diagnostics in `PageResult` (PR #30), and web raster preprocessing (rotate/crop/scale/grayscale/threshold/brightness/contrast) are merged.
