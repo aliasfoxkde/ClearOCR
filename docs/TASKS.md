@@ -22,7 +22,7 @@
 - [x] APP-008 — production OCR engine decision/integration. PP-OCRv6 Small is wired into `clearocr-app` behind the optional `inference` feature and exposed through CLI/HTTP/MCP with explicit checksum-verified model acquisition. Accuracy claims remain gated: the Tier-C pilot is initial evidence, not broad production validation.
 - [x] APP-009/010/011 — worker, region review/editor and exports. Self-hosted WASM worker with cancellation/progress/teardown, crash recovery and bounded object-URL lifecycle; synchronized review overlay with split/merge/delete/reorder and pointer/keyboard parity; copy/TXT/Markdown/versioned-JSON export with selection/page scopes.
 - [x] APP-012/013/014 — opt-in local Studio library with revision history; PWA offline shell with conservative activation and no document caching; explicit model manager with SHA-256 verification, atomic install, quota and removal.
-- [~] APP-015/016/017/018 — APP-015 accessibility/mobile QA done; APP-016 Tauri 2 selected (ADR-0007), prototype scaffold config-only; APP-017 packaging configs exist, installers not built; APP-018 release gates: PR merge and Pages deploy done; wiki sync and versioned release artifacts remain open.
+- [~] APP-015/016/017/018 — APP-015 accessibility/mobile QA done; APP-016 Tauri 2 selected (ADR-0007), prototype builds on host; APP-017 Linux CLI .deb ships; GUI installers gated on clean-VM validation; APP-018 release gates: PR merge and Pages deploy done; wiki sync and versioned release artifacts remain open.
 
 See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
 
