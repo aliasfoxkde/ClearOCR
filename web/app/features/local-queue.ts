@@ -319,6 +319,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   resultUrls.push(imageUrl);
+  let pageLineOffset = 0;
   for (const page of documentResult.pages) {
     const figure = document.createElement("figure");
     figure.className = "review-page";
@@ -339,7 +340,8 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     if (mapping) {
       geometry.setAttribute("transform", `matrix(${mapping.xx} ${mapping.yx} ${mapping.xy} ${mapping.yy} ${mapping.x0} ${mapping.y0})`);
     }
-    page.lines.forEach((line, index) => {
+    page.lines.forEach((line, pageLineIndex) => {
+      const index = pageLineOffset + pageLineIndex;
       const region = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       region.setAttribute("x", String(line.bounds.x));
       region.setAttribute("y", String(line.bounds.y));
@@ -359,6 +361,7 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
       });
       geometry.append(region);
     });
+    pageLineOffset += page.lines.length;
     overlay.append(geometry);
     imageFrame.append(sourceImage, overlay);
     figure.append(imageFrame);
@@ -372,10 +375,10 @@ function renderDocument(file: File, documentResult: OcrDocument): void {
     row.className = "review-line";
     row.dataset.lineIndex = String(index);
     const label = document.createElement("label");
-    label.textContent = `Line ${line.order + 1}`;
+    label.textContent = `Line ${index + 1}`;
     const editor = document.createElement("textarea");
     editor.value = line.text;
-    editor.setAttribute("aria-label", `Edit line ${line.order + 1}`);
+    editor.setAttribute("aria-label", `Edit line ${index + 1}`);
     const state = document.createElement("span");
     state.className = "review-state";
     const pageIndex = documentResult.pages.findIndex((page) => page.lines.includes(line));

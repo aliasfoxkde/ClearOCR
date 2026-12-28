@@ -107,6 +107,54 @@ test("rotates a working raster while mapping OCR geometry to the original source
   expect(exported.documents[0]?.ocr_document.provenance.transforms).toEqual(["rotate_clockwise:90"]);
 });
 
+test("keeps source-region selection linked to the correct review row across pages", async ({ page }) => {
+  const documentResult = {
+    schema_version: 2,
+    document_id: "two-page-document",
+    pages: ["first", "second"].map((text, index) => ({
+      id: `page-${index + 1}`,
+      index,
+      width: 16,
+      height: 16,
+      source: { kind: "raster", source_width: 16, source_height: 16, raster_to_source: { xx: 1, xy: 0, yx: 0, yy: 1, x0: 0, y0: 0 } },
+      lines: [{
+        id: `line-${index + 1}`,
+        order: 0,
+        text,
+        bounds: { x: 2, y: 2, width: 8, height: 8 },
+        glyphs: [],
+      }],
+      diagnostics: null,
+      routing: null,
+    })),
+    provenance: { engine: { id: "fixture-engine", version: "test" }, schema_version: 2, transforms: [] },
+    warnings: [],
+  };
+  await page.route("**/ocr-worker-*.js", (route) => route.fulfill({
+    status: 200,
+    contentType: "text/javascript",
+    body: `self.onmessage = ({ data }) => self.postMessage({ id: data.id, document: ${JSON.stringify(documentResult)} });`,
+  }));
+  await page.goto("/ClearOCR/app/");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 16;
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+  await page.locator("#file-input").setInputFiles({ name: "two-page.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  const regions = page.locator(".source-region");
+  await expect(regions).toHaveCount(2);
+  await regions.nth(1).focus();
+  await regions.nth(1).press("Enter");
+  await expect(page.locator(".review-line").nth(1)).toHaveClass(/active/);
+  await expect(page.locator(".review-line").nth(0)).not.toHaveClass(/active/);
+  await expect(page.locator(".review-line").nth(1).locator("textarea")).toBeFocused();
+});
+
 test("restarts a crashed OCR worker and continues with later files", async ({ page }) => {
   let workerLoads = 0;
   await page.route("**/ocr-worker-*.js", async (route) => {

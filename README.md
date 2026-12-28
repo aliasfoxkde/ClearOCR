@@ -4,7 +4,7 @@
 
 **Local-first OCR for images and multi-page documents, with a shared Rust engine layer and web/native interfaces.**
 
-> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. The Web app can run this baseline locally in a WASM worker, but it is not representative-quality production OCR. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model`; it is not connected to `clearocr-app` or approved for production. Browser PDF inspection and the opt-in Markdown document library are separate from OCR; PDF pages are not connected to OCR.
+> **Implementation status:** Rust application foundation and shared adapters are implemented. The deterministic recognizer is an experimental 5x7 template baseline for clean, high-contrast uppercase Latin and digits. The Web app can run this baseline locally in a WASM worker, including bounded rasterized PDF page selections, but it is not representative-quality production OCR. PDF results currently use raster-pixel geometry and are not mapped back to PDF points. A PP-OCRv6 Small ONNX inference prototype exists in `clearocr-model`; it is not connected to `clearocr-app` or approved for production. The opt-in Markdown document library remains separate from OCR.
 
 ## Current foundation
 
@@ -63,7 +63,7 @@ No real-world accuracy or speed claim is made. A licensed representative corpus 
 
 ## Product application plan
 
-The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. The Workspace runs the experimental deterministic baseline on queued raster images in a browser worker; users can review line regions, edit text while retaining raw OCR, and copy or download TXT/versioned JSON. Results remain in the current session. PDF inspection does not feed OCR. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only. A static app shell and local OCR/PDF assets can reload offline after their first online visit; mobile installation/update lifecycle and OCR job/result history remain incomplete.
+The responsive TypeScript/Vite app is available at [the app entry point](site/app/index.html). It includes Workspace, Documents, History, Models and Settings views. The Workspace runs the experimental deterministic baseline on queued raster images and bounded rasterized PDF page selections in a browser worker; users can review line regions, edit text while retaining raw OCR, and copy or download TXT/versioned JSON. Results remain in the current session. PDF-point mapping, full mixed-page routing and production PDF acceptance remain incomplete. Its opt-in local library stores user-authored/imported Markdown and revision history in IndexedDB and can classify text documents from their filenames. Image/PDF source references store filenames only. A static app shell and local OCR/PDF assets can reload offline after their first online visit; mobile installation/update lifecycle and OCR job/result history remain incomplete.
 
 - [Application product specification](docs/planning/APP_PRODUCT_SPEC.md)
 - [UX and interaction design](docs/planning/APP_UX_AND_INTERACTION.md)

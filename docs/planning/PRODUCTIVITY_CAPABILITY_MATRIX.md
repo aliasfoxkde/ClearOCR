@@ -1,7 +1,7 @@
 # Productivity Capability Matrix — Proposed P12/P13
 
 **Status:** Planning matrix only; no proposed capability below is a release claim.  
-**Evidence date:** 2026-12-24  
+**Evidence date:** 2026-12-28
 **Authority:** P11 shipped/current state remains in [APP_CAPABILITY_MATRIX.md](APP_CAPABILITY_MATRIX.md). This matrix tracks post-v1 product proposals and must not overwrite the frozen P11 capability contract.
 
 ## Status vocabulary
@@ -20,9 +20,9 @@
 | CLI | Local raster image OCR and JSON output. | No portable profile runner, folder watcher or structured extraction workflow. |
 | HTTP | Local loopback server with /health and /v1/ocr. | No profile/job/history API. |
 | MCP | Stdio adapter with the OCR tool baseline. | No profile, history or document-field tools. |
-| WASM | Shared browser-safe binding source. | Browser worker/UI end-to-end OCR remains incomplete. |
-| Web UI | Responsive TypeScript/Vite shell, queue and experimental PDF inspection. | OCR execution, complete PDF-to-OCR, PWA persistence and review/export workflow are not complete. |
-| PDF | PDF.js inspection slice and shared page source contract. | Production page-level OCR handoff and native PDFium remain open. |
+| WASM | Shared browser-safe binding runs the experimental deterministic recognizer through the application service. | Recognition is not representative-quality production OCR; provider progress/cancel and broader engine decision remain open. |
+| Web UI | Responsive shell, bounded local raster queue, experimental worker OCR, session review/edit, TXT/versioned JSON export, offline shell, and selected/range PDF raster intake. | PDF results use raster-pixel geometry; complete PDF mapping/routing, durable OCR history, PWA lifecycle and release acceptance remain open. |
+| PDF | Pinned self-hosted PDF.js supports bounded local inspection, embedded-text preview and selected/range raster queueing to OCR. | PDF-point mapping, mixed-page policy, representative coverage and packaged native PDFium remain open. |
 | Desktop | Tauri decision/prototype and packaging are P11 work. | No claim that a fully packaged ClearOCR Local product is available. |
 
 ## Proposed capability by deployment surface

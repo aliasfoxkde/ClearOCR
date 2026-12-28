@@ -59,8 +59,8 @@ The browser's File System Access API is an enhancement, not a baseline dependenc
 At the reviewed branch state:
 - The Rust workspace already has the shared core/application service and CLI, local HTTP, MCP and WASM adapters.
 - The current CLI processes local raster images; current HTTP surface is the loopback server with /health and /v1/ocr; the current MCP baseline exposes OCR, not profile automation.
-- The TypeScript/Vite shell exists, but the app OCR execution and production PDF-to-OCR workflow remain disconnected/incomplete.
-- PDF.js browser inspection is experimental; native PDFium integration remains planned.
+- The TypeScript/Vite app runs the experimental deterministic recognizer in a browser worker for bounded raster input and selected/range PDF pages rasterized locally. PDF OCR results use raster-pixel geometry; full PDF-point mapping, mixed-page routing and production acceptance remain incomplete.
+- PDF.js inspection and raster queueing are experimental. A native PDFium adapter prototype exists, but runtime packaging and platform acceptance remain open.
 - P11 APP-016/017 already owns the desktop-host decision and native packaging work.
 
 Therefore "ClearOCR Local" is a product/deployment label for extending the existing native tooling and planned desktop package—not a claim that a separate installer/service currently exists. P13 should add use cases to the existing adapters rather than introduce parallel CLI/server/MCP implementations.

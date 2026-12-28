@@ -120,7 +120,7 @@ The Pages workflow now runs the locked Vite build before deploying `site/` on pu
 
 ### Current truth
 
-The browser app is a production-built responsive shell with experimental PDF.js inspection and an opt-in local Markdown library. It does not run OCR or install as a PWA. OCR job/result history is not implemented; PDF pages are not connected to the shared OCR service. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
+The browser app is a production-built responsive shell with experimental deterministic OCR in a browser worker, selected/range PDF raster intake, and an opt-in local Markdown library. PDF results currently use raster-pixel coordinates and are not mapped back to PDF points. OCR job/result history is not implemented; PWA install/update acceptance is incomplete. Native PDFium runtime acceptance is partial; packaging, malformed/encrypted behavior and representative PDF acceptance remain open. The deterministic recognizer remains a narrow experimental template baseline, the PP-OCRv6 inference prototype is not integrated into the shared service, and no production general OCR engine or release artifacts have been approved.
 
 ## Implementation progress — 2026-12-23
 
