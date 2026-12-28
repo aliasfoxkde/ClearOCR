@@ -31,6 +31,7 @@
 - **Permission scope:** Evaluation, modification, redistribution without restriction.
 - **Redistribution status:** Redistributable.
 - **Family ID:** `gettysburg-address-photo`
+- **Scope review (2026-12-28):** NOT added to the corpus. The image is a museum exhibit photograph: the manuscript is handwritten cursive behind reflective glass, with projected decorative wall text. ClearOCR's scope is clean printed Latin script; this fixture would measure out-of-scope capability (handwriting, glass reflection) and produce misleading scores. Rights remain cleared for future use if a printed-text scope ever expands.
 
 ### 2b. Nixon resignation letter
 
