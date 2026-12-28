@@ -214,6 +214,9 @@ Priority: optional
     )
     print(f"built {deb_path}")
     print(info.stdout)
+
+    # Remove the staging directory so it is not picked up by release packaging.
+    shutil.rmtree(arch_dir, ignore_errors=True)
     return 0
 
 
