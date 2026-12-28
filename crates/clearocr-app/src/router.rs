@@ -79,6 +79,12 @@ impl SelectiveRouter {
     ) -> RoutingSummary {
         let mut summary = RoutingSummary::default();
 
+        // Determine whether the configured fallback engine is registered.
+        let fallback_registered = config
+            .fallback_engine
+            .as_ref()
+            .is_some_and(|engine_id| registry.get(engine_id).is_some());
+
         // Run fallback engine once on the whole image if configured.
         let fallback_doc = config.fallback_engine.as_ref().and_then(|engine_id| {
             let options = OcrOptions::default();
@@ -98,7 +104,8 @@ impl SelectiveRouter {
             for line in &mut page.lines {
                 summary.total_lines += 1;
 
-                let decision = Self::route_line(line, fallback_doc.as_ref(), config);
+                let decision =
+                    Self::route_line(line, fallback_doc.as_ref(), fallback_registered, config);
 
                 match decision.reason {
                     RouteReason::Accepted => summary.accepted += 1,
@@ -120,9 +127,15 @@ impl SelectiveRouter {
     }
 
     /// Route a single line.
+    ///
+    /// `fallback_registered` indicates whether the configured fallback engine
+    /// is present in the registry. When `fallback_doc` is `None` but a fallback
+    /// engine was configured, the reason distinguishes "engine not registered"
+    /// (`FallbackUnavailable`) from "engine ran but failed" (`FallbackFailed`).
     fn route_line(
         line: &mut TextLine,
         fallback_doc: Option<&OcrDocument>,
+        fallback_registered: bool,
         config: &RouterConfig,
     ) -> RoutingDecision {
         // Determine if the line is uncertain.
@@ -155,8 +168,10 @@ impl SelectiveRouter {
                 final_state: AcceptanceState::Uncertain,
                 reason: if config.fallback_engine.is_none() {
                     RouteReason::NoFallbackConfigured
+                } else if !fallback_registered {
+                    RouteReason::FallbackUnavailable
                 } else {
-                    RouteReason::Abstained
+                    RouteReason::FallbackFailed
                 },
             };
         };

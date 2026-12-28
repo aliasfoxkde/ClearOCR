@@ -196,9 +196,10 @@ fn test_empty_line_is_uncertain() {
 }
 
 #[test]
-fn test_fallback_cancellation() {
-    // Test that fallback cancellation is handled gracefully.
-    // When fallback engine is configured but fails, lines should be marked as fallback_failed.
+fn test_fallback_configured_but_unregistered() {
+    // When the fallback engine is configured but not registered in the
+    // registry, uncertain lines must be marked FallbackUnavailable, not
+    // Abstained. Abstained is reserved for "no fallback configured".
     let mut doc = doc_with_lines(vec![line(
         "line-1",
         vec![glyph("g1", 0, 0, 10, 10, 0.5, false)],
@@ -207,7 +208,7 @@ fn test_fallback_cancellation() {
     let image = DynamicImage::new_luma8(100, 100);
     let registry = clearocr_app::default_registry();
 
-    // Configure a fallback engine that doesn't exist (simulates cancellation/failure).
+    // Configure a fallback engine that doesn't exist.
     let config = RouterConfig {
         accept_threshold: 0.66,
         fallback_engine: Some("nonexistent-engine".to_owned()),
@@ -215,13 +216,65 @@ fn test_fallback_cancellation() {
 
     let summary = SelectiveRouter::route(&mut doc, &image, &registry, &config);
 
-    // Fallback engine not found, so fallback_doc is None.
-    // Line should be marked as abstained (fallback configured but unavailable).
     assert_eq!(summary.total_lines, 1);
-    assert_eq!(summary.abstained, 1);
+    assert_eq!(summary.fallback_unavailable, 1);
+    assert_eq!(summary.abstained, 0);
 
     let routing = doc.pages[0].routing.as_ref().unwrap();
-    assert_eq!(routing[0].reason, RouteReason::Abstained);
+    assert_eq!(routing[0].reason, RouteReason::FallbackUnavailable);
+    assert_eq!(routing[0].final_state, AcceptanceState::Uncertain);
+}
+
+#[test]
+fn test_fallback_registered_but_recognition_fails() {
+    // When the fallback engine is registered but recognition fails, the
+    // line must be marked FallbackFailed (engine ran but produced no
+    // accepted text), not FallbackUnavailable.
+    #[derive(Debug)]
+    struct FailingEngine;
+
+    impl clearocr_app::engine::EngineProvider for FailingEngine {
+        fn id(&self) -> &'static str {
+            "failing-fallback"
+        }
+        fn version(&self) -> &'static str {
+            "0.0.0"
+        }
+        fn capabilities(&self) -> clearocr_app::engine::EngineCapabilities {
+            clearocr_app::engine::EngineCapabilities::default()
+        }
+        fn recognize(
+            &self,
+            _request: clearocr_app::engine::EngineRequest<'_>,
+        ) -> Result<OcrDocument, clearocr_app::engine::EngineError> {
+            Err(clearocr_app::engine::EngineError::Recognition(
+                clearocr_core::OcrError::EmptyImage,
+            ))
+        }
+    }
+
+    let mut doc = doc_with_lines(vec![line(
+        "line-1",
+        vec![glyph("g1", 0, 0, 10, 10, 0.5, false)],
+    )]);
+
+    let image = DynamicImage::new_luma8(100, 100);
+    let mut registry = clearocr_app::default_registry();
+    registry.register(Box::new(FailingEngine));
+
+    let config = RouterConfig {
+        accept_threshold: 0.66,
+        fallback_engine: Some("failing-fallback".to_owned()),
+    };
+
+    let summary = SelectiveRouter::route(&mut doc, &image, &registry, &config);
+
+    assert_eq!(summary.total_lines, 1);
+    assert_eq!(summary.fallback_failed, 1);
+    assert_eq!(summary.fallback_unavailable, 0);
+
+    let routing = doc.pages[0].routing.as_ref().unwrap();
+    assert_eq!(routing[0].reason, RouteReason::FallbackFailed);
     assert_eq!(routing[0].final_state, AcceptanceState::Uncertain);
 }
 
