@@ -64,7 +64,7 @@
       "lines": 10,
       "license": "Public domain (US federal government record; Wikimedia Commons scan)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -78,7 +78,7 @@
       "lines": 91,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -92,7 +92,7 @@
       "lines": 44,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -106,7 +106,7 @@
       "lines": 192,
       "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
       "redistribution": "redistributable",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -181,7 +181,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "blur",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -196,7 +196,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "noise",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -211,7 +211,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "low_contrast",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -226,7 +226,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "rotate",
-      "split": "development",
+      "split": "validation",
       "permission": "redistribution permitted"
     },
     {
@@ -241,7 +241,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "blur",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -256,7 +256,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "noise",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -271,7 +271,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "low_contrast",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -286,7 +286,7 @@
       "license": "Public domain (derived from PD source)",
       "redistribution": "redistributable",
       "degradation": "rotate",
-      "split": "development",
+      "split": "test",
       "permission": "redistribution permitted"
     },
     {
@@ -367,5 +367,37 @@
     "Family-isolated splits: each source family in one split",
     "Expansion 2026-12-27: +5 Boas body-text pages (text-layer draft, OCR-error corrected)",
     "Expansion 2026-12-27: +12 synthetic degradation variants (blur/noise/low-contrast/rotate) of 3 base fixtures; GT text unchanged, rotate quads rotated with image"
-  ]
+  ],
+  "split_strategy": {
+    "method": "family_isolated",
+    "description": "Each source family assigned to exactly one split to prevent family leakage",
+    "assignments": {
+      "boas-zoology-1896": "development",
+      "nixon-resignation-1974": "validation",
+      "tiger-newspaper": "test"
+    }
+  },
+  "split_statistics": {
+    "development": {
+      "fixtures": 12,
+      "lines": 415,
+      "families": [
+        "boas-zoology-1896"
+      ]
+    },
+    "validation": {
+      "fixtures": 5,
+      "lines": 50,
+      "families": [
+        "nixon-resignation-1974"
+      ]
+    },
+    "test": {
+      "fixtures": 7,
+      "lines": 503,
+      "families": [
+        "tiger-newspaper"
+      ]
+    }
+  }
 }

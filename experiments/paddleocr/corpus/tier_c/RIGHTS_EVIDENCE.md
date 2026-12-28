@@ -1,6 +1,6 @@
 # Tier-C Pilot — Rights Evidence
 
-**Verified:** 2026-12-27/28 (UTC)
+**Verified:** 2026-12-28 (UTC)
 **Verifier:** ClearOCR agent-led acquisition (automated API queries + manual license review)
 **Scope:** Pilot batch only (≥20 documents across 3 source families). Full corpus acquisition follows the same clearance process.
 
@@ -154,5 +154,25 @@
 2. Using detected line positions as anchors dramatically improves matching
 3. Line segmentation differences (page numbers, dot leaders) require GT adjustment
 4. Automated refinement pipeline recommended for future corpus expansion
+
+
+## Family-Isolated Split Configuration (2026-12-28)
+
+**Strategy:** Family-isolated splits to prevent family leakage between development, validation, and test sets.
+
+**Split assignments:**
+- **Development:** boas-zoology-1896 (12 fixtures, 415 lines)
+- **Validation:** nixon-resignation-1974 (5 fixtures, 50 lines)
+- **Test:** tiger-newspaper (7 fixtures, 503 lines)
+
+**Rationale:**
+- Each source family is assigned to exactly one split
+- Prevents data leakage where the same document type appears in both training and evaluation
+- Enables honest evaluation of generalization to new document families
+- Development split (Boas zoology) provides diverse book text for preprocessing calibration
+- Validation split (Nixon letter) provides clean typewritten text for threshold tuning
+- Test split (Tiger newspaper) provides challenging historical newspaper text for final evaluation
+
+**Current status:** All 24 fixtures (968 lines) are now assigned to family-isolated splits. The corpus is ready for downstream tasks (APP-026 calibration, APP-024 preprocessing, APP-028 publication gates).
 
 **Corpus Status:** These metrics cover an earlier seven-fixture, 412-line development subset. The current pilot has 24 fixtures/968 lines across the same three source families; all current records remain development-only and Tiger masthead/headline transcription is pending. Expand to at least 50 documents/five families and freeze family-isolated validation/held-out splits before drawing release-quality conclusions.

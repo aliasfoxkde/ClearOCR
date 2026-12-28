@@ -1,0 +1,48 @@
+{
+  "benchmark": "PP-OCRv6 Small FP32 Native CPU ONNX Runtime",
+  "timestamp": "2026-12-28T14:45:20.919502Z",
+  "corpus": "tier_c",
+  "total_fixtures": 24,
+  "total_lines": 1708,
+  "total_time_seconds": 98.0,
+  "splits": {
+    "development": {
+      "fixtures": 12,
+      "lines": 439,
+      "family": "boas-zoology-1896",
+      "time_seconds": 32.8,
+      "avg_detection_ms": 209.9,
+      "avg_recognition_ms": 2525.3
+    },
+    "validation": {
+      "fixtures": 5,
+      "lines": 65,
+      "family": "nixon-resignation-1974",
+      "time_seconds": 3.5,
+      "avg_detection_ms": 246.6,
+      "avg_recognition_ms": 444.3
+    },
+    "test": {
+      "fixtures": 7,
+      "lines": 1204,
+      "family": "tiger-newspaper",
+      "time_seconds": 61.7,
+      "avg_detection_ms": 246.9,
+      "avg_recognition_ms": 8571.2
+    }
+  },
+  "performance": {
+    "avg_lines_per_fixture": 71.2,
+    "avg_detection_ms_per_fixture": 228.3,
+    "avg_recognition_ms_per_fixture": 3855.2,
+    "peak_rss_mb": 850.8
+  },
+  "notes": [
+    "Family-isolated splits prevent data leakage between development, validation, and test sets",
+    "Development split (Boas zoology) used for preprocessing calibration",
+    "Validation split (Nixon letter) used for threshold tuning",
+    "Test split (Tiger newspaper) used for final evaluation",
+    "Recognition time dominates pipeline time (94% of total)",
+    "Newspaper pages (test split) are 3.4x slower than book pages (development split)"
+  ]
+}
