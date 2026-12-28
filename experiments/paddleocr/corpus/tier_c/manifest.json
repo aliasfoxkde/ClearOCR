@@ -399,5 +399,12 @@
         "tiger-newspaper"
       ]
     }
+  },
+  "router": {
+    "enabled": true,
+    "primary_engine": "classical",
+    "fallback_engine": "synthetic",
+    "confidence_threshold": 0.7,
+    "description": "Selective router configuration for APP-026 measurement"
   }
 }
