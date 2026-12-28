@@ -90,7 +90,7 @@ def measure_routing(corpus_dir: Path) -> Dict:
     }
 
     for fixture in fixtures:
-        image_path = corpus_dir / fixture["path"]
+        image_path = corpus_dir / fixture["image"]
         if not image_path.exists():
             continue
 
