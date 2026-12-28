@@ -514,7 +514,9 @@ fn merge_vertical_marks(components: Vec<Component>) -> Vec<Component> {
                 break 'find;
             }
         }
-        let Some((i, j, mark_old, body_old)) = merge else { break };
+        let Some((i, j, mark_old, body_old)) = merge else {
+            break;
+        };
 
         // Drop both components from their current grid cells.
         grid.remove(i, &mark_old);
@@ -567,12 +569,7 @@ impl MergeGrid {
         }
         let first = (component.x0 / Self::CELL_WIDTH) as usize;
         let last = (component.x1 / Self::CELL_WIDTH) as usize;
-        for cell in self
-            .cells
-            .iter_mut()
-            .take(last + 1)
-            .skip(first)
-        {
+        for cell in self.cells.iter_mut().take(last + 1).skip(first) {
             cell.push(index);
         }
     }
@@ -583,12 +580,7 @@ impl MergeGrid {
         }
         let first = (component.x0 / Self::CELL_WIDTH) as usize;
         let last = (component.x1 / Self::CELL_WIDTH) as usize;
-        for cell in self
-            .cells
-            .iter_mut()
-            .take(last + 1)
-            .skip(first)
-        {
+        for cell in self.cells.iter_mut().take(last + 1).skip(first) {
             if let Some(position) = cell.iter().position(|&value| value == index) {
                 cell.remove(position);
             }
