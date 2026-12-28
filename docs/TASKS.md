@@ -78,6 +78,6 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [x] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits (header-inspection bombs, side/pixel limits, minimal-payload variants all pass in `clearocr-core`).
 - [ ] Build a licensed real-image OCR corpus.
 - [ ] Integrate the existing PP-OCRv6 inference prototype through the shared engine registry only after P10/P11 licence, compatibility and real-world quality gates.
-- [ ] Implement PDF ingestion/rendering and page-level orchestration; PDF support is a v1 product requirement, not available in the current build.
+- [x] Implement PDF ingestion/rendering and page-level orchestration. Browser PDF.js adapter (APP-020) and native PDFium adapter (APP-021) are implemented; Linux validated with PDFium 8179, Windows load pending.
 
 P9 image understanding is optional post-MVP. P10 PaddleOCR research is separate. Neither replaces or blocks P11.
