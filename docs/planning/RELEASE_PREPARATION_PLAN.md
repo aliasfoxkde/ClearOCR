@@ -1,6 +1,6 @@
 # ClearOCR — PDF Application and Release Preparation Plan
 
-**Status:** Browser P11 workflow implementation is substantially complete; release acceptance remains open. Native PDFium packaging, clean-VM desktop validation, GUI installers, corpus validation/held-out splits and exact-source release publication are still gated.
+**Status:** Browser P11 workflow implementation is substantially complete; release acceptance remains open. Native PDFium packaging, clean-VM desktop validation, GUI installers, adequate multi-family corpus validation/held-out evaluation and exact-source release publication are still gated. Tier-C now has split labels and a descriptive single-family held-out score; it remains below the ≥50-document/≥5-family acceptance target.
 **Baseline:** main at c87b0d043d67882d6f46602707daaa7db940b6ca (PR #23 merged).  
 **Branch:** release/pdf-application-prep  
 **Scope:** first-party functional application, first-class multi-page PDF input, OCR engine integration, review/export, web/PWA and Windows/Linux distribution.
