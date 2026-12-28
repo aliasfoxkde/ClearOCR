@@ -1,0 +1,106 @@
+{
+ "corpus": "tier_c_pilot",
+ "version": "0.1.0",
+ "created": "2026-12-27",
+ "description": "Tier-C pilot corpus: real-world printed documents across 3 source families",
+ "families": [
+  "boas-zoology-1896",
+  "nixon-resignation-1974",
+  "tiger-newspaper"
+ ],
+ "total_fixtures": 7,
+ "total_lines": 412,
+ "fixtures": [
+  {
+   "id": "boas_1896_p004",
+   "family": "boas-zoology-1896",
+   "slice": "book_title_page",
+   "image": "fixtures/images/boas_1896_p004.png",
+   "sha256": "fe1b4215fd327c232156d691072e71889cf98117fc5ae1e3688d21c85703caed",
+   "width": 1375,
+   "height": 2398,
+   "lines": 18,
+   "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "boas_1896_p006",
+   "family": "boas-zoology-1896",
+   "slice": "book_body_text",
+   "image": "fixtures/images/boas_1896_p006.png",
+   "sha256": "e8295f82aa277a0cce46718853e27ea4964a00f3abf12e6dd1780cd7983493dc",
+   "width": 1375,
+   "height": 2398,
+   "lines": 26,
+   "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "boas_1896_p008",
+   "family": "boas-zoology-1896",
+   "slice": "book_contents",
+   "image": "fixtures/images/boas_1896_p008.png",
+   "sha256": "dde2d8337e20e75d8358026e3ee1d63698524cbf160292dd8053693b12ea9b29",
+   "width": 1375,
+   "height": 2398,
+   "lines": 31,
+   "license": "Public domain (pre-1929 publication; Internet Archive scan b21981899)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "nixon_1974_resignation",
+   "family": "nixon-resignation-1974",
+   "slice": "letter_typewritten",
+   "image": "sources/images/Letter_of_Resignation_of_Richard_M._Nixon_1974.jpg",
+   "sha256": "57cf75e6464fa91fb6c98136dfd593d61b2c6f1e5ce594396e90f888f51474d0",
+   "width": 2398,
+   "height": 3150,
+   "lines": 10,
+   "license": "Public domain (US federal government record; Wikimedia Commons scan)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "tiger_1900_p005",
+   "family": "tiger-newspaper",
+   "slice": "newspaper_ads",
+   "image": "fixtures/images/tiger_1900_p005.png",
+   "sha256": "5261000a58e65fc2a9131507333fe527de95899394514a8470b60b6944b126cc",
+   "width": 1737,
+   "height": 2342,
+   "lines": 91,
+   "license": "Public domain (pre-1929 US publication; Internet Archive scan)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "tiger_1900_p006",
+   "family": "tiger-newspaper",
+   "slice": "newspaper_masthead",
+   "image": "fixtures/images/tiger_1900_p006.png",
+   "sha256": "b690cd9354d1fc9b0461384784931f72d5b9ef70b5c2d92ddb219f87bdafe0fb",
+   "width": 1709,
+   "height": 2331,
+   "lines": 44,
+   "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
+   "redistribution": "redistributable"
+  },
+  {
+   "id": "tiger_1900_p007",
+   "family": "tiger-newspaper",
+   "slice": "newspaper_body",
+   "image": "fixtures/images/tiger_1900_p007.png",
+   "sha256": "ba0711dad3b96616aeb3529f303e5a6cebd0b20165331e811cc048b8b59df494",
+   "width": 1737,
+   "height": 2345,
+   "lines": 192,
+   "license": "Public domain (pre-1929 US publication; Internet Archive scan tigerstudentnews03unse)",
+   "redistribution": "redistributable"
+  }
+ ],
+ "rights_evidence": "RIGHTS_EVIDENCE.md",
+ "notes": [
+  "Images gitignored; manifests and ground truth committed",
+  "Ground truth transcribed from rendered images at 200 DPI",
+  "Family-isolated splits: each source family in one split",
+  "Pilot batch: 7 fixtures fully transcribed across 3 families"
+ ]
+}

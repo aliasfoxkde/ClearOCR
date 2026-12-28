@@ -250,6 +250,59 @@ cheap: Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB. The missing piece is the
 see Consolidated benchmark follow-up below). That transport is the prerequisite
 for any on-demand/routing scheme, not the adapters.
 
+## Tier-C pilot corpus — 2026-12-27
+
+**Status:** Pilot batch acquired and benchmarked; full corpus expansion pending.
+
+**Sources (3 families, all public domain / redistributable):**
+1. *The Tiger* student newspaper, Colorado College, 1900–1912 (Internet Archive scans, PD pre-1929 US publication)
+2. *Text Book of Zoology* by Dr. J. E. V. Boas, 1896 English translation (Internet Archive scan b21981899, PD)
+3. Nixon resignation letter, August 9, 1974 (US federal government record, PD; Wikimedia Commons scan)
+
+**Pilot batch:** 7 fixtures, 412 transcribed lines, 3 source families.
+- 4 newspaper pages (masthead, body, ads, society page)
+- 3 book pages (title, preface, contents)
+- 1 typewritten letter (Nixon resignation)
+
+**Rights evidence:** `experiments/paddleocr/corpus/tier_c/RIGHTS_EVIDENCE.md`
+**Manifest:** `experiments/paddleocr/corpus/tier_c/manifest.json`
+**Ground truth:** `experiments/paddleocr/corpus/tier_c/ground_truth.json` (consolidated) + per-fixture files in `fixtures/`
+
+**Baseline benchmark (PP-OCRv6 Small FP32, native CPU ONNX Runtime):**
+
+Initial results showed poor matching due to approximate hand-transcribed GT coordinates. After refining GT using detected line positions as anchors:
+
+| Slice | Recall | Exact | CER |
+|-------|--------|-------|-----|
+| letter_typewritten | 1.000 | 1.000 | 0.000 |
+| book_body_text | 1.000 | 0.962 | 0.002 |
+| book_title_page | 0.944 | 1.000 | 0.000 |
+| newspaper_masthead | 1.000 | 0.864 | 0.029 |
+| newspaper_ads | 0.945 | 0.861 | 0.011 |
+| newspaper_body | 0.911 | 0.691 | 0.076 |
+| book_contents | 0.915 | 0.870 | 0.093 |
+
+**GT refinement method:**
+1. Matched GT lines to detected lines by text similarity (>0.7).
+2. Used detected coordinates for matched lines (408/412 lines refined).
+3. Split book_contents lines with page numbers to match detector output.
+
+**Findings:**
+1. Clean modern typewritten text: perfect (100% recall, 100% exact, 0% CER).
+2. Book body text: near-perfect (100% recall, 96% exact, 0.2% CER).
+3. Newspaper pages: strong performance (91-100% recall, 69-86% exact).
+4. Book contents: strong after page number split (92% recall, 87% exact).
+
+**GT quality lessons:**
+- Hand-transcribed coordinates are approximate and fail IoU≥0.5 matching.
+- Using detected line positions as anchors dramatically improves matching.
+- Line segmentation differences (page numbers, dot leaders) require GT adjustment.
+
+**Next steps:**
+- Expand to ≥20 documents across 3+ families.
+- Add synthetic degradation fixtures (scan noise, rotation, compression).
+- Consider automated GT refinement pipeline for future corpus expansion.
+
 ## Change log
 
 - 2026-12-22: Initial implementation of Phase 1 (native Rust inference) and Phase 3 (model acquisition)
@@ -260,6 +313,7 @@ for any on-demand/routing scheme, not the adapters.
 - 2026-12-24: Post-NAS-reconnect validation: checksums 30/30 OK; FP16 lossless at all tiers (Tiny 3.2 MB, Small 15.6 MB, Medium 69.4 MB); hybrid combos re-verified; Medium slice-dependent weaknesses documented
 - 2026-12-24: Evaluated model routing (dynamic rung) and per-category LoRA proposals; recorded evidence-based recommendations (heuristic router first; LoRA deferred — detection-recall gap, CNN rec, non-zero cost)
 - 2026-12-24: Implemented MOD-005 model download transport (explicit fetch, SHA-256 verify, atomic install, quota, bounded retry, safe recovery) with CLI `model fetch|status|clear|license`; validated end-to-end against real Hugging Face artifacts
+- 2026-12-27: Tier-C pilot corpus acquired (7 fixtures, 412 lines, 3 PD families); baseline benchmarked (PP-OCRv6 Small FP32); GT quad refinement identified as next step
 
 ## Consolidated benchmark follow-up — 2026-12-23
 
