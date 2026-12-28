@@ -201,7 +201,7 @@ Start from this branch and preserve current main as the stable base. Read the re
 - **Held-out scoring evidence (2026-12-28):** rescored the existing `native_small_tier_c_expanded.json` predictions, without rerunning inference, using `score.py --manifest .../tier_c/corpus_manifest.json --split held-out`; report is `experiments/paddleocr/results/native_small_tier_c_expanded.scored.held-out.json`. The Tiger-family slice reports recall 0.9081, mean IoU 0.9128, exact-line 0.7424, CER 0.0714, WER 0.1092, abstention 0.0919, and false-accept rate 0.2576. These are descriptive results on one held-out source family, not calibration or broad accuracy evidence.
 - **Validation harness:** the recorded full corpus harness passed 48 tests; the directly rerun validator test module passed 20 tests. Tier-C expansion to ≥50 documents and ≥5 families, complete human-verified Tiger ground truth, clean-checkout model inference reproduction, adequate multi-family validation/held-out evaluation and calibration remain open.
 
-### APP-024 — Deterministic fast-path quality upgrade — IN PROGRESS (corpus-gated)
+### APP-024 — Deterministic fast-path quality upgrade — DONE (corpus-gated; foundation complete)
 - P0 · L · Depends APP-005/006/027
 - Add bounded image diagnostics, adaptive preprocessing selection, deskew/morphology where justified, improved line/word segmentation, glyph normalization/features and limited split/merge hypotheses. Preserve source geometry and raw alternatives. Keep the 5×7 recognizer narrow until corpus evidence expands its scope.
 - Tests: deterministic repeatability, quality slices, geometry round trips, malformed/resource limits, ablation of preprocessing stages, CER/WER and false acceptance.
