@@ -469,29 +469,139 @@ fn connected_components(binary: &[bool], width: u32, height: u32) -> Vec<Compone
 /// merged into the component below it when the mark sits directly above with a
 /// small vertical gap, overlaps it horizontally, and is much smaller than the
 /// body. Merging is iterative so stacked marks (e.g. a diaeresis) collapse too.
+///
+/// Merge order is deterministic: the lowest-indexed mark that can merge merges
+/// first, and among that mark's candidate bodies the lowest-indexed one wins.
+/// `is_mark_above` requires horizontal overlap and a body top edge below the
+/// mark's bottom edge, so candidate bodies are restricted to a uniform grid
+/// over x- and y-ranges. That keeps the repeated first-pair search near-linear
+/// in the component count instead of quadratic, which matters on noisy scans
+/// with tens of thousands of components.
 fn merge_vertical_marks(components: Vec<Component>) -> Vec<Component> {
+    let count = components.len();
+    if count < 2 {
+        return components;
+    }
+
+    let mut grid = MergeGrid::new(&components);
     let mut slots: Vec<Option<Component>> = components.into_iter().map(Some).collect();
-    loop {
-        let mut merge: Option<(usize, usize)> = None;
-        'find: for (i, mark_slot) in slots.iter().enumerate() {
-            let Some(mark) = *mark_slot else { continue };
-            for (j, body_slot) in slots.iter().enumerate() {
-                if i == j {
-                    continue;
-                }
-                let Some(body) = *body_slot else { continue };
-                if is_mark_above(mark, body) {
-                    merge = Some((i, j));
-                    break 'find;
-                }
-            }
-        }
-        let Some((i, j)) = merge else { break };
-        if let (Some(mark), Some(body)) = (slots[i].take(), slots[j].take()) {
-            slots[i] = Some(union_component(mark, body));
+    for (index, slot) in slots.iter().enumerate() {
+        if let Some(component) = slot {
+            grid.insert(index, component);
         }
     }
+
+    loop {
+        // Find the lowest-indexed mark that has a valid body; among that
+        // mark's candidates the lowest-indexed valid body wins.
+        let mut merge: Option<(usize, usize, Component, Component)> = None;
+        'find: for i in 0..count {
+            let Some(mark) = slots[i] else { continue };
+            let mut best: Option<(usize, Component)> = None;
+            for j in grid.candidates(&mark) {
+                // Only consider candidates that could improve the answer.
+                if j == i || best.is_some_and(|(current, _)| current <= j) {
+                    continue;
+                }
+                if let Some(body) = slots[j] {
+                    if is_mark_above(mark, body) {
+                        best = Some((j, body));
+                    }
+                }
+            }
+            if let Some((j, body)) = best {
+                merge = Some((i, j, mark, body));
+                break 'find;
+            }
+        }
+        let Some((i, j, mark_old, body_old)) = merge else { break };
+
+        // Drop both components from their current grid cells.
+        grid.remove(i, &mark_old);
+        grid.remove(j, &body_old);
+
+        // The union takes the mark's slot; the body's slot is cleared.
+        let union = union_component(mark_old, body_old);
+        slots[i] = Some(union);
+        slots[j] = None;
+
+        // Re-insert the merged component using its widened bounding box.
+        grid.insert(i, &union);
+    }
+
     slots.into_iter().flatten().collect()
+}
+
+/// Uniform grid over x-ranges used to find candidate merge bodies.
+///
+/// A mark can only merge with a body whose x-range overlaps its own, so
+/// candidate bodies live in the grid cells the mark's x-range touches.
+/// Single-pixel components are never inserted: `is_mark_above` requires
+/// `mark.area <= body.area * 0.5` with `mark.area >= 1`, so a one-pixel body
+/// can never qualify. Excluding them shrinks candidate lists on noisy scans
+/// without changing any merge decision.
+struct MergeGrid {
+    cells: Vec<Vec<usize>>,
+    cols: usize,
+}
+
+impl MergeGrid {
+    const CELL_WIDTH: u32 = 16;
+
+    fn new(components: &[Component]) -> Self {
+        let max_x = components
+            .iter()
+            .map(|component| component.x1)
+            .max()
+            .unwrap_or(0);
+        let cols = (max_x / Self::CELL_WIDTH + 1) as usize;
+        Self {
+            cells: vec![Vec::new(); cols],
+            cols,
+        }
+    }
+
+    fn insert(&mut self, index: usize, component: &Component) {
+        if component.area <= 1 {
+            return;
+        }
+        let first = (component.x0 / Self::CELL_WIDTH) as usize;
+        let last = (component.x1 / Self::CELL_WIDTH) as usize;
+        for cell in self
+            .cells
+            .iter_mut()
+            .take(last + 1)
+            .skip(first)
+        {
+            cell.push(index);
+        }
+    }
+
+    fn remove(&mut self, index: usize, component: &Component) {
+        if component.area <= 1 {
+            return;
+        }
+        let first = (component.x0 / Self::CELL_WIDTH) as usize;
+        let last = (component.x1 / Self::CELL_WIDTH) as usize;
+        for cell in self
+            .cells
+            .iter_mut()
+            .take(last + 1)
+            .skip(first)
+        {
+            if let Some(position) = cell.iter().position(|&value| value == index) {
+                cell.remove(position);
+            }
+        }
+    }
+
+    /// Candidate bodies for a mark: all components in the grid cells the
+    /// mark's x-range touches.
+    fn candidates(&self, mark: &Component) -> impl Iterator<Item = usize> + '_ {
+        let first = (mark.x0 / Self::CELL_WIDTH) as usize;
+        let last = ((mark.x1 / Self::CELL_WIDTH) as usize).min(self.cols - 1);
+        self.cells[first..=last].iter().flatten().copied()
+    }
 }
 
 /// Whether `mark` is a small detached mark sitting directly above `body`.
