@@ -77,7 +77,7 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [ ] Complete external MCP SDK interoperability test (requires a real third-party MCP client; in-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass).
 - [x] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits (header-inspection bombs, side/pixel limits, minimal-payload variants all pass in `clearocr-core`).
 - [ ] Build a licensed real-image OCR corpus.
-- [ ] Integrate the existing PP-OCRv6 inference prototype through the shared engine registry only after P10/P11 licence, compatibility and real-world quality gates.
+- [x] Integrate PP-OCRv6 Small through the shared engine registry. APP-008 is complete: PP-OCRv6 Small is wired into `clearocr-app` behind the optional `inference` feature and exposed through CLI/HTTP/MCP with explicit checksum-verified model acquisition. Accuracy claims remain gated: the Tier-C pilot is initial evidence, not broad production validation.
 - [x] Implement PDF ingestion/rendering and page-level orchestration. Browser PDF.js adapter (APP-020) and native PDFium adapter (APP-021) are implemented; Linux validated with PDFium 8179, Windows load pending.
 
 P9 image understanding is optional post-MVP. P10 PaddleOCR research is separate. Neither replaces or blocks P11.
