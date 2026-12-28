@@ -37,7 +37,7 @@ Keep this deliberately small:
 1. Raster intake validates supported types, dimensions and resource bounds before decoding.
 2. Deterministic preprocessing, diagnostics, segmentation and template recognition produce typed results with explicit abstention semantics.
 3. Optional PP-OCRv6 Small inference is registered only when the `inference` feature is enabled and verified model assets are present.
-4. The selective router records attempts and route reasons; calibration and held-out quality evaluation remain open because the current Tier-C pilot is development-only.
+4. The selective router records attempts and route reasons. The Tier-C pilot now has family-isolated development/validation/held-out partitions, but only one source family in each split; calibration and general quality claims remain open pending a larger multi-family corpus.
 5. Browser PDF.js supports bounded page rendering, embedded-text extraction with provenance, selected-page OCR and reviewed searchable-PDF export. Native PDFium runtime packaging and PDF-point acceptance remain open.
 6. Browser storage is opt-in for the Studio library; OCR documents and source content are not uploaded. P12/P13 capabilities remain proposed until P11 release acceptance.
 

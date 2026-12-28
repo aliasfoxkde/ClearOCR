@@ -107,10 +107,12 @@
 ## P13 — Structured Document and Local Automation
 
 ### P13-001 — Audit existing schema v2 against document IR
+- Status: DONE (compatibility audit only; no contract change).
 - Priority: P0 · Size: M · Dependencies: P11 APP-002/019.
 - Map current OcrDocument/PageResult/TextLine/GlyphRegion to proposed Document/Page/Block/Span concepts.
 - Identify additive gaps and incompatible changes.
 - Acceptance: compatibility report and schema evolution proposal; no implementation change before ADR.
+- Evidence: [Schema v2 compatibility audit](../planning/SCHEMA_V2_COMPATIBILITY_AUDIT.md) maps current fields, v1→v2 migration/default behavior, adapter consumers, missing IR semantics and the required v2 fixture/migration work. P13-002 remains blocked until the P11 release entry condition is accepted; schema v2 is unchanged.
 
 ### P13-002 — Structured IR decision and schema migration ADR
 - Priority: P0 · Size: L · Dependencies: P13-001.
