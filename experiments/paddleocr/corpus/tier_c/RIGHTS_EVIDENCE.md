@@ -164,7 +164,7 @@
 **Split assignments:**
 - **Development:** boas-zoology-1896 (12 fixtures, 415 lines)
 - **Validation:** nixon-resignation-1974 (5 fixtures, 50 lines)
-- **Test:** tiger-newspaper (7 fixtures, 503 lines)
+- **Test:** tiger-newspaper (12 fixtures, 1461 lines)
 
 **Rationale:**
 - Each source family is assigned to exactly one split
@@ -174,6 +174,6 @@
 - Validation split (Nixon letter) provides clean typewritten text for threshold tuning
 - Test split (Tiger newspaper) provides challenging historical newspaper text for final evaluation
 
-**Current status:** All 24 fixtures (968 lines) are now assigned to family-isolated splits. The corpus is ready for downstream tasks (APP-026 calibration, APP-024 preprocessing, APP-028 publication gates).
+**Current status:** All 29 fixtures (1926 lines) are now assigned to family-isolated splits. The Tiger corpus expanded from 7 to 12 fixtures (p005-p012); p008/p010 hand-transcribed, p009/p011/p012 OCR-assisted (pending visual verification). The corpus is ready for downstream tasks (APP-026 calibration, APP-024 preprocessing, APP-028 publication gates).
 
-**Corpus Status:** These metrics cover an earlier seven-fixture, 412-line development subset. The current pilot has 24 fixtures/968 lines across the same three source families; all current records remain development-only and Tiger masthead/headline transcription is pending. Expand to at least 50 documents/five families and freeze family-isolated validation/held-out splits before drawing release-quality conclusions.
+**Corpus Status:** These metrics cover an earlier seven-fixture, 412-line development subset. The current pilot has 29 fixtures/1926 lines across the same three source families with family-isolated splits frozen (development 12, validation 5, held-out 12). Tiger corpus expanded to 12 fixtures (p005-p012); p009/p011/p012 use OCR-assisted transcription pending visual verification. Expand to at least 50 documents/five families before drawing release-quality conclusions.
