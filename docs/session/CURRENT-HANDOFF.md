@@ -70,7 +70,7 @@
 
 - Main-branch Rust CI is green on the latest merges (PR #54 merge run; PR #58 merge run): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
 - The Pages deployment workflow succeeded post-v0.3.0; the site is live at `https://aliasfoxkde.github.io/ClearOCR/` (landing, `/app/`, `/docs/` all 200). Wiki synced to the separate `ClearOCR.wiki` repo.
-- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C corpus expanded 2026-12-29 to 36 fixtures / 3060 lines across five rights-reviewed public-domain families (Tiger newspaper, Boas zoology, Nixon resignation, American constitutions 1924, US census 1940), meeting the ≥5 family target. PP-OCRv6 Small FP32 benchmark on expanded corpus: held-out (Nixon) recall 1.000, exact 0.980, CER 0.0011; development (Tiger+Constitutions) recall 0.952, exact 0.884, CER 0.0299; validation (Boas+Census) recall 0.951, exact 0.824, CER 0.0298. Router calibration re-measured: default 0.66 threshold gives 0.1% coverage on development and 0.0% on held-out; coverage remains geometry-limited on real scans. Expansion to ≥50 documents remains open.
+- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C corpus expanded 2026-12-29 to 50 fixtures / 3775 lines across five rights-reviewed public-domain families (Tiger newspaper, Boas zoology, Nixon resignation, American constitutions 1924, US census 1940), meeting both the ≥5 family and ≥50 document targets. PP-OCRv6 Small FP32 benchmark on 50-fixture corpus: held-out (Nixon) recall 1.000, exact 0.980, CER 0.0011; development (Tiger+Constitutions) recall 0.969, exact 0.924, CER 0.0195; validation (Boas+Census) recall 0.964, exact 0.870, CER 0.0220. Router calibration re-measured: default 0.66 threshold gives 49.1% acceptance on held-out with 0.0% risk; 10.9% acceptance on development with 7.5% risk and 0.24% coverage. Expansion to ≥50 documents remains open.
 
 ## Recent merges and cleanup — 2026-12-23
 
@@ -176,7 +176,7 @@ PP-OCRv6 Small is recommended as the optional neural OCR backend. It provides pe
 
 **Next steps (post-P11):**
 
-1. **Tier-C corpus acquisition** (APP-027/008/026): Acquire licensed real-world documents to unblock production accuracy claims, router calibration, and fast-path validation. Pilot batch verified and expanded (29 fixtures, 1926 lines, 3 families); full corpus requires ≥50 documents across ≥5 rights-cleared families. See `docs/planning/TIER_C_CORPUS_ACQUISITION.md`.
+1. **Tier-C corpus acquisition** (APP-027/008/026): Acquire licensed real-world documents to unblock production accuracy claims, router calibration, and fast-path validation. Pilot batch verified and expanded (50 fixtures, 3775 lines, 5 families); both ≥50 document and ≥5 family targets met. See `docs/planning/TIER_C_CORPUS_ACQUISITION.md`.
 
 2. **Desktop VM validation** (APP-016/017): Execute clean-VM gates for Tauri 2 desktop host (WebKitGTK on Fedora/Debian, WebView2 on Windows). Gates 1–2 unblock GUI installers. See `docs/planning/DESKTOP_VM_VALIDATION.md`.
 

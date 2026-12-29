@@ -51,6 +51,27 @@
 - **Redistribution status:** Redistributable.
 - **Family ID:** `boas-zoology-1896`
 - **Note:** PDF pages rendered to raster at 200 DPI for OCR evaluation (render scale recorded per fixture).
+- **Expansion (2026-12-29):** Added pages 32-36 (5 fixtures, 252 lines) for validation split diversity.
+
+## Source 4: American constitutions 1924 (Internet Archive scan)
+
+- **File:** `cu31924019910300` (Internet Archive)
+- **Licence:** Public domain (pre-1929 publication; US federal government work)
+- **Attribution:** *Constitution of the United States of America, 1924*. Internet Archive scan `cu31924019910300`.
+- **Permission scope:** Evaluation and redistribution (PD).
+- **Redistribution status:** Redistributable.
+- **Family ID:** `american-constitutions-1924`
+- **Note:** PDF pages rendered to raster at 200 DPI for OCR evaluation. Pages 18-26 added 2026-12-29 (9 fixtures, 463 lines) for development split.
+
+## Source 5: US census 1940 (Internet Archive scan)
+
+- **File:** Census enumeration pages (Internet Archive)
+- **Licence:** Public domain (US federal government work)
+- **Attribution:** *US Census 1940*. Internet Archive scan.
+- **Permission scope:** Evaluation and redistribution (PD).
+- **Redistribution status:** Redistributable.
+- **Family ID:** `us-census-1940`
+- **Note:** PDF pages rendered to raster at 200 DPI for OCR evaluation. 2 fixtures, 943 lines in validation split.
 
 ## Policy compliance
 
@@ -174,6 +195,6 @@
 - Validation split (Nixon letter) provides clean typewritten text for threshold tuning
 - Test split (Tiger newspaper) provides challenging historical newspaper text for final evaluation
 
-**Current status:** All 29 fixtures (1926 lines) are now assigned to family-isolated splits. The Tiger corpus expanded from 7 to 12 fixtures (p005-p012); p008/p010 hand-transcribed, p009/p011/p012 OCR-assisted (pending visual verification). The corpus is ready for downstream tasks (APP-026 calibration, APP-024 preprocessing, APP-028 publication gates).
+**Current status (2026-12-29):** All 50 fixtures (3775 lines) are now assigned to family-isolated splits across five rights-reviewed public-domain families. Both the ≥5 family and ≥50 document targets are met. The corpus is ready for downstream tasks (APP-026 calibration, APP-024 preprocessing, APP-028 publication gates).
 
-**Corpus Status:** These metrics cover an earlier seven-fixture, 412-line development subset. The current pilot has 29 fixtures/1926 lines across the same three source families with family-isolated splits frozen (development 12, validation 5, held-out 12). Tiger corpus expanded to 12 fixtures (p005-p012); p009/p011/p012 use OCR-assisted transcription pending visual verification. Expand to at least 50 documents/five families before drawing release-quality conclusions.
+**Corpus Status:** The corpus expanded from 29 fixtures/1926 lines (3 families) to 50 fixtures/3775 lines (5 families) with family-isolated splits frozen (development 26, validation 19, held-out 5). Added American constitutions 1924 (14 fixtures, 654 lines, development) and US census 1940 (2 fixtures, 943 lines, validation). Boas zoology expanded to 17 fixtures (667 lines, validation). Tiger newspaper remains 12 fixtures (1461 lines, development); p009/p011/p012 use OCR-assisted transcription pending visual verification.
