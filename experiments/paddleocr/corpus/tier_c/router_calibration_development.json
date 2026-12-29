@@ -1,0 +1,163 @@
+{
+  "corpus_tier": "tier_c",
+  "split": "development",
+  "fixtures": 12,
+  "fixture_ids": [
+    "boas_1896_p004",
+    "boas_1896_p006",
+    "boas_1896_p008",
+    "boas_1896_p006_blur",
+    "boas_1896_p006_noise",
+    "boas_1896_p006_low_contrast",
+    "boas_1896_p006_rotate",
+    "boas_1896_p025",
+    "boas_1896_p026",
+    "boas_1896_p029",
+    "boas_1896_p030",
+    "boas_1896_p031"
+  ],
+  "families": [
+    "boas-zoology-1896"
+  ],
+  "total_gt_lines": 415,
+  "total_pred_lines": 161,
+  "default_threshold": 0.66,
+  "sweep": [
+    {
+      "threshold": 0.3,
+      "total_lines": 161,
+      "accepted_lines": 161,
+      "acceptance_rate": 1.0,
+      "coverage": 0.2145,
+      "false_fast_path": 89,
+      "risk": 0.5528
+    },
+    {
+      "threshold": 0.4,
+      "total_lines": 161,
+      "accepted_lines": 161,
+      "acceptance_rate": 1.0,
+      "coverage": 0.2145,
+      "false_fast_path": 89,
+      "risk": 0.5528
+    },
+    {
+      "threshold": 0.5,
+      "total_lines": 161,
+      "accepted_lines": 161,
+      "acceptance_rate": 1.0,
+      "coverage": 0.2145,
+      "false_fast_path": 89,
+      "risk": 0.5528
+    },
+    {
+      "threshold": 0.55,
+      "total_lines": 161,
+      "accepted_lines": 161,
+      "acceptance_rate": 1.0,
+      "coverage": 0.2145,
+      "false_fast_path": 89,
+      "risk": 0.5528
+    },
+    {
+      "threshold": 0.6,
+      "total_lines": 161,
+      "accepted_lines": 149,
+      "acceptance_rate": 0.9255,
+      "coverage": 0.2024,
+      "false_fast_path": 84,
+      "risk": 0.5638
+    },
+    {
+      "threshold": 0.62,
+      "total_lines": 161,
+      "accepted_lines": 115,
+      "acceptance_rate": 0.7143,
+      "coverage": 0.1446,
+      "false_fast_path": 60,
+      "risk": 0.5217
+    },
+    {
+      "threshold": 0.64,
+      "total_lines": 161,
+      "accepted_lines": 38,
+      "acceptance_rate": 0.236,
+      "coverage": 0.041,
+      "false_fast_path": 17,
+      "risk": 0.4474
+    },
+    {
+      "threshold": 0.66,
+      "total_lines": 161,
+      "accepted_lines": 20,
+      "acceptance_rate": 0.1242,
+      "coverage": 0.012,
+      "false_fast_path": 5,
+      "risk": 0.25
+    },
+    {
+      "threshold": 0.68,
+      "total_lines": 161,
+      "accepted_lines": 20,
+      "acceptance_rate": 0.1242,
+      "coverage": 0.012,
+      "false_fast_path": 5,
+      "risk": 0.25
+    },
+    {
+      "threshold": 0.7,
+      "total_lines": 161,
+      "accepted_lines": 11,
+      "acceptance_rate": 0.0683,
+      "coverage": 0.0024,
+      "false_fast_path": 1,
+      "risk": 0.0909
+    },
+    {
+      "threshold": 0.75,
+      "total_lines": 161,
+      "accepted_lines": 5,
+      "acceptance_rate": 0.0311,
+      "coverage": 0.0024,
+      "false_fast_path": 1,
+      "risk": 0.2
+    },
+    {
+      "threshold": 0.8,
+      "total_lines": 161,
+      "accepted_lines": 3,
+      "acceptance_rate": 0.0186,
+      "coverage": 0.0024,
+      "false_fast_path": 1,
+      "risk": 0.3333
+    },
+    {
+      "threshold": 0.85,
+      "total_lines": 161,
+      "accepted_lines": 2,
+      "acceptance_rate": 0.0124,
+      "coverage": 0.0024,
+      "false_fast_path": 1,
+      "risk": 0.5
+    },
+    {
+      "threshold": 0.9,
+      "total_lines": 161,
+      "accepted_lines": 0,
+      "acceptance_rate": 0.0,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "total_lines": 161,
+      "accepted_lines": 0,
+      "acceptance_rate": 0.0,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    }
+  ],
+  "note": "Descriptive single-split measurement. Glyph scores are template similarity, not calibrated probabilities. Risk/coverage on this split does not generalize to other source families until the corpus is expanded (APP-027 gate)."
+}
