@@ -134,9 +134,10 @@ impl PpOcrV6 {
                     let item = &trimmed[2..];
                     let item = item.trim();
                     // Handle quoted strings: remove matching outer quotes only.
-                    let item = if (item.starts_with('\'') && item.ends_with('\'')) || 
-                                   (item.starts_with('"') && item.ends_with('"')) {
-                        &item[1..item.len()-1]
+                    let item = if (item.starts_with('\'') && item.ends_with('\''))
+                        || (item.starts_with('"') && item.ends_with('"'))
+                    {
+                        &item[1..item.len() - 1]
                     } else {
                         item
                     };
@@ -152,9 +153,10 @@ impl PpOcrV6 {
                         let item = &original[2..];
                         let item = item.trim();
                         // Handle quoted strings: remove matching outer quotes only.
-                        let item = if (item.starts_with('\'') && item.ends_with('\'')) || 
-                                       (item.starts_with('"') && item.ends_with('"')) {
-                            &item[1..item.len()-1]
+                        let item = if (item.starts_with('\'') && item.ends_with('\''))
+                            || (item.starts_with('"') && item.ends_with('"'))
+                        {
+                            &item[1..item.len() - 1]
                         } else {
                             item
                         };
@@ -224,36 +226,35 @@ impl PpOcrV6 {
                 let logits = {
                     let rec_outputs = self.rec_session.run(ort::inputs![rec_tensor])?;
                     let (rec_shape, rec_data) = rec_outputs[0].try_extract_tensor::<f32>()?;
-                    
+
                     // PP-OCRv6 rec outputs (batch, seq_len, charset_size) in row-major order.
                     // CTC decode expects (seq_len, charset_size) with charset as the last axis.
                     // Transpose from (batch, seq_len, charset) to (seq_len, charset).
                     if rec_shape.len() != 3 {
                         return Err(ModelError::InvalidModel(format!(
-                            "unexpected rec output rank: {}", rec_shape.len()
+                            "unexpected rec output rank: {}",
+                            rec_shape.len()
                         )));
                     }
                     let batch = rec_shape[0] as usize;
                     let seq_len = rec_shape[1] as usize;
                     let charset_size = rec_shape[2] as usize;
-                    
+
                     if batch != 1 {
                         return Err(ModelError::InvalidModel(format!(
-                            "unexpected rec batch size: {}", batch
+                            "unexpected rec batch size: {}",
+                            batch
                         )));
                     }
-                    
+
                     // Transpose: data is stored as [seq_len][charset_size] in row-major,
                     // but we need [charset_size][seq_len] for Array2 (rows=charset, cols=seq_len).
                     // Actually, we want (seq_len, charset_size) for CTC decode.
                     // The data is already in (seq_len, charset_size) order, so just reshape.
-                    Array2::<f32>::from_shape_vec(
-                        (seq_len, charset_size),
-                        rec_data.to_vec(),
-                    )
-                    .map_err(|e| {
-                        ModelError::InvalidModel(format!("invalid rec output shape: {e}"))
-                    })?
+                    Array2::<f32>::from_shape_vec((seq_len, charset_size), rec_data.to_vec())
+                        .map_err(|e| {
+                            ModelError::InvalidModel(format!("invalid rec output shape: {e}"))
+                        })?
                 };
                 postprocess::ctc_decode(&logits, &self.charset)
             };

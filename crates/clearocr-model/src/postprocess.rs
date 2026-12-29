@@ -586,24 +586,28 @@ mod tests {
                 img.put_pixel(x, y, image::Rgb([255, 255, 255]));
             }
         }
-        
+
         // Simple axis-aligned quad.
         let quad = [[10.0, 10.0], [50.0, 10.0], [50.0, 30.0], [10.0, 30.0]];
-        
+
         let crop = rec_crop(&img, &quad);
-        
+
         // Should be (1, 3, 48, pad_w) where pad_w is multiple of 32.
         // Quad is 40px wide, 20px tall. Resize to height 48: width = 40 * 48 / 20 = 96.
         // 96 is already a multiple of 32, so no padding needed.
         assert_eq!(crop.dim(), (1, 3, 48, 96));
-        
+
         // White image should normalize to (1.0 - 0.5) / 0.5 = 1.0
         let min_val = crop.iter().fold(f32::INFINITY, |a, &b| a.min(b));
         let max_val = crop.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
-        
+
         // The crop should be mostly white (1.0) with some black padding (0.0).
         assert!(max_val > 0.9, "Expected mostly white, got max {}", max_val);
-        assert!(min_val < -0.9, "Expected some black padding, got min {}", min_val);
+        assert!(
+            min_val < -0.9,
+            "Expected some black padding, got min {}",
+            min_val
+        );
     }
 
     #[test]
