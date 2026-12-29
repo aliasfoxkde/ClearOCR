@@ -12,6 +12,7 @@
 
 use crate::ModelError;
 use sha2::{Digest, Sha256};
+use std::fmt::Write;
 use std::fs;
 use std::io::Read;
 use std::path::Path;
@@ -128,10 +129,11 @@ pub fn compute_sha256(path: &Path) -> Result<String, ModelError> {
     }
 
     let digest = hasher.finalize();
-    Ok(digest
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>())
+    let mut hex = String::with_capacity(digest.len() * 2);
+    for b in &digest {
+        let _ = write!(hex, "{b:02x}");
+    }
+    Ok(hex)
 }
 
 /// Verify that a local file matches the manifest entry's expected SHA256.

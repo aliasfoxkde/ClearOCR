@@ -12,6 +12,7 @@
 
 use crate::acquisition::ModelFile;
 use sha2::{Digest, Sha256};
+use std::fmt::Write as FmtWrite;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -257,10 +258,11 @@ fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(bytes);
     let digest = hasher.finalize();
-    digest
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>()
+    let mut hex = String::with_capacity(digest.len() * 2);
+    for b in &digest {
+        let _ = FmtWrite::write_fmt(&mut hex, format_args!("{b:02x}"));
+    }
+    hex
 }
 
 /// Production [`HttpFetcher`] backed by `ureq`.
