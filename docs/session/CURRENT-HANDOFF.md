@@ -70,7 +70,7 @@
 
 - Main-branch Rust CI is green on the latest merges (PR #54 merge run; PR #58 merge run): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
 - The Pages deployment workflow succeeded post-v0.3.0; the site is live at `https://aliasfoxkde.github.io/ClearOCR/` (landing, `/app/`, `/docs/` all 200). Wiki synced to the separate `ClearOCR.wiki` repo.
-- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C pilot (29 fixtures, 1926 lines after the 2026-12-28 Tiger expansion) measures PP-OCRv6 Small FP32 at 92.6% recall / 81.8% mean exact on the earlier 24-fixture subset; synthetic-only, not a production accuracy claim. Router threshold calibration re-measured on the expanded corpus (2026-12-28): default 0.66 gives 0.0% risk on validation and held-out; coverage is geometry-limited on real scans.
+- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C corpus expanded 2026-12-29 to 36 fixtures / 3060 lines across five rights-reviewed public-domain families (Tiger newspaper, Boas zoology, Nixon resignation, American constitutions 1924, US census 1940), meeting the ≥5 family target. PP-OCRv6 Small FP32 benchmark on expanded corpus: held-out (Nixon) recall 1.000, exact 0.980, CER 0.0011; development (Tiger+Constitutions) recall 0.952, exact 0.884, CER 0.0299; validation (Boas+Census) recall 0.951, exact 0.824, CER 0.0298. Router calibration re-measured: default 0.66 threshold gives 0.1% coverage on development and 0.0% on held-out; coverage remains geometry-limited on real scans. Expansion to ≥50 documents remains open.
 
 ## Recent merges and cleanup — 2026-12-23
 
