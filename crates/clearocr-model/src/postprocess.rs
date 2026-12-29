@@ -62,10 +62,10 @@ pub fn normalize(img: &RgbImage) -> Array4<f32> {
 
     for (x, y, pixel) in img.enumerate_pixels() {
         let [r, g, b] = pixel.0;
-        // Convert to BGR and normalize.
-        data[[0, 2, y as usize, x as usize]] = (b as f32 / 255.0 - 0.5) / 0.5;
+        // Convert to BGR and normalize (PaddleOCR convention).
+        data[[0, 0, y as usize, x as usize]] = (b as f32 / 255.0 - 0.5) / 0.5;
         data[[0, 1, y as usize, x as usize]] = (g as f32 / 255.0 - 0.5) / 0.5;
-        data[[0, 0, y as usize, x as usize]] = (r as f32 / 255.0 - 0.5) / 0.5;
+        data[[0, 2, y as usize, x as usize]] = (r as f32 / 255.0 - 0.5) / 0.5;
     }
 
     data
@@ -473,11 +473,12 @@ pub fn perspective_transform_inverse(
     // Destination corners of the crop rectangle, matched to the source quad
     // corners TL, TR, BR, BL. Four correspondences give eight equations that
     // fix the eight unknowns (h0..h7, with h8 = 1).
+    // Use (crop_w - 1, crop_h - 1) to match OpenCV's getPerspectiveTransform.
     let dst = [
         [0.0f64, 0.0],
-        [crop_w as f64, 0.0],
-        [crop_w as f64, crop_h as f64],
-        [0.0, crop_h as f64],
+        [(crop_w - 1.0) as f64, 0.0],
+        [(crop_w - 1.0) as f64, (crop_h - 1.0) as f64],
+        [0.0, (crop_h - 1.0) as f64],
     ];
     let mut a = [[0.0f64; 8]; 8];
     let mut bx = [0.0f64; 8];
@@ -577,6 +578,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_rec_crop_values() {
+        // Create a simple test image with known values.
+        let mut img = RgbImage::new(100, 100);
+        for y in 0..100 {
+            for x in 0..100 {
+                img.put_pixel(x, y, image::Rgb([255, 255, 255]));
+            }
+        }
+        
+        // Simple axis-aligned quad.
+        let quad = [[10.0, 10.0], [50.0, 10.0], [50.0, 30.0], [10.0, 30.0]];
+        
+        let crop = rec_crop(&img, &quad);
+        
+        // Should be (1, 3, 48, pad_w) where pad_w is multiple of 32.
+        // Quad is 40px wide, 20px tall. Resize to height 48: width = 40 * 48 / 20 = 96.
+        // 96 is already a multiple of 32, so no padding needed.
+        assert_eq!(crop.dim(), (1, 3, 48, 96));
+        
+        // White image should normalize to (1.0 - 0.5) / 0.5 = 1.0
+        let min_val = crop.iter().fold(f32::INFINITY, |a, &b| a.min(b));
+        let max_val = crop.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
+        
+        // The crop should be mostly white (1.0) with some black padding (0.0).
+        assert!(max_val > 0.9, "Expected mostly white, got max {}", max_val);
+        assert!(min_val < -0.9, "Expected some black padding, got min {}", min_val);
+    }
+
+    #[test]
     fn det_resize_limits_long_side_and_rounds_to_32() {
         let img = RgbImage::new(1000, 100);
         let (resized, ratio_h, ratio_w) = det_resize(&img, 320);
@@ -600,10 +630,10 @@ mod tests {
         img.put_pixel(0, 0, image::Rgb([255, 0, 0])); // red
         let data = normalize(&img);
         assert_eq!(data.dim(), (1, 3, 2, 2));
-        // Red channel (index 0) at (0,0) should be (255/255 - 0.5)/0.5 = 1.0
-        assert!((data[[0, 0, 0, 0]] - 1.0).abs() < 1e-6);
-        // Blue channel (index 2) at (0,0) should be (0/255 - 0.5)/0.5 = -1.0
-        assert!((data[[0, 2, 0, 0]] + 1.0).abs() < 1e-6);
+        // BGR order: Blue channel (index 0) at (0,0) should be (0/255 - 0.5)/0.5 = -1.0
+        assert!((data[[0, 0, 0, 0]] + 1.0).abs() < 1e-6);
+        // Red channel (index 2) at (0,0) should be (255/255 - 0.5)/0.5 = 1.0
+        assert!((data[[0, 2, 0, 0]] - 1.0).abs() < 1e-6);
     }
 
     #[test]
@@ -622,6 +652,7 @@ mod tests {
         // An axis-aligned quad [TL, TR, BR, BL] = [(10,10),(90,10),(90,40),(10,40)]
         // with a crop of the same size must map each crop corner back to the
         // matching source corner.
+        // Note: We use (crop_w - 1, crop_h - 1) to match OpenCV's convention.
         let ordered = [[10.0, 10.0], [90.0, 10.0], [90.0, 40.0], [10.0, 40.0]];
         let crop_w = 80.0;
         let crop_h = 30.0;
@@ -629,12 +660,12 @@ mod tests {
         let (sx, sy) = perspective_transform_inverse(0.0, 0.0, &ordered, crop_w, crop_h);
         assert!((sx - 10.0).abs() < 0.5, "TL x: {sx}");
         assert!((sy - 10.0).abs() < 0.5, "TL y: {sy}");
-        // TR of crop -> TR of quad.
-        let (sx, sy) = perspective_transform_inverse(crop_w, 0.0, &ordered, crop_w, crop_h);
+        // TR of crop (at crop_w - 1) -> TR of quad.
+        let (sx, sy) = perspective_transform_inverse(crop_w - 1.0, 0.0, &ordered, crop_w, crop_h);
         assert!((sx - 90.0).abs() < 0.5, "TR x: {sx}");
         assert!((sy - 10.0).abs() < 0.5, "TR y: {sy}");
-        // BL of crop -> BL of quad.
-        let (sx, sy) = perspective_transform_inverse(0.0, crop_h, &ordered, crop_w, crop_h);
+        // BL of crop (at crop_h - 1) -> BL of quad.
+        let (sx, sy) = perspective_transform_inverse(0.0, crop_h - 1.0, &ordered, crop_w, crop_h);
         assert!((sx - 10.0).abs() < 0.5, "BL x: {sx}");
         assert!((sy - 40.0).abs() < 0.5, "BL y: {sy}");
     }
@@ -642,8 +673,9 @@ mod tests {
     #[test]
     fn perspective_inverse_maps_interior_point() {
         // The centre of an axis-aligned crop maps to the centre of the quad.
+        // Crop spans [0, crop_w-1] x [0, crop_h-1], so centre is at ((crop_w-1)/2, (crop_h-1)/2).
         let ordered = [[10.0, 10.0], [90.0, 10.0], [90.0, 40.0], [10.0, 40.0]];
-        let (sx, sy) = perspective_transform_inverse(40.0, 15.0, &ordered, 80.0, 30.0);
+        let (sx, sy) = perspective_transform_inverse(39.5, 14.5, &ordered, 80.0, 30.0);
         assert!((sx - 50.0).abs() < 0.5, "centre x: {sx}");
         assert!((sy - 25.0).abs() < 0.5, "centre y: {sy}");
     }
@@ -651,13 +683,14 @@ mod tests {
     #[test]
     fn perspective_inverse_handles_perspective_quad() {
         // A trapezoid (top wider than bottom) must still map corners correctly.
+        // Note: We use (crop_w - 1, crop_h - 1) to match OpenCV's convention.
         let ordered = [[20.0, 10.0], [80.0, 10.0], [70.0, 40.0], [30.0, 40.0]];
         let crop_w = 60.0;
         let crop_h = 30.0;
         let (sx, sy) = perspective_transform_inverse(0.0, 0.0, &ordered, crop_w, crop_h);
         assert!((sx - 20.0).abs() < 0.5, "TL x: {sx}");
         assert!((sy - 10.0).abs() < 0.5, "TL y: {sy}");
-        let (sx, sy) = perspective_transform_inverse(crop_w, 0.0, &ordered, crop_w, crop_h);
+        let (sx, sy) = perspective_transform_inverse(crop_w - 1.0, 0.0, &ordered, crop_w, crop_h);
         assert!((sx - 80.0).abs() < 0.5, "TR x: {sx}");
         assert!((sy - 10.0).abs() < 0.5, "TR y: {sy}");
     }

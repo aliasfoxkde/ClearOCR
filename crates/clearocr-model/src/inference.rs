@@ -128,10 +128,39 @@ impl PpOcrV6 {
                 }
             } else if in_dict {
                 // Parse list items on subsequent lines.
-                if let Some(item) = trimmed.strip_prefix("- ") {
-                    let item = item.trim().trim_matches('\'').trim_matches('"');
+                // Check for "- " prefix, but also handle "- " followed by any character
+                // (including Unicode whitespace like ideographic space U+3000).
+                if trimmed.starts_with("- ") {
+                    let item = &trimmed[2..];
+                    let item = item.trim();
+                    // Handle quoted strings: remove matching outer quotes only.
+                    let item = if (item.starts_with('\'') && item.ends_with('\'')) || 
+                                   (item.starts_with('"') && item.ends_with('"')) {
+                        &item[1..item.len()-1]
+                    } else {
+                        item
+                    };
                     if !item.is_empty() {
                         charset.push(item.to_string());
+                    }
+                } else if trimmed == "-" {
+                    // Handle "- " where the character after the space was stripped
+                    // (e.g., ideographic space U+3000 which .trim() removes).
+                    // Re-read the original line to get the actual character.
+                    let original = line.trim_start();
+                    if original.starts_with("- ") {
+                        let item = &original[2..];
+                        let item = item.trim();
+                        // Handle quoted strings: remove matching outer quotes only.
+                        let item = if (item.starts_with('\'') && item.ends_with('\'')) || 
+                                       (item.starts_with('"') && item.ends_with('"')) {
+                            &item[1..item.len()-1]
+                        } else {
+                            item
+                        };
+                        if !item.is_empty() {
+                            charset.push(item.to_string());
+                        }
                     }
                 } else if trimmed.is_empty() || trimmed.starts_with('#') {
                 } else {
@@ -188,15 +217,38 @@ impl PpOcrV6 {
         // Recognition phase.
         let rec_start = Instant::now();
         let mut lines = Vec::new();
-        for region in quads {
+        for (idx, region) in quads.iter().enumerate() {
             let crop = postprocess::rec_crop(&rgb, &region.quad);
             let rec_tensor = Tensor::from_array(crop)?;
             let (text, score) = {
                 let logits = {
                     let rec_outputs = self.rec_session.run(ort::inputs![rec_tensor])?;
                     let (rec_shape, rec_data) = rec_outputs[0].try_extract_tensor::<f32>()?;
+                    
+                    // PP-OCRv6 rec outputs (batch, seq_len, charset_size) in row-major order.
+                    // CTC decode expects (seq_len, charset_size) with charset as the last axis.
+                    // Transpose from (batch, seq_len, charset) to (seq_len, charset).
+                    if rec_shape.len() != 3 {
+                        return Err(ModelError::InvalidModel(format!(
+                            "unexpected rec output rank: {}", rec_shape.len()
+                        )));
+                    }
+                    let batch = rec_shape[0] as usize;
+                    let seq_len = rec_shape[1] as usize;
+                    let charset_size = rec_shape[2] as usize;
+                    
+                    if batch != 1 {
+                        return Err(ModelError::InvalidModel(format!(
+                            "unexpected rec batch size: {}", batch
+                        )));
+                    }
+                    
+                    // Transpose: data is stored as [seq_len][charset_size] in row-major,
+                    // but we need [charset_size][seq_len] for Array2 (rows=charset, cols=seq_len).
+                    // Actually, we want (seq_len, charset_size) for CTC decode.
+                    // The data is already in (seq_len, charset_size) order, so just reshape.
                     Array2::<f32>::from_shape_vec(
-                        (rec_shape[0] as usize, rec_shape[1] as usize),
+                        (seq_len, charset_size),
                         rec_data.to_vec(),
                     )
                     .map_err(|e| {
