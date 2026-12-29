@@ -1,0 +1,163 @@
+{
+  "corpus_tier": "tier_c",
+  "split": "held-out",
+  "fixtures": 12,
+  "fixture_ids": [
+    "tiger_1900_p005",
+    "tiger_1900_p006",
+    "tiger_1900_p007",
+    "tiger_1900_p006_blur",
+    "tiger_1900_p006_noise",
+    "tiger_1900_p006_low_contrast",
+    "tiger_1900_p006_rotate",
+    "tiger_1900_p008",
+    "tiger_1900_p009",
+    "tiger_1900_p010",
+    "tiger_1900_p011",
+    "tiger_1900_p012"
+  ],
+  "families": [
+    "tiger-newspaper"
+  ],
+  "total_gt_lines": 1461,
+  "total_pred_lines": 335,
+  "default_threshold": 0.66,
+  "sweep": [
+    {
+      "threshold": 0.3,
+      "total_lines": 335,
+      "accepted_lines": 335,
+      "acceptance_rate": 1.0,
+      "coverage": 0.0116,
+      "false_fast_path": 17,
+      "risk": 0.0507
+    },
+    {
+      "threshold": 0.4,
+      "total_lines": 335,
+      "accepted_lines": 335,
+      "acceptance_rate": 1.0,
+      "coverage": 0.0116,
+      "false_fast_path": 17,
+      "risk": 0.0507
+    },
+    {
+      "threshold": 0.5,
+      "total_lines": 335,
+      "accepted_lines": 335,
+      "acceptance_rate": 1.0,
+      "coverage": 0.0116,
+      "false_fast_path": 17,
+      "risk": 0.0507
+    },
+    {
+      "threshold": 0.55,
+      "total_lines": 335,
+      "accepted_lines": 334,
+      "acceptance_rate": 0.997,
+      "coverage": 0.0116,
+      "false_fast_path": 17,
+      "risk": 0.0509
+    },
+    {
+      "threshold": 0.6,
+      "total_lines": 335,
+      "accepted_lines": 320,
+      "acceptance_rate": 0.9552,
+      "coverage": 0.0116,
+      "false_fast_path": 17,
+      "risk": 0.0531
+    },
+    {
+      "threshold": 0.62,
+      "total_lines": 335,
+      "accepted_lines": 257,
+      "acceptance_rate": 0.7672,
+      "coverage": 0.0096,
+      "false_fast_path": 14,
+      "risk": 0.0545
+    },
+    {
+      "threshold": 0.64,
+      "total_lines": 335,
+      "accepted_lines": 74,
+      "acceptance_rate": 0.2209,
+      "coverage": 0.0048,
+      "false_fast_path": 7,
+      "risk": 0.0946
+    },
+    {
+      "threshold": 0.66,
+      "total_lines": 335,
+      "accepted_lines": 43,
+      "acceptance_rate": 0.1284,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.68,
+      "total_lines": 335,
+      "accepted_lines": 43,
+      "acceptance_rate": 0.1284,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "total_lines": 335,
+      "accepted_lines": 27,
+      "acceptance_rate": 0.0806,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.75,
+      "total_lines": 335,
+      "accepted_lines": 5,
+      "acceptance_rate": 0.0149,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "total_lines": 335,
+      "accepted_lines": 3,
+      "acceptance_rate": 0.009,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.85,
+      "total_lines": 335,
+      "accepted_lines": 1,
+      "acceptance_rate": 0.003,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "total_lines": 335,
+      "accepted_lines": 1,
+      "acceptance_rate": 0.003,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.95,
+      "total_lines": 335,
+      "accepted_lines": 0,
+      "acceptance_rate": 0.0,
+      "coverage": 0.0,
+      "false_fast_path": 0,
+      "risk": 0.0
+    }
+  ],
+  "note": "Descriptive single-split measurement. Glyph scores are template similarity, not calibrated probabilities. Risk/coverage on this split does not generalize to other source families until the corpus is expanded (APP-027 gate)."
+}

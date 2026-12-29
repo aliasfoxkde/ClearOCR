@@ -70,7 +70,7 @@
 
 - Main-branch Rust CI is green on the latest merges (PR #54 merge run; PR #58 merge run): Linux, Windows, WASM, workspace tests, Clippy, fmt, and docs all pass.
 - The Pages deployment workflow succeeded post-v0.3.0; the site is live at `https://aliasfoxkde.github.io/ClearOCR/` (landing, `/app/`, `/docs/` all 200). Wiki synced to the separate `ClearOCR.wiki` repo.
-- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C pilot (24 fixtures, 968 lines) measures PP-OCRv6 Small FP32 at 92.6% recall / 81.8% mean exact; synthetic-only, not a production accuracy claim.
+- The recognizer remains labeled experimental until a licensed real-image corpus supports quality claims. Tier-C pilot (29 fixtures, 1926 lines after the 2026-12-28 Tiger expansion) measures PP-OCRv6 Small FP32 at 92.6% recall / 81.8% mean exact on the earlier 24-fixture subset; synthetic-only, not a production accuracy claim. Router threshold calibration re-measured on the expanded corpus (2026-12-28): default 0.66 gives 0.0% risk on validation and held-out; coverage is geometry-limited on real scans.
 
 ## Recent merges and cleanup — 2026-12-23
 
@@ -176,7 +176,7 @@ PP-OCRv6 Small is recommended as the optional neural OCR backend. It provides pe
 
 **Next steps (post-P11):**
 
-1. **Tier-C corpus acquisition** (APP-027/008/026): Acquire licensed real-world documents to unblock production accuracy claims, router calibration, and fast-path validation. Pilot batch verified (24 fixtures, 968 lines); full corpus requires rights clearance for diverse sources. See `docs/planning/TIER_C_CORPUS_ACQUISITION.md`.
+1. **Tier-C corpus acquisition** (APP-027/008/026): Acquire licensed real-world documents to unblock production accuracy claims, router calibration, and fast-path validation. Pilot batch verified and expanded (29 fixtures, 1926 lines, 3 families); full corpus requires ≥50 documents across ≥5 rights-cleared families. See `docs/planning/TIER_C_CORPUS_ACQUISITION.md`.
 
 2. **Desktop VM validation** (APP-016/017): Execute clean-VM gates for Tauri 2 desktop host (WebKitGTK on Fedora/Debian, WebView2 on Windows). Gates 1–2 unblock GUI installers. See `docs/planning/DESKTOP_VM_VALIDATION.md`.
 
