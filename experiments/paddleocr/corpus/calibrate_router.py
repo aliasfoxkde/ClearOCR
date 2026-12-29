@@ -182,7 +182,7 @@ def calibrate(corpus_dir: Path, split: str, thresholds: List[float]) -> Dict:
     # Run each fixture once at min-score 0.0 and collect lines.
     fixture_data = []
     for fixture in fixtures:
-        image_path = corpus_dir / fixture["image"]
+        image_path = corpus_dir / fixture["path"]
         if not image_path.exists():
             print(f"Warning: missing image {image_path}", file=sys.stderr)
             continue
