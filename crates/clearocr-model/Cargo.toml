@@ -18,7 +18,7 @@ inference = ["dep:ort", "dep:ndarray", "dep:image"]
 [dependencies]
 serde.workspace = true
 thiserror.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 ureq = { version = "2.12", default-features = false, features = ["tls"] }
 ort = { workspace = true, features = ["ndarray"], optional = true }
 image = { workspace = true, optional = true }

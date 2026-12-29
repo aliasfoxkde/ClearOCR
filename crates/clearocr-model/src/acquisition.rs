@@ -127,7 +127,8 @@ pub fn compute_sha256(path: &Path) -> Result<String, ModelError> {
         hasher.update(&buffer[..bytes_read]);
     }
 
-    Ok(format!("{:x}", hasher.finalize()))
+    let digest = hasher.finalize();
+    Ok(digest.iter().map(|b| format!("{b:02x}")).collect::<String>())
 }
 
 /// Verify that a local file matches the manifest entry's expected SHA256.

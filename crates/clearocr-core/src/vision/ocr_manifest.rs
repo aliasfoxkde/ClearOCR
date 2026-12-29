@@ -234,7 +234,7 @@ pub fn verify_ocr_manifest_item(
         .as_str()
         .ok_or_else(|| ManifestError::new(format!("item {item_id} sha256 must be a string")))?;
     let digest = Sha256::digest(bytes);
-    let actual = format!("{digest:x}");
+    let actual = digest.iter().map(|b| format!("{b:02x}")).collect::<String>();
     if actual != expected {
         return Err(ManifestError::new(format!(
             "sha256 mismatch for item {item_id}"
@@ -511,8 +511,9 @@ mod tests {
     fn verifies_item_bytes_against_sha256() {
         let bytes = b"redistributable synthetic fixture";
         let digest = Sha256::digest(bytes);
+        let digest_hex = digest.iter().map(|b| format!("{b:02x}")).collect::<String>();
         let mut manifest = sample_manifest();
-        manifest["items"][0]["sha256"] = json!(format!("{digest:x}"));
+        manifest["items"][0]["sha256"] = json!(digest_hex);
         assert!(verify_ocr_manifest_item(&manifest, "item-a", bytes).is_ok());
         let err = verify_ocr_manifest_item(&manifest, "item-a", b"different bytes").unwrap_err();
         assert!(err.message.contains("sha256 mismatch"));

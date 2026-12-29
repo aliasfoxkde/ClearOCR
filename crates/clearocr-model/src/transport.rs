@@ -256,7 +256,8 @@ fn directory_size(dir: &Path) -> u64 {
 fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(bytes);
-    format!("{:x}", hasher.finalize())
+    let digest = hasher.finalize();
+    digest.iter().map(|b| format!("{b:02x}")).collect::<String>()
 }
 
 /// Production [`HttpFetcher`] backed by `ureq`.
