@@ -1,12 +1,12 @@
 # Tier-C Licensed Real-World Corpus — Acquisition Plan
 
-**Status:** Pilot batch acquired and rights-reviewed; expansion and frozen validation/test splits remain open.
+**Status:** Pilot batch acquired, rights-reviewed, and split (family-isolated development/validation/held-out); threshold calibration measurement landed (PR #61). Expansion to ≥5 families/≥50 documents and pending Tiger transcription remain open.
 **Owner:** APP-027 (licensed OCR corpus) / APP-008 (real-world accuracy gate) / APP-026 (router calibration).
 **Policy source:** [OCR Corpus and Benchmark Plan](OCR_CORPUS_AND_BENCHMARK_PLAN.md) §"Tier C — Licensed real-world corpus".
 
 ## Why this matters
 
-Tier-C is a partial unblock for the post-P11 quality gates. The public-domain pilot provides initial real-document evidence, but it is too small and currently has no validation/held-out split; calibration and broad product claims remain blocked.
+Tier-C is a partial unblock for the post-P11 quality gates. The public-domain pilot provides initial real-document evidence and now has family-isolated development/validation/held-out splits (12/5/7 fixtures). The APP-026 threshold calibration measurement landed (PR #61) as descriptive single-family evidence; broad product claims remain blocked until the corpus expands to ≥5 families.
 
 | Gate | What Tier-C unblocks |
 |---|---|
@@ -84,4 +84,4 @@ Split policy (from the plan): split by **source-document family**, not by image 
 
 **Pilot acquisition and initial development benchmark (2026-12-27/28):** 24 fixtures (968 lines) across three rights-reviewed public-domain families (Tiger newspaper 1900-1919, Boas zoology 1896, Nixon resignation letter 1974). The 408/412 coordinate refinements and detailed per-slice metrics recorded in `RIGHTS_EVIDENCE.md` describe an earlier seven-fixture/412-line development subset. Tiger masthead/headline transcription remains pending, and every current manifest item is development data. These results are exploratory only; the pilot is not a complete or held-out validation set.
 
-**Next: Expand and split by source family.** The current 24-fixture/968-line pilot has three source families and all items are assigned to the development split. Expand to at least 50 documents across five or more diverse, rights-cleared families, then freeze family-isolated development, validation and held-out splits before tuning. Complete the pending Tiger ground-truth transcription and verify hashes/benchmark reproduction from a clean checkout. Only then can APP-026 calibration and APP-008/024 release claims be evaluated.
+**Next: Expand by source family.** The current 24-fixture/968-line pilot has three source families with family-isolated splits frozen (development 12, validation 5, held-out 7). The APP-026 threshold calibration measurement landed (PR #61) as descriptive single-family evidence. Expand to at least 50 documents across five or more diverse, rights-cleared families before tuning. Complete the pending Tiger ground-truth transcription (`tiger_p009/p011/p012` empty; `tiger_p008/p010` transcribed but not yet registered in the manifest) and verify hashes/benchmark reproduction from a clean checkout. Only then can APP-026 held-out calibration and APP-008/024 release claims be evaluated.

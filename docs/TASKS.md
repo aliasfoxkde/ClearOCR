@@ -74,9 +74,9 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 - [x] Confirm Linux/Windows main CI and WASM jobs complete (main `6375dc8` green: ubuntu, windows, WASM).
 - [x] Enable GitHub Pages in repository settings and verify deployment (live at `https://aliasfoxkde.github.io/ClearOCR/`).
 - [x] Populate GitHub Wiki from maintained wiki source (all nine pages published and byte-identical to `wiki/`).
-- [ ] Complete external MCP SDK interoperability test (requires a real third-party MCP client; in-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass).
+- [x] Complete external MCP SDK interoperability test. Done 2026-12-27: official `@modelcontextprotocol/sdk` (TypeScript, v1.x) client connected to `target/release/clearocr-mcp` over stdio — `initialize` handshake OK (server name `clearocr`), `tools/list` returned `ocr_image`, `tools/call` with a real 8×8 PNG returned recognized text with `isError: false`. In-repo stdio handshake/tool-call/malformed/oversized-frame tests already pass.
 - [x] Continue decompression-bomb/resource-exhaustion tests beyond current basic limits (header-inspection bombs, side/pixel limits, minimal-payload variants all pass in `clearocr-core`).
-- [ ] Build a licensed real-image OCR corpus.
+- [ ] Build a licensed real-image OCR corpus. Pilot landed 2026-12-27/28: 24 fixtures / 968 lines across 3 rights-reviewed public-domain families (Tiger newspaper 1900-1919, Boas zoology 1896, Nixon resignation 1974) with family-isolated development/validation/held-out splits. Expansion to ≥50 documents across ≥5 families and completion of pending Tiger ground-truth transcription remain open (see [Tier-C acquisition plan](planning/TIER_C_CORPUS_ACQUISITION.md)).
 - [x] Integrate PP-OCRv6 Small through the shared engine registry. APP-008 is complete: PP-OCRv6 Small is wired into `clearocr-app` behind the optional `inference` feature and exposed through CLI/HTTP/MCP with explicit checksum-verified model acquisition. Accuracy claims remain gated: the Tier-C pilot is initial evidence, not broad production validation.
 - [x] Implement PDF ingestion/rendering and page-level orchestration. Browser PDF.js adapter (APP-020) and native PDFium adapter (APP-021) are implemented; Linux validated with PDFium 8179, Windows load pending.
 
