@@ -602,11 +602,10 @@ mod tests {
         let max_val = crop.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
 
         // The crop should be mostly white (1.0) with some black padding (0.0).
-        assert!(max_val > 0.9, "Expected mostly white, got max {}", max_val);
+        assert!(max_val > 0.9, "Expected mostly white, got max {max_val}");
         assert!(
             min_val < -0.9,
-            "Expected some black padding, got min {}",
-            min_val
+            "Expected some black padding, got min {min_val}"
         );
     }
 

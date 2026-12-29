@@ -130,8 +130,8 @@ impl PpOcrV6 {
                 // Parse list items on subsequent lines.
                 // Check for "- " prefix, but also handle "- " followed by any character
                 // (including Unicode whitespace like ideographic space U+3000).
-                if trimmed.starts_with("- ") {
-                    let item = &trimmed[2..];
+                if let Some(rest) = trimmed.strip_prefix("- ") {
+                    let item = rest;
                     let item = item.trim();
                     // Handle quoted strings: remove matching outer quotes only.
                     let item = if (item.starts_with('\'') && item.ends_with('\''))
@@ -149,8 +149,8 @@ impl PpOcrV6 {
                     // (e.g., ideographic space U+3000 which .trim() removes).
                     // Re-read the original line to get the actual character.
                     let original = line.trim_start();
-                    if original.starts_with("- ") {
-                        let item = &original[2..];
+                    if let Some(rest) = original.strip_prefix("- ") {
+                        let item = rest;
                         let item = item.trim();
                         // Handle quoted strings: remove matching outer quotes only.
                         let item = if (item.starts_with('\'') && item.ends_with('\''))
@@ -219,7 +219,7 @@ impl PpOcrV6 {
         // Recognition phase.
         let rec_start = Instant::now();
         let mut lines = Vec::new();
-        for (idx, region) in quads.iter().enumerate() {
+        for region in &quads {
             let crop = postprocess::rec_crop(&rgb, &region.quad);
             let rec_tensor = Tensor::from_array(crop)?;
             let (text, score) = {
@@ -242,8 +242,7 @@ impl PpOcrV6 {
 
                     if batch != 1 {
                         return Err(ModelError::InvalidModel(format!(
-                            "unexpected rec batch size: {}",
-                            batch
+                            "unexpected rec batch size: {batch}"
                         )));
                     }
 
