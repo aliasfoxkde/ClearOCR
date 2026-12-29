@@ -1,9 +1,9 @@
 {
   "format": "clearocr-ocr-corpus-v1",
-  "generated_utc": null,
+  "generated_utc": "2026-12-29T00:00:00Z",
   "seed": null,
-  "provenance": "synthetic",
-  "tier": "A",
+  "provenance": "mixed (real public-domain scans + synthetic renders from PD source text)",
+  "tier": "C",
   "documents": 50,
   "slices": [],
   "fixtures": [
@@ -769,5 +769,7 @@
       "font": null,
       "size": null
     }
-  ]
+  ],
+  "real_pd_fixtures": 21,
+  "synthetic_render_fixtures": 29
 }
