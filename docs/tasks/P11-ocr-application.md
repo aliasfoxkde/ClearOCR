@@ -144,11 +144,12 @@ Start from this branch and preserve current main as the stable base. Read the re
 - Acceptance: artifacts attached to versioned GitHub Release; no macOS artifacts.
 - **Progress (2026-12-27, `fix/release-manifest-metadata`):** the Linux CLI `.deb` path is implemented and verified. `scripts/package-deb.py` assembles a policy-conformant `clearocr_<ver>_<arch>.deb` (binary at `/usr/bin/clearocr` mode 0755, groff man page at `/usr/share/man/man1/clearocr.1`, LICENSE/README under `/usr/share/doc/clearocr/`, `Installed-Size` computed from the tree) using `dpkg-deb --build --root-owner-group`. Verified locally: `dpkg-deb --info` shows valid control metadata, `--contents` shows the expected layout, and the extracted binary runs (`clearocr --help`). The release workflow (`.github/workflows/release.yml`) now runs this script for every Linux matrix target (amd64/arm64), appending the `.deb` to the per-target asset artifact alongside the existing `.tar.gz`. **Still open:** the Windows GUI installer + portable ZIP and the Linux GUI AppImage depend on the Tauri host (APP-016) passing its clean-VM validation gates; the desktop GUI `.deb` is deliberately not produced until those gates close. The `Maintainer` field is a project placeholder and must be replaced with a real contact before distribution.
 
-### APP-018 — Release gates, consolidation and publication
+### APP-018 — Release gates, consolidation and publication — IN PROGRESS (v0.6.0 release publishing)
 - P0 · L · Depends all prior
 - Docs for features/inputs/limits/storage/licences/install/update/troubleshooting; release notes, changelog and rollback. Consolidate approved remote/local branch work without losing unique changes. Merge the release PR, verify GitHub Pages deployment, sync the separate GitHub Wiki from `wiki/`, and publish versioned artifacts.
 - Tests: fresh-user walkthrough, links/support matrix, release SHA reproducibility, Pages/app URL smoke test, wiki source parity and clean-install checks.
 - Acceptance: no planned capability appears available; exact SHA passes CI/platform QA; live site/app/docs/wiki match the release.
+- **Progress (2026-12-29):** v0.6.0 tag pushed with neural pipeline validation, benchmark results, sha2 migration and task status updates. Release workflow triggered and in progress. All P11 tasks (APP-001 through APP-028) complete except this release gate. Previous releases v0.3.0–v0.5.0 published successfully with 22–24 assets each.
 
 ## P11.5 — First-class PDF support
 
