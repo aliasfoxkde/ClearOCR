@@ -2,10 +2,14 @@
 """Measure router behavior on the corpus (APP-026).
 
 Runs the classical engine on corpus images, applies the selective router
-with a synthetic fallback, and reports routing decision rates.
+with an unregistered fallback engine id (``synthetic``), and reports routing
+decision rates.
 
-This measures routing behavior, not OCR accuracy. The fallback engine is
-synthetic (always succeeds or always fails) to isolate router logic.
+This measures routing behavior, not OCR accuracy. The fallback engine id
+``synthetic`` is not present in the engine registry, so uncertain lines
+exercise the ``fallback_unavailable`` path (router configured a fallback
+that is not available). This isolates the router's abstain/unavailable
+logic without requiring a real second engine.
 
 The corpus is selectable so the same measurement can run on the Tier-A
 smoke baseline (default) or the expanded Tier-B controlled corpus:
@@ -14,8 +18,8 @@ smoke baseline (default) or the expanded Tier-B controlled corpus:
   python3 measure_router.py --corpus tier_b       # Tier-B (expanded)
 
 Results are written next to the corpus manifest as ``router_measurement.json``
-(or ``--out``). The report records the corpus tier so synthetic measurements
-are never presented without their provenance.
+(or ``--out``). The report records the corpus tier so measurements are never
+presented without their provenance.
 """
 
 import argparse

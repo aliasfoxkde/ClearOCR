@@ -55,8 +55,10 @@ struct Args {
     /// Enable the selective router to route uncertain regions to a fallback engine.
     ///
     /// When set, lines with any glyph below the acceptance threshold are routed
-    /// to the specified fallback engine. If the fallback engine is unavailable,
-    /// uncertain lines abstain. This makes routing decisions observable end-to-end.
+    /// to the specified fallback engine. If the fallback engine is configured but
+    /// not registered, uncertain lines are marked `fallback_unavailable`. If the
+    /// engine runs but fails, they are marked `fallback_failed`. This makes
+    /// routing decisions observable end-to-end.
     #[arg(long)]
     router_fallback: Option<String>,
 }
