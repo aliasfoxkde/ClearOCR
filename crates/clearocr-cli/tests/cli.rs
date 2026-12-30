@@ -482,6 +482,105 @@ fn cli_workflow_reports_normalize_step_skipped_with_reason() {
     );
 }
 
+#[test]
+fn cli_profile_validate_accepts_valid_profile() {
+    let profile = write_profile_json("validate-ok", &valid_profile_json());
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("profile")
+        .arg("validate")
+        .arg(&profile)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("valid"), "stdout: {stdout}");
+    assert!(stdout.contains("CLI Test Workflow"), "stdout: {stdout}");
+}
+
+#[test]
+fn cli_profile_validate_emits_json_report() {
+    let profile = write_profile_json("validate-json", &valid_profile_json());
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("profile")
+        .arg("validate")
+        .arg(&profile)
+        .arg("--json")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(output.status.success());
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["valid"], true);
+    assert_eq!(json["name"], "CLI Test Workflow");
+    assert_eq!(json["schema"], "clearocr.workflow");
+    assert_eq!(json["version"], 1);
+    assert_eq!(json["steps"], 1);
+}
+
+#[test]
+fn cli_profile_validate_rejects_invalid_profile() {
+    let profile = write_profile_json(
+        "validate-bad",
+        r#"{"profile_schema": "wrong", "profile_version": 1, "name": "X", "steps": [], "limits": {"max_files": 1, "max_pages_per_file": 1}}"#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("profile")
+        .arg("validate")
+        .arg(&profile)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("invalid profile"), "stderr: {stderr}");
+}
+
+#[test]
+fn cli_profile_validate_json_reports_invalid() {
+    let profile = write_profile_json(
+        "validate-json-bad",
+        r#"{"profile_schema": "wrong", "profile_version": 1, "name": "X", "steps": [], "limits": {"max_files": 1, "max_pages_per_file": 1}}"#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("profile")
+        .arg("validate")
+        .arg(&profile)
+        .arg("--json")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(!output.status.success());
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["valid"], false);
+    assert!(json["error"].is_string());
+}
+
+#[test]
+fn cli_profile_validate_missing_file_exits_nonzero() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("profile")
+        .arg("validate")
+        .arg("/nonexistent/clearocr-profile-missing.json")
+        .output()
+        .unwrap();
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("failed to read profile"),
+        "stderr: {stderr}"
+    );
+}
+
 #[cfg(feature = "neural")]
 #[test]
 fn cli_neural_engine_without_models_reports_unavailable() {

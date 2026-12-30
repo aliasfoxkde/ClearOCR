@@ -70,6 +70,11 @@ enum Command {
         #[command(subcommand)]
         action: ModelAction,
     },
+    /// Manage workflow profiles.
+    Profile {
+        #[command(subcommand)]
+        action: ProfileAction,
+    },
     /// Execute a workflow profile over input files.
     ///
     /// The profile is a versioned `clearocr.workflow` v1 JSON document with
@@ -94,6 +99,22 @@ enum Command {
         #[cfg(feature = "neural")]
         #[arg(long, default_value = "libonnxruntime.so")]
         ort_lib: PathBuf,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum ProfileAction {
+    /// Validate a workflow profile without executing it.
+    ///
+    /// Parses the profile through the shared application service
+    /// (`clearocr_app::workflow::parse_profile`) and reports schema, version,
+    /// step and limit validation. Exits 0 when valid, 2 when invalid.
+    Validate {
+        /// Path to the workflow profile JSON file.
+        path: PathBuf,
+        /// Emit the validation report as JSON.
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -148,6 +169,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     match args.command {
         Some(Command::Model { action }) => run_model(action),
+        Some(Command::Profile { action }) => run_profile(action),
         Some(Command::Workflow {
             profile,
             inputs,
@@ -354,6 +376,65 @@ fn run_workflow(
     }
 
     Ok(())
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_profile(action: ProfileAction) -> Result<(), Box<dyn std::error::Error>> {
+    match action {
+        ProfileAction::Validate { path, json } => run_profile_validate(&path, json),
+    }
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_profile_validate(
+    path: &std::path::Path,
+    json: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("failed to read profile {}: {e}", path.display()))?;
+
+    match clearocr_app::workflow::parse_profile(&text) {
+        Ok(profile) => {
+            if json {
+                let report = serde_json::json!({
+                    "valid": true,
+                    "name": profile.name,
+                    "schema": profile.profile_schema,
+                    "version": profile.profile_version,
+                    "steps": profile.steps.len(),
+                    "limits": {
+                        "max_files": profile.limits.max_files,
+                        "max_pages_per_file": profile.limits.max_pages_per_file,
+                    },
+                });
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                println!("Profile '{}' is valid.", profile.name);
+                println!(
+                    "  schema: {} v{}",
+                    profile.profile_schema, profile.profile_version
+                );
+                println!("  steps:  {}", profile.steps.len());
+                println!(
+                    "  limits: max_files={}, max_pages_per_file={}",
+                    profile.limits.max_files, profile.limits.max_pages_per_file
+                );
+            }
+            Ok(())
+        }
+        Err(e) => {
+            if json {
+                let report = serde_json::json!({
+                    "valid": false,
+                    "error": e.to_string(),
+                });
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                eprintln!("clearocr: {e}");
+            }
+            std::process::exit(2);
+        }
+    }
 }
 
 #[allow(clippy::print_stdout, clippy::print_stderr)]

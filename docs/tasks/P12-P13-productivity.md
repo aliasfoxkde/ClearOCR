@@ -163,12 +163,13 @@
 - Field/value table, source jump, edit/accept/reject, JSON/CSV export and validation summary.
 - Acceptance: exports include field definitions, values, source references, validation outcomes and provenance.
 
-### P13-008 — Native CLI profile execution
+### P13-008 — Native CLI profile execution — PARTIAL (validate done; inspect/list/export out of scope)
 - Priority: P1 · Size: L · Dependencies: P12-010.
 - Extend the existing CLI and shared application service; preserve current image OCR command and exit/wire behavior.
 - Add inspect/run/profile validate/profile list/export commands only where the app service exposes stable use cases.
 - Stable exit codes and JSON output.
 - Acceptance: CLI invokes same application service and produces equivalent fixture outputs.
+- **2026-12-30:** `clearocr profile validate <path> [--json]` implemented. Parses through the shared service (`clearocr_app::workflow::parse_profile`); exits 0 valid / 2 invalid; `--json` emits `{valid, name, schema, version, steps, limits}` or `{valid: false, error}`. 5 new CLI integration tests (valid human + JSON, invalid human + JSON, missing file); CLI suite 29/29 green, clippy `-D warnings` clean, fmt clean. `run` already exists as `clearocr workflow` (P12-010). `inspect`, `profile list` and `export` are **out of scope**: the app service exposes no stable use case for them (no profile store, no inspect API beyond recognize, export is adapter-executed with no shared-service filesystem I/O). Per the task's own constraint ("only where the app service exposes stable use cases"), they are not added. P13-008 remains open pending a future app-service profile-store/inspect API.
 
 ### P13-009 — Optional local HTTP job/profile API
 - Priority: P2 · Size: L · Dependencies: P13-008.
