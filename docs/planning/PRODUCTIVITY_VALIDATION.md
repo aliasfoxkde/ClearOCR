@@ -1,6 +1,6 @@
 # Productivity Workbench — Validation Plan
 
-**Status:** Proposed validation protocol for P12/P13.  
+**Status:** Protocol executed 2026-12-30 (functional pass); results in [PRODUCTIVITY_VALIDATION_RESULTS.md](PRODUCTIVITY_VALIDATION_RESULTS.md). Participant-based study still open.  
 **Date:** 2026-12-24  
 **Purpose:** Validate productivity outcomes independently from raw OCR benchmark accuracy.
 
