@@ -1,0 +1,21 @@
+ClearOCR — expanded workspace redesign
+Workspace + management drawers
+
+This version introduces three distinct areas:
+- Left navigation: Home, History, Documents, Presets, Settings, and About, plus user-managed collections for organizing sessions and documents.
+- Central workspace: Unified image/PDF upload, side-by-side preview and OCR result, with an editor launch action.
+- Right drawer: Recent, Saved, and Favorites history, document shortcuts, and categorized OCR settings with configurable user presets.
+blog.unitlab.ai
+
+![Full Page Mockup](ClearOCR_FullPage_Mockup.png)
+
+Additional design recommendations
+
+I would take this a step further in the actual implementation:
+1. Document management: Support folders, tags, favorites, search, rename, duplicate, move, archive, and delete. Sessions should retain their OCR settings and results.
+2. Right drawer: Make History and Settings independently collapsible, with tabs for Recent, Saved, Favorites, OCR, Export, and Advanced.
+3. Presets: Allow users to save, rename, duplicate, import/export, and select presets. Include built-in presets such as General Documents, Receipts, Forms, and High Accuracy.
+4. Full-screen editor: Provide editable OCR text, page navigation, find/replace, confidence indicators, image/text comparison, undo/redo, and export controls.
+5. Responsive behavior: On smaller screens, both sidebars become slide-out drawers; the central workspace remains single-column.
+
+Important UX decision: Treat a document and an OCR session as related but distinct objects. A document can have multiple recognition sessions, and each session can retain its own OCR configuration and output. This provides a proper foundation for history, revisions, and organization rather than treating history as a simple list of uploaded files.
