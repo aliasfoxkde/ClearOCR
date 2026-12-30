@@ -19,12 +19,13 @@
 
 ## P12 — Productivity Workbench
 
-### P12-001 — Product behavior and capability matrix
+### P12-001 — Product behavior and capability matrix — DONE
 - Priority: P0 · Size: M · Dependencies: P11 contract.
 - Reconcile proposed features against the frozen v1 APP_CAPABILITY_MATRIX.md without editing that contract.
 - Maintain PRODUCTIVITY_CAPABILITY_MATRIX.md with Web/Local/CLI/API/MCP distinctions and explicit current evidence.
 - Separate baseline, P11-in-progress, proposed P12/P13, conditional and not-a-goal states.
 - Acceptance: no UI affordance or website claim promises an unavailable feature.
+- **2026-12-30:** `docs/planning/PRODUCTIVITY_CAPABILITY_MATRIX.md` reconciled with implemented state: P12-002/003/004 rows marked Implemented with file-level evidence, new "Implemented P12 evidence (Web)" section added, and the frozen v1 `APP_CAPABILITY_MATRIX.md` left untouched. No UI affordance or site claim promises an unavailable feature.
 
 ### P12-002 — Review Mode state and navigation — DONE
 - Priority: P0 · Size: L · Dependencies: APP-010.
@@ -51,12 +52,13 @@
 - **2026-12-29:** Implemented the keyboard-shortcut, undo/redo and help-dialog slice in `web/app/features/local-queue.ts`: global shortcut map (`n`/`p` navigate, `a`/`r`/`f` act on the active line, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z`/`Ctrl+Y` redo, `?` help), a focus-safe keydown listener that never fires inside text fields, snapshot-based undo/redo for every discrete review action (accept/reject/flag/split/merge/delete/reorder/restore) capped at 50 steps, an initial active-line highlight, and a `?` help dialog. Covered by seven Playwright tests in `web/app/tests/review-mode.spec.ts` (help dialog, `?` toggle, `n`/`p` navigation, `a`/`r` actions, `f` flag, undo/redo, text-input suppression); full web suite green (79 tests).
 - **2026-12-30:** Completed the bulk-selection slice. Added "Accept selected (N)" / "Reject selected (N)" toolbar buttons that act on the per-line export checkboxes in the active document, each pushing one undo snapshot before mutating and re-rendering via the shared stack. The checkbox `change` handler now re-renders the toolbar so the bulk counts and enabled state track the selection live. Narrowed the shortcut focus-safety guard (`isTextEditingTarget`) to exclude checkboxes, radios, buttons and other non-text inputs so undo/redo and review shortcuts keep working while a selection checkbox or button has focus. Added three Playwright tests (bulk accept/reject over selection, disabled state with no selection, bulk undo); full web suite green (82 tests), typecheck and lint clean.
 
-### P12-005 — Text normalization and correction dictionary
+### P12-005 — Text normalization and correction dictionary — DONE
 - Priority: P1 · Size: L · Dependencies: APP-010/011.
 - Separate raw, edited and normalized projections; preview each cleanup; maintain user dictionary opt-in.
 - Define stable transformation/version metadata.
 - Tests: Unicode normalization, line endings, whitespace, punctuation, language-safe non-destructive rules.
 - Acceptance: no cleanup silently changes raw OCR or user-edited content.
+- **2026-12-30:** Implemented in `web/app/features/text-normalization.ts` (pure, versioned ruleset: NFKC compatibility folding, CRLF/CR→LF, whitespace collapse/trim, zero-width removal — ZWNJ/ZWJ preserved as script-meaningful) plus an opt-in user dictionary (`from -> to` per line, whole-word bounded, persisted in localStorage). Wired into the review line in `web/app/features/local-queue.ts` as a "Normalize…" panel with a live per-rule before/after preview; nothing is written until the user clicks Apply, and raw OCR text is never mutated. Applied normalizations record `{rulesetVersion, rules, dictionaryApplied, appliedAt}` and render a badge. Covered by three Playwright tests (preview+apply without touching raw text, cancel is non-destructive, dictionary is opt-in); full web suite 76/76 green.
 
 ### P12-006 — Page manager productivity
 - Priority: P1 · Size: L · Dependencies: APP-005/006/020.

@@ -458,3 +458,70 @@ test("magnifier follows the new source geometry after a rerun replaces results",
   // The edited text is gone; the fresh OCR result is in place.
   await expect(page.locator(".review-line").nth(0).locator("textarea")).not.toHaveValue("edited text");
 });
+
+// P12-005: text normalization and correction dictionary.
+test("normalization previews changes and applies them without touching raw text", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const firstRow = page.locator(".review-line").nth(0);
+  const firstEditor = firstRow.locator("textarea:not(.normalization-dict)");
+  // Capture the raw OCR text before any edit so we can prove it is untouched.
+  const rawBefore = await firstRow.locator("details p").textContent();
+
+  // Ligature (fi), zero-width space, double space, CRLF and a dictionary target.
+  await firstEditor.fill("ﬁle\u200B  recieve\r\n");
+
+  await firstRow.getByRole("button", { name: /Normalize/ }).click();
+  const panel = firstRow.locator(".normalization-panel");
+  await expect(panel).toBeVisible();
+
+  // The preview must show at least one change before anything is applied.
+  await expect(panel.locator(".normalization-rule-preview").first()).toBeVisible();
+
+  // Enable the opt-in dictionary and add a correction.
+  await panel.locator(".normalization-dict-toggle input").check();
+  await panel.locator(".normalization-dict").fill("recieve -> receive");
+
+  await panel.getByRole("button", { name: "Apply" }).click();
+
+  // The editor now holds the fully normalized text.
+  await expect(firstEditor).toHaveValue("file receive");
+
+  // A normalization badge records what was applied.
+  await expect(firstRow.locator(".issue-normalized")).toBeVisible();
+
+  // Raw OCR text is untouched by cleanup.
+  await expect(firstRow.locator("details p")).toHaveText(rawBefore ?? "");
+});
+
+test("canceling normalization leaves the current text unchanged", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  const firstRow = page.locator(".review-line").nth(0);
+  const firstEditor = firstRow.locator("textarea:not(.normalization-dict)");
+  await firstEditor.fill("ﬁle");
+  const before = await firstEditor.inputValue();
+
+  await firstRow.getByRole("button", { name: /Normalize/ }).click();
+  const panel = firstRow.locator(".normalization-panel");
+  await panel.getByRole("button", { name: "Cancel" }).click();
+
+  await expect(panel).toBeHidden();
+  await expect(firstEditor).toHaveValue(before);
+});
+
+test("dictionary is opt-in and does not apply when disabled", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  const firstRow = page.locator(".review-line").nth(0);
+  const firstEditor = firstRow.locator("textarea:not(.normalization-dict)");
+  await firstEditor.fill("recieve");
+
+  await firstRow.getByRole("button", { name: /Normalize/ }).click();
+  const panel = firstRow.locator(".normalization-panel");
+  // Add an entry but leave the dictionary toggle off.
+  await panel.locator(".normalization-dict").fill("recieve -> receive");
+
+  // No rule changes "recieve" and the dictionary is off, so nothing changes.
+  await expect(panel.locator(".normalization-nochange")).toBeVisible();
+  await panel.getByRole("button", { name: "Apply" }).click();
+  await expect(firstEditor).toHaveValue("recieve");
+});

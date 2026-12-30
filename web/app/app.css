@@ -211,3 +211,17 @@ body.light .app-status-bar{border-top-color:#dfe5ea}
 .review-magnifier[hidden]{display:none}
 .magnifier-canvas{display:block;width:100%;max-width:320px;image-rendering:pixelated;border:1px solid var(--line);border-radius:0.35rem;background:#f7f7f5}
 .magnifier-caption{margin:0.4rem 0 0;color:var(--muted);font-size:0.75rem}
+
+/* Normalization panel (P12-005): rule selection, opt-in dictionary and a live
+   before/after preview. Nothing applies until the user clicks Apply. */
+.normalization-panel{margin:0.6rem 0;padding:0.6rem;border:1px solid var(--line);border-radius:0.5rem;background:var(--panel)}
+.normalization-heading{margin:0 0 0.5rem;font-weight:600;font-size:0.85rem}
+.normalization-rules{display:flex;flex-direction:column;gap:0.25rem;margin-bottom:0.5rem}
+.normalization-rule{display:flex;align-items:center;gap:0.4rem;font-size:0.8rem}
+.normalization-dict-toggle{display:flex;align-items:center;gap:0.4rem;font-size:0.8rem;margin-bottom:0.35rem}
+.normalization-dict{width:100%;box-sizing:border-box;font-family:var(--mono,monospace);font-size:0.75rem;margin-bottom:0.5rem}
+.normalization-preview{display:flex;flex-direction:column;gap:0.3rem;margin-bottom:0.5rem}
+.normalization-rule-preview,.normalization-nochange{margin:0;font-size:0.75rem;color:var(--muted);word-break:break-word}
+.normalization-rule-preview strong{color:var(--fg)}
+.normalization-actions{display:flex;gap:0.5rem}
+.review-issue.issue-normalized{background:rgba(169,243,90,0.15);color:var(--fg)}

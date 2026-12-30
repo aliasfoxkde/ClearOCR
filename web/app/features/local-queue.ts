@@ -8,6 +8,17 @@ import {
   type TransformMapping,
 } from "./image-preparation";
 import { buildSearchablePdf } from "./searchable-pdf";
+import {
+  loadDictionary,
+  normalizeText,
+  parseDictionary,
+  saveDictionary,
+  NORMALIZATION_RULES,
+  NORMALIZATION_RULESET_VERSION,
+  type DictionaryEntry,
+  type NormalizationRecord,
+  type NormalizationRuleId,
+} from "./text-normalization";
 
 type QueuedFile = { file: File; url: string; type: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
@@ -21,7 +32,7 @@ type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
 // similarity score is not automatically an error: it is an advisory signal.
 type IssueKind = "low-score" | "abstention" | "warning" | "user-flag";
 type ReviewIssue = { kind: IssueKind; label: string };
-type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean; flagged: boolean; issues: ReviewIssue[] };
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean; flagged: boolean; issues: ReviewIssue[]; normalization?: NormalizationRecord };
 type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][] };
 // Status filters for the review list (P12-002). "needs-review" is the union of
 // the engine-driven attention states; "user-flag" is an explicit user action.
@@ -800,13 +811,31 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
       reviewed.lines[index] = next;
       renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
-    operations.append(split, merge, remove, moveUp, moveDown);
+    const normalize = document.createElement("button");
+    normalize.type = "button";
+    normalize.textContent = "Normalize\u2026";
+    normalize.addEventListener("click", () => {
+      toggleNormalizationPanel(row, line, editor, setState, reviewed, article, reviewList, pageSvgs, toolbar);
+    });
+    operations.append(split, merge, remove, moveUp, moveDown, normalize);
+
+    // Badge showing a previously applied normalization (P12-005). Rendered as
+    // text; the record is metadata, not executable content.
+    if (line.normalization) {
+      const badge = document.createElement("span");
+      badge.className = "review-issue issue-normalized";
+      const ruleLabels = line.normalization.rules
+        .map((id) => NORMALIZATION_RULES.find((rule) => rule.id === id)?.label ?? id)
+        .join(", ");
+      badge.textContent = `Normalized: ${ruleLabels}${line.normalization.dictionaryApplied ? " + dictionary" : ""}`;
+      issues.append(badge);
+    }
 
     label.append(state);
     header.append(select, label);
     row.append(header, editor, issues, decisions, operations, raw);
     row.addEventListener("click", (event) => {
-      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
+      if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && (event.target.closest("summary") || event.target.closest(".normalization-panel"))) return;
       selectReviewLine(article, index);
     });
     reviewList.append(row);
@@ -1292,6 +1321,163 @@ function updateMagnifier(article: HTMLElement, reviewed: ReviewedDocument): void
   ctx.strokeRect(dx + (line.bounds.x - sx) * scale, dy + (line.bounds.y - sy) * scale, line.bounds.width * scale, line.bounds.height * scale);
   caption.textContent = `Line ${activeLine + 1} · source crop ${sw}×${sh}px · nearest-neighbor magnification`;
   panel.hidden = false;
+}
+
+// Normalization panel (P12-005): shows a live before/after preview of each
+// selected cleanup rule plus an opt-in user dictionary. Nothing is written
+// until the user explicitly clicks Apply, so raw OCR text and user edits are
+// never silently changed. Toggling the button removes the panel again.
+function toggleNormalizationPanel(
+  row: HTMLElement,
+  line: ReviewedLine,
+  editor: HTMLTextAreaElement,
+  setState: (value: string) => void,
+  reviewed: ReviewedDocument,
+  article: HTMLElement,
+  reviewList: HTMLElement,
+  pageSvgs: readonly SVGSVGElement[],
+  toolbar: HTMLElement,
+): void {
+  const existing = row.querySelector<HTMLElement>(".normalization-panel");
+  if (existing) {
+    existing.remove();
+    return;
+  }
+
+  const panel = document.createElement("div");
+  panel.className = "normalization-panel";
+
+  const heading = document.createElement("p");
+  heading.className = "normalization-heading";
+  heading.textContent = "Normalize this line";
+  panel.append(heading);
+
+  // Rule checkboxes, all selected by default.
+  const ruleChecks = new Map<NormalizationRuleId, HTMLInputElement>();
+  const ruleList = document.createElement("div");
+  ruleList.className = "normalization-rules";
+  for (const rule of NORMALIZATION_RULES) {
+    const label = document.createElement("label");
+    label.className = "normalization-rule";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = true;
+    checkbox.dataset.ruleId = rule.id;
+    ruleChecks.set(rule.id, checkbox);
+    const text = document.createElement("span");
+    text.textContent = rule.label;
+    label.append(checkbox, text);
+    ruleList.append(label);
+  }
+  panel.append(ruleList);
+
+  // Opt-in user dictionary, persisted locally.
+  const stored = loadDictionary();
+  const dictToggle = document.createElement("label");
+  dictToggle.className = "normalization-dict-toggle";
+  const dictCheckbox = document.createElement("input");
+  dictCheckbox.type = "checkbox";
+  dictCheckbox.checked = stored.enabled;
+  const dictText = document.createElement("span");
+  dictText.textContent = "Apply user dictionary";
+  dictToggle.append(dictCheckbox, dictText);
+  panel.append(dictToggle);
+
+  const dictArea = document.createElement("textarea");
+  dictArea.className = "normalization-dict";
+  dictArea.value = stored.text;
+  dictArea.rows = 3;
+  dictArea.placeholder = "One correction per line: recieve -> receive";
+  dictArea.setAttribute("aria-label", "User correction dictionary");
+  panel.append(dictArea);
+
+  // Live preview area, recomputed on every control change.
+  const preview = document.createElement("div");
+  preview.className = "normalization-preview";
+  preview.setAttribute("aria-live", "polite");
+  panel.append(preview);
+
+  const selectedRuleIds = (): NormalizationRuleId[] =>
+    [...ruleChecks.entries()].filter(([, checkbox]) => checkbox.checked).map(([id]) => id);
+  const selectedDictionary = (): DictionaryEntry[] =>
+    dictCheckbox.checked ? parseDictionary(dictArea.value) : [];
+
+  const refresh = (): void => {
+    const ruleIds = selectedRuleIds();
+    const dictionary = selectedDictionary();
+    const result = normalizeText(line.currentText, ruleIds, dictionary);
+    preview.replaceChildren();
+    if (result.text === line.currentText) {
+      const none = document.createElement("p");
+      none.className = "normalization-nochange";
+      none.textContent = "No changes with the current selection.";
+      preview.append(none);
+      return;
+    }
+    for (const rulePreview of result.previews) {
+      const item = document.createElement("p");
+      item.className = "normalization-rule-preview";
+      const name = document.createElement("strong");
+      name.textContent = rulePreview.label;
+      item.append(name);
+      item.append(document.createTextNode(
+        rulePreview.changed
+          ? `: ${JSON.stringify(rulePreview.before)} \u2192 ${JSON.stringify(rulePreview.after)}`
+          : ": no change",
+      ));
+      preview.append(item);
+    }
+    if (result.dictionaryApplied) {
+      const ruleOnly = normalizeText(line.currentText, ruleIds, []).text;
+      const item = document.createElement("p");
+      item.className = "normalization-rule-preview";
+      const name = document.createElement("strong");
+      name.textContent = "User dictionary";
+      item.append(name);
+      item.append(document.createTextNode(`: ${JSON.stringify(ruleOnly)} \u2192 ${JSON.stringify(result.text)}`));
+      preview.append(item);
+    }
+  };
+
+  for (const checkbox of ruleChecks.values()) checkbox.addEventListener("change", refresh);
+  dictCheckbox.addEventListener("change", refresh);
+  dictArea.addEventListener("input", refresh);
+
+  const actions = document.createElement("div");
+  actions.className = "normalization-actions";
+  const apply = document.createElement("button");
+  apply.type = "button";
+  apply.textContent = "Apply";
+  apply.addEventListener("click", () => {
+    const ruleIds = selectedRuleIds();
+    const dictionary = selectedDictionary();
+    const result = normalizeText(line.currentText, ruleIds, dictionary);
+    if (result.text === line.currentText) {
+      notify("Nothing to normalize with the current selection.");
+      return;
+    }
+    pushUndo(reviewed);
+    line.currentText = result.text;
+    editor.value = result.text;
+    setState("Edited");
+    line.normalization = {
+      rulesetVersion: NORMALIZATION_RULESET_VERSION,
+      rules: result.appliedRules,
+      dictionaryApplied: result.dictionaryApplied,
+      appliedAt: new Date().toISOString(),
+    };
+    saveDictionary(dictCheckbox.checked, dictArea.value);
+    renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
+  });
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", () => panel.remove());
+  actions.append(apply, cancel);
+  panel.append(actions);
+
+  row.append(panel);
+  refresh();
 }
 
 function selectReviewLine(article: HTMLElement, index: number, focusEditor = true): void {

@@ -33,6 +33,7 @@
 | Keyboard-first review: shortcut map, help dialog, focus-safe listener, snapshot undo/redo | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-004) | 2026-12-29 |
 | Bulk review over explicit line selection with undo | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-004) | 2026-12-30 |
 | Source magnifier: nearest-neighbor crop of the active line's source region, bounds outlined, follows navigation and reruns | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-003) | 2026-12-30 |
+| Text normalization: versioned rule set (NFKC, line endings, whitespace, zero-width) with live preview, opt-in user dictionary, explicit apply; raw text never mutated | `web/app/features/text-normalization.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-005) | 2026-12-30 |
 
 These are Web-surface evidence only; Installed Local parity is not claimed.
 
@@ -49,7 +50,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | Basic PDF page selection/rendering | Yes, bounded | Yes, adapter permitting | P11 |
 | Page reorder/rotate/delete, split/merge | Yes, bounded and foreground | Yes | P12; builds on P11 page contract |
 | Blank-page/duplicate suggestions | Yes, bounded | Yes | P12/P13 conditional on diagnostics |
-| Text normalization/cleanup | Yes, preview and undo | Yes | P12 |
+| Text normalization/cleanup | Implemented (Web, P12-005) | Proposed | P12-005 |
 | Export TXT/Markdown/JSON/searchable PDF | Download | Arbitrary output path | P11 baseline then extensions |
 | Export profiles and filename templates | Import/export portable profile JSON | Persistent profile files | P12 |
 | Sequential workflow/profile execution | Foreground, bounded, cancellable | Foreground/headless | P12 |
