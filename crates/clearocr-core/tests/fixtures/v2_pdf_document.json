@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "document_id": "fixture-v2-pdf",
+  "pages": [
+    {
+      "id": "page-1",
+      "index": 0,
+      "width": 1480,
+      "height": 1160,
+      "source": {
+        "kind": "pdf",
+        "media_box": { "x": 0.0, "y": 0.0, "width": 612.0, "height": 792.0 },
+        "crop_box": { "x": 10.0, "y": 20.0, "width": 580.0, "height": 740.0 },
+        "rotation_degrees": 90,
+        "render_dpi": 144,
+        "raster_to_pdf": { "xx": 0.0, "xy": -0.5, "yx": 0.5, "yy": 0.0, "x0": 590.0, "y0": 20.0 }
+      },
+      "lines": [
+        {
+          "id": "line-1",
+          "order": 0,
+          "text": "PDF",
+          "bounds": { "x": 100, "y": 200, "width": 60, "height": 20 },
+          "origin": { "kind": "ocr" },
+          "glyphs": [
+            {
+              "id": "g-1",
+              "character": "P",
+              "score": 0.95,
+              "bounds": { "x": 100, "y": 200, "width": 20, "height": 20 },
+              "acceptance": "accepted",
+              "abstention_reason": null
+            }
+          ]
+        }
+      ],
+      "diagnostics": null,
+      "routing": null
+    }
+  ],
+  "provenance": {
+    "engine": {
+      "id": "classical-template-baseline",
+      "version": "0.6.0",
+      "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
+      "abstention": true,
+      "calibrated": false
+    },
+    "schema_version": 2,
+    "transforms": ["pdf-render-144dpi"]
+  },
+  "warnings": []
+}

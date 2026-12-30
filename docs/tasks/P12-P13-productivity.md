@@ -124,11 +124,12 @@
 - Acceptance: compatibility report and schema evolution proposal; no implementation change before ADR.
 - Evidence: [Schema v2 compatibility audit](../planning/SCHEMA_V2_COMPATIBILITY_AUDIT.md) maps current fields, v1→v2 migration/default behavior, adapter consumers, missing IR semantics and the required v2 fixture/migration work. P13-002 remains blocked until the P11 release entry condition is accepted; schema v2 is unchanged.
 
-### P13-002 — Structured IR decision and schema migration ADR
+### P13-002 — Structured IR decision and schema migration ADR — DONE
 - Priority: P0 · Size: L · Dependencies: P13-001.
 - Select block/inline model, page/reading-order representation, furniture, tables, assets and provenance.
 - Define strict versioning and v2 migration.
 - Acceptance: fixtures and migration tests drafted before schema bump; CLI/HTTP/MCP/WASM parity retained.
+- **2026-12-30:** Produced [ADR-0008](../decisions/ADR-0008-structured-document-ir.md) settling the structured IR decision: distinct `Document` type (not additive to `OcrDocument`), schema v3 through the new type, explicit ordered reading-order reference list, source-space geometry authoritative, stable asset IDs with bytes out of domain contract, five-way provenance origin (EmbeddedText/Ocr/NativeParser/Derived/User), raw recognition preserved separately from edits, explicit tested v2→v3 migration, and extraction contract separate from OCR. Added frozen v1/v2 JSON fixtures (`crates/clearocr-core/tests/fixtures/`: raster, PDF, embedded-text, routing) and a 10-test migration integration suite (`crates/clearocr-core/tests/schema_migration.rs`) pinning the current serialized shape and verifying the v1→v2 migration path. Schema v2 unchanged; no implementation change before P13-003.
 
 ### P13-003 — Typed block, span and provenance model
 - Priority: P1 · Size: XL · Dependencies: P13-002.

@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "document_id": "fixture-v2-raster",
+  "pages": [
+    {
+      "id": "page-1",
+      "index": 0,
+      "width": 640,
+      "height": 480,
+      "source": {
+        "kind": "raster",
+        "source_width": 640,
+        "source_height": 480,
+        "raster_to_source": { "xx": 1.0, "xy": 0.0, "yx": 0.0, "yy": 1.0, "x0": 0.0, "y0": 0.0 }
+      },
+      "lines": [
+        {
+          "id": "line-1",
+          "order": 0,
+          "text": "AB",
+          "bounds": { "x": 3, "y": 4, "width": 20, "height": 10 },
+          "origin": { "kind": "ocr" },
+          "glyphs": [
+            {
+              "id": "g-1",
+              "character": "A",
+              "score": 0.9,
+              "bounds": { "x": 3, "y": 4, "width": 10, "height": 10 },
+              "acceptance": "accepted",
+              "abstention_reason": null
+            },
+            {
+              "id": "g-2",
+              "character": "B",
+              "score": 0.4,
+              "bounds": { "x": 13, "y": 4, "width": 10, "height": 10 },
+              "acceptance": "uncertain",
+              "abstention_reason": "low similarity"
+            }
+          ]
+        }
+      ],
+      "diagnostics": null,
+      "routing": null
+    }
+  ],
+  "provenance": {
+    "engine": {
+      "id": "classical-template-baseline",
+      "version": "0.6.0",
+      "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
+      "abstention": true,
+      "calibrated": false
+    },
+    "schema_version": 2,
+    "transforms": []
+  },
+  "warnings": []
+}

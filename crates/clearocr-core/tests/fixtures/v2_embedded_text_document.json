@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "document_id": "fixture-v2-embedded",
+  "pages": [
+    {
+      "id": "page-1",
+      "index": 0,
+      "width": 800,
+      "height": 600,
+      "source": {
+        "kind": "raster",
+        "source_width": 800,
+        "source_height": 600,
+        "raster_to_source": { "xx": 1.0, "xy": 0.0, "yx": 0.0, "yy": 1.0, "x0": 0.0, "y0": 0.0 }
+      },
+      "lines": [
+        {
+          "id": "line-1",
+          "order": 0,
+          "text": "Embedded text from PDF layer",
+          "bounds": { "x": 10, "y": 10, "width": 300, "height": 15 },
+          "origin": { "kind": "embedded_text", "extractor": "pdfjs 6" },
+          "glyphs": []
+        }
+      ],
+      "diagnostics": null,
+      "routing": null
+    }
+  ],
+  "provenance": {
+    "engine": {
+      "id": "classical-template-baseline",
+      "version": "0.6.0",
+      "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
+      "abstention": true,
+      "calibrated": false
+    },
+    "schema_version": 2,
+    "transforms": []
+  },
+  "warnings": []
+}

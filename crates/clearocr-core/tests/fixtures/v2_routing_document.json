@@ -1,0 +1,69 @@
+{
+  "schema_version": 2,
+  "document_id": "fixture-v2-routing",
+  "pages": [
+    {
+      "id": "page-1",
+      "index": 0,
+      "width": 400,
+      "height": 300,
+      "source": {
+        "kind": "raster",
+        "source_width": 400,
+        "source_height": 300,
+        "raster_to_source": { "xx": 1.0, "xy": 0.0, "yx": 0.0, "yy": 1.0, "x0": 0.0, "y0": 0.0 }
+      },
+      "lines": [
+        {
+          "id": "line-1",
+          "order": 0,
+          "text": "XY",
+          "bounds": { "x": 5, "y": 5, "width": 30, "height": 12 },
+          "origin": { "kind": "ocr" },
+          "glyphs": [
+            {
+              "id": "g-1",
+              "character": "X",
+              "score": 0.3,
+              "bounds": { "x": 5, "y": 5, "width": 15, "height": 12 },
+              "acceptance": "uncertain",
+              "abstention_reason": "low similarity"
+            },
+            {
+              "id": "g-2",
+              "character": "Y",
+              "score": 0.9,
+              "bounds": { "x": 20, "y": 5, "width": 15, "height": 12 },
+              "acceptance": "accepted",
+              "abstention_reason": null
+            }
+          ]
+        }
+      ],
+      "diagnostics": null,
+      "routing": [
+        {
+          "line_id": "line-1",
+          "attempts": [
+            { "engine_id": "classical-template-baseline", "score": 0.3, "accepted": false, "reason": "below threshold" },
+            { "engine_id": "fallback-engine", "score": 0.85, "accepted": true, "reason": null }
+          ],
+          "final_state": "accepted",
+          "reason": "fallback_succeeded"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": {
+      "id": "classical-template-baseline",
+      "version": "0.6.0",
+      "scripts": ["Latin uppercase", "Latin lowercase", "digits"],
+      "abstention": true,
+      "calibrated": false
+    },
+    "schema_version": 2,
+    "transforms": []
+  },
+  "warnings": []
+}
