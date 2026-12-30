@@ -297,3 +297,76 @@ test("shortcuts are suppressed while typing in a text field", async ({ page }) =
   // The active line did not move.
   await expect(page.locator(".review-line").nth(0)).toHaveClass(/active/);
 });
+
+test("bulk accept/reject operates on selected lines", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  // Select the first line.
+  const firstCheckbox = page.locator(".review-line").nth(0).locator(".review-select");
+  await firstCheckbox.check();
+
+  // The bulk accept button should now be enabled and show the count.
+  const bulkAccept = page.locator(".review-bulk-button").nth(0);
+  await expect(bulkAccept).toBeEnabled();
+  await expect(bulkAccept).toHaveText(/Accept selected \(1\)/);
+
+  // Click bulk accept.
+  await bulkAccept.click();
+
+  // The first line should now be accepted.
+  const firstState = page.locator(".review-line").nth(0).locator(".review-state");
+  await expect(firstState).toHaveAttribute("data-state", "Accepted");
+
+  // The selection persists after the bulk action (selection is an export
+  // concern, independent of review state), so the button stays enabled.
+  await expect(bulkAccept).toBeEnabled();
+  await expect(bulkAccept).toHaveText(/Accept selected \(1\)/);
+
+  // Uncheck the first line, select the second, and reject it.
+  await firstCheckbox.uncheck();
+  const secondCheckbox = page.locator(".review-line").nth(1).locator(".review-select");
+  await secondCheckbox.check();
+
+  const bulkReject = page.locator(".review-bulk-button").nth(1);
+  await expect(bulkReject).toBeEnabled();
+  await expect(bulkReject).toHaveText(/Reject selected \(1\)/);
+
+  await bulkReject.click();
+
+  // The second line should now be marked as needing correction.
+  const secondState = page.locator(".review-line").nth(1).locator(".review-state");
+  await expect(secondState).toHaveAttribute("data-state", "Needs correction");
+});
+
+test("bulk buttons are disabled when no lines are selected", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  // With no lines selected, both bulk buttons should be disabled.
+  const bulkAccept = page.locator(".review-bulk-button").nth(0);
+  const bulkReject = page.locator(".review-bulk-button").nth(1);
+  await expect(bulkAccept).toBeDisabled();
+  await expect(bulkReject).toBeDisabled();
+  await expect(bulkAccept).toHaveText(/Accept selected \(0\)/);
+  await expect(bulkReject).toHaveText(/Reject selected \(0\)/);
+});
+
+test("bulk actions are undoable", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  // The glyph image yields already-accepted lines, so a bulk accept is a
+  // no-op. Use bulk reject (needs correction), which always changes the state.
+  await page.locator(".review-line").nth(0).locator(".review-select").check();
+  await page.locator(".review-line").nth(1).locator(".review-select").check();
+  await page.locator(".review-bulk-button").nth(1).click();
+
+  // Both lines should now need correction.
+  await expect(page.locator(".review-line").nth(0).locator(".review-state")).toHaveAttribute("data-state", "Needs correction");
+  await expect(page.locator(".review-line").nth(1).locator(".review-state")).toHaveAttribute("data-state", "Needs correction");
+
+  // Undo the bulk action.
+  await page.keyboard.press("Control+z");
+
+  // Both lines should revert to their initial state (Accepted).
+  await expect(page.locator(".review-line").nth(0).locator(".review-state")).toHaveAttribute("data-state", "Accepted");
+  await expect(page.locator(".review-line").nth(1).locator(".review-state")).toHaveAttribute("data-state", "Accepted");
+});

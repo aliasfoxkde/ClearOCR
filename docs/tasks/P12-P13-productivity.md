@@ -41,12 +41,13 @@
 - Tests: rotated/cropped/deskewed sources; polygon mapping; Unicode; long text; rerun conflict.
 - Acceptance: every edit remains tied to source geometry and original OCR result.
 
-### P12-004 — Keyboard shortcuts and bulk review — IN PROGRESS (shortcuts/undo/redo/help DONE; bulk selection pending)
+### P12-004 — Keyboard shortcuts and bulk review — DONE
 - Priority: P1 · Size: M · Dependencies: P12-002/003.
 - Define shortcut map/help; accept/reject/next/previous/undo/redo; explicit bulk selection.
 - Tests: focus safety, text-input conflicts, browser reserved shortcuts, assistive technology.
 - Acceptance: no destructive action without explicit scope and undo.
-- **2026-12-29:** Implemented the keyboard-shortcut, undo/redo and help-dialog slice in `web/app/features/local-queue.ts`: global shortcut map (`n`/`p` navigate, `a`/`r`/`f` act on the active line, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z`/`Ctrl+Y` redo, `?` help), a focus-safe keydown listener that never fires inside text fields, snapshot-based undo/redo for every discrete review action (accept/reject/flag/split/merge/delete/reorder/restore) capped at 50 steps, an initial active-line highlight, and a `?` help dialog. Covered by seven Playwright tests in `web/app/tests/review-mode.spec.ts` (help dialog, `?` toggle, `n`/`p` navigation, `a`/`r` actions, `f` flag, undo/redo, text-input suppression); full web suite green (79 tests). Remaining for this task: explicit bulk accept/reject over the existing selection checkboxes.
+- **2026-12-29:** Implemented the keyboard-shortcut, undo/redo and help-dialog slice in `web/app/features/local-queue.ts`: global shortcut map (`n`/`p` navigate, `a`/`r`/`f` act on the active line, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z`/`Ctrl+Y` redo, `?` help), a focus-safe keydown listener that never fires inside text fields, snapshot-based undo/redo for every discrete review action (accept/reject/flag/split/merge/delete/reorder/restore) capped at 50 steps, an initial active-line highlight, and a `?` help dialog. Covered by seven Playwright tests in `web/app/tests/review-mode.spec.ts` (help dialog, `?` toggle, `n`/`p` navigation, `a`/`r` actions, `f` flag, undo/redo, text-input suppression); full web suite green (79 tests).
+- **2026-12-30:** Completed the bulk-selection slice. Added "Accept selected (N)" / "Reject selected (N)" toolbar buttons that act on the per-line export checkboxes in the active document, each pushing one undo snapshot before mutating and re-rendering via the shared stack. The checkbox `change` handler now re-renders the toolbar so the bulk counts and enabled state track the selection live. Narrowed the shortcut focus-safety guard (`isTextEditingTarget`) to exclude checkboxes, radios, buttons and other non-text inputs so undo/redo and review shortcuts keep working while a selection checkbox or button has focus. Added three Playwright tests (bulk accept/reject over selection, disabled state with no selection, bulk undo); full web suite green (82 tests), typecheck and lint clean.
 
 ### P12-005 — Text normalization and correction dictionary
 - Priority: P1 · Size: L · Dependencies: APP-010/011.

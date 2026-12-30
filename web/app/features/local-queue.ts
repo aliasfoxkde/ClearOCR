@@ -608,6 +608,9 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     select.addEventListener("change", () => {
       line.selected = select.checked;
       refreshExportScope();
+      // Keep the bulk-action button counts and enabled state in sync with the
+      // current selection (P12-004). The toolbar render is idempotent.
+      renderReviewToolbar(article, reviewed, toolbar, reviewList, pageSvgs);
     });
     const label = document.createElement("label");
     label.textContent = `Line ${index + 1}`;
@@ -837,6 +840,50 @@ function renderReviewToolbar(article: HTMLElement, reviewed: ReviewedDocument, t
     filterGroup.append(button);
   }
   toolbar.append(filterGroup);
+
+  // Bulk selection actions (P12-004): accept/reject all selected lines in the
+  // active document. These operate on the existing per-line checkboxes, so the
+  // user can select lines individually and then apply a bulk action. Disabled
+  // when no lines are selected. Each action is undoable via the shared stack.
+  const bulkGroup = document.createElement("div");
+  bulkGroup.className = "review-bulk-group";
+  const selectedCount = selectedLineCount();
+  const bulkAccept = document.createElement("button");
+  bulkAccept.type = "button";
+  bulkAccept.className = "review-bulk-button";
+  bulkAccept.textContent = `Accept selected (${selectedCount})`;
+  bulkAccept.disabled = selectedCount === 0;
+  bulkAccept.addEventListener("click", () => {
+    const context = activeReviewContext;
+    if (!context) return;
+    const targets = context.reviewed.lines.filter((line) => line.selected);
+    if (targets.length === 0) return;
+    pushUndo(context.reviewed);
+    targets.forEach((line) => {
+      line.state = "Accepted";
+      line.initialState = "Accepted";
+    });
+    rerenderReview(context);
+  });
+  const bulkReject = document.createElement("button");
+  bulkReject.type = "button";
+  bulkReject.className = "review-bulk-button";
+  bulkReject.textContent = `Reject selected (${selectedCount})`;
+  bulkReject.disabled = selectedCount === 0;
+  bulkReject.addEventListener("click", () => {
+    const context = activeReviewContext;
+    if (!context) return;
+    const targets = context.reviewed.lines.filter((line) => line.selected);
+    if (targets.length === 0) return;
+    pushUndo(context.reviewed);
+    targets.forEach((line) => {
+      line.state = "Needs correction";
+      line.initialState = "Needs correction";
+    });
+    rerenderReview(context);
+  });
+  bulkGroup.append(bulkAccept, bulkReject);
+  toolbar.append(bulkGroup);
 
   const nav = document.createElement("div");
   nav.className = "review-nav";
@@ -1156,12 +1203,29 @@ function toggleHelpDialog(): void {
 }
 
 // Focus safety: shortcuts must not fire while the user is typing in a text
-// input, textarea, select, or contenteditable region.
+// input, textarea, select, or contenteditable region. Checkboxes, radios,
+// buttons and other non-text inputs are excluded so review shortcuts (and
+// undo/redo) still work while a selection checkbox or button has focus.
 function isTextEditingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  if (tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) return true;
+  if (tag !== "INPUT") return false;
+  const input = target as HTMLInputElement;
+  return NON_TEXT_INPUT_TYPES[input.type] === undefined;
 }
+
+// Input types that do not accept typed text; shortcuts stay active for these.
+const NON_TEXT_INPUT_TYPES: Record<string, true> = {
+  checkbox: true,
+  radio: true,
+  button: true,
+  submit: true,
+  reset: true,
+  file: true,
+  range: true,
+  color: true,
+};
 
 function selectReviewLine(article: HTMLElement, index: number, focusEditor = true): void {
   const context = articleContexts.get(article);

@@ -54,6 +54,9 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .review-filter-group { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .review-filter { min-height: 1.9rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--muted); cursor: pointer; font-size: 0.72rem; }
 .review-filter[aria-pressed="true"] { border-color: var(--lime); color: var(--text); background: #a9f35a14; }
+.review-bulk-group { display: flex; gap: 0.35rem; }
+.review-bulk-button { min-height: 1.9rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-bulk-button:disabled { opacity: 0.45; cursor: not-allowed; }
 .review-nav { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
 .review-nav-count { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
 .review-nav-button { min-height: 1.9rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
