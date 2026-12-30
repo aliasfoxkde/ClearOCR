@@ -38,6 +38,9 @@
 | Export profiles: portable versioned JSON profile (target, scope, filename template, collision), Web save/load, template-driven download filenames, strict validation with typed errors | `web/app/features/export-profile.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-008) | 2026-12-30 |
 | Page manager: thumbnail strip, multi-select, reorder (move up/down), delete, duplicate over the working set; export reflects working order; source immutability preserved | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-006) | 2026-12-30 |
 | Blank/duplicate page suggestions: deterministic content-coverage + contrast diagnostics, dHash duplicate detection (benchmark: identical=0, 3° rotation=8, different=25 bits), advisory badges + select-suggested; user confirms removals | `web/app/features/page-diagnostics.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-007) | 2026-12-30 |
+| History search: deterministic inverted index over saved revisions, token AND queries, category/tag/date filters, line/column locators, versioned JSON export, cached index per library refresh | `web/app/features/history-search.ts`, `web/app/features/document-manager.ts`, `web/app/tests/storage.spec.ts` (P12-009) | 2026-12-30 |
+| History storage contract: quota-bound IndexedDB (LibraryQuotaError on QuotaExceededError/TimeoutError), single-revision delete, storage estimate readout, v1→v2 data-preserving migration | `web/app/features/document-library.ts`, `web/app/tests/storage.spec.ts` (P12-009) | 2026-12-30 |
+| History search benchmark: in-memory inverted index vs SQLite FTS5 (1500 docs / 2962 entries); index beats FTS5 on query latency, FTS5 wins build time; recorded for the native storage decision | `experiments/history-search-benchmark/` (P12-009) | 2026-12-30 |
 
 These are Web-surface evidence only; Installed Local parity is not claimed.
 
@@ -60,7 +63,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | Sequential workflow/profile execution | Foreground, bounded, cancellable | Foreground/headless | P12 |
 | Folder watch and scheduled processing | No | Optional, explicit configuration | P13 only |
 | Current-job search | Yes | Yes | P11/P12 depending current UI |
-| Persistent full-text history search | Opt-in, IndexedDB/quota-bound | Opt-in local index | P12 |
+| Persistent full-text history search | Implemented (Web, P12-009): opt-in, IndexedDB/quota-bound | Opt-in local index; native choice benchmarked (P12-009) | P12 |
 | Structured document IR | Shared contract | Shared contract | P13; schema ADR/migration required |
 | Tables/figures/formulas as typed content | Conditional provider | Conditional provider | P13 |
 | Field templates and deterministic validation | Yes for supported result structure | Yes | P13 |
