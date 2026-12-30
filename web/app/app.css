@@ -204,3 +204,10 @@ body.light .prep-row select{background:#fff}
 body.light .app-status-bar{border-top-color:#dfe5ea}
 @media(max-width:1100px){.page-layout{grid-template-columns:200px minmax(0,1fr)}}
 @media(max-width:720px){.run-bar{flex-direction:column}.run-bar .run-button,.run-bar .secondary-button{width:100%}}
+
+/* Magnified crop panel (P12-003): nearest-neighbor zoom of the active line's
+   source region with the exact line bounds outlined. */
+.review-magnifier{margin:0.6rem 0;padding:0.5rem;border:1px solid var(--line);border-radius:0.5rem;background:var(--panel)}
+.review-magnifier[hidden]{display:none}
+.magnifier-canvas{display:block;width:100%;max-width:320px;image-rendering:pixelated;border:1px solid var(--line);border-radius:0.35rem;background:#f7f7f5}
+.magnifier-caption{margin:0.4rem 0 0;color:var(--muted);font-size:0.75rem}

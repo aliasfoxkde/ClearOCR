@@ -501,6 +501,7 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
     imageFrame.append(sourceImage, overlay);
     figure.append(imageFrame);
     article.append(figure);
+    sourceImage.addEventListener("load", () => updateMagnifier(article, reviewed));
     pageSvgs.push(overlay);
     for (const line of page.lines) {
       const initialState: ReviewState = line.glyphs.every((glyph) => glyph.acceptance === "accepted") ? "Accepted" : "Needs review";
@@ -529,6 +530,13 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
   const reviewList = document.createElement("div");
   reviewList.className = "review-lines";
   article.append(reviewList);
+
+  // Magnified crop of the active line's source region (P12-003). The crop is
+  // computed in source pixel coordinates; line bounds are already mapped back
+  // through any preparation transform, so the magnifier always shows the
+  // original source geometry the edit is tied to.
+  const magnifier = createMagnifier();
+  article.append(magnifier);
 
   const details = document.createElement("details");
   const summary = document.createElement("summary");
@@ -814,6 +822,7 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
   reviewList.querySelectorAll<HTMLElement>(".review-line").forEach((row) => {
     row.classList.toggle("active", Number(row.dataset.lineIndex) === activeLine);
   });
+  updateMagnifier(article, reviewed);
 }
 
 // Builds the review toolbar: status filter buttons, issue navigation and the
@@ -1229,10 +1238,67 @@ const NON_TEXT_INPUT_TYPES: Record<string, true> = {
   color: true,
 };
 
+// Magnified crop panel (P12-003): a nearest-neighbor zoom of the source image
+// around the active review line, with the exact line bounds outlined. The crop
+// rect is derived from the line's source-space bounds plus padding, clamped to
+// the image, so every edit stays visually tied to the original source geometry.
+function createMagnifier(): HTMLElement {
+  const panel = document.createElement("div");
+  panel.className = "review-magnifier";
+  panel.hidden = true;
+  const canvas = document.createElement("canvas");
+  canvas.className = "magnifier-canvas";
+  canvas.width = 320;
+  canvas.height = 160;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Magnified crop of the active line's source region");
+  const caption = document.createElement("p");
+  caption.className = "magnifier-caption";
+  panel.append(canvas, caption);
+  return panel;
+}
+
+function updateMagnifier(article: HTMLElement, reviewed: ReviewedDocument): void {
+  const panel = article.querySelector<HTMLElement>(".review-magnifier");
+  if (!panel) return;
+  const canvas = panel.querySelector<HTMLCanvasElement>(".magnifier-canvas");
+  const caption = panel.querySelector<HTMLElement>(".magnifier-caption");
+  if (!canvas || !caption) return;
+  const line = reviewed.lines[activeLine];
+  const image = article.querySelector<HTMLImageElement>(".source-image-frame img");
+  if (!line || !image || !image.complete || !image.naturalWidth) {
+    panel.hidden = true;
+    return;
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { panel.hidden = true; return; }
+  const pad = Math.max(8, Math.round(line.bounds.height * 0.5));
+  const sx = Math.max(0, Math.floor(line.bounds.x - pad));
+  const sy = Math.max(0, Math.floor(line.bounds.y - pad));
+  const sw = Math.min(image.naturalWidth - sx, Math.ceil(line.bounds.width + pad * 2));
+  const sh = Math.min(image.naturalHeight - sy, Math.ceil(line.bounds.height + pad * 2));
+  if (sw <= 0 || sh <= 0) { panel.hidden = true; return; }
+  const scale = Math.min(canvas.width / sw, canvas.height / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  const dx = (canvas.width - dw) / 2;
+  const dy = (canvas.height - dh) / 2;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#f7f7f5";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh);
+  ctx.strokeStyle = "#a9f35a";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(dx + (line.bounds.x - sx) * scale, dy + (line.bounds.y - sy) * scale, line.bounds.width * scale, line.bounds.height * scale);
+  caption.textContent = `Line ${activeLine + 1} · source crop ${sw}×${sh}px · nearest-neighbor magnification`;
+  panel.hidden = false;
+}
+
 function selectReviewLine(article: HTMLElement, index: number, focusEditor = true): void {
   const context = articleContexts.get(article);
   if (context) activeReviewContext = context;
   activeLine = index;
+  if (context) updateMagnifier(article, context.reviewed);
   article.querySelectorAll<SVGRectElement>(".source-region").forEach((region) => {
     region.classList.toggle("active", Number(region.dataset.lineIndex) === index);
   });

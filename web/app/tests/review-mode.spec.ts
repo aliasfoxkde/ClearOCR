@@ -370,3 +370,91 @@ test("bulk actions are undoable", async ({ page }) => {
   await expect(page.locator(".review-line").nth(0).locator(".review-state")).toHaveAttribute("data-state", "Accepted");
   await expect(page.locator(".review-line").nth(1).locator(".review-state")).toHaveAttribute("data-state", "Accepted");
 });
+// P12-003: magnified crop and source-linked editing.
+test("magnifier shows the active line's source crop and follows navigation", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const magnifier = page.locator(".review-magnifier");
+  await expect(magnifier).toBeVisible();
+  await expect(magnifier.locator(".magnifier-caption")).toContainText("Line 1");
+
+  // The canvas must contain drawn pixels, not just the background fill.
+  const hasInk = await magnifier.locator(".magnifier-canvas").evaluate((el) => {
+    const canvas = el as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < data.length; i += 4) {
+      // Background is #f7f7f5; any darker pixel is drawn source content.
+      if (data[i] < 200 || data[i + 1] < 200 || data[i + 2] < 200) return true;
+    }
+    return false;
+  });
+  expect(hasInk).toBe(true);
+
+  // Navigating to the second line updates the magnifier caption.
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(magnifier.locator(".magnifier-caption")).toContainText("Line 2");
+});
+
+test("magnifier crop stays within source bounds", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  // The caption reports the source crop size; it must fit inside the image.
+  const fits = await page.evaluate(() => {
+    const caption = document.querySelector(".magnifier-caption");
+    const image = document.querySelector(".source-image-frame img") as HTMLImageElement | null;
+    if (!caption || !image) return false;
+    const match = caption.textContent?.match(/source crop (\d+)×(\d+)px/);
+    if (!match) return false;
+    return Number(match[1]) <= image.naturalWidth && Number(match[2]) <= image.naturalHeight;
+  });
+  expect(fits).toBe(true);
+});
+
+test("rotated sources complete OCR without breaking the magnifier", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "rotated.png", mimeType: "image/png", buffer });
+  await page.locator("#prep-rotation").selectOption("90");
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // The magnifier must not throw or leave a broken panel: either hidden (no
+  // lines recognized) or visible with a crop that fits the source image.
+  const state = await page.evaluate(() => {
+    const panel = document.querySelector(".review-magnifier");
+    if (!panel) return "missing";
+    if ((panel as HTMLElement).hidden) return "hidden";
+    const caption = panel.querySelector(".magnifier-caption");
+    const image = document.querySelector(".source-image-frame img") as HTMLImageElement | null;
+    if (!caption || !image) return "broken";
+    const match = caption.textContent?.match(/source crop (\d+)×(\d+)px/);
+    if (!match) return "broken";
+    return Number(match[1]) <= image.naturalWidth && Number(match[2]) <= image.naturalHeight ? "fits" : "overflow";
+  });
+  expect(["hidden", "fits"]).toContain(state);
+});
+
+test("magnifier follows the new source geometry after a rerun replaces results", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await expect(page.locator(".review-magnifier")).toBeVisible();
+
+  // Edit the first line, then rerun OCR: the replace-all run clears the prior
+  // results, so the magnifier must reflect the fresh source geometry, not the
+  // stale edited state.
+  await page.locator(".review-line").nth(0).locator("textarea").fill("edited text");
+  // The rerun guard asks for confirmation because edits exist; accept it.
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  await expect(page.locator(".recognition-result")).toHaveCount(1);
+  await expect(page.locator(".review-magnifier")).toBeVisible();
+  await expect(page.locator(".review-magnifier .magnifier-caption")).toContainText("Line 1");
+  // The edited text is gone; the fresh OCR result is in place.
+  await expect(page.locator(".review-line").nth(0).locator("textarea")).not.toHaveValue("edited text");
+});

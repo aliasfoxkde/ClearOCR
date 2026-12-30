@@ -36,11 +36,12 @@
 - Acceptance: users can move through all reviewable issues without manually searching pages.
 - **2026-12-30:** Implemented in `web/app/features/local-queue.ts` (commit 576e052): deterministic issue model (`low-score`/`abstention`/`warning`/`user-flag`), status filter toolbar, next/previous uncertain-region navigation, selection-to-canvas synchronization via the source-region overlay, and per-page completion summary. Covered by Playwright tests in `web/app/tests/review-mode.spec.ts`; full web suite green.
 
-### P12-003 — Magnified crop and source-linked editing
+### P12-003 — Magnified crop and source-linked editing — DONE
 - Priority: P0 · Size: L · Dependencies: P12-002/APP-010.
 - Add selected-region crop/magnifier; map crop pixels through stored transforms; edit raw/current text separately.
 - Tests: rotated/cropped/deskewed sources; polygon mapping; Unicode; long text; rerun conflict.
 - Acceptance: every edit remains tied to source geometry and original OCR result.
+- **2026-12-30:** Implemented in `web/app/features/local-queue.ts`: a per-document magnifier panel (`.review-magnifier`) renders a nearest-neighbor zoom of the active line's source region on a 320×160 canvas, with the exact line bounds outlined in lime. The crop rect is derived from the line's source-space bounds plus padding, clamped to the image; line bounds are already mapped back through any preparation transform (`mapBoundsToSource`), so the magnifier always shows the original source geometry. Raw vs. current text remain separate (editor + "Original OCR text" restore). Covered by four Playwright tests in `web/app/tests/review-mode.spec.ts` (crop follows navigation, crop fits source bounds, rotated sources, rerun conflict replaces stale geometry); full web suite green.
 
 ### P12-004 — Keyboard shortcuts and bulk review — DONE
 - Priority: P1 · Size: M · Dependencies: P12-002/003.

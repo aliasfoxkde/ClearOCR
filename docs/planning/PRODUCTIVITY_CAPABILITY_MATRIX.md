@@ -1,7 +1,7 @@
 # Productivity Capability Matrix — Proposed P12/P13
 
-**Status:** Planning matrix only; no proposed capability below is a release claim.  
-**Evidence date:** 2026-12-28
+**Status:** Planning matrix; rows marked Implemented carry task evidence, everything else remains a proposal.  
+**Evidence date:** 2026-12-30
 **Authority:** P11 implementation/release status remains in [APP_CAPABILITY_MATRIX.md](APP_CAPABILITY_MATRIX.md) and [P11 tasks](../tasks/P11-ocr-application.md). This matrix tracks post-v1 product proposals and must not overwrite the frozen v1 scope.
 
 ## Status vocabulary
@@ -25,6 +25,17 @@
 | PDF | PDF.js page rendering, embedded-text extraction, per-page OCR policy and searchable-PDF output are implemented in Web. | Native PDFium runtime packaging and platform acceptance remain open. |
 | Desktop | Tauri 2 is selected and the shared-service prototype builds; Linux CLI `.deb` exists. | Clean-VM desktop QA and GUI installers remain open; no packaged ClearOCR Local GUI claim. |
 
+## Implemented P12 evidence (Web)
+
+| Capability | Evidence | Date |
+|---|---|---|
+| Review Mode: issue model, status filters, uncertain-region navigation, selection-to-canvas sync, per-page completion | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-002) | 2026-12-30 |
+| Keyboard-first review: shortcut map, help dialog, focus-safe listener, snapshot undo/redo | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-004) | 2026-12-29 |
+| Bulk review over explicit line selection with undo | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-004) | 2026-12-30 |
+| Source magnifier: nearest-neighbor crop of the active line's source region, bounds outlined, follows navigation and reruns | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-003) | 2026-12-30 |
+
+These are Web-surface evidence only; Installed Local parity is not claimed.
+
 ## Proposed capability by deployment surface
 
 | Capability | Static Web/WASM | Installed Local | Phase / notes |
@@ -32,8 +43,9 @@
 | Manual image/PDF intake | Yes, bounded | Yes | P11 |
 | OCR and embedded-text extraction | Yes, provider and browser capability permitting | Yes, provider permitting | P11 |
 | Basic result editing and source overlay | Yes | Yes | P11 baseline editor |
-| Advanced Review Mode / uncertainty navigator | Yes | Yes | P12; extends APP-010 |
-| Source magnifier, review filters, keyboard-first workflow | Yes | Yes | P12 |
+| Advanced Review Mode / uncertainty navigator | Implemented (Web, P12-002) | Proposed | P12; extends APP-010 |
+| Source magnifier | Implemented (Web, P12-003) | Proposed | P12-003 |
+| Review filters, keyboard-first workflow | Implemented (Web, P12-004) | Proposed | P12 |
 | Basic PDF page selection/rendering | Yes, bounded | Yes, adapter permitting | P11 |
 | Page reorder/rotate/delete, split/merge | Yes, bounded and foreground | Yes | P12; builds on P11 page contract |
 | Blank-page/duplicate suggestions | Yes, bounded | Yes | P12/P13 conditional on diagnostics |
