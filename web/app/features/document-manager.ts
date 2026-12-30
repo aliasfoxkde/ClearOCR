@@ -12,6 +12,16 @@ import {
   type DocumentDraft,
   type LocalDocument,
 } from "./document-library";
+import {
+  buildHistoryIndex,
+  exportHistoryResults,
+  searchHistory,
+  type HistoryEntry,
+  type HistoryFilters,
+  type HistoryIndex,
+  type HistoryLocator,
+  type HistorySearchResult,
+} from "./history-search";
 
 const library = new LocalDocumentLibrary();
 let documents: LocalDocument[] = [];
@@ -19,6 +29,21 @@ let selectedId: string | null = null;
 let sourceFilename: string | null = null;
 let categoryOrigin: "filename" | "manual" = "manual";
 let draftTags: string[] = [];
+let lastHistoryResults: HistorySearchResult[] = [];
+/**
+ * Cached search index for the History view. Rebuilding the inverted index
+ * costs ~1s on a large library (see experiments/history-search-benchmark),
+ * so it is built once per `documents` refresh and reused across keystrokes
+ * and filter changes. Invalidated whenever `documents` is reassigned.
+ */
+let historyIndexCache: { source: LocalDocument[]; index: HistoryIndex } | null = null;
+
+function historyIndex(): HistoryIndex {
+  if (!historyIndexCache || historyIndexCache.source !== documents) {
+    historyIndexCache = { source: documents, index: buildHistoryIndex(historyEntries()) };
+  }
+  return historyIndexCache.index;
+}
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -220,15 +245,180 @@ function drawDocumentList(): void {
   }
 }
 
+function historyEntries(): HistoryEntry[] {
+  return documents.flatMap((item) => [
+    {
+      documentId: item.id,
+      revisionId: null,
+      isCurrent: true,
+      title: item.title,
+      category: item.category,
+      tags: item.tags ?? [],
+      sourceFilename: item.sourceFilename,
+      markdown: item.markdown,
+      savedAt: item.updatedAt,
+    },
+    ...item.revisions.map((revision) => ({
+      documentId: item.id,
+      revisionId: revision.id,
+      isCurrent: false,
+      title: revision.title,
+      category: revision.category,
+      tags: revision.tags ?? [],
+      sourceFilename: item.sourceFilename,
+      markdown: revision.markdown,
+      savedAt: revision.savedAt,
+    })),
+  ]).sort((left, right) => right.savedAt.localeCompare(left.savedAt));
+}
+
+function historyFilters(): HistoryFilters {
+  const category = byId<HTMLSelectElement>("history-filter-category").value;
+  const tag = byId<HTMLInputElement>("history-filter-tag").value.trim();
+  const from = byId<HTMLInputElement>("history-filter-from").value;
+  const to = byId<HTMLInputElement>("history-filter-to").value;
+  return {
+    ...(category ? { category } : {}),
+    ...(tag ? { tag } : {}),
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  };
+}
+
+function historyQuery(): string {
+  return byId<HTMLInputElement>("history-search").value.trim();
+}
+
+function historySearchActiveNow(): boolean {
+  return historyQuery().length > 0 || Object.values(historyFilters()).some(Boolean);
+}
+
+function locatorLabel(locator: HistoryLocator): string {
+  if (locator.field === "content") return `Line ${locator.line}, column ${locator.column}`;
+  return locator.field === "title" ? "Title match" : locator.field === "tag" ? "Tag match" : "Category match";
+}
+
+function drawHistoryResults(results: HistorySearchResult[]): void {
+  const root = byId<HTMLElement>("history-results");
+  root.replaceChildren();
+  if (!results.length) {
+    const empty = document.createElement("p");
+    empty.className = "history-results-empty";
+    empty.textContent = "No saved versions match this search.";
+    root.append(empty);
+    return;
+  }
+  for (const result of results) {
+    const { entry } = result;
+    const row = document.createElement("article");
+    row.className = "history-row history-result-row";
+    const copy = document.createElement("div");
+    const title = document.createElement("h2");
+    title.textContent = entry.title;
+    const metadata = document.createElement("p");
+    metadata.textContent = `${entry.category} · ${formatDate(entry.savedAt)}${entry.tags.length ? ` · ${entry.tags.map((tag) => `#${tag}`).join(" ")}` : ""}${entry.isCurrent ? " · Current version" : " · Previous version"}${entry.sourceFilename ? ` · Source: ${entry.sourceFilename}` : ""}`;
+    const excerpt = document.createElement("p");
+    excerpt.className = "history-excerpt";
+    excerpt.textContent = entry.markdown.trim().slice(0, 180) || "No text content";
+    copy.append(title, metadata, excerpt);
+    if (result.locators.length) {
+      const locatorList = document.createElement("ul");
+      locatorList.className = "history-locators";
+      for (const locator of result.locators.slice(0, 6)) {
+        const item = document.createElement("li");
+        item.textContent = `${locatorLabel(locator)}: ${locator.snippet}`;
+        locatorList.append(item);
+      }
+      if (result.locators.length > 6) {
+        const more = document.createElement("li");
+        more.className = "history-locator-more";
+        more.textContent = `+${result.locators.length - 6} more matches`;
+        locatorList.append(more);
+      }
+      copy.append(locatorList);
+    }
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "secondary-button";
+    open.textContent = "Open document";
+    open.addEventListener("click", () => { void openById(entry.documentId); });
+    actions.append(open);
+    if (!entry.isCurrent && entry.revisionId) {
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "secondary-button";
+      restore.textContent = "Restore this version";
+      restore.addEventListener("click", () => { void restoreVersion(entry.documentId, entry.revisionId!); });
+      actions.append(restore);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "text-button danger-text";
+      remove.textContent = "Delete version";
+      remove.addEventListener("click", () => { void deleteRevision(entry.documentId, entry.revisionId!); });
+      actions.append(remove);
+    }
+    row.append(copy, actions);
+    root.append(row);
+  }
+}
+
+async function deleteRevision(documentId: string, revisionId: string): Promise<void> {
+  if (!window.confirm("Delete this saved version? The document and its other versions remain.")) return;
+  try {
+    await library.deleteRevision(documentId, revisionId);
+    await refresh();
+  } catch (error) { showError(error); }
+}
+
+function exportHistory(): void {
+  const query = historyQuery();
+  const filters = historyFilters();
+  const json = exportHistoryResults(lastHistoryResults, query, filters);
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "clearocr-history-search.json";
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 function drawHistory(): void {
   const root = byId<HTMLElement>("history-list");
-  const entries = documents.flatMap((item) => [
-    { item, id: `current:${item.id}`, title: item.title, category: item.category, tags: item.tags ?? [], markdown: item.markdown, savedAt: item.updatedAt, current: true },
-    ...item.revisions.map((revision) => ({ item, id: revision.id, title: revision.title, category: revision.category, tags: revision.tags ?? [], markdown: revision.markdown, savedAt: revision.savedAt, current: false })),
-  ]).sort((left, right) => right.savedAt.localeCompare(left.savedAt));
+  const resultsRoot = byId<HTMLElement>("history-results");
+  const entries = historyEntries();
   root.replaceChildren();
+  resultsRoot.replaceChildren();
+  const searching = historySearchActiveNow();
+  byId<HTMLElement>("history-toolbar").hidden = !isLibraryEnabled();
   byId<HTMLElement>("history-count").textContent = `${entries.length} saved ${entries.length === 1 ? "version" : "versions"}`;
   byId<HTMLElement>("history-empty").hidden = entries.length > 0 || !isLibraryEnabled();
+  if (!isLibraryEnabled()) {
+    byId<HTMLElement>("history-storage").hidden = true;
+    resultsRoot.hidden = true;
+    return;
+  }
+  void library.storageEstimate().then((estimate) => {
+    const pill = byId<HTMLElement>("history-storage");
+    if (!estimate || !estimate.quota) { pill.hidden = true; return; }
+    const usedMb = (estimate.usage / 1_048_576).toFixed(1);
+    const quotaMb = (estimate.quota / 1_048_576).toFixed(0);
+    pill.textContent = `Local storage: ${usedMb} MB of about ${quotaMb} MB used`;
+    pill.hidden = false;
+  }).catch(() => { byId<HTMLElement>("history-storage").hidden = true; });
+
+  if (searching) {
+    const results = searchHistory(historyIndex(), historyQuery(), historyFilters());
+    lastHistoryResults = results;
+    resultsRoot.hidden = false;
+    drawHistoryResults(results);
+    byId<HTMLElement>("history-count").textContent = `${results.length} ${results.length === 1 ? "match" : "matches"}`;
+    return;
+  }
+  lastHistoryResults = [];
+  resultsRoot.hidden = true;
   for (const entry of entries) {
     const row = document.createElement("article");
     row.className = "history-row";
@@ -236,27 +426,33 @@ function drawHistory(): void {
     const title = document.createElement("h2");
     title.textContent = entry.title;
     const metadata = document.createElement("p");
-    metadata.textContent = `${entry.category} · ${formatDate(entry.savedAt)}${entry.tags.length ? ` · ${entry.tags.map((tag) => `#${tag}`).join(" ")}` : ""}${entry.current ? " · Current version" : " · Previous version"}`;
+    metadata.textContent = `${entry.category} · ${formatDate(entry.savedAt)}${entry.tags.length ? ` · ${entry.tags.map((tag) => `#${tag}`).join(" ")}` : ""}${entry.isCurrent ? " · Current version" : " · Previous version"}`;
     const excerpt = document.createElement("p");
     excerpt.className = "history-excerpt";
     excerpt.textContent = entry.markdown.trim().slice(0, 180) || "No text content";
     copy.append(title, metadata, excerpt);
     const actions = document.createElement("div");
     actions.className = "history-actions";
-    if (entry.current) {
+    if (entry.isCurrent) {
       const open = document.createElement("button");
       open.type = "button";
       open.className = "secondary-button";
       open.textContent = "Open document";
-      open.addEventListener("click", () => { void openById(entry.item.id); });
+      open.addEventListener("click", () => { void openById(entry.documentId); });
       actions.append(open);
     } else {
       const restore = document.createElement("button");
       restore.type = "button";
       restore.className = "secondary-button";
       restore.textContent = "Restore this version";
-      restore.addEventListener("click", () => { void restoreVersion(entry.item.id, entry.id); });
+      restore.addEventListener("click", () => { void restoreVersion(entry.documentId, entry.revisionId!); });
       actions.append(restore);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "text-button danger-text";
+      remove.textContent = "Delete version";
+      remove.addEventListener("click", () => { void deleteRevision(entry.documentId, entry.revisionId!); });
+      actions.append(remove);
     }
     row.append(copy, actions);
     root.append(row);
@@ -369,6 +565,7 @@ export function initializeDocumentManager(): void {
     return;
   }
   const select = byId<HTMLSelectElement>("document-category");
+  select.replaceChildren();
   for (const category of DOCUMENT_CATEGORIES) {
     const option = document.createElement("option");
     option.value = category;
@@ -381,6 +578,32 @@ export function initializeDocumentManager(): void {
       void refresh().catch(showError);
     });
   }
+  const categoryFilter = byId<HTMLSelectElement>("history-filter-category");
+  const allCategories = document.createElement("option");
+  allCategories.value = "";
+  allCategories.textContent = "All categories";
+  categoryFilter.replaceChildren(allCategories);
+  for (const category of DOCUMENT_CATEGORIES) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.append(option);
+  }
+  for (const id of ["history-search", "history-filter-tag"]) {
+    byId<HTMLInputElement>(id).addEventListener("input", () => { drawHistory(); });
+  }
+  for (const id of ["history-filter-category", "history-filter-from", "history-filter-to"]) {
+    byId<HTMLElement>(id).addEventListener("change", () => { drawHistory(); });
+  }
+  byId<HTMLButtonElement>("history-clear-filters").addEventListener("click", () => {
+    byId<HTMLInputElement>("history-search").value = "";
+    byId<HTMLInputElement>("history-filter-tag").value = "";
+    byId<HTMLInputElement>("history-filter-from").value = "";
+    byId<HTMLInputElement>("history-filter-to").value = "";
+    categoryFilter.value = "";
+    drawHistory();
+  });
+  byId<HTMLButtonElement>("history-export").addEventListener("click", exportHistory);
   byId<HTMLButtonElement>("new-document").addEventListener("click", () => {
     if (isLibraryEnabled()) startBlankDocument();
     else document.querySelector<HTMLElement>('[data-view="documents"]')?.click();
@@ -445,7 +668,7 @@ export function initializeDocumentManager(): void {
       await refresh();
     } catch (error) { showError(error); }
   });
-  byId<HTMLButtonElement>("disable-library").addEventListener("click", async () => {
+  byId<HTMLButtonElement>("clear-library-settings").addEventListener("click", async () => {
     if (!isLibraryEnabled() || !window.confirm("Disable local saving and erase all saved documents and revision history from this browser?")) return;
     try {
       await library.clear();
@@ -458,7 +681,7 @@ export function initializeDocumentManager(): void {
       await refresh();
     } catch (error) { showError(error); }
   });
-  byId<HTMLButtonElement>("export-markdown").addEventListener("click", () => exportDraft("md"));
+  byId<HTMLButtonElement>("export-document").addEventListener("click", () => exportDraft("md"));
   byId<HTMLButtonElement>("export-text").addEventListener("click", () => exportDraft("txt"));
   document.querySelectorAll<HTMLButtonElement>("[data-markdown]").forEach((button) => {
     button.addEventListener("click", () => { if (button.dataset.markdown) insertMarkdown(button.dataset.markdown); });

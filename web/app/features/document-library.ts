@@ -1,5 +1,25 @@
 export const DOCUMENTS_DATABASE = "clearocr-local-library";
 export const DOCUMENTS_OBJECT_STORE = "documents";
+/**
+ * IndexedDB schema version. Bump only with a matching migration in
+ * `open()` and a migration test. Version 2 added the revision-delete and
+ * quota-handling contract (P12-009); stored records are unchanged, so the
+ * upgrade is data-preserving.
+ */
+export const DOCUMENTS_DATABASE_VERSION = 2;
+
+/** Thrown when the browser storage quota is exhausted; callers show a friendly message. */
+export class LibraryQuotaError extends Error {
+  constructor(message = "Local storage is full. Delete saved documents or older versions to free space.") {
+    super(message);
+    this.name = "LibraryQuotaError";
+  }
+}
+
+function isQuotaError(error: unknown): boolean {
+  return error instanceof DOMException
+    && (error.name === "QuotaExceededError" || error.name === "TimeoutError" || error.code === 22 || error.code === 1014);
+}
 export const MAX_MARKDOWN_BYTES = 1_000_000;
 const MAX_REVISIONS = 20;
 export const MAX_DOCUMENT_TAGS = 12;
@@ -155,8 +175,11 @@ export class LocalDocumentLibrary {
     if (!isLibraryEnabled()) throw new Error("Local document saving is not enabled.");
     if (!("indexedDB" in window)) throw new Error("This browser does not provide local document storage.");
     if (this.database) return;
-    const request = indexedDB.open(DOCUMENTS_DATABASE, 1);
+    const request = indexedDB.open(DOCUMENTS_DATABASE, DOCUMENTS_DATABASE_VERSION);
     request.onupgradeneeded = () => {
+      // Migration path: fresh installs (oldVersion 0) and upgrades from
+      // version 1 both land here. The documents store shape is unchanged,
+      // so existing records survive the upgrade untouched.
       if (!request.result.objectStoreNames.contains(DOCUMENTS_OBJECT_STORE)) {
         request.result.createObjectStore(DOCUMENTS_OBJECT_STORE, { keyPath: "id" });
       }
@@ -207,7 +230,12 @@ export class LocalDocumentLibrary {
     };
     const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
     transaction.objectStore(DOCUMENTS_OBJECT_STORE).put(document);
-    await transactionDone(transaction);
+    try {
+      await transactionDone(transaction);
+    } catch (error) {
+      if (isQuotaError(error)) throw new LibraryQuotaError();
+      throw error;
+    }
     return document;
   }
 
@@ -231,6 +259,40 @@ export class LocalDocumentLibrary {
     const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
     transaction.objectStore(DOCUMENTS_OBJECT_STORE).delete(id);
     await transactionDone(transaction);
+  }
+
+  /** Removes a single saved revision; the document and its other revisions remain. */
+  async deleteRevision(documentId: string, revisionId: string): Promise<void> {
+    const document = await this.get(documentId);
+    if (!document) throw new Error("That saved document is no longer available.");
+    if (!document.revisions.some((revision) => revision.id === revisionId)) {
+      throw new Error("That saved version is no longer available.");
+    }
+    const updated: LocalDocument = {
+      ...document,
+      revisions: document.revisions.filter((revision) => revision.id !== revisionId),
+    };
+    await this.open();
+    const transaction = this.database!.transaction(DOCUMENTS_OBJECT_STORE, "readwrite");
+    transaction.objectStore(DOCUMENTS_OBJECT_STORE).put(updated);
+    try {
+      await transactionDone(transaction);
+    } catch (error) {
+      if (isQuotaError(error)) throw new LibraryQuotaError();
+      throw error;
+    }
+  }
+
+  /** Best-effort storage usage for the origin; null when the API is unavailable. */
+  async storageEstimate(): Promise<{ usage: number; quota: number } | null> {
+    try {
+      if (!navigator.storage?.estimate) return null;
+      const estimate = await navigator.storage.estimate();
+      if (typeof estimate.usage !== "number" || typeof estimate.quota !== "number") return null;
+      return { usage: estimate.usage, quota: estimate.quota };
+    } catch {
+      return null;
+    }
   }
 
   async clear(): Promise<void> {
