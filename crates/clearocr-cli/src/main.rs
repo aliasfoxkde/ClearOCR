@@ -70,6 +70,31 @@ enum Command {
         #[command(subcommand)]
         action: ModelAction,
     },
+    /// Execute a workflow profile over input files.
+    ///
+    /// The profile is a versioned `clearocr.workflow` v1 JSON document with
+    /// ordered recognize/normalize/export steps and bounded limits. Recognition
+    /// runs through the shared service; normalize and export steps are reported
+    /// as adapter-executed (the shared service performs no text pipeline or
+    /// filesystem I/O).
+    Workflow {
+        /// Path to the workflow profile JSON file.
+        #[arg(long)]
+        profile: PathBuf,
+        /// Input image files (PNG, JPEG, BMP, TIFF, or WebP).
+        inputs: Vec<PathBuf>,
+        /// Emit the complete run report as JSON.
+        #[arg(long)]
+        json: bool,
+        /// Directory containing neural model assets (used when a step names the neural engine).
+        #[cfg(feature = "neural")]
+        #[arg(long, default_value = "models")]
+        model_dir: PathBuf,
+        /// Path to the ONNX Runtime shared library (used when a step names the neural engine).
+        #[cfg(feature = "neural")]
+        #[arg(long, default_value = "libonnxruntime.so")]
+        ort_lib: PathBuf,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -123,6 +148,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
     match args.command {
         Some(Command::Model { action }) => run_model(action),
+        Some(Command::Workflow {
+            profile,
+            inputs,
+            json,
+            #[cfg(feature = "neural")]
+            model_dir,
+            #[cfg(feature = "neural")]
+            ort_lib,
+        }) => run_workflow(
+            &profile,
+            &inputs,
+            json,
+            #[cfg(feature = "neural")]
+            &model_dir,
+            #[cfg(feature = "neural")]
+            &ort_lib,
+        ),
         None => run_ocr(
             args.input,
             args.min_score,
@@ -209,6 +251,105 @@ fn run_ocr(
             eprintln!(
                 "One or more glyphs were rejected. Review the output; do not treat it as verified text."
             );
+        }
+    }
+
+    Ok(())
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_workflow(
+    profile_path: &std::path::Path,
+    inputs: &[PathBuf],
+    json: bool,
+    #[cfg(feature = "neural")] model_dir: &std::path::Path,
+    #[cfg(feature = "neural")] ort_lib: &std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if inputs.is_empty() {
+        return Err("at least one input file is required".into());
+    }
+
+    // Read and parse the profile.
+    let profile_text = std::fs::read_to_string(profile_path)
+        .map_err(|e| format!("failed to read profile {}: {e}", profile_path.display()))?;
+    let profile = clearocr_app::workflow::parse_profile(&profile_text)
+        .map_err(|e| format!("invalid profile: {e}"))?;
+
+    // Read input files, enforcing the same per-file limit as the OCR path.
+    let mut workflow_inputs = Vec::with_capacity(inputs.len());
+    for path in inputs {
+        let metadata = std::fs::metadata(path)
+            .map_err(|e| format!("failed to stat {}: {e}", path.display()))?;
+        if metadata.len() > 12 * 1024 * 1024 {
+            return Err(format!("input file {} exceeds the 12 MiB limit", path.display()).into());
+        }
+        let bytes =
+            std::fs::read(path).map_err(|e| format!("failed to read {}: {e}", path.display()))?;
+        let document_id = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .ok_or_else(|| format!("input path {} has no valid UTF-8 stem", path.display()))?
+            .to_owned();
+        workflow_inputs.push(clearocr_app::workflow::WorkflowInput { document_id, bytes });
+    }
+
+    // Build the service. If any recognize step names the neural engine, use the
+    // neural registry; otherwise use the default (classical) registry.
+    let needs_neural = profile.steps.iter().any(|step| {
+        matches!(
+            step,
+            clearocr_app::workflow::WorkflowStep::Recognize { engine: Some(id) } if id == NEURAL_ENGINE_ID
+        )
+    });
+
+    let service = if needs_neural {
+        #[cfg(feature = "neural")]
+        {
+            let registry = clearocr_app::registry_with_neural(model_dir, ort_lib)
+                .map_err(|e| format!("neural engine unavailable: {e}"))?;
+            OcrService::with_engine(OcrOptions::default(), registry, NEURAL_ENGINE_ID)
+        }
+        #[cfg(not(feature = "neural"))]
+        {
+            return Err(format!(
+                "workflow names engine '{NEURAL_ENGINE_ID}' which requires the `neural` feature; rebuild with --features neural"
+            )
+            .into());
+        }
+    } else {
+        OcrService::new(OcrOptions::default())
+    };
+
+    // Execute the workflow.
+    let cancel = clearocr_app::workflow::CancellationToken::new();
+    let report = clearocr_app::workflow::WorkflowRunner::new()
+        .run(&profile, &service, &workflow_inputs, &cancel)
+        .map_err(|e| format!("workflow execution failed: {e}"))?;
+
+    // Output the report.
+    if json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        println!("Workflow: {}", report.profile_name);
+        println!(
+            "Files: {} succeeded, {} failed, {} cancelled",
+            report.succeeded(),
+            report.failed(),
+            report.cancelled_count()
+        );
+        if report.cancelled {
+            println!("Run was cancelled mid-batch.");
+        }
+        for file in &report.files {
+            println!("  {} — {:?}", file.document_id, file.status);
+            if let Some(err) = &file.error {
+                println!("    error: {err}");
+            }
+        }
+        for step in &report.steps {
+            if let Some(reason) = &step.reason {
+                println!("  step {} ({:?}): {reason}", step.index, step.kind);
+            }
         }
     }
 

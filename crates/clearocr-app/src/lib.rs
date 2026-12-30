@@ -10,13 +10,13 @@ pub use engine::{
     default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
     EngineRegistry, EngineRequest,
 };
-pub use workflow::{
-    CancellationToken, FileOutcome, FileStatus, StepOutcome, WorkflowInput, WorkflowLimits,
-    WorkflowProfile, WorkflowRunReport, WorkflowRunner, WorkflowError, WorkflowStep,
-    WorkflowStepKind,
-};
 #[cfg(feature = "inference")]
 pub use neural::{registry_with_neural, PpOcrV6Engine, NEURAL_ENGINE_ID};
+pub use workflow::{
+    CancellationToken, FileOutcome, FileStatus, StepOutcome, WorkflowError, WorkflowInput,
+    WorkflowLimits, WorkflowProfile, WorkflowRunReport, WorkflowRunner, WorkflowStep,
+    WorkflowStepKind,
+};
 
 use clearocr_core::{
     decode_image, recognize, ContractError, OcrDocument, OcrError, OcrOptions, OcrResult,

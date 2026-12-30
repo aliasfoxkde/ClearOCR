@@ -309,7 +309,7 @@ pub enum FileStatus {
 }
 
 /// Outcome for one input file.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct FileOutcome {
     /// Document identifier.
     pub document_id: String,
@@ -334,7 +334,7 @@ pub enum WorkflowStepKind {
 }
 
 /// Outcome for one profile step.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct StepOutcome {
     /// Step index within the profile.
     pub index: usize,
@@ -354,7 +354,7 @@ pub enum StepOutcomeKind {
 }
 
 /// Deterministic report of a workflow run.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct WorkflowRunReport {
     /// Profile name.
     pub profile_name: String,
@@ -416,6 +416,7 @@ impl WorkflowRunner {
     /// - [`WorkflowError::DuplicateOutput`] when two inputs share a document id.
     /// - [`WorkflowError::UnsupportedEngine`] when a recognize step names an
     ///   engine that is not registered or not available.
+    #[allow(clippy::too_many_lines)]
     pub fn run(
         &self,
         profile: &WorkflowProfile,
@@ -464,7 +465,7 @@ impl WorkflowRunner {
         'steps: for (index, step) in profile.steps.iter().enumerate() {
             if cancel.is_cancelled() {
                 // Mark all remaining files as cancelled.
-                for file in files.iter_mut() {
+                for file in &mut files[..] {
                     if file.status == FileStatus::Pending {
                         file.status = FileStatus::Cancelled;
                     }
@@ -479,7 +480,7 @@ impl WorkflowRunner {
                     let mut step_failed = false;
                     for (i, input) in inputs.iter().enumerate() {
                         if cancel.is_cancelled() {
-                            for file in files[i..].iter_mut() {
+                            for file in &mut files[i..] {
                                 if file.status == FileStatus::Pending {
                                     file.status = FileStatus::Cancelled;
                                 }
@@ -636,7 +637,6 @@ impl WorkflowRunner {
         })
     }
 }
-
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

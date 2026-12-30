@@ -318,6 +318,170 @@ fn cli_unknown_engine_id_is_rejected() {
     assert!(stderr.contains("nonexistent-engine"), "stderr: {stderr}");
 }
 
+fn write_profile_json(name: &str, body: &str) -> std::path::PathBuf {
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("clearocr-workflow-{name}-{nonce}.json"));
+    std::fs::write(&path, body).unwrap();
+    path
+}
+
+fn valid_profile_json() -> String {
+    r#"{
+        "profile_schema": "clearocr.workflow",
+        "profile_version": 1,
+        "name": "CLI Test Workflow",
+        "steps": [{"kind": "recognize"}],
+        "limits": {"max_files": 20, "max_pages_per_file": 64}
+    }"#
+    .to_owned()
+}
+
+/// Write a fixture PNG inside a uniquely named directory so two calls can
+/// produce files with the same stem (for duplicate-id testing).
+fn write_fixture_in(dir_name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("clearocr-wf-{}-{dir_name}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let image = DynamicImage::ImageLuma8(image::GrayImage::from_pixel(24, 16, Luma([255])));
+    let mut bytes = Cursor::new(Vec::new());
+    image.write_to(&mut bytes, ImageFormat::Png).unwrap();
+    let path = dir.join("same-stem.png");
+    std::fs::write(&path, bytes.into_inner()).unwrap();
+    path
+}
+
+#[test]
+fn cli_workflow_runs_valid_profile_and_emits_json_report() {
+    let image = write_fixture();
+    let profile = write_profile_json("valid", &valid_profile_json());
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("workflow")
+        .arg("--profile")
+        .arg(&profile)
+        .arg(&image)
+        .arg("--json")
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&image);
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["profile_name"], "CLI Test Workflow");
+    assert_eq!(json["files"].as_array().map(Vec::len), Some(1));
+    assert_eq!(json["files"][0]["status"], "recognized");
+    assert_eq!(json["cancelled"], false);
+}
+
+#[test]
+fn cli_workflow_rejects_invalid_profile() {
+    let image = write_fixture();
+    let profile = write_profile_json(
+        "invalid",
+        r#"{"profile_schema": "wrong", "profile_version": 1, "name": "X", "steps": [], "limits": {"max_files": 1, "max_pages_per_file": 1}}"#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("workflow")
+        .arg("--profile")
+        .arg(&profile)
+        .arg(&image)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&image);
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("invalid profile"), "stderr: {stderr}");
+}
+
+#[test]
+fn cli_workflow_requires_at_least_one_input() {
+    let profile = write_profile_json("noinput", &valid_profile_json());
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("workflow")
+        .arg("--profile")
+        .arg(&profile)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("at least one input"), "stderr: {stderr}");
+}
+
+#[test]
+fn cli_workflow_rejects_duplicate_document_ids() {
+    let a = write_fixture_in("dup-a");
+    let b = write_fixture_in("dup-b");
+    let profile = write_profile_json("dup", &valid_profile_json());
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("workflow")
+        .arg("--profile")
+        .arg(&profile)
+        .arg(&a)
+        .arg(&b)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&a);
+    let _ = std::fs::remove_file(&b);
+    let _ = std::fs::remove_file(&profile);
+    let _ = std::fs::remove_dir_all(a.parent().unwrap());
+    let _ = std::fs::remove_dir_all(b.parent().unwrap());
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("same-stem") || stderr.contains("duplicate"),
+        "stderr: {stderr}"
+    );
+}
+
+#[test]
+fn cli_workflow_reports_normalize_step_skipped_with_reason() {
+    let image = write_fixture();
+    let profile = write_profile_json(
+        "normalize",
+        r#"{
+            "profile_schema": "clearocr.workflow",
+            "profile_version": 1,
+            "name": "Normalize Test",
+            "steps": [
+                {"kind": "recognize"},
+                {"kind": "normalize", "rules": ["whitespace"]}
+            ],
+            "limits": {"max_files": 20, "max_pages_per_file": 64}
+        }"#,
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("workflow")
+        .arg("--profile")
+        .arg(&profile)
+        .arg(&image)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_file(&image);
+    let _ = std::fs::remove_file(&profile);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("normalize") && stdout.contains("adapter"),
+        "stdout: {stdout}"
+    );
+}
+
 #[cfg(feature = "neural")]
 #[test]
 fn cli_neural_engine_without_models_reports_unavailable() {

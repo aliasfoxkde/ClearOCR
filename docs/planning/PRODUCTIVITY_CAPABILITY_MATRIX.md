@@ -60,7 +60,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | Text normalization/cleanup | Implemented (Web, P12-005) | Proposed | P12-005 |
 | Export TXT/Markdown/JSON/searchable PDF | Download | Arbitrary output path | P11 baseline then extensions |
 | Export profiles and filename templates | Import/export portable profile JSON | Persistent profile files | P12 |
-| Sequential workflow/profile execution | Implemented (shared service + Web, P12-010): foreground, bounded, cancellable; normalize/export skipped with reasons | Foreground/headless; CLI exposure pending | P12-010 |
+| Sequential workflow/profile execution | Implemented (shared service + Web, P12-010): foreground, bounded, cancellable; normalize/export skipped with reasons | Foreground/headless; CLI exposed (`clearocr workflow`) | P12-010 |
 | Folder watch and scheduled processing | No | Optional, explicit configuration | P13 only |
 | Current-job search | Yes | Yes | P11/P12 depending current UI |
 | Persistent full-text history search | Implemented (Web, P12-009): opt-in, IndexedDB/quota-bound | Opt-in local index; native choice benchmarked (P12-009) | P12 |
