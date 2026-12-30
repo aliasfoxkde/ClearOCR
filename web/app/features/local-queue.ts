@@ -815,7 +815,7 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     normalize.type = "button";
     normalize.textContent = "Normalize\u2026";
     normalize.addEventListener("click", () => {
-      toggleNormalizationPanel(row, line, editor, setState, reviewed, article, reviewList, pageSvgs, toolbar);
+      toggleNormalizationPanel(row, line, editor, setState, reviewed, article, reviewList, pageSvgs, toolbar, normalize);
     });
     operations.append(split, merge, remove, moveUp, moveDown, normalize);
 
@@ -1337,15 +1337,31 @@ function toggleNormalizationPanel(
   reviewList: HTMLElement,
   pageSvgs: readonly SVGSVGElement[],
   toolbar: HTMLElement,
+  trigger: HTMLButtonElement,
 ): void {
   const existing = row.querySelector<HTMLElement>(".normalization-panel");
   if (existing) {
     existing.remove();
+    trigger.focus();
     return;
   }
 
   const panel = document.createElement("div");
   panel.className = "normalization-panel";
+  // Keyboard accessibility (P12-011): Escape closes the panel from anywhere
+  // inside it (including the dictionary textarea) and returns focus to the
+  // trigger button, so the control is never a keyboard trap.
+  const closePanel = (): void => {
+    panel.remove();
+    trigger.focus();
+  };
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel();
+    }
+  });
 
   const heading = document.createElement("p");
   heading.className = "normalization-heading";
@@ -1472,12 +1488,14 @@ function toggleNormalizationPanel(
   const cancel = document.createElement("button");
   cancel.type = "button";
   cancel.textContent = "Cancel";
-  cancel.addEventListener("click", () => panel.remove());
+  cancel.addEventListener("click", closePanel);
   actions.append(apply, cancel);
   panel.append(actions);
 
   row.append(panel);
   refresh();
+  // Move focus into the panel so keyboard users land on the first control.
+  ruleChecks.values().next().value?.focus();
 }
 
 function selectReviewLine(article: HTMLElement, index: number, focusEditor = true): void {

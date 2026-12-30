@@ -525,3 +525,21 @@ test("dictionary is opt-in and does not apply when disabled", async ({ page }) =
   await panel.getByRole("button", { name: "Apply" }).click();
   await expect(firstEditor).toHaveValue("recieve");
 });
+
+test("normalization panel is keyboard operable and Escape closes it", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  const firstRow = page.locator(".review-line").nth(0);
+  const normalizeButton = firstRow.getByRole("button", { name: /Normalize/ });
+  await normalizeButton.click();
+  const panel = firstRow.locator(".normalization-panel");
+  await expect(panel).toBeVisible();
+
+  // Focus lands on the first control inside the panel.
+  await expect(panel.locator("input[type=checkbox]").first()).toBeFocused();
+
+  // Escape closes the panel from anywhere inside it and returns focus to the
+  // trigger, so the control is never a keyboard trap.
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(normalizeButton).toBeFocused();
+});

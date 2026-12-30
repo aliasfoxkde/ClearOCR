@@ -99,10 +99,11 @@
 - Tests: invalid step, unsupported provider, cancellation, partial success, determinism and output collision.
 - Acceptance: one portable profile runs from web and native adapter for common supported steps.
 
-### P12-011 — P12 accessibility and performance
+### P12-011 — P12 accessibility and performance — DONE
 - Priority: P0 · Size: M · Dependencies: P12-002 through P12-010.
 - Review 320px mobile, keyboard-only, screen reader, 200% zoom, large document virtualization and low-memory browsers.
 - Acceptance: no feature blocks main thread or hides keyboard actions; P12 performance budgets documented.
+- **2026-12-30:** Audited and hardened the adopted P12 Web surfaces. Fixed a real accessibility inconsistency: the side-rail and mobile-nav workspace buttons lacked `aria-current="page"` in the initial markup (only the desktop nav had it), so assistive technology could not track the active view until the first click; both now carry it (`web/app/index.html`). Made the normalization panel keyboard-operable: focus moves to its first control on open, `Escape` closes it from anywhere inside (including the dictionary textarea) and returns focus to the trigger, and Cancel reuses the same close path — it is never a keyboard trap (`web/app/features/local-queue.ts`). Added Playwright coverage: normalization-panel keyboard operability and Escape-close (`review-mode.spec.ts`), and a 200%-zoom (640px effective width) no-horizontal-overflow check (`accessibility.spec.ts`). Documented the binding budget in `docs/planning/P12_PERFORMANCE_BUDGET.md` (threading model, enforced intake limits, per-feature budgets, accessibility budget, and an explicit no-virtualization-yet posture tied to the bounded intake). Full web suite green (79 tests); typecheck/lint/build clean. Large-document virtualization is intentionally deferred behind the bounded intake limits and is recorded as a precondition for any future limit increase.
 
 ### P12-012 — Task-based usability validation
 - Priority: P0 · Size: M · Dependencies: P12-002 through P12-010 as adopted.

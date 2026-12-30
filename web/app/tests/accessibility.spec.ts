@@ -70,3 +70,12 @@ test.describe("mobile and accessibility (APP-015)", () => {
     expect(parseFloat(duration)).toBeLessThanOrEqual(0.0001);
   });
 });
+
+test("layout holds without horizontal overflow at 200% zoom (640px effective width)", async ({ page }) => {
+  // 200% browser zoom on a 1280px screen renders at 640 CSS px; the layout
+  // must reflow without a horizontal scrollbar.
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.goto("/ClearOCR/app/");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
