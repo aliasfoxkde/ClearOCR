@@ -9,7 +9,7 @@ import {
 } from "./image-preparation";
 import { buildSearchablePdf } from "./searchable-pdf";
 
-type QueuedFile = { file: File; url: string };
+type QueuedFile = { file: File; url: string; type: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
 type LineBounds = { x: number; y: number; width: number; height: number };
 type OcrLine = { id: string; order: number; text: string; bounds: LineBounds; glyphs: OcrGlyph[] };
@@ -90,6 +90,7 @@ const emptyState = element<HTMLLIElement>("empty-file-state");
 const queueCount = element<HTMLElement>("queue-count");
 const queueSize = element<HTMLElement>("queue-size");
 const clearButton = element<HTMLButtonElement>("clear-files");
+const statusQueue = element<HTMLElement>("status-queue");
 const runButton = element<HTMLButtonElement>("recognize-button");
 const toast = element<HTMLDivElement>("toast");
 const cancelButton = element<HTMLButtonElement>("cancel-recognition-button");
@@ -202,7 +203,7 @@ function makeRow(item: QueuedFile, index: number): HTMLLIElement {
 
   const status = document.createElement("span");
   status.className = "file-status";
-  status.textContent = "LOCAL";
+  status.textContent = item.type;
   const moveUp = document.createElement("button");
   moveUp.type = "button";
   moveUp.className = "remove-file queue-order-button";
@@ -247,6 +248,7 @@ function renderQueue(): void {
   queueCount.textContent = String(queue.length);
   const totalBytes = queue.reduce((sum, item) => sum + item.file.size, 0);
   queueSize.textContent = queue.length ? `${formatBytes(totalBytes)} total` : "No files selected";
+  statusQueue.textContent = queue.length ? `Queue ${queue.length} file${queue.length === 1 ? "" : "s"} · ${formatBytes(totalBytes)}` : "Queue empty";
   clearButton.disabled = queue.length === 0;
   runButton.disabled = queue.length === 0;
 }
@@ -362,7 +364,7 @@ async function addFiles(files: FileList | readonly File[] | null): Promise<void>
       notify(`The preview queue is limited to ${formatBytes(maxQueueBytes)} total.`);
       continue;
     }
-    queue.push({ file, url: URL.createObjectURL(file) });
+    queue.push({ file, url: URL.createObjectURL(file), type: extension === "jpg" || extension === "jpeg" ? "JPG" : extension.toUpperCase() });
     added += 1;
   }
   renderQueue();
@@ -1326,6 +1328,7 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
     return "cancelled";
   }
   cancelled = false;
+  const startedAt = performance.now();
   const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
   activeWorker = worker;
   if (mode === "replace-all") clearResults();
@@ -1380,9 +1383,10 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
       }
       completed += 1;
     }
+    const elapsed = ((performance.now() - startedAt) / 1000).toFixed(1);
     recognitionStatus.textContent = cancelled
-      ? `Recognition cancelled after ${completed} of ${files.length} file(s).`
-      : `Finished ${completed} of ${files.length} file(s). The deterministic template engine is experimental.`;
+      ? `Recognition cancelled after ${completed} of ${files.length} file(s) in ${elapsed}s.`
+      : `Finished ${completed} of ${files.length} file(s) in ${elapsed}s. The deterministic template engine is experimental.`;
     return cancelled ? "cancelled" : "completed";
   } finally {
     activeWorker?.terminate();

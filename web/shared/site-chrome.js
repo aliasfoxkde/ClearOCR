@@ -22,11 +22,15 @@ class ClearOcrSiteNav extends HTMLElement {
         nav a{color:inherit;text-decoration:none;font-size:13px;font-weight:600;opacity:.78}
         nav a:hover{opacity:1;color:#a9f35a}
         nav a[aria-current=page]{opacity:1;color:#a9f35a}
-        .app-header{min-height:68px;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid var(--nav-line,#ffffff17);background:var(--nav-bg,#0d141d)}
+        .app-header{min-height:56px;gap:14px;padding:0 clamp(12px,2.5vw,24px);border-bottom:1px solid var(--nav-line,#ffffff17);background:var(--nav-bg,#0d141d)}
+        .app-header .brand{font-size:13px}
+        .app-header .brand b{width:26px;height:26px;border-radius:8px;font-size:15px}
+        .app-header nav{gap:14px}
+        .app-header nav a{font-size:12px}
         .app-header nav a:hover,.app-header nav a[aria-current=page]{color:var(--nav-accent,#a9f35a)}
         .product-nav{margin-inline:auto}
         .actions{display:flex;align-items:center;gap:10px}
-        ::slotted(.desktop-nav){height:68px}
+        ::slotted(.desktop-nav){height:56px}
         ::slotted(.top-actions){display:flex;align-items:center;gap:10px}
         @media(max-width:960px){header{gap:16px}::slotted(.desktop-nav){display:none}}
         @media(max-width:720px){.app-header>nav{display:none}}

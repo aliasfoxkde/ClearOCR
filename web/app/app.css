@@ -178,3 +178,29 @@ body.light .prep-row select{background:#fff}
   .secondary-button,.text-button{min-height:40px}
   .icon-button{min-width:40px;min-height:40px}
 }
+
+/* FullPage mockup alignment (2026-12-30): sidebar shell, hero, intake card,
+   options card, run bar, status bar. Keeps every pre-existing ID/class. */
+.page-layout{grid-template-columns:232px minmax(0,1fr)}
+.side-rail{top:56px;height:calc(100vh - 56px)}
+.rail-item{font-size:13px;padding:12px}
+.rail-item.active{background:#26362b;color:var(--lime)}
+.page-heading h1 .accent{color:var(--lime)}
+.intake-panel{margin-bottom:16px}
+.intake-panel .dropzone{min-height:120px}
+.workspace-grid{align-items:start}
+.options-panel .control-block:first-of-type{margin-top:0}
+.run-bar{display:flex;gap:12px;margin-top:16px}
+.run-bar .run-button{flex:1;min-height:48px;font-size:14px;border-radius:10px}
+.run-bar .run-button span{font-size:18px}
+.run-bar .secondary-button{min-height:48px;padding:0 22px;border-radius:10px}
+.app-status-bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:22px 1px 3px;padding-top:14px;border-top:1px solid #ffffff10;color:var(--subtle);font-size:12px}
+.app-status-bar .status-item{display:inline-flex;align-items:center;gap:7px}
+.app-status-bar .status-item i{width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+.app-status-bar .status-item.warn i{background:var(--warn)}
+.app-status-bar .status-spacer{flex:1}
+.app-status-bar a{color:var(--muted)}
+.app-status-bar a:hover{color:var(--lime)}
+body.light .app-status-bar{border-top-color:#dfe5ea}
+@media(max-width:1100px){.page-layout{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:720px){.run-bar{flex-direction:column}.run-bar .run-button,.run-bar .secondary-button{width:100%}}

@@ -26,7 +26,7 @@
 - Separate baseline, P11-in-progress, proposed P12/P13, conditional and not-a-goal states.
 - Acceptance: no UI affordance or website claim promises an unavailable feature.
 
-### P12-002 — Review Mode state and navigation
+### P12-002 — Review Mode state and navigation — DONE
 - Priority: P0 · Size: L · Dependencies: APP-010.
 - Extend APP-010's basic editor; do not rebuild source/text synchronization.
 - Define issue list model; status filters; next/previous uncertain region; selection-to-canvas synchronization; per-page review completion.
@@ -34,6 +34,7 @@
 - Keep issue ordering deterministic and source-linked.
 - Tests: multi-page, empty/partial result, filtered list, keyboard/touch navigation.
 - Acceptance: users can move through all reviewable issues without manually searching pages.
+- **2026-12-30:** Implemented in `web/app/features/local-queue.ts` (commit 576e052): deterministic issue model (`low-score`/`abstention`/`warning`/`user-flag`), status filter toolbar, next/previous uncertain-region navigation, selection-to-canvas synchronization via the source-region overlay, and per-page completion summary. Covered by Playwright tests in `web/app/tests/review-mode.spec.ts`; full web suite green.
 
 ### P12-003 — Magnified crop and source-linked editing
 - Priority: P0 · Size: L · Dependencies: P12-002/APP-010.

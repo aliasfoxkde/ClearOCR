@@ -16,6 +16,17 @@ test.describe("mobile and accessibility (APP-015)", () => {
     await expect(page.locator('.mobile-nav button[data-view="documents"]')).toHaveAttribute("aria-current", "page");
   });
 
+  test("sidebar navigation switches views and tracks active state", async ({ page }) => {
+    await page.goto("/ClearOCR/app/");
+    await expect(page.locator('.side-rail .rail-item[data-view="workspace"]')).toHaveAttribute("aria-current", "page");
+    await page.locator('.side-rail .rail-item[data-view="models"]').click();
+    await expect(page.locator('[data-view-panel="models"]')).toBeVisible();
+    await expect(page.locator('.side-rail .rail-item[data-view="models"]')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('.side-rail .rail-item[data-view="workspace"]')).not.toHaveAttribute("aria-current", "page");
+    await page.locator('.side-rail .rail-item[data-view="workspace"]').click();
+    await expect(page.locator('[data-view-panel="workspace"]')).toBeVisible();
+  });
+
   test("no horizontal overflow at 320px width", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 760 });
     await page.goto("/ClearOCR/app/");
