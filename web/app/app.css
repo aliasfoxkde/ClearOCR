@@ -81,6 +81,21 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .review-line details { color: var(--muted); font-size: 0.72rem; }
 .review-line details p { margin: 0.4rem 0 0; white-space: pre-wrap; }
 .review-line details button { margin-top: 0.45rem; min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.page-manager { margin-bottom: 1rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-raised); }
+.page-manager[hidden] { display: none; }
+.page-manager-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.page-manager-title { font-weight: 600; font-size: 0.9rem; }
+.page-manager-count { color: var(--muted); font-size: 0.8rem; }
+.page-manager-actions { margin-left: auto; display: flex; gap: 0.45rem; }
+.page-manager-strip { display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.5rem 0; }
+.page-manager-item { flex: 0 0 auto; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; min-width: 120px; }
+.page-manager-item.selected { border-color: var(--lime); background: var(--panel-raised); }
+.page-manager-thumb { width: 100px; height: 140px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.page-manager-label { font-size: 0.75rem; text-align: center; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-manager-controls { display: flex; gap: 0.3rem; justify-content: center; }
+.page-manager-controls button { padding: 0.25rem 0.5rem; font-size: 0.7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; }
+.page-manager-controls button:hover { background: var(--panel-raised); }
+.page-manager-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
 .recognition-export { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
 .export-scope-select { min-height: 35px; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 6px; background: #1a2632; color: var(--text); }
 .export-profile-controls { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }

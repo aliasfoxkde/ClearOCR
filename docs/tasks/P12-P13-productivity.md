@@ -60,12 +60,13 @@
 - Acceptance: no cleanup silently changes raw OCR or user-edited content.
 - **2026-12-30:** Implemented in `web/app/features/text-normalization.ts` (pure, versioned ruleset: NFKC compatibility folding, CRLF/CR→LF, whitespace collapse/trim, zero-width removal — ZWNJ/ZWJ preserved as script-meaningful) plus an opt-in user dictionary (`from -> to` per line, whole-word bounded, persisted in localStorage). Wired into the review line in `web/app/features/local-queue.ts` as a "Normalize…" panel with a live per-rule before/after preview; nothing is written until the user clicks Apply, and raw OCR text is never mutated. Applied normalizations record `{rulesetVersion, rules, dictionaryApplied, appliedAt}` and render a badge. Covered by three Playwright tests (preview+apply without touching raw text, cancel is non-destructive, dictionary is opt-in); full web suite 76/76 green.
 
-### P12-006 — Page manager productivity
+### P12-006 — Page manager productivity — DONE (Web slice)
 - Priority: P1 · Size: L · Dependencies: APP-005/006/020.
 - Extend APP-005/006/020 and the P11 page contract; do not rebuild import, page selection or PDF rendering.
 - Page thumbnails; multi-select; rotate/reorder/delete/duplicate; split/merge into new outputs; page labels/status.
 - Tests: mixed page sizes, source identity/order, undo, cancellation and output integrity.
 - Acceptance: original source remains immutable; exported document reflects selected working order.
+- **2026-12-30:** Implemented the page manager over the working set in `web/app/features/local-queue.ts`: a thumbnail strip with per-page labels, multi-select, reorder (move up/down), delete, and duplicate. The working set is the `reviewedDocuments` array; export iterates it in order, so reordering the array directly controls export order (acceptance criterion 2). Delete/duplicate operate on the working set only; `pdfSource.source.bytes` is never mutated, preserving source immutability (acceptance criterion 1). Covered by five Playwright tests (thumbnail visibility, reorder, delete, duplicate, multi-select bulk actions); full web suite green (88 tests); typecheck/lint/build clean. **Deferred (recorded, not stubbed):** rotation (requires re-deriving the geometry transform chain across overlay/magnifier/source-region mapping; the existing `mapBoundsToSource` path is preparation-time only and does not support post-recognition rotation without a new transform layer) and split/merge-into-new-outputs (architectural mismatch — each PDF page is already a separate single-page `ReviewedDocument`; splitting/merging pages would require a new document model that groups pages, which is out of scope for the working-set page manager). Both are recorded as follow-ups for a future page-grouping model.
 
 ### P12-007 — Blank-page and duplicate-page suggestions
 - Priority: P1/P2 · Size: M · Dependencies: P12-006.

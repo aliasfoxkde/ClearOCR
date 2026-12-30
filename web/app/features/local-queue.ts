@@ -40,7 +40,7 @@ type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
 type IssueKind = "low-score" | "abstention" | "warning" | "user-flag";
 type ReviewIssue = { kind: IssueKind; label: string };
 type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean; flagged: boolean; issues: ReviewIssue[]; normalization?: NormalizationRecord };
-type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][] };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][]; sourceUrl?: string };
 // Status filters for the review list (P12-002). "needs-review" is the union of
 // the engine-driven attention states; "user-flag" is an explicit user action.
 type ReviewFilter = "all" | "needs-review" | "accepted" | "edited" | "needs-correction" | "user-flag";
@@ -118,6 +118,12 @@ const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
 const exportScopeSelect = element<HTMLSelectElement>("export-scope");
+// Page manager (P12-006): thumbnails, reorder, delete, duplicate over the working set.
+const pageManager = element<HTMLDivElement>("page-manager");
+const pageManagerCount = element<HTMLElement>("page-manager-count");
+const pageManagerStrip = element<HTMLDivElement>("page-manager-strip");
+const pageManagerDuplicate = element<HTMLButtonElement>("page-manager-duplicate");
+const pageManagerDelete = element<HTMLButtonElement>("page-manager-delete");
 // Active export profile (P12-008). Starts as the default so exports behave
 // exactly as before until the user loads or saves a profile.
 let activeExportProfile: ExportProfile = DEFAULT_PROFILE;
@@ -430,6 +436,8 @@ function clearResults(): void {
   activeLine = 0;
   exportControls.hidden = true;
   refreshExportScope();
+  selectedPageIndices.clear();
+  renderPageManager();
 }
 
 let syntheticLineCounter = 0;
@@ -495,12 +503,13 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
   const article = document.createElement("article");
   article.className = "recognition-result";
   article.dataset.sourceName = file.name;
+  article.dataset.docId = String(++documentCounter);
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
-  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource, undoStack: [], redoStack: [] };
-  reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
+  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource, undoStack: [], redoStack: [], sourceUrl: imageUrl };
+  reviewedDocuments.push(reviewed);
   article.dataset.sourceUrl = imageUrl;
   resultUrls.push(imageUrl);
 
@@ -580,6 +589,7 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
   resultContent.append(article);
   exportControls.hidden = false;
   refreshExportScope();
+  renderPageManager();
 }
 
 // Rebuilds the source-region overlays, the review toolbar and the review rows
@@ -1167,6 +1177,137 @@ async function importExportProfile(file: File): Promise<void> {
     return;
   }
   applyExportProfile(result.profile);
+}
+
+// --- Page manager (P12-006) ---
+// Thumbnails, reorder, delete, duplicate over the working set of recognized pages.
+// The working set is the `reviewedDocuments` array; export iterates it in order,
+// so reordering the array directly controls export order (acceptance criterion 2).
+// Delete/duplicate operate on the working set only; `pdfSource.source.bytes` is
+// never mutated, preserving source immutability (acceptance criterion 1).
+
+let selectedPageIndices = new Set<number>();
+
+function renderPageManager(): void {
+  if (reviewedDocuments.length === 0) {
+    pageManager.hidden = true;
+    return;
+  }
+  pageManager.hidden = false;
+  pageManagerCount.textContent = `${reviewedDocuments.length} page${reviewedDocuments.length === 1 ? "" : "s"}`;
+  pageManagerStrip.replaceChildren();
+
+  reviewedDocuments.forEach((reviewed, index) => {
+    const item = document.createElement("div");
+    item.className = "page-manager-item";
+    item.dataset.index = String(index);
+    item.setAttribute("role", "listitem");
+    item.setAttribute("tabindex", "0");
+
+    const thumb = document.createElement("img");
+    thumb.className = "page-manager-thumb";
+    thumb.src = reviewed.sourceUrl ?? "";
+    thumb.alt = `Page ${index + 1}: ${reviewed.fileName}`;
+
+    const label = document.createElement("div");
+    label.className = "page-manager-label";
+    label.textContent = reviewed.fileName;
+
+    const controls = document.createElement("div");
+    controls.className = "page-manager-controls";
+
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.textContent = "↑";
+    moveUp.title = "Move up";
+    moveUp.disabled = index === 0;
+    moveUp.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (index === 0) return;
+      [reviewedDocuments[index - 1], reviewedDocuments[index]] = [reviewedDocuments[index], reviewedDocuments[index - 1]];
+      renderPageManager();
+      refreshExportScope();
+    });
+
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.textContent = "↓";
+    moveDown.title = "Move down";
+    moveDown.disabled = index === reviewedDocuments.length - 1;
+    moveDown.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (index === reviewedDocuments.length - 1) return;
+      [reviewedDocuments[index + 1], reviewedDocuments[index]] = [reviewedDocuments[index], reviewedDocuments[index + 1]];
+      renderPageManager();
+      refreshExportScope();
+    });
+
+    controls.append(moveUp, moveDown);
+    item.append(thumb, label, controls);
+
+    item.addEventListener("click", () => {
+      if (selectedPageIndices.has(index)) {
+        selectedPageIndices.delete(index);
+        item.classList.remove("selected");
+      } else {
+        selectedPageIndices.add(index);
+        item.classList.add("selected");
+      }
+      updatePageManagerActions();
+    });
+
+    pageManagerStrip.append(item);
+  });
+
+  updatePageManagerActions();
+}
+
+function updatePageManagerActions(): void {
+  const hasSelection = selectedPageIndices.size > 0;
+  pageManagerDuplicate.disabled = !hasSelection;
+  pageManagerDelete.disabled = !hasSelection;
+}
+
+function duplicateSelectedPages(): void {
+  if (selectedPageIndices.size === 0) return;
+  const indices = [...selectedPageIndices].sort((a, b) => b - a);
+  for (const index of indices) {
+    const source = reviewedDocuments[index];
+    const duplicate: ReviewedDocument = {
+      docId: ++documentCounter,
+      fileName: `${source.fileName} (copy)`,
+      document: source.document,
+      lines: source.lines.map((line) => ({ ...line })),
+      pdfSource: source.pdfSource,
+      undoStack: [],
+      redoStack: [],
+    };
+    reviewedDocuments.splice(index + 1, 0, duplicate);
+  }
+  selectedPageIndices.clear();
+  renderPageManager();
+  refreshExportScope();
+  notify(`Duplicated ${indices.length} page${indices.length === 1 ? "" : "s"}.`);
+}
+
+function deleteSelectedPages(): void {
+  if (selectedPageIndices.size === 0) return;
+  const indices = [...selectedPageIndices].sort((a, b) => b - a);
+  for (const index of indices) {
+    const reviewed = reviewedDocuments[index];
+    const article = document.querySelector(`[data-doc-id="${reviewed.docId}"]`);
+    if (article) {
+      const sourceUrl = (article as HTMLElement).dataset.sourceUrl;
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      article.remove();
+    }
+    reviewedDocuments.splice(index, 1);
+  }
+  selectedPageIndices.clear();
+  renderPageManager();
+  refreshExportScope();
+  exportControls.hidden = reviewedDocuments.length === 0;
+  notify(`Deleted ${indices.length} page${indices.length === 1 ? "" : "s"}.`);
 }
 
 function safeDownloadName(name: string): string {
@@ -1863,6 +2004,9 @@ export function initializeLocalQueue(): void {
     if (file) void importExportProfile(file);
   });
   refreshExportProfileSelect();
+  // Page manager controls (P12-006).
+  pageManagerDuplicate.addEventListener("click", duplicateSelectedPages);
+  pageManagerDelete.addEventListener("click", deleteSelectedPages);
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {
     cancelled = true;

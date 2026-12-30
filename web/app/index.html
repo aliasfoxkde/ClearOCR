@@ -102,6 +102,17 @@
               <p>Run the experimental deterministic template engine on selected images. It is limited to clean Latin letters (upper and lower case) and digits.</p>
               <span class="result-footnote">No simulated text or accuracy score is shown.</span>
             </div>
+            <div class="page-manager" id="page-manager" hidden aria-label="Page manager">
+              <div class="page-manager-header">
+                <span class="page-manager-title">Pages</span>
+                <span class="page-manager-count" id="page-manager-count"></span>
+                <div class="page-manager-actions">
+                  <button class="secondary-button" id="page-manager-duplicate" type="button" disabled>Duplicate</button>
+                  <button class="secondary-button" id="page-manager-delete" type="button" disabled>Delete</button>
+                </div>
+              </div>
+              <div class="page-manager-strip" id="page-manager-strip" role="list" aria-label="Recognized pages"></div>
+            </div>
             <div class="recognition-results" id="result-content" hidden></div>
             <div class="recognition-export" id="recognition-export" hidden><select class="export-scope-select" id="export-scope" aria-label="Export scope"></select><button class="secondary-button" id="copy-recognized-text" type="button">Copy</button><button class="secondary-button" id="download-recognized-text" type="button">Download .txt</button><button class="secondary-button" id="download-recognized-markdown" type="button">Download .md</button><button class="secondary-button" id="download-recognized-json" type="button">Download .json</button><button class="secondary-button" id="download-searchable-pdf" type="button" title="Rebuild the recognized PDF pages with an invisible, selectable text layer. Original artwork is preserved. Digital signatures in the source are not preserved.">Download searchable PDF</button><span class="export-profile-controls"><label class="export-profile-label" for="export-profile">Profile</label><select class="export-profile-select" id="export-profile" aria-label="Active export profile"></select><button class="secondary-button" id="export-profile-save" type="button" title="Download the active export profile as a portable JSON file.">Save profile</button><button class="secondary-button" id="export-profile-load" type="button" title="Load an export profile from a JSON file.">Load profile</button><input class="export-profile-file" id="export-profile-file" type="file" accept="application/json,.json" hidden></span></div>
             <p class="recognition-status" id="recognition-status" role="status" aria-live="polite"></p>

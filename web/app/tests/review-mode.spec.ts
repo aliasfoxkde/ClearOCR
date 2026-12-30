@@ -624,3 +624,73 @@ test("export profile drives the download filename template", async ({ page }) =>
   // The source file is "shortcuts.png", so {name} resolves to "shortcuts".
   expect(download.suggestedFilename()).toBe("shortcuts-export.txt");
 });
+
+// P12-006: page manager productivity.
+test("page manager appears after recognition and shows thumbnails", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await expect(page.locator("#page-manager")).toBeVisible();
+  await expect(page.locator("#page-manager-count")).toContainText("1 page");
+  await expect(page.locator(".page-manager-item")).toHaveCount(1);
+  await expect(page.locator(".page-manager-thumb")).toBeVisible();
+});
+
+test("page manager reorder controls move pages up and down", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  // Load a second document to have two pages to reorder.
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_C, x: 2, y: 2 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "second.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+  await expect(page.locator(".page-manager-item")).toHaveCount(2);
+
+  // Move the second page up.
+  await page.locator(".page-manager-item").nth(1).locator("button").first().click();
+  await expect(page.locator(".page-manager-label").nth(0)).toContainText("second.png");
+  await expect(page.locator(".page-manager-label").nth(1)).toContainText("shortcuts.png");
+});
+
+test("page manager delete removes selected pages", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_C, x: 2, y: 2 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "second.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+
+  // Select the first page and delete it.
+  await page.locator(".page-manager-item").nth(0).click();
+  await expect(page.locator("#page-manager-delete")).toBeEnabled();
+  await page.locator("#page-manager-delete").click();
+  await expect(page.locator(".page-manager-item")).toHaveCount(1);
+  await expect(page.locator("#toast")).toContainText("Deleted 1 page");
+});
+
+test("page manager duplicate clones selected pages", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  // Select the page and duplicate it.
+  await page.locator(".page-manager-item").nth(0).click();
+  await expect(page.locator("#page-manager-duplicate")).toBeEnabled();
+  await page.locator("#page-manager-duplicate").click();
+  await expect(page.locator(".page-manager-item")).toHaveCount(2);
+  await expect(page.locator("#toast")).toContainText("Duplicated 1 page");
+  await expect(page.locator(".page-manager-label").nth(1)).toContainText("(copy)");
+});
+
+test("page manager multi-select enables bulk actions", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_C, x: 2, y: 2 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "second.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+
+  // Select both pages.
+  await page.locator(".page-manager-item").nth(0).click();
+  await page.locator(".page-manager-item").nth(1).click();
+  await expect(page.locator("#page-manager-delete")).toBeEnabled();
+  await expect(page.locator("#page-manager-duplicate")).toBeEnabled();
+});
