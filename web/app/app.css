@@ -96,6 +96,10 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .page-manager-controls button { padding: 0.25rem 0.5rem; font-size: 0.7rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; }
 .page-manager-controls button:hover { background: var(--panel-raised); }
 .page-manager-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+.page-manager-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+.page-manager-badge { padding: 0.15rem 0.4rem; border: 1px solid var(--warning, #d97706); border-radius: 4px; color: var(--warning, #d97706); font-size: 0.65rem; white-space: nowrap; }
+.page-manager-suggestions { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; padding: 0.5rem 0.65rem; border: 1px solid var(--warning, #d97706); border-radius: 6px; background: var(--panel-raised); font-size: 0.8rem; }
+.page-manager-suggestions[hidden] { display: none; }
 .recognition-export { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
 .export-scope-select { min-height: 35px; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 6px; background: #1a2632; color: var(--text); }
 .export-profile-controls { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }

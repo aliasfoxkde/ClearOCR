@@ -26,6 +26,12 @@ import {
   type NormalizationRecord,
   type NormalizationRuleId,
 } from "./text-normalization";
+import {
+  analyzePageImage,
+  computePerceptualHash,
+  findDuplicateCandidates,
+  type PageDiagnostics,
+} from "./page-diagnostics";
 
 type QueuedFile = { file: File; url: string; type: string };
 type OcrGlyph = { character: string; score: number; acceptance: string; bounds: { x: number; y: number; width: number; height: number } };
@@ -40,7 +46,7 @@ type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
 type IssueKind = "low-score" | "abstention" | "warning" | "user-flag";
 type ReviewIssue = { kind: IssueKind; label: string };
 type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean; flagged: boolean; issues: ReviewIssue[]; normalization?: NormalizationRecord };
-type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][]; sourceUrl?: string };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][]; sourceUrl?: string; diagnostics?: PageDiagnostics; perceptualHash?: string };
 // Status filters for the review list (P12-002). "needs-review" is the union of
 // the engine-driven attention states; "user-flag" is an explicit user action.
 type ReviewFilter = "all" | "needs-review" | "accepted" | "edited" | "needs-correction" | "user-flag";
@@ -124,6 +130,9 @@ const pageManagerCount = element<HTMLElement>("page-manager-count");
 const pageManagerStrip = element<HTMLDivElement>("page-manager-strip");
 const pageManagerDuplicate = element<HTMLButtonElement>("page-manager-duplicate");
 const pageManagerDelete = element<HTMLButtonElement>("page-manager-delete");
+const pageManagerSuggestions = element<HTMLDivElement>("page-manager-suggestions");
+const pageManagerSuggestionsText = element<HTMLElement>("page-manager-suggestions-text");
+const pageManagerSelectSuggestions = element<HTMLButtonElement>("page-manager-select-suggestions");
 // Active export profile (P12-008). Starts as the default so exports behave
 // exactly as before until the user loads or saves a profile.
 let activeExportProfile: ExportProfile = DEFAULT_PROFILE;
@@ -437,6 +446,7 @@ function clearResults(): void {
   exportControls.hidden = true;
   refreshExportScope();
   selectedPageIndices.clear();
+  delete pageManager.dataset.diagnosticsComplete;
   renderPageManager();
 }
 
@@ -1186,21 +1196,24 @@ async function importExportProfile(file: File): Promise<void> {
 // Delete/duplicate operate on the working set only; `pdfSource.source.bytes` is
 // never mutated, preserving source immutability (acceptance criterion 1).
 
-let selectedPageIndices = new Set<number>();
+const selectedPageIndices = new Set<number>();
 
 function renderPageManager(): void {
   if (reviewedDocuments.length === 0) {
     pageManager.hidden = true;
+    pageManagerSuggestions.hidden = true;
     return;
   }
   pageManager.hidden = false;
   pageManagerCount.textContent = `${reviewedDocuments.length} page${reviewedDocuments.length === 1 ? "" : "s"}`;
   pageManagerStrip.replaceChildren();
+  const duplicates = duplicatePairsByIndex();
 
   reviewedDocuments.forEach((reviewed, index) => {
     const item = document.createElement("div");
-    item.className = "page-manager-item";
+    item.className = selectedPageIndices.has(index) ? "page-manager-item selected" : "page-manager-item";
     item.dataset.index = String(index);
+    if (reviewed.perceptualHash) item.dataset.perceptualHash = reviewed.perceptualHash;
     item.setAttribute("role", "listitem");
     item.setAttribute("tabindex", "0");
 
@@ -1212,6 +1225,26 @@ function renderPageManager(): void {
     const label = document.createElement("div");
     label.className = "page-manager-label";
     label.textContent = reviewed.fileName;
+
+    // Diagnostic badges (P12-007): advisory only, never auto-removing.
+    const badges: string[] = [];
+    if (reviewed.diagnostics?.isNearBlank) badges.push("blank?");
+    if (reviewed.diagnostics?.isLowContrast) badges.push("low contrast");
+    const duplicateOf = duplicates.get(index);
+    if (duplicateOf && duplicateOf.length > 0) {
+      badges.push(`duplicate of page ${duplicateOf.map((other) => other + 1).join(", ")}`);
+    }
+    if (badges.length > 0) {
+      const badgeRow = document.createElement("div");
+      badgeRow.className = "page-manager-badges";
+      for (const text of badges) {
+        const badge = document.createElement("span");
+        badge.className = "page-manager-badge";
+        badge.textContent = text;
+        badgeRow.append(badge);
+      }
+      item.append(badgeRow);
+    }
 
     const controls = document.createElement("div");
     controls.className = "page-manager-controls";
@@ -1260,6 +1293,7 @@ function renderPageManager(): void {
   });
 
   updatePageManagerActions();
+  renderSuggestions();
 }
 
 function updatePageManagerActions(): void {
@@ -1308,6 +1342,93 @@ function deleteSelectedPages(): void {
   refreshExportScope();
   exportControls.hidden = reviewedDocuments.length === 0;
   notify(`Deleted ${indices.length} page${indices.length === 1 ? "" : "s"}.`);
+}
+
+// --- Page diagnostics (P12-007) ---
+// Deterministic blank/low-contrast analysis and dHash duplicate detection over
+// the working set. Suggestions are advisory: pages are only removed when the
+// user explicitly selects them and confirms deletion.
+
+const DIAGNOSTICS_MAX_DIMENSION = 256;
+
+async function loadImageData(url: string): Promise<ImageData | null> {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const bitmap = await createImageBitmap(blob);
+    const scale = Math.min(1, DIAGNOSTICS_MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = new OffscreenCanvas(width, height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { bitmap.close(); return null; }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const imageData = ctx.getImageData(0, 0, width, height);
+    bitmap.close();
+    return imageData;
+  } catch {
+    return null;
+  }
+}
+
+async function runPageDiagnostics(): Promise<void> {
+  for (const reviewed of reviewedDocuments) {
+    if (!reviewed.sourceUrl) continue;
+    const imageData = await loadImageData(reviewed.sourceUrl);
+    if (!imageData) continue;
+    reviewed.diagnostics = analyzePageImage(imageData);
+    reviewed.perceptualHash = computePerceptualHash(imageData);
+  }
+  // Deterministic completion signal so tests (and future UI) can wait for
+  // diagnostics instead of polling or guessing at timing.
+  pageManager.dataset.diagnosticsComplete = "true";
+  renderPageManager();
+}
+
+function duplicatePairsByIndex(): Map<number, number[]> {
+  const pairs = new Map<number, number[]>();
+  const indexed = reviewedDocuments
+    .map((reviewed, index) => ({ reviewed, index }))
+    .filter(({ reviewed }) => reviewed.perceptualHash !== undefined);
+  const candidatePairs = findDuplicateCandidates(indexed.map(({ reviewed }) => reviewed.perceptualHash!));
+  for (const [a, b] of candidatePairs) {
+    const indexA = indexed[a].index;
+    const indexB = indexed[b].index;
+    if (!pairs.has(indexA)) pairs.set(indexA, []);
+    if (!pairs.has(indexB)) pairs.set(indexB, []);
+    pairs.get(indexA)!.push(indexB);
+    pairs.get(indexB)!.push(indexA);
+  }
+  return pairs;
+}
+
+function suggestedPageIndices(): number[] {
+  const duplicates = duplicatePairsByIndex();
+  const suggested = new Set<number>();
+  reviewedDocuments.forEach((reviewed, index) => {
+    if (reviewed.diagnostics?.isNearBlank || reviewed.diagnostics?.isLowContrast) suggested.add(index);
+    if (duplicates.has(index)) suggested.add(index);
+  });
+  return [...suggested].sort((a, b) => a - b);
+}
+
+function renderSuggestions(): void {
+  const suggested = suggestedPageIndices();
+  if (suggested.length === 0) {
+    pageManagerSuggestions.hidden = true;
+    return;
+  }
+  pageManagerSuggestions.hidden = false;
+  pageManagerSuggestionsText.textContent = `${suggested.length} page${suggested.length === 1 ? "" : "s"} look${suggested.length === 1 ? "s" : ""} blank, low-contrast or duplicated. Review before removing.`;
+}
+
+function selectSuggestedPages(): void {
+  const suggested = suggestedPageIndices();
+  if (suggested.length === 0) return;
+  selectedPageIndices.clear();
+  for (const index of suggested) selectedPageIndices.add(index);
+  renderPageManager();
+  notify(`Selected ${suggested.length} suggested page${suggested.length === 1 ? "" : "s"}. Confirm deletion to remove.`);
 }
 
 function safeDownloadName(name: string): string {
@@ -1879,6 +2000,7 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
     recognitionStatus.textContent = cancelled
       ? `Recognition cancelled after ${completed} of ${files.length} file(s) in ${elapsed}s.`
       : `Finished ${completed} of ${files.length} file(s) in ${elapsed}s. The deterministic template engine is experimental.`;
+    if (!cancelled) void runPageDiagnostics();
     return cancelled ? "cancelled" : "completed";
   } finally {
     activeWorker?.terminate();
@@ -2007,6 +2129,9 @@ export function initializeLocalQueue(): void {
   // Page manager controls (P12-006).
   pageManagerDuplicate.addEventListener("click", duplicateSelectedPages);
   pageManagerDelete.addEventListener("click", deleteSelectedPages);
+  // Page diagnostics suggestions (P12-007): select suggested pages for review;
+  // deletion still requires the user to confirm via the Delete button.
+  pageManagerSelectSuggestions.addEventListener("click", selectSuggestedPages);
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {
     cancelled = true;

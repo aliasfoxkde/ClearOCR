@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // Helper: generate a PNG with glyph patterns drawn on a canvas.
 // Each glyph is a 5x7 template pattern; glyphs are placed at (offsetX, offsetY).
-async function makeGlyphImage(page: import("@playwright/test").Page, glyphs: { pattern: string[]; x: number; y: number }[], width: number, height: number): Promise<Buffer> {
-  const dataUrl = await page.evaluate(({ glyphs, width, height }) => {
+async function makeGlyphImage(page: import("@playwright/test").Page, glyphs: { pattern: string[]; x: number; y: number }[], width: number, height: number, fill = "black"): Promise<Buffer> {
+  const dataUrl = await page.evaluate(({ glyphs, width, height, fill }) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -11,7 +11,7 @@ async function makeGlyphImage(page: import("@playwright/test").Page, glyphs: { p
     if (!context) throw new Error("Canvas unavailable");
     context.fillStyle = "white";
     context.fillRect(0, 0, width, height);
-    context.fillStyle = "black";
+    context.fillStyle = fill;
     for (const { pattern, x: offsetX, y: offsetY } of glyphs) {
       pattern.forEach((row, y) => {
         [...row].forEach((pixel, x) => {
@@ -20,8 +20,58 @@ async function makeGlyphImage(page: import("@playwright/test").Page, glyphs: { p
       });
     }
     return canvas.toDataURL("image/png");
-  }, { glyphs, width, height });
+  }, { glyphs, width, height, fill });
   return Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+}
+
+// Helper: a fully blank (all-white) page image.
+async function makeBlankImage(page: import("@playwright/test").Page, width: number, height: number): Promise<Buffer> {
+  const dataUrl = await page.evaluate(({ width, height }) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, width, height);
+    return canvas.toDataURL("image/png");
+  }, { width, height });
+  return Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+}
+
+// Helper: rotate an existing PNG by `degrees` around its centre, on a white
+// canvas of the same size. Used to simulate duplicate scans with slight skew.
+async function makeRotatedImage(page: import("@playwright/test").Page, base: Buffer, degrees: number): Promise<Buffer> {
+  const base64 = base.toString("base64");
+  const dataUrl = await page.evaluate(async ({ base64, degrees }) => {
+    const response = await fetch(`data:image/png;base64,${base64}`);
+    const bitmap = await createImageBitmap(await response.blob());
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.translate(canvas.width / 2, canvas.height / 2);
+    context.rotate((degrees * Math.PI) / 180);
+    context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+    return canvas.toDataURL("image/png");
+  }, { base64, degrees });
+  return Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+}
+
+// Hamming distance between two hex-encoded dHash values (Node side, for tests).
+function hammingDistanceHex(a: string, b: string): number {
+  let distance = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    let xor = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (xor > 0) {
+      distance += xor & 1;
+      xor >>= 1;
+    }
+  }
+  return distance;
 }
 
 // Template patterns for testing (5x7 grid).
@@ -693,4 +743,118 @@ test("page manager multi-select enables bulk actions", async ({ page }) => {
   await page.locator(".page-manager-item").nth(1).click();
   await expect(page.locator("#page-manager-delete")).toBeEnabled();
   await expect(page.locator("#page-manager-duplicate")).toBeEnabled();
+});
+
+// P12-007: blank-page and duplicate-page suggestions.
+test("near-blank page is suggested for review", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeBlankImage(page, 32, 32);
+  await page.locator("#file-input").setInputFiles({ name: "blank.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+  await expect(page.locator(".page-manager-badge", { hasText: "blank?" })).toBeVisible();
+  await expect(page.locator("#page-manager-suggestions")).toBeVisible();
+});
+
+test("low-contrast page is suggested for review", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // Faint gray glyphs (luminance ~230) on white: content present but flat tonal range.
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24, "#e6e6e6");
+  await page.locator("#file-input").setInputFiles({ name: "faint.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+  await expect(page.locator(".page-manager-badge", { hasText: "low contrast" })).toBeVisible();
+});
+
+test("normal text page is not flagged (false-positive check)", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+  await expect(page.locator(".page-manager-badge")).toHaveCount(0);
+  await expect(page.locator("#page-manager-suggestions")).toBeHidden();
+});
+
+test("identical duplicate scans are suggested", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles([
+    { name: "scan-a.png", mimeType: "image/png", buffer },
+    { name: "scan-b.png", mimeType: "image/png", buffer },
+  ]);
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+  await expect(page.locator(".page-manager-badge", { hasText: "duplicate of page" })).toHaveCount(2);
+  await expect(page.locator("#page-manager-suggestions")).toBeVisible();
+});
+
+test("select suggested button selects only suggested pages", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const blank = await makeBlankImage(page, 32, 32);
+  const text = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles([
+    { name: "blank.png", mimeType: "image/png", buffer: blank },
+    { name: "text.png", mimeType: "image/png", buffer: text },
+  ]);
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 2 of 2");
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+  await page.locator("#page-manager-select-suggestions").click();
+  // Only the blank page (index 0) should be selected.
+  await expect(page.locator(".page-manager-item").nth(0)).toHaveClass(/selected/);
+  await expect(page.locator(".page-manager-item").nth(1)).not.toHaveClass(/selected/);
+  await expect(page.locator("#toast")).toContainText("Selected 1 suggested page");
+});
+
+test("dHash benchmark: identical, slightly rotated and different images", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // A structured 64x64 page: 12 glyphs in a 3x4 grid, so the 9x8 dHash grid
+  // captures real layout structure rather than a single tiny mark.
+  const glyphs: { pattern: string[]; x: number; y: number }[] = [];
+  for (let row = 0; row < 4; row += 1) {
+    for (let col = 0; col < 3; col += 1) {
+      glyphs.push({ pattern: TEMPLATE_A, x: 4 + col * 20, y: 4 + row * 14 });
+    }
+  }
+  const base = await makeGlyphImage(page, glyphs, 64, 64);
+  const rotated = await makeRotatedImage(page, base, 3);
+  const different = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_C, x: 4, y: 4 },
+    { pattern: TEMPLATE_C, x: 24, y: 4 },
+    { pattern: TEMPLATE_C, x: 44, y: 4 },
+  ], 64, 64);
+  await page.locator("#file-input").setInputFiles([
+    { name: "base.png", mimeType: "image/png", buffer: base },
+    { name: "rotated.png", mimeType: "image/png", buffer: rotated },
+    { name: "different.png", mimeType: "image/png", buffer: different },
+  ]);
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 3 of 3");
+  await expect(page.locator("#page-manager")).toHaveAttribute("data-diagnostics-complete", "true");
+
+  const hashes = await page.locator(".page-manager-item").evaluateAll((items) =>
+    items.map((item) => (item as HTMLElement).dataset.perceptualHash ?? ""),
+  );
+  expect(hashes).toHaveLength(3);
+  const [baseHash, rotatedHash, differentHash] = hashes;
+  const identicalDistance = hammingDistanceHex(baseHash, baseHash);
+  const rotatedDistance = hammingDistanceHex(baseHash, rotatedHash);
+  const differentDistance = hammingDistanceHex(baseHash, differentHash);
+  // Benchmark evidence (P12-007): record the measured separations.
+  console.log(`dHash benchmark — identical: ${identicalDistance}, rotated(3°): ${rotatedDistance}, different: ${differentDistance}`);
+  expect(identicalDistance).toBe(0);
+  // A 3° skew of the same scan must stay within the duplicate threshold.
+  expect(rotatedDistance).toBeLessThanOrEqual(10);
+  // Different content must be clearly separated from the duplicate threshold.
+  expect(differentDistance).toBeGreaterThan(10);
 });

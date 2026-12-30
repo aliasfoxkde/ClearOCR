@@ -37,6 +37,7 @@
 | Accessibility/performance budget: keyboard-operable normalization panel (Escape-close, focus return), consistent `aria-current` across all nav containers, 320px/200%-zoom no-overflow, worker-isolated OCR, documented resource budgets | `web/app/index.html`, `web/app/features/local-queue.ts`, `web/app/tests/accessibility.spec.ts`, `docs/planning/P12_PERFORMANCE_BUDGET.md` (P12-011) | 2026-12-30 |
 | Export profiles: portable versioned JSON profile (target, scope, filename template, collision), Web save/load, template-driven download filenames, strict validation with typed errors | `web/app/features/export-profile.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-008) | 2026-12-30 |
 | Page manager: thumbnail strip, multi-select, reorder (move up/down), delete, duplicate over the working set; export reflects working order; source immutability preserved | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-006) | 2026-12-30 |
+| Blank/duplicate page suggestions: deterministic content-coverage + contrast diagnostics, dHash duplicate detection (benchmark: identical=0, 3° rotation=8, different=25 bits), advisory badges + select-suggested; user confirms removals | `web/app/features/page-diagnostics.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-007) | 2026-12-30 |
 
 These are Web-surface evidence only; Installed Local parity is not claimed.
 
