@@ -9,6 +9,13 @@ import {
 } from "./image-preparation";
 import { buildSearchablePdf } from "./searchable-pdf";
 import {
+  DEFAULT_PROFILE,
+  parseExportProfile,
+  renderFilenameTemplate,
+  serializeExportProfile,
+  type ExportProfile,
+} from "./export-profile";
+import {
   loadDictionary,
   normalizeText,
   parseDictionary,
@@ -111,6 +118,9 @@ const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
 const exportControls = element<HTMLDivElement>("recognition-export");
 const exportScopeSelect = element<HTMLSelectElement>("export-scope");
+// Active export profile (P12-008). Starts as the default so exports behave
+// exactly as before until the user loads or saves a profile.
+let activeExportProfile: ExportProfile = DEFAULT_PROFILE;
 
 // Image preparation controls (APP-006)
 const prepRotation = element<HTMLSelectElement>("prep-rotation");
@@ -1088,6 +1098,77 @@ function markdownProjection(scope: ExportScope): string {
     .join("\n\n");
 }
 
+// --- Export profiles (P12-008) ---
+// The active profile drives export filenames and the default target. It is
+// deliberately small and portable so the same JSON can be consumed by the
+// native CLI when profile execution lands.
+
+const exportProfileSelect = element<HTMLSelectElement>("export-profile");
+const exportProfileSave = element<HTMLButtonElement>("export-profile-save");
+const exportProfileLoad = element<HTMLButtonElement>("export-profile-load");
+const exportProfileFile = element<HTMLInputElement>("export-profile-file");
+
+// Builds the filename for an export from the active profile's template. The
+// context is derived from the current scope so {name}/{count}/{scope} reflect
+// what is actually being exported.
+function exportFilename(extension: string, scope: ExportScope): string {
+  const documents = scopedDocuments(scope);
+  const lineCount = documents.reduce((total, documentResult) => total + scopedLines(documentResult, scope).length, 0);
+  const now = new Date();
+  const context = {
+    name: documents.length === 1 ? documents[0].fileName.replace(/\.[^.]+$/, "") : "multiple",
+    date: now.toISOString().slice(0, 10),
+    time: now.toISOString().slice(11, 19).replaceAll(":", "-"),
+    engine: documents[0]?.document.provenance.engine.id ?? "unknown",
+    scope: scope.kind,
+    count: documents.length === 1 ? lineCount : documents.length,
+  };
+  const base = renderFilenameTemplate(activeExportProfile.filename.template, context);
+  return `${base}.${extension}`;
+}
+
+function refreshExportProfileSelect(): void {
+  const options = [{ value: "default", label: `${DEFAULT_PROFILE.name} (default)` }];
+  exportProfileSelect.replaceChildren(...options.map((option) => {
+    const node = document.createElement("option");
+    node.value = option.value;
+    node.textContent = option.label;
+    return node;
+  }));
+  exportProfileSelect.value = "default";
+}
+
+function applyExportProfile(profile: ExportProfile): void {
+  activeExportProfile = profile;
+  refreshExportProfileSelect();
+  notify(`Export profile "${profile.name}" loaded (v${profile.profile_version}).`);
+}
+
+function saveActiveExportProfile(): void {
+  downloadFile(
+    `${renderFilenameTemplate(activeExportProfile.filename.template, { name: "profile", date: new Date().toISOString().slice(0, 10), time: "", engine: "", scope: "", count: 0 })}.json`,
+    serializeExportProfile(activeExportProfile),
+    "application/json;charset=utf-8",
+  );
+  notify("Export profile saved locally.");
+}
+
+async function importExportProfile(file: File): Promise<void> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    notify("The selected file is not valid JSON.");
+    return;
+  }
+  const result = parseExportProfile(parsed);
+  if (!result.ok) {
+    notify(result.error);
+    return;
+  }
+  applyExportProfile(result.profile);
+}
+
 function safeDownloadName(name: string): string {
   return name.normalize("NFKC").replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "").trim() || "clearocr-results";
 }
@@ -1739,7 +1820,7 @@ export function initializeLocalQueue(): void {
       notify(emptyScopeMessage(scope));
       return;
     }
-    downloadFile("clearocr-results.txt", textProjection(scope), "text/plain;charset=utf-8");
+    downloadFile(exportFilename("txt", scope), textProjection(scope), "text/plain;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-markdown").addEventListener("click", () => {
     const scope = parseExportScope(exportScopeSelect.value);
@@ -1747,7 +1828,7 @@ export function initializeLocalQueue(): void {
       notify(emptyScopeMessage(scope));
       return;
     }
-    downloadFile("clearocr-results.md", markdownProjection(scope), "text/markdown;charset=utf-8");
+    downloadFile(exportFilename("md", scope), markdownProjection(scope), "text/markdown;charset=utf-8");
   });
   element<HTMLButtonElement>("download-recognized-json").addEventListener("click", () => {
     const scope = parseExportScope(exportScopeSelect.value);
@@ -1770,9 +1851,18 @@ export function initializeLocalQueue(): void {
         })),
       })),
     };
-    downloadFile("clearocr-results.json", JSON.stringify(output, null, 2), "application/json;charset=utf-8");
+    downloadFile(exportFilename("json", scope), JSON.stringify(output, null, 2), "application/json;charset=utf-8");
   });
   element<HTMLButtonElement>("download-searchable-pdf").addEventListener("click", () => { void exportSearchablePdf(); });
+  // Export profile controls (P12-008).
+  exportProfileSave.addEventListener("click", saveActiveExportProfile);
+  exportProfileLoad.addEventListener("click", () => exportProfileFile.click());
+  exportProfileFile.addEventListener("change", () => {
+    const file = exportProfileFile.files?.[0];
+    exportProfileFile.value = "";
+    if (file) void importExportProfile(file);
+  });
+  refreshExportProfileSelect();
   runButton.addEventListener("click", () => { void recognizeQueue(); });
   cancelButton.addEventListener("click", () => {
     cancelled = true;

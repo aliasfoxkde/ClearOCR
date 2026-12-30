@@ -543,3 +543,84 @@ test("normalization panel is keyboard operable and Escape closes it", async ({ p
   await expect(panel).toHaveCount(0);
   await expect(normalizeButton).toBeFocused();
 });
+
+// P12-008: portable export profiles.
+test("export profile saves and reloads a portable JSON profile", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await expect(page.locator("#recognition-export")).toBeVisible();
+
+  // Save the active (default) profile and capture the downloaded JSON.
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Save profile" }).click(),
+  ]);
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const saved = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  expect(saved.profile_schema).toBe("clearocr.export-profile");
+  expect(saved.profile_version).toBe(1);
+  expect(saved.target).toBe("txt");
+
+  // Load it back; the app confirms the active profile.
+  await page.locator("#export-profile-file").setInputFiles({
+    name: "profile.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(saved), "utf8"),
+  });
+  await expect(page.locator("#toast")).toContainText('Export profile "Default" loaded');
+});
+
+test("export profile rejects an unsupported version with a typed error", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await page.locator("#export-profile-file").setInputFiles({
+    name: "future.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      profile_schema: "clearocr.export-profile",
+      profile_version: 99,
+      name: "Future",
+      target: "txt",
+      scope: "all",
+      filename: { template: "x" },
+      collision: "rename",
+    }), "utf8"),
+  });
+  await expect(page.locator("#toast")).toContainText("Unsupported export profile version 99");
+});
+
+test("export profile rejects malformed input without crashing", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  await page.locator("#export-profile-file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{ not json", "utf8"),
+  });
+  await expect(page.locator("#toast")).toContainText("not valid JSON");
+});
+
+test("export profile drives the download filename template", async ({ page }) => {
+  await loadTwoLineDocument(page);
+  // Load a profile with a templated filename, then export and check the name.
+  await page.locator("#export-profile-file").setInputFiles({
+    name: "template.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      profile_schema: "clearocr.export-profile",
+      profile_version: 1,
+      name: "Templated",
+      target: "txt",
+      scope: "all",
+      filename: { template: "{name}-export" },
+      collision: "rename",
+    }), "utf8"),
+  });
+  await expect(page.locator("#toast")).toContainText('Export profile "Templated" loaded');
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download .txt" }).click(),
+  ]);
+  // The source file is "shortcuts.png", so {name} resolves to "shortcuts".
+  expect(download.suggestedFilename()).toBe("shortcuts-export.txt");
+});

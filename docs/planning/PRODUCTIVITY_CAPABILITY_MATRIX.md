@@ -35,6 +35,7 @@
 | Source magnifier: nearest-neighbor crop of the active line's source region, bounds outlined, follows navigation and reruns | `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-003) | 2026-12-30 |
 | Text normalization: versioned rule set (NFKC, line endings, whitespace, zero-width) with live preview, opt-in user dictionary, explicit apply; raw text never mutated | `web/app/features/text-normalization.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-005) | 2026-12-30 |
 | Accessibility/performance budget: keyboard-operable normalization panel (Escape-close, focus return), consistent `aria-current` across all nav containers, 320px/200%-zoom no-overflow, worker-isolated OCR, documented resource budgets | `web/app/index.html`, `web/app/features/local-queue.ts`, `web/app/tests/accessibility.spec.ts`, `docs/planning/P12_PERFORMANCE_BUDGET.md` (P12-011) | 2026-12-30 |
+| Export profiles: portable versioned JSON profile (target, scope, filename template, collision), Web save/load, template-driven download filenames, strict validation with typed errors | `web/app/features/export-profile.ts`, `web/app/features/local-queue.ts`, `web/app/tests/review-mode.spec.ts` (P12-008) | 2026-12-30 |
 
 These are Web-surface evidence only; Installed Local parity is not claimed.
 

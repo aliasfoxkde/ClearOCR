@@ -74,12 +74,13 @@
 - Tests: near-blank, low contrast, intentional blank backs, duplicate scans with small rotations.
 - Acceptance: false positives measured and user confirms removals.
 
-### P12-008 — Export profiles and filename templates
+### P12-008 — Export profiles and filename templates — DONE (Web slice)
 - Priority: P1 · Size: L · Dependencies: APP-011.
 - Define portable versioned JSON profile with export target, scope, cleanup, naming and collision behavior.
 - Allow web import/export; local persistent profile store later.
 - Tests: schema validation, unsafe filename tokens, collision, path traversal, unsupported version migration.
 - Acceptance: same profile semantics across Web/WASM and native CLI where capabilities overlap.
+- **2026-12-30:** Implemented the portable profile schema and Web import/export in `web/app/features/export-profile.ts` (pure, versioned: `clearocr.export-profile` v1 with `target`, `scope`, `filename.template`, `collision`; strict boundary validation with typed error envelopes; filename templating `{name}/{date}/{time}/{engine}/{scope}/{count}`; sanitization that collapses path separators/control characters, strips leading dots so `..` cannot survive, and length-caps with a safe fallback). Wired into the export row in `web/app/features/local-queue.ts`: a profile selector plus Save/Load controls; downloads now derive their filename from the active profile's template. Covered by four Playwright tests (save/reload round trip, unsupported-version rejection, malformed-JSON rejection, templated filename drives the download name). Full web suite green (83 tests); typecheck/lint/build clean. **Deferred (recorded, not stubbed):** the local persistent profile store (explicitly "later" in the task) and native CLI profile consumption (P12-010/P13-008 depend on the shared application service); the schema is versioned so those consumers can adopt it without a format change. Collision behavior is captured in the schema but the Web download path relies on browser `download` attribute semantics; deterministic collision handling lands with the persistent store and CLI.
 
 ### P12-009 — Local history and retrieval
 - Priority: P1 · Size: XL · Dependencies: APP-012.
