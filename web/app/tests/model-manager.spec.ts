@@ -15,6 +15,7 @@ interface Artifact {
 interface ModelManagerSeam {
   PP_OCRV6_SMALL: { artifacts: Artifact[] };
   downloadModel: (manifest: { artifacts: Artifact[] }, onProgress: (progress: unknown) => void) => Promise<{ state: string; message?: string }>;
+  ensureModelsCached: (manifest: { artifacts: Artifact[] }, onProgress: (progress: unknown) => void) => Promise<{ state: string; message?: string }>;
   installedArtifacts: (manifest: { artifacts: Artifact[] }) => Promise<Set<string>>;
   removeModels: () => Promise<void>;
   cancelDownload: () => void;
@@ -51,7 +52,7 @@ async function gotoModels(page: import("@playwright/test").Page): Promise<void> 
   await page.getByRole("button", { name: "Models" }).first().click();
 }
 
-test("shows the pinned manifest and never downloads without confirmation", async ({ page }) => {
+test("shows the pinned manifest and fetches on first use without confirmation", async ({ page }) => {
   let downloadRequests = 0;
   await page.route("https://huggingface.co/**", (route) => {
     downloadRequests += 1;
@@ -66,11 +67,16 @@ test("shows the pinned manifest and never downloads without confirmation", async
   await expect(page.locator("#model-artifact-list")).toContainText("det.onnx");
   await expect(page.locator("#model-artifact-list")).toContainText("rec.onnx");
   await expect(page.locator("#model-artifact-list")).toContainText("rec.yml");
-  // Dismissing the confirmation must not start any request.
-  page.once("dialog", (dialog) => dialog.dismiss());
+  // First use fetches automatically: no confirmation dialog, a request is made.
+  let dialogSeen = false;
+  page.on("dialog", (dialog) => {
+    dialogSeen = true;
+    return dialog.dismiss();
+  });
   await page.locator("#model-download").click();
-  await expect(page.locator("#model-status")).toContainText("Nothing stored");
-  expect(downloadRequests).toBe(0);
+  await expect(page.locator("#model-status")).toContainText("Fetch failed", { timeout: 15_000 });
+  expect(dialogSeen).toBe(false);
+  expect(downloadRequests).toBeGreaterThan(0);
 });
 
 test("rejects a checksum mismatch and stores nothing", async ({ page }) => {
@@ -155,6 +161,32 @@ test("stores verified artifacts, serves them offline, and removes them", async (
   expect(removed).toBe(0);
 });
 
+test("ensureModelsCached fetches once and reuses the cache without network", async ({ page, context }) => {
+  await gotoModels(page);
+  const content = "cached synthetic payload";
+  const { manifest } = await syntheticManifest(content, "https://models.invalid/test.onnx");
+  let requests = 0;
+  await page.route("https://models.invalid/**", (route) => {
+    requests += 1;
+    return route.fulfill({ status: 200, contentType: "application/octet-stream", body: content });
+  });
+  const first = await page.evaluate(async ({ manifest }) => {
+    const manager = (window as unknown as Record<string, ModelManagerSeam>).__clearocrModelManager;
+    return manager.ensureModelsCached(manifest, () => {});
+  }, { manifest });
+  expect(first.state).toBe("done");
+  expect(requests).toBe(1);
+  // Later session: offline, the cached copy is reused without re-downloading.
+  await context.setOffline(true);
+  const second = await page.evaluate(async ({ manifest }) => {
+    const manager = (window as unknown as Record<string, ModelManagerSeam>).__clearocrModelManager;
+    return manager.ensureModelsCached(manifest, () => {});
+  }, { manifest });
+  expect(second.state).toBe("done");
+  expect(requests).toBe(1);
+  await context.setOffline(false);
+});
+
 test("cancels an in-flight download and stores nothing", async ({ page }) => {
   await gotoModels(page);
   const { manifest } = await syntheticManifest("cancel-me", "https://models.invalid/test.onnx");
@@ -188,7 +220,7 @@ test("cancels an in-flight download and stores nothing", async ({ page }) => {
   expect(stored).toBe(0);
 });
 
-test("UI download flow installs, reports Installed, and Remove clears it", async ({ page }) => {
+test("UI first-use flow installs, reports Installed, and Remove clears it", async ({ page }) => {
   await gotoModels(page);
   // Replace the pinned manifest with a synthetic one so the UI flow can be
   // exercised without real network traffic.
@@ -209,7 +241,7 @@ test("UI download flow installs, reports Installed, and Remove clears it", async
     li.append(strong);
     document.getElementById("model-artifact-list")!.append(li);
   }, { sha256, size: bytes.byteLength });
-  page.once("dialog", (dialog) => dialog.accept());
+  // No confirmation dialog: the first use fetches automatically.
   await page.locator("#model-download").click();
   await expect(page.locator("#model-state-badge")).toHaveText("Installed", { timeout: 15_000 });
   await expect(page.locator("#model-download")).toBeDisabled();
