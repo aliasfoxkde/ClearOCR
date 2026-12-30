@@ -4,10 +4,16 @@ pub mod engine;
 #[cfg(feature = "inference")]
 pub mod neural;
 pub mod router;
+pub mod workflow;
 
 pub use engine::{
     default_registry, ClassicalEngine, EngineCapabilities, EngineError, EngineProvider,
     EngineRegistry, EngineRequest,
+};
+pub use workflow::{
+    CancellationToken, FileOutcome, FileStatus, StepOutcome, WorkflowInput, WorkflowLimits,
+    WorkflowProfile, WorkflowRunReport, WorkflowRunner, WorkflowError, WorkflowStep,
+    WorkflowStepKind,
 };
 #[cfg(feature = "inference")]
 pub use neural::{registry_with_neural, PpOcrV6Engine, NEURAL_ENGINE_ID};
@@ -115,11 +121,48 @@ impl OcrService {
         bytes: &[u8],
         document_id: impl Into<String>,
     ) -> Result<OcrDocument, OcrServiceError> {
+        self.recognize_with_engine(&self.engine_id, bytes, document_id)
+    }
+
+    /// Like [`Self::recognize_document`], but dispatches to an explicit engine
+    /// id from the service's registry.
+    ///
+    /// The workflow runner (P12-010) uses this so a profile step can name its
+    /// engine without constructing a second service; the decode, contract,
+    /// diagnostics and router path is identical to [`Self::recognize_document`].
+    ///
+    /// # Errors
+    ///
+    /// Same variants as [`Self::recognize_document`], plus
+    /// [`OcrServiceError::Engine`] when `engine_id` is not registered or not
+    /// available.
+    pub fn recognize_document_as(
+        &self,
+        engine_id: &str,
+        bytes: &[u8],
+        document_id: impl Into<String>,
+    ) -> Result<OcrDocument, OcrServiceError> {
+        self.recognize_with_engine(engine_id, bytes, document_id)
+    }
+
+    /// Whether an engine with this id is registered and currently available.
+    ///
+    /// Used by the workflow runner for pre-execution capability checks.
+    pub fn is_engine_available(&self, engine_id: &str) -> bool {
+        self.registry.select(engine_id).is_ok()
+    }
+
+    fn recognize_with_engine(
+        &self,
+        engine_id: &str,
+        bytes: &[u8],
+        document_id: impl Into<String>,
+    ) -> Result<OcrDocument, OcrServiceError> {
         let image = decode_image(bytes).map_err(OcrServiceError::Decode)?;
         let document_id = document_id.into();
         let provider = self
             .registry
-            .select(&self.engine_id)
+            .select(engine_id)
             .map_err(OcrServiceError::from_engine)?;
         let mut doc = provider
             .recognize(EngineRequest {

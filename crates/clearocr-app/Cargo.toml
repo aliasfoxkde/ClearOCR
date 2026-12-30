@@ -11,6 +11,8 @@ description = "Shared ClearOCR application service and job state transitions"
 clearocr-core.workspace = true
 clearocr-model = { workspace = true, optional = true }
 image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 [dev-dependencies]
 image.workspace = true

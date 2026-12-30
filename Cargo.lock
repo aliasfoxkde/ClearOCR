@@ -257,6 +257,8 @@ dependencies = [
  "clearocr-core",
  "clearocr-model",
  "image",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 

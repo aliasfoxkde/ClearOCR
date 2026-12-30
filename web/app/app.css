@@ -105,6 +105,8 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .export-profile-controls { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 .export-profile-label { color: var(--muted); font-size: 0.78rem; }
 .export-profile-select { min-height: 35px; padding: 5px 9px; border: 1px solid var(--line2); border-radius: 6px; background: #1a2632; color: var(--text); }
+.workflow-controls { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.workflow-label { color: var(--muted); font-size: 0.78rem; }
 .recognition-export[hidden] { display: none; }
 .recognition-status { min-height: 1.25rem; margin: 0.5rem 0; color: var(--muted); font-size: 0.8rem; }
 .recognition-results { display: grid; gap: 0.75rem; max-height: 30rem; overflow: auto; }

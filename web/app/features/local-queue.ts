@@ -16,6 +16,12 @@ import {
   type ExportProfile,
 } from "./export-profile";
 import {
+  parseWorkflowProfile,
+  runWorkflow,
+  type WorkflowProfile,
+  type WorkflowInput,
+} from "./workflow-runner";
+import {
   loadDictionary,
   normalizeText,
   parseDictionary,
@@ -1128,6 +1134,14 @@ const exportProfileSave = element<HTMLButtonElement>("export-profile-save");
 const exportProfileLoad = element<HTMLButtonElement>("export-profile-load");
 const exportProfileFile = element<HTMLInputElement>("export-profile-file");
 
+// Workflow profile execution (P12-010). The active profile drives the
+// "Run workflow" button; when no profile is loaded, the button is disabled
+// and the standard "Run OCR" path is used instead.
+const workflowLoad = element<HTMLButtonElement>("workflow-load");
+const workflowRun = element<HTMLButtonElement>("workflow-run");
+const workflowFile = element<HTMLInputElement>("workflow-file");
+let activeWorkflowProfile: WorkflowProfile | null = null;
+
 // Builds the filename for an export from the active profile's template. The
 // context is derived from the current scope so {name}/{count}/{scope} reflect
 // what is actually being exported.
@@ -1187,6 +1201,108 @@ async function importExportProfile(file: File): Promise<void> {
     return;
   }
   applyExportProfile(result.profile);
+}
+
+// --- Workflow profile execution (P12-010) ---
+// Loads a workflow profile from a JSON file and runs it against the queue.
+// The workflow runner orchestrates the steps; recognize steps use the same
+// worker-based recognition as the standard path. Normalize and export steps
+// are reported as skipped (adapter capabilities not yet implemented).
+
+async function importWorkflowProfile(file: File): Promise<void> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    notify("The selected file is not valid JSON.");
+    return;
+  }
+  const result = parseWorkflowProfile(parsed);
+  if (!result.ok) {
+    notify(result.error);
+    return;
+  }
+  activeWorkflowProfile = result.profile;
+  workflowRun.disabled = false;
+  exportControls.hidden = false;
+  notify(`Workflow profile "${result.profile.name}" loaded (v${result.profile.profile_version}).`);
+}
+
+async function runWorkflowFromQueue(): Promise<void> {
+  if (!activeWorkflowProfile || !queue.length || activeWorker) {
+    notify("Workflow cannot run: profile not loaded, queue empty, or worker active.");
+    return;
+  }
+  const files = queue.map(({ file }) => file);
+  cancelled = false;
+  const startedAt = performance.now();
+  const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
+  activeWorker = worker;
+  clearResults();
+  resultContent.hidden = false;
+  resultEmpty.hidden = true;
+  exportControls.hidden = false;
+  runButton.disabled = true;
+  clearButton.disabled = true;
+  cancelButton.hidden = false;
+  workflowRun.disabled = true;
+
+  const minimumScore = Number(thresholdInput.value);
+  const inputs: WorkflowInput[] = [];
+  for (const file of files) {
+    const prepared = await prepareImageFile(file);
+    const bytes = prepared ? await imageDataToBytes(prepared.imageData) : await file.arrayBuffer();
+    if (cancelled) break;
+    inputs.push({ document_id: file.name, bytes });
+  }
+
+  try {
+    const result = await runWorkflow(activeWorkflowProfile, inputs, {
+      recognize: async (_engineId, input) => {
+        if (cancelled) throw new DOMException("Recognition was cancelled.", "AbortError");
+        recognitionStatus.textContent = `Recognizing ${input.document_id}...`;
+        return waitForRecognition(worker, input.bytes, minimumScore);
+      },
+      isEngineAvailable: (engineId) => {
+        // The Web app only has the classical engine registered in the worker.
+        // Neural engines are not available in the browser worker context.
+        return engineId === null || engineId === "classical-template-baseline";
+      },
+      isCancelled: () => cancelled,
+    });
+
+    if (!result.ok) {
+      notify(`Workflow failed: ${result.error.kind}`);
+      return;
+    }
+
+    let completed = 0;
+    for (let i = 0; i < result.report.files.length; i += 1) {
+      const outcome = result.report.files[i];
+      if (outcome.status === "recognized" && outcome.document) {
+        renderDocument(files[i], outcome.document as OcrDocument);
+        completed += 1;
+      } else if (outcome.status === "failed" && outcome.error) {
+        const failure = document.createElement("p");
+        failure.className = "recognition-error";
+        failure.textContent = `${outcome.document_id}: ${outcome.error}`;
+        resultContent.append(failure);
+      }
+    }
+
+    const elapsed = ((performance.now() - startedAt) / 1000).toFixed(1);
+    recognitionStatus.textContent = result.report.cancelled
+      ? `Workflow cancelled after ${completed} of ${files.length} file(s) in ${elapsed}s.`
+      : `Workflow finished: ${completed} of ${files.length} file(s) recognized in ${elapsed}s.`;
+    if (!result.report.cancelled && completed > 0) void runPageDiagnostics();
+  } finally {
+    activeWorker?.terminate();
+    activeWorker = undefined;
+    cancelButton.hidden = true;
+    clearButton.disabled = queue.length === 0;
+    runButton.disabled = queue.length === 0;
+    workflowRun.disabled = activeWorkflowProfile === null;
+  }
 }
 
 // --- Page manager (P12-006) ---
@@ -2126,6 +2242,15 @@ export function initializeLocalQueue(): void {
     if (file) void importExportProfile(file);
   });
   refreshExportProfileSelect();
+  // Workflow profile controls (P12-010).
+  workflowRun.disabled = true;
+  workflowLoad.addEventListener("click", () => workflowFile.click());
+  workflowFile.addEventListener("change", () => {
+    const file = workflowFile.files?.[0];
+    workflowFile.value = "";
+    if (file) void importWorkflowProfile(file);
+  });
+  workflowRun.addEventListener("click", () => { void runWorkflowFromQueue(); });
   // Page manager controls (P12-006).
   pageManagerDuplicate.addEventListener("click", duplicateSelectedPages);
   pageManagerDelete.addEventListener("click", deleteSelectedPages);
