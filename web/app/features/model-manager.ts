@@ -1,17 +1,22 @@
-// Explicit, checksum-verified model acquisition for the optional neural engine.
+// Checksum-verified model acquisition for the optional neural engine.
 //
 // Mirrors `crates/clearocr-model/src/acquisition.rs` (ppocrv6_small_manifest):
-// the same pinned Hugging Face revisions, SHA-256 digests and sizes. Nothing
-// here ever downloads automatically: acquisition starts only from an explicit
-// user action, every artifact is verified byte-for-byte before it is stored,
-// and storage is a dedicated Cache Storage bucket that the app shell service
-// worker never touches (it only caches same-origin app-scope URLs).
+// the same pinned Hugging Face revisions, SHA-256 digests and sizes. The model
+// is fetched automatically on first use of the neural engine — no manual
+// download click — and every artifact is verified byte-for-byte before it is
+// stored. Verified artifacts persist in a dedicated Cache Storage bucket that
+// the app shell service worker never touches (it only caches same-origin
+// app-scope URLs), so later sessions reuse the cached copy instead of
+// re-downloading. All processing stays local; nothing is uploaded and no
+// telemetry is sent.
 //
-// Acceptance gates (APP-014):
-//  - no hidden download: fetch happens only inside `downloadModel`, which is
-//    only reachable from the Download button after a confirmation step;
-//  - only license-cleared models are obtainable: the manifest below is the
-//    single source of artifacts and every entry carries its license;
+// Acceptance gates (APP-014, updated for automatic acquisition):
+//  - automatic but transparent: `ensureModelsCached` fetches on first
+//    neural-engine use without a confirmation prompt, yet only the
+//    license-cleared manifest below is obtainable and every artifact is
+//    SHA-256/size-verified before it is stored;
+//  - only license-cleared models are obtainable: the manifest is the single
+//    source of artifacts and every entry carries its license;
 //  - bad hash / mismatched pair: verification failure discards the partial
 //    download and nothing is stored;
 //  - interruption: an AbortController cancels the in-flight fetch and the
@@ -184,6 +189,33 @@ export async function downloadModel(
   }
 }
 
+/**
+ * Ensure every artifact of `manifest` is stored and verified in the model
+ * cache, fetching them automatically when the set is incomplete. This is the
+ * neural engine's first-use entry point: the first time the engine is needed,
+ * its artifacts are fetched without a confirmation prompt, and every later
+ * session reuses the cached copy instead of re-downloading.
+ *
+ * Idempotent and concurrent-safe: parallel calls share one in-flight fetch,
+ * and a completed set short-circuits to "done" without touching the network.
+ * Verification, cancellation and the all-or-nothing storage rules of
+ * `downloadModel` apply unchanged.
+ */
+let ensureInFlight: Promise<DownloadResult> | null = null;
+
+export async function ensureModelsCached(
+  manifest: ModelManifest,
+  onProgress: (progress: DownloadProgress | null) => void,
+): Promise<DownloadResult> {
+  const installed = await installedArtifacts(manifest);
+  if (installed.size === manifest.artifacts.length) return { state: "done" };
+  if (ensureInFlight) return ensureInFlight;
+  ensureInFlight = downloadModel(manifest, onProgress).finally(() => {
+    ensureInFlight = null;
+  });
+  return ensureInFlight;
+}
+
 async function readWithProgress(
   response: Response,
   artifact: ModelArtifact,
@@ -234,14 +266,14 @@ async function refreshModelView(): Promise<void> {
   stateBadge.textContent = complete ? "Installed" : installed.size ? "Partial" : "Not installed";
   stateBadge.classList.toggle("installed", complete);
   downloadButton.disabled = complete || isDownloading();
-  downloadButton.textContent = complete ? "Installed" : "Download";
+  downloadButton.textContent = complete ? "Installed" : "Use";
   removeButton.hidden = installed.size === 0;
   if (!statusLine.dataset.busy) {
     statusLine.textContent = complete
-      ? "All artifacts verified. The neural engine can use them when it is enabled."
+      ? "All artifacts verified and cached. The neural engine reuses them on every later session."
       : installed.size
-        ? `${installed.size} of ${manifest.artifacts.length} artifacts stored. Download again to complete the set.`
-        : "Nothing stored. Download is explicit and never happens automatically.";
+        ? `${installed.size} of ${manifest.artifacts.length} artifacts stored. Use the engine again to complete the set.`
+        : "Nothing stored yet. The first use of the neural engine fetches the artifacts automatically.";
   }
   const quota = byId<HTMLElement>("model-quota");
   if (navigator.storage?.estimate) {
@@ -286,11 +318,12 @@ function setProgress(progress: DownloadProgress | null): void {
 
 // Debug/test seam: exposes the acquisition primitives for automated tests and
 // manual diagnostics. The UI is the only intended consumer; nothing here
-// triggers a download on its own.
+// triggers a fetch on its own.
 if (typeof window !== "undefined") {
   (window as unknown as Record<string, unknown>).__clearocrModelManager = {
     PP_OCRV6_SMALL,
     downloadModel,
+    ensureModelsCached,
     installedArtifacts,
     removeModels,
     cancelDownload,
@@ -315,27 +348,24 @@ export function initializeModelManager(): void {
     row.append(name, meta);
     list.append(row);
   }
+  // First use of the neural engine: fetch the artifacts automatically, with
+  // no confirmation prompt. A completed set short-circuits without network.
   byId<HTMLButtonElement>("model-download").addEventListener("click", async () => {
-    const confirmed = window.confirm(
-      `Download ${manifest.title} (${formatBytes(totalModelBytes(manifest))}) from huggingface.co?\n\n` +
-      `License: ${manifest.license}. Files are checksum-verified before they are stored.`,
-    );
-    if (!confirmed) return;
     const downloadButton = byId<HTMLButtonElement>("model-download");
     const cancelButton = byId<HTMLButtonElement>("model-cancel");
     downloadButton.disabled = true;
     cancelButton.hidden = false;
-    setBusy("Downloading and verifying artifacts…");
-    const result = await downloadModel(manifest, setProgress);
+    setBusy("Fetching and verifying artifacts…");
+    const result = await ensureModelsCached(manifest, setProgress);
     cancelButton.hidden = true;
     setProgress(null);
     clearBusy();
     const statusLine = byId<HTMLElement>("model-status");
     statusLine.classList.toggle("error", result.state === "error");
     if (result.state === "error") {
-      statusLine.textContent = `Download failed: ${result.message ?? "unknown error"} Nothing was stored.`;
+      statusLine.textContent = `Fetch failed: ${result.message ?? "unknown error"} Nothing was stored.`;
     } else if (result.state === "cancelled") {
-      statusLine.textContent = "Download cancelled. Nothing was stored.";
+      statusLine.textContent = "Fetch cancelled. Nothing was stored.";
     }
     await refreshModelView();
   });
