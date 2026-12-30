@@ -50,6 +50,31 @@ body.light{color-scheme:light;--bg:#f0f3f6;--surface:#fff;--line:#d9e0e6;--line2
 .review-operations button { min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
 .review-operations button:disabled { opacity: 0.45; cursor: not-allowed; }
 .review-empty { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.review-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; padding: 0.5rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
+.review-filter-group { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.review-filter { min-height: 1.9rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--muted); cursor: pointer; font-size: 0.72rem; }
+.review-filter[aria-pressed="true"] { border-color: var(--lime); color: var(--text); background: #a9f35a14; }
+.review-nav { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.review-nav-count { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
+.review-nav-button { min-height: 1.9rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }
+.review-nav-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.review-help-button { min-height: 1.9rem; min-width: 1.9rem; padding: 0 0.4rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--muted); cursor: pointer; font-size: 0.72rem; font-weight: 700; }
+.review-help-button:hover { color: var(--text); border-color: var(--lime); }
+.review-help-dialog { max-width: 26rem; width: calc(100% - 2rem); padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); color: var(--text); }
+.review-help-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.review-help-dialog h2 { margin: 0 0 0.6rem; font-size: 0.95rem; }
+.review-help-list { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.75rem; margin: 0; font-size: 0.78rem; }
+.review-help-list dt { font-weight: 700; color: var(--lime); white-space: nowrap; }
+.review-help-list dd { margin: 0; color: var(--muted); }
+.review-help-note { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.72rem; }
+.review-summary { display: flex; flex-wrap: wrap; gap: 0.35rem; width: 100%; }
+.review-summary-item { padding: 0.1rem 0.45rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.68rem; }
+.review-issues { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.review-issues:empty { display: none; }
+.review-issue { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.68rem; border: 1px solid var(--line); color: var(--muted); }
+.review-issue.issue-low-score { border-color: var(--warn); color: var(--warn); }
+.review-issue.issue-abstention { border-color: var(--danger); color: var(--danger); }
+.review-issue.issue-user-flag { border-color: var(--lime); color: var(--lime); }
 .review-line details { color: var(--muted); font-size: 0.72rem; }
 .review-line details p { margin: 0.4rem 0 0; white-space: pre-wrap; }
 .review-line details button { margin-top: 0.45rem; min-height: 2rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 0.35rem; background: var(--panel-raised); color: var(--text); cursor: pointer; font-size: 0.72rem; }

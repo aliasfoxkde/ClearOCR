@@ -17,8 +17,23 @@ type OcrPage = { width: number; height: number; lines: OcrLine[] };
 type OcrDocument = { pages: OcrPage[]; provenance: { engine: { id: string; version: string } } };
 type OcrWorkerResponse = { id: number; document?: OcrDocument; error?: string };
 type ReviewState = "Accepted" | "Needs review" | "Edited" | "Needs correction";
-type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean };
-type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry };
+// Issue categories distinguish why a line needs attention (P12-002). A low
+// similarity score is not automatically an error: it is an advisory signal.
+type IssueKind = "low-score" | "abstention" | "warning" | "user-flag";
+type ReviewIssue = { kind: IssueKind; label: string };
+type ReviewedLine = { pageIndex: number; lineId: string; rawText: string; currentText: string; state: ReviewState; initialState: ReviewState; bounds: LineBounds; selected: boolean; flagged: boolean; issues: ReviewIssue[] };
+type ReviewedDocument = { docId: number; fileName: string; document: OcrDocument; lines: ReviewedLine[]; pdfSource?: PdfSourceGeometry; undoStack: ReviewedLine[][]; redoStack: ReviewedLine[][] };
+// Status filters for the review list (P12-002). "needs-review" is the union of
+// the engine-driven attention states; "user-flag" is an explicit user action.
+type ReviewFilter = "all" | "needs-review" | "accepted" | "edited" | "needs-correction" | "user-flag";
+const reviewFilters: { value: ReviewFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "needs-review", label: "Needs review" },
+  { value: "accepted", label: "Accepted" },
+  { value: "edited", label: "Edited" },
+  { value: "needs-correction", label: "Needs correction" },
+  { value: "user-flag", label: "User flags" },
+];
 
 // Geometry captured when a PDF page is rasterized for OCR. The original PDF
 // bytes plus the per-page viewport transform let a searchable-PDF export place
@@ -45,6 +60,27 @@ let requestId = 0;
 const resultUrls: string[] = [];
 const reviewedDocuments: ReviewedDocument[] = [];
 let documentCounter = 0;
+// Review navigation state (P12-002). `activeFilter` scopes the issue list and
+// next/previous navigation; `activeLine` is the focused line index within the
+// active document. Both are reset when results are cleared.
+let activeFilter: ReviewFilter = "all";
+let activeDocument: ReviewedDocument | undefined;
+let activeLine = 0;
+// Review context for keyboard shortcuts and undo/redo (P12-004). Each review
+// article gets a context (its DOM handles plus the reviewed-line model). The
+// global keydown handler acts on `activeReviewContext`, which is set when a
+// document renders and refreshed when a line is selected.
+type ReviewContext = {
+  article: HTMLElement;
+  reviewed: ReviewedDocument;
+  reviewList: HTMLElement;
+  pageSvgs: readonly SVGSVGElement[];
+  toolbar: HTMLElement;
+};
+const articleContexts = new WeakMap<HTMLElement, ReviewContext>();
+let activeReviewContext: ReviewContext | undefined;
+// Undo/redo history depth cap; older snapshots are dropped to bound memory.
+const MAX_UNDO_STEPS = 50;
 
 const fileInput = element<HTMLInputElement>("file-input");
 const cameraInput = element<HTMLInputElement>("camera-input");
@@ -366,6 +402,9 @@ function clearResults(): void {
   resultUrls.splice(0).forEach((url) => URL.revokeObjectURL(url));
   resultContent.replaceChildren();
   reviewedDocuments.length = 0;
+  activeFilter = "all";
+  activeDocument = undefined;
+  activeLine = 0;
   exportControls.hidden = true;
   refreshExportScope();
 }
@@ -380,6 +419,55 @@ function unionBounds(a: LineBounds, b: LineBounds): LineBounds {
   return { x, y, width: right - x, height: bottom - y };
 }
 
+// Derives the review issues for a line from its glyphs (P12-002). A low
+// similarity score is advisory, not an error; an abstention (replacement
+// character) is a stronger signal. User-created flags are added separately.
+function deriveIssues(line: OcrLine): ReviewIssue[] {
+  const issues: ReviewIssue[] = [];
+  const uncertain = line.glyphs.filter((glyph) => glyph.acceptance !== "accepted");
+  if (uncertain.length > 0) {
+    const lowest = Math.min(...uncertain.map((glyph) => glyph.score));
+    issues.push({ kind: "low-score", label: `Low similarity (${Math.round(lowest * 100)}%)` });
+  }
+  if (line.glyphs.some((glyph) => glyph.character === "\u{fffd}")) {
+    issues.push({ kind: "abstention", label: "Engine abstained on a glyph" });
+  }
+  return issues;
+}
+
+// Whether a line matches the active status filter. "needs-review" is the union
+// of the engine-driven attention states; the others are exact state matches.
+function lineMatchesFilter(line: ReviewedLine, filter: ReviewFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "needs-review") return line.state === "Needs review" || line.state === "Needs correction";
+  if (filter === "user-flag") return line.flagged;
+  // The remaining filters map one-to-one onto review states.
+  const stateByFilter: Record<Exclude<ReviewFilter, "all" | "needs-review" | "user-flag">, ReviewState> = {
+    accepted: "Accepted",
+    edited: "Edited",
+    "needs-correction": "Needs correction",
+  };
+  return line.state === stateByFilter[filter as keyof typeof stateByFilter];
+}
+
+// The line indices of a document that match the active filter, in source order.
+// This is the deterministic issue list the navigator walks.
+function filteredLineIndices(documentResult: ReviewedDocument, filter: ReviewFilter): number[] {
+  const indices: number[] = [];
+  documentResult.lines.forEach((line, index) => {
+    if (lineMatchesFilter(line, filter)) indices.push(index);
+  });
+  return indices;
+}
+
+// Per-page review completion (P12-002): how many lines on a page still need
+// attention. Reported as counts, never as a misleading accuracy percentage.
+function pageReviewSummary(documentResult: ReviewedDocument, pageIndex: number): { total: number; remaining: number } {
+  const lines = documentResult.lines.filter((line) => line.pageIndex === pageIndex);
+  const remaining = lines.filter((line) => line.state === "Needs review" || line.state === "Needs correction").length;
+  return { total: lines.length, remaining };
+}
+
 function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: PdfSourceGeometry): void {
   const article = document.createElement("article");
   article.className = "recognition-result";
@@ -387,7 +475,7 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
   const heading = document.createElement("h3");
   heading.textContent = file.name;
   article.append(heading);
-  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource };
+  const reviewed: ReviewedDocument = { docId: ++documentCounter, fileName: file.name, document: documentResult, lines: [], pdfSource, undoStack: [], redoStack: [] };
   reviewedDocuments.push(reviewed);
   const imageUrl = URL.createObjectURL(file);
   article.dataset.sourceUrl = imageUrl;
@@ -423,9 +511,18 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
         initialState,
         bounds: line.bounds,
         selected: false,
+        flagged: false,
+        issues: deriveIssues(line),
       });
     }
   });
+
+  // Review toolbar (P12-002): status filter, issue navigation and the
+  // per-page completion summary. The toolbar is rebuilt by renderReview so the
+  // counts always reflect the current review state.
+  const toolbar = document.createElement("div");
+  toolbar.className = "review-toolbar";
+  article.append(toolbar);
 
   const reviewList = document.createElement("div");
   reviewList.className = "review-lines";
@@ -441,17 +538,24 @@ function renderDocument(file: File, documentResult: OcrDocument, pdfSource?: Pdf
   details.append(summary, glyphs);
   article.append(details);
 
-  renderReview(article, reviewed, reviewList, pageSvgs);
+  // Register the review context so keyboard shortcuts and undo/redo can resolve
+  // this article's handles, and make it the active context by default (P12-004).
+  const reviewContext: ReviewContext = { article, reviewed, reviewList, pageSvgs, toolbar };
+  articleContexts.set(article, reviewContext);
+  activeReviewContext = reviewContext;
+
+  renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
 
   resultContent.append(article);
   exportControls.hidden = false;
   refreshExportScope();
 }
 
-// Rebuilds the source-region overlays and the review rows from the reviewed-line
-// model. Split/merge/delete/reorder mutate reviewed.lines and call this again so
-// the text list and the source geometry stay synchronized.
-function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewList: HTMLElement, pageSvgs: readonly SVGSVGElement[]): void {
+// Rebuilds the source-region overlays, the review toolbar and the review rows
+// from the reviewed-line model. Split/merge/delete/reorder mutate
+// reviewed.lines and call this again so the text list, the source geometry and
+// the review counts stay synchronized.
+function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewList: HTMLElement, pageSvgs: readonly SVGSVGElement[], toolbar: HTMLElement): void {
   pageSvgs.forEach((overlay, pageIndex) => {
     overlay.replaceChildren();
     reviewed.lines.forEach((line, index) => {
@@ -477,6 +581,8 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     });
   });
 
+  renderReviewToolbar(article, reviewed, toolbar, reviewList, pageSvgs);
+
   reviewList.replaceChildren();
   if (reviewed.lines.length === 0) {
     const empty = document.createElement("p");
@@ -486,10 +592,12 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     return;
   }
 
+  const visible = new Set(filteredLineIndices(reviewed, activeFilter));
   reviewed.lines.forEach((line, index) => {
     const row = document.createElement("section");
     row.className = "review-line";
     row.dataset.lineIndex = String(index);
+    row.hidden = !visible.has(index);
     const header = document.createElement("div");
     header.className = "review-line-header";
     const select = document.createElement("input");
@@ -522,6 +630,23 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
       setState("Edited");
     });
 
+    // Issue badges (P12-002): why this line may need attention. Rendered as
+    // text, never as executable HTML, because OCR output is untrusted.
+    const issues = document.createElement("div");
+    issues.className = "review-issues";
+    for (const issue of line.issues) {
+      const badge = document.createElement("span");
+      badge.className = `review-issue issue-${issue.kind}`;
+      badge.textContent = issue.label;
+      issues.append(badge);
+    }
+    if (line.flagged) {
+      const badge = document.createElement("span");
+      badge.className = "review-issue issue-user-flag";
+      badge.textContent = "Flagged for review";
+      issues.append(badge);
+    }
+
     const raw = document.createElement("details");
     const rawSummary = document.createElement("summary");
     rawSummary.textContent = "Original OCR text";
@@ -531,6 +656,7 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     restore.type = "button";
     restore.textContent = "Restore original OCR text";
     restore.addEventListener("click", () => {
+      pushUndo(reviewed);
       editor.value = line.rawText;
       line.currentText = line.rawText;
       setState(line.initialState);
@@ -541,13 +667,32 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     decisions.className = "review-decisions";
     const accept = document.createElement("button");
     accept.type = "button";
+    accept.dataset.action = "accept";
     accept.textContent = "Accept";
-    accept.addEventListener("click", () => setState("Accepted"));
+    accept.addEventListener("click", () => {
+      if (line.state === "Accepted") return;
+      pushUndo(reviewed);
+      setState("Accepted");
+    });
     const reject = document.createElement("button");
     reject.type = "button";
+    reject.dataset.action = "reject";
     reject.textContent = "Needs correction";
-    reject.addEventListener("click", () => setState("Needs correction"));
-    decisions.append(accept, reject);
+    reject.addEventListener("click", () => {
+      if (line.state === "Needs correction") return;
+      pushUndo(reviewed);
+      setState("Needs correction");
+    });
+    const flag = document.createElement("button");
+    flag.type = "button";
+    flag.dataset.action = "flag";
+    flag.textContent = line.flagged ? "Unflag" : "Flag for review";
+    flag.addEventListener("click", () => {
+      pushUndo(reviewed);
+      line.flagged = !line.flagged;
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
+    });
+    decisions.append(accept, reject, flag);
 
     const operations = document.createElement("div");
     operations.className = "review-operations";
@@ -580,9 +725,12 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
         initialState: "Edited",
         bounds: { x: line.bounds.x + line.bounds.width * fraction, y: line.bounds.y, width: line.bounds.width * (1 - fraction), height: line.bounds.height },
         selected: false,
+        flagged: false,
+        issues: [],
       };
+      pushUndo(reviewed);
       reviewed.lines.splice(index, 1, first, second);
-      renderReview(article, reviewed, reviewList, pageSvgs);
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
     const merge = document.createElement("button");
     merge.type = "button";
@@ -600,16 +748,20 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
         initialState: line.initialState,
         bounds: line.pageIndex === next.pageIndex ? unionBounds(line.bounds, next.bounds) : line.bounds,
         selected: line.selected || next.selected,
+        flagged: line.flagged || next.flagged,
+        issues: [...line.issues, ...next.issues],
       };
+      pushUndo(reviewed);
       reviewed.lines.splice(index, 2, merged);
-      renderReview(article, reviewed, reviewList, pageSvgs);
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Delete";
     remove.addEventListener("click", () => {
+      pushUndo(reviewed);
       reviewed.lines.splice(index, 1);
-      renderReview(article, reviewed, reviewList, pageSvgs);
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
     const moveUp = document.createElement("button");
     moveUp.type = "button";
@@ -617,10 +769,11 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     moveUp.disabled = index === 0;
     moveUp.addEventListener("click", () => {
       if (index === 0) return;
+      pushUndo(reviewed);
       const previous = reviewed.lines[index - 1];
       reviewed.lines[index - 1] = line;
       reviewed.lines[index] = previous;
-      renderReview(article, reviewed, reviewList, pageSvgs);
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
     const moveDown = document.createElement("button");
     moveDown.type = "button";
@@ -628,22 +781,122 @@ function renderReview(article: HTMLElement, reviewed: ReviewedDocument, reviewLi
     moveDown.disabled = index === reviewed.lines.length - 1;
     moveDown.addEventListener("click", () => {
       if (index === reviewed.lines.length - 1) return;
+      pushUndo(reviewed);
       const next = reviewed.lines[index + 1];
       reviewed.lines[index + 1] = line;
       reviewed.lines[index] = next;
-      renderReview(article, reviewed, reviewList, pageSvgs);
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
     });
     operations.append(split, merge, remove, moveUp, moveDown);
 
     label.append(state);
     header.append(select, label);
-    row.append(header, editor, decisions, operations, raw);
+    row.append(header, editor, issues, decisions, operations, raw);
     row.addEventListener("click", (event) => {
       if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement || event.target instanceof HTMLDetailsElement || event.target instanceof HTMLButtonElement || event.target instanceof HTMLElement && event.target.closest("summary")) return;
       selectReviewLine(article, index);
     });
     reviewList.append(row);
   });
+
+  // Apply the active-line highlight after the rows exist. The active index is
+  // clamped to the current line count so a delete or filter change never leaves
+  // the highlight pointing at a removed row (P12-004).
+  activeLine = Math.min(Math.max(activeLine, 0), Math.max(0, reviewed.lines.length - 1));
+  article.querySelectorAll<SVGRectElement>(".source-region").forEach((region) => {
+    region.classList.toggle("active", Number(region.dataset.lineIndex) === activeLine);
+  });
+  reviewList.querySelectorAll<HTMLElement>(".review-line").forEach((row) => {
+    row.classList.toggle("active", Number(row.dataset.lineIndex) === activeLine);
+  });
+}
+
+// Builds the review toolbar: status filter buttons, issue navigation and the
+// per-page completion summary (P12-002). Counts are recomputed from the current
+// review state on every render so they never drift.
+function renderReviewToolbar(article: HTMLElement, reviewed: ReviewedDocument, toolbar: HTMLElement, reviewList: HTMLElement, pageSvgs: readonly SVGSVGElement[]): void {
+  toolbar.replaceChildren();
+
+  const filterGroup = document.createElement("div");
+  filterGroup.className = "review-filter-group";
+  filterGroup.setAttribute("role", "group");
+  filterGroup.setAttribute("aria-label", "Review status filter");
+  for (const filter of reviewFilters) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "review-filter";
+    button.textContent = filter.label;
+    button.dataset.filter = filter.value;
+    button.setAttribute("aria-pressed", String(activeFilter === filter.value));
+    button.addEventListener("click", () => {
+      activeFilter = filter.value;
+      activeDocument = reviewed;
+      activeLine = 0;
+      renderReview(article, reviewed, reviewList, pageSvgs, toolbar);
+    });
+    filterGroup.append(button);
+  }
+  toolbar.append(filterGroup);
+
+  const nav = document.createElement("div");
+  nav.className = "review-nav";
+  const visible = filteredLineIndices(reviewed, activeFilter);
+  const position = visible.indexOf(activeLine);
+  const counter = document.createElement("span");
+  counter.className = "review-nav-count";
+  counter.textContent = visible.length === 0 ? "No matching lines" : `Issue ${position + 1} of ${visible.length}`;
+  const previous = document.createElement("button");
+  previous.type = "button";
+  previous.className = "review-nav-button";
+  previous.textContent = "Previous";
+  previous.disabled = visible.length === 0 || position <= 0;
+  previous.addEventListener("click", () => {
+    if (position <= 0) return;
+    activeLine = visible[position - 1];
+    selectReviewLine(article, activeLine);
+    // Re-render the toolbar so the counter and Previous/Next disabled states
+    // reflect the new position instead of the values captured at render time.
+    renderReviewToolbar(article, reviewed, toolbar, reviewList, pageSvgs);
+  });
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "review-nav-button";
+  next.textContent = "Next";
+  next.disabled = visible.length === 0 || position >= visible.length - 1;
+  next.addEventListener("click", () => {
+    if (position >= visible.length - 1) return;
+    activeLine = visible[position + 1];
+    selectReviewLine(article, activeLine);
+    // Re-render the toolbar so the counter and Previous/Next disabled states
+    // reflect the new position instead of the values captured at render time.
+    renderReviewToolbar(article, reviewed, toolbar, reviewList, pageSvgs);
+  });
+  const help = document.createElement("button");
+  help.type = "button";
+  help.className = "review-help-button";
+  help.textContent = "?";
+  help.setAttribute("aria-label", "Keyboard shortcuts");
+  help.title = "Keyboard shortcuts (?)";
+  help.addEventListener("click", () => toggleHelpDialog());
+  nav.append(counter, previous, next, help);
+  toolbar.append(nav);
+
+  // Per-page completion summary (P12-002): remaining attention counts per page,
+  // reported as counts rather than a misleading accuracy percentage.
+  const summary = document.createElement("div");
+  summary.className = "review-summary";
+  const pageCount = reviewed.document.pages.length;
+  for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
+    const { total, remaining } = pageReviewSummary(reviewed, pageIndex);
+    if (total === 0) continue;
+    const item = document.createElement("span");
+    item.className = "review-summary-item";
+    item.textContent = remaining === 0
+      ? `Page ${pageIndex + 1}: ${total} reviewed`
+      : `Page ${pageIndex + 1}: ${remaining} of ${total} need review`;
+    summary.append(item);
+  }
+  toolbar.append(summary);
 }
 
 function parseExportScope(value: string): ExportScope {
@@ -792,14 +1045,137 @@ async function exportSearchablePdf(): Promise<void> {
   }
 }
 
-function selectReviewLine(article: HTMLElement, index: number): void {
+// --- Undo/redo for discrete review actions (P12-004) ---
+// Each discrete action (accept, reject, flag, split, merge, delete, reorder,
+// restore) pushes a snapshot of the line array before mutating. Text edits
+// inside the textarea use the browser's native Ctrl+Z, so keystrokes never
+// flood the stack. Snapshots are capped to bound memory.
+
+function cloneLines(lines: ReviewedLine[]): ReviewedLine[] {
+  return lines.map((line) => ({ ...line, issues: [...line.issues] }));
+}
+
+function pushUndo(reviewed: ReviewedDocument): void {
+  reviewed.undoStack.push(cloneLines(reviewed.lines));
+  if (reviewed.undoStack.length > MAX_UNDO_STEPS) reviewed.undoStack.shift();
+  reviewed.redoStack.length = 0;
+}
+
+function rerenderReview(context: ReviewContext): void {
+  const { reviewed } = context;
+  activeLine = Math.min(activeLine, Math.max(0, reviewed.lines.length - 1));
+  renderReview(context.article, reviewed, context.reviewList, context.pageSvgs, context.toolbar);
+}
+
+function undoReview(context: ReviewContext): void {
+  const { reviewed } = context;
+  const snapshot = reviewed.undoStack.pop();
+  if (!snapshot) return;
+  reviewed.redoStack.push(cloneLines(reviewed.lines));
+  reviewed.lines = snapshot;
+  rerenderReview(context);
+}
+
+function redoReview(context: ReviewContext): void {
+  const { reviewed } = context;
+  const snapshot = reviewed.redoStack.pop();
+  if (!snapshot) return;
+  reviewed.undoStack.push(cloneLines(reviewed.lines));
+  reviewed.lines = snapshot;
+  rerenderReview(context);
+}
+
+// --- Keyboard navigation and actions (P12-004) ---
+
+// Moves the active line by `direction` within the currently visible (filtered)
+// lines, without focusing the textarea so the next shortcut still applies.
+function navigateReview(context: ReviewContext, direction: 1 | -1): void {
+  const visible = filteredLineIndices(context.reviewed, activeFilter);
+  if (visible.length === 0) return;
+  const position = visible.indexOf(activeLine);
+  const nextPosition = position === -1
+    ? (direction > 0 ? 0 : visible.length - 1)
+    : Math.max(0, Math.min(visible.length - 1, position + direction));
+  if (nextPosition === position) return;
+  activeLine = visible[nextPosition];
+  selectReviewLine(context.article, activeLine, false);
+  renderReviewToolbar(context.article, context.reviewed, context.toolbar, context.reviewList, context.pageSvgs);
+}
+
+// Delegates a review action to the active line's button so all existing logic
+// (including undo snapshots and re-render) is reused rather than duplicated.
+function actOnActiveLine(context: ReviewContext, action: "accept" | "reject" | "flag"): void {
+  const row = context.article.querySelector<HTMLElement>(`.review-line[data-line-index="${activeLine}"]`);
+  row?.querySelector<HTMLElement>(`[data-action="${action}"]`)?.click();
+}
+
+// --- Keyboard shortcuts help dialog (P12-004) ---
+
+let helpDialog: HTMLDialogElement | undefined;
+
+function ensureHelpDialog(): HTMLDialogElement {
+  if (helpDialog) return helpDialog;
+  const dialog = document.createElement("dialog");
+  dialog.className = "review-help-dialog";
+  dialog.setAttribute("aria-label", "Keyboard shortcuts");
+  const heading = document.createElement("h2");
+  heading.textContent = "Review keyboard shortcuts";
+  const list = document.createElement("dl");
+  list.className = "review-help-list";
+  const shortcuts: [string, string][] = [
+    ["n", "Next line"],
+    ["p", "Previous line"],
+    ["a", "Accept active line"],
+    ["r", "Mark active line as needing correction"],
+    ["f", "Flag / unflag active line"],
+    ["Ctrl+Z / Cmd+Z", "Undo last review action"],
+    ["Ctrl+Shift+Z / Cmd+Shift+Z", "Redo"],
+    ["?", "Toggle this help"],
+    ["Esc", "Close help"],
+  ];
+  for (const [key, description] of shortcuts) {
+    const term = document.createElement("dt");
+    term.textContent = key;
+    const detail = document.createElement("dd");
+    detail.textContent = description;
+    list.append(term, detail);
+  }
+  const note = document.createElement("p");
+  note.className = "review-help-note";
+  note.textContent = "Shortcuts are disabled while typing in a text field. Text edits inside a line use the browser's native undo.";
+  dialog.append(heading, list, note);
+  document.body.append(dialog);
+  helpDialog = dialog;
+  return dialog;
+}
+
+function toggleHelpDialog(): void {
+  const dialog = ensureHelpDialog();
+  if (dialog.open) dialog.close();
+  else dialog.showModal();
+}
+
+// Focus safety: shortcuts must not fire while the user is typing in a text
+// input, textarea, select, or contenteditable region.
+function isTextEditingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+function selectReviewLine(article: HTMLElement, index: number, focusEditor = true): void {
+  const context = articleContexts.get(article);
+  if (context) activeReviewContext = context;
+  activeLine = index;
   article.querySelectorAll<SVGRectElement>(".source-region").forEach((region) => {
     region.classList.toggle("active", Number(region.dataset.lineIndex) === index);
   });
   article.querySelectorAll<HTMLElement>(".review-line").forEach((line) => {
     line.classList.toggle("active", Number(line.dataset.lineIndex) === index);
   });
-  article.querySelector<HTMLElement>(`.review-line[data-line-index="${index}"] textarea`)?.focus({ preventScroll: true });
+  const row = article.querySelector<HTMLElement>(`.review-line[data-line-index="${index}"]`);
+  row?.scrollIntoView({ block: "nearest" });
+  if (focusEditor) row?.querySelector<HTMLElement>("textarea")?.focus({ preventScroll: true });
 }
 
 function removeResultsNamed(names: ReadonlySet<string>): void {
@@ -811,6 +1187,14 @@ function removeResultsNamed(names: ReadonlySet<string>): void {
   });
   for (let index = reviewedDocuments.length - 1; index >= 0; index -= 1) {
     if (names.has(reviewedDocuments[index].fileName)) reviewedDocuments.splice(index, 1);
+  }
+  if (activeDocument && !reviewedDocuments.includes(activeDocument)) {
+    activeDocument = undefined;
+    activeLine = 0;
+  }
+  // Drop the keyboard/undo context if its article was removed (P12-004).
+  if (activeReviewContext && !activeReviewContext.article.isConnected) {
+    activeReviewContext = undefined;
   }
   exportControls.hidden = reviewedDocuments.length === 0;
   refreshExportScope();
@@ -1060,6 +1444,40 @@ export function initializeLocalQueue(): void {
     cancelButton.hidden = true;
     runButton.disabled = queue.length === 0;
     clearButton.disabled = queue.length === 0;
+  });
+  // Global review keyboard shortcuts (P12-004). Registered once; acts on the
+  // active review context. Shortcuts are suppressed while typing in a text
+  // field so they never interfere with line editing.
+  document.addEventListener("keydown", (event) => {
+    if (isTextEditingTarget(event.target)) return;
+    const context = activeReviewContext;
+    if (!context) return;
+    // Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y.
+    if (event.ctrlKey || event.metaKey) {
+      const key = event.key.toLowerCase();
+      if (key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redoReview(context);
+        else undoReview(context);
+        return;
+      }
+      if (key === "y" && event.ctrlKey) {
+        event.preventDefault();
+        redoReview(context);
+        return;
+      }
+      return;
+    }
+    if (event.altKey) return;
+    switch (event.key) {
+      case "n": event.preventDefault(); navigateReview(context, 1); break;
+      case "p": event.preventDefault(); navigateReview(context, -1); break;
+      case "a": event.preventDefault(); actOnActiveLine(context, "accept"); break;
+      case "r": event.preventDefault(); actOnActiveLine(context, "reject"); break;
+      case "f": event.preventDefault(); actOnActiveLine(context, "flag"); break;
+      case "?": event.preventDefault(); toggleHelpDialog(); break;
+      default: break;
+    }
   });
   window.addEventListener("pagehide", () => {
     cancelled = true;

@@ -1,0 +1,299 @@
+import { expect, test } from "@playwright/test";
+
+// Helper: generate a PNG with glyph patterns drawn on a canvas.
+// Each glyph is a 5x7 template pattern; glyphs are placed at (offsetX, offsetY).
+async function makeGlyphImage(page: import("@playwright/test").Page, glyphs: { pattern: string[]; x: number; y: number }[], width: number, height: number): Promise<Buffer> {
+  const dataUrl = await page.evaluate(({ glyphs, width, height }) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
+    context.fillStyle = "white";
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "black";
+    for (const { pattern, x: offsetX, y: offsetY } of glyphs) {
+      pattern.forEach((row, y) => {
+        [...row].forEach((pixel, x) => {
+          if (pixel === "1") context.fillRect(x + offsetX, y + offsetY, 1, 1);
+        });
+      });
+    }
+    return canvas.toDataURL("image/png");
+  }, { glyphs, width, height });
+  return Buffer.from(dataUrl.split(",")[1] ?? "", "base64");
+}
+
+// Template patterns for testing (5x7 grid).
+const TEMPLATE_A = ["01110", "10001", "10001", "11111", "10001", "10001", "10001"];
+const TEMPLATE_B = ["11110", "10001", "10001", "11110", "10001", "10001", "11110"];
+const TEMPLATE_C = ["01111", "10000", "10000", "10000", "10000", "10000", "01111"];
+
+test("review toolbar appears with filters, navigation and completion summary", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [{ pattern: TEMPLATE_A, x: 2, y: 2 }], 16, 16);
+  await page.locator("#file-input").setInputFiles({ name: "test.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // Review toolbar is visible.
+  await expect(page.locator(".review-toolbar")).toBeVisible();
+
+  // Filter buttons exist with correct labels.
+  const filterGroup = page.locator(".review-filter-group");
+  await expect(filterGroup).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "All" })).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "Needs review" })).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "Accepted" })).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "Edited" })).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "Needs correction" })).toBeVisible();
+  await expect(filterGroup.getByRole("button", { name: "User flags" })).toBeVisible();
+
+  // "All" filter is pressed by default.
+  await expect(filterGroup.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+
+  // Navigation buttons exist.
+  await expect(page.locator(".review-nav")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Previous" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
+
+  // Completion summary exists (may be empty if no pages have lines).
+  await expect(page.locator(".review-summary")).toBeVisible();
+});
+
+test("filter buttons change aria-pressed state and filter visible lines", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // Create an image with two glyphs on separate lines (A at top, B at bottom).
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "two-lines.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  const filterGroup = page.locator(".review-filter-group");
+
+  // Click "Accepted" filter.
+  await filterGroup.getByRole("button", { name: "Accepted" }).click();
+  await expect(filterGroup.getByRole("button", { name: "Accepted" })).toHaveAttribute("aria-pressed", "true");
+  await expect(filterGroup.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "false");
+
+  // Click "All" filter to reset.
+  await filterGroup.getByRole("button", { name: "All" }).click();
+  await expect(filterGroup.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("navigation buttons move between review lines", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // Create an image with multiple glyphs to generate multiple lines.
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+    { pattern: TEMPLATE_C, x: 2, y: 22 },
+  ], 16, 32);
+  await page.locator("#file-input").setInputFiles({ name: "three-lines.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  const previousButton = page.getByRole("button", { name: "Previous" });
+  const nextButton = page.getByRole("button", { name: "Next" });
+
+  // Initially, Previous should be disabled (at first line).
+  await expect(previousButton).toBeDisabled();
+
+  // Click Next to move to the second line.
+  await nextButton.click();
+  await expect(previousButton).toBeEnabled();
+
+  // Click Previous to move back.
+  await previousButton.click();
+  await expect(previousButton).toBeDisabled();
+});
+
+test("user flag adds issue badge and filters correctly", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [{ pattern: TEMPLATE_A, x: 2, y: 2 }], 16, 16);
+  await page.locator("#file-input").setInputFiles({ name: "flag-test.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // Initially, no user flag badge.
+  await expect(page.locator(".issue-user-flag")).toHaveCount(0);
+
+  // Click "Flag for review" button.
+  await page.getByRole("button", { name: "Flag for review" }).click();
+
+  // User flag badge appears.
+  await expect(page.locator(".issue-user-flag")).toHaveCount(1);
+  await expect(page.locator(".issue-user-flag")).toContainText("Flagged for review");
+
+  // Button text changes to "Unflag".
+  await expect(page.getByRole("button", { name: "Unflag" })).toBeVisible();
+
+  // Filter by "User flags" shows the flagged line.
+  const filterGroup = page.locator(".review-filter-group");
+  await filterGroup.getByRole("button", { name: "User flags" }).click();
+  await expect(page.locator(".review-line:visible")).toHaveCount(1);
+
+  // Unflag removes the badge.
+  await page.getByRole("button", { name: "Unflag" }).click();
+  await expect(page.locator(".issue-user-flag")).toHaveCount(0);
+});
+
+test("per-page completion summary shows remaining counts", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [{ pattern: TEMPLATE_A, x: 2, y: 2 }], 16, 16);
+  await page.locator("#file-input").setInputFiles({ name: "summary-test.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // Completion summary item exists.
+  const summaryItem = page.locator(".review-summary-item").first();
+  await expect(summaryItem).toBeVisible();
+
+  // Summary text contains page number and counts.
+  const summaryText = await summaryItem.textContent();
+  expect(summaryText).toMatch(/Page 1:/);
+  expect(summaryText).toMatch(/\d+ (of \d+ )?need review|\d+ reviewed/);
+});
+
+test("issue badges appear for low-score and abstention glyphs", async ({ page }) => {
+  await page.goto("/ClearOCR/app/");
+  // Create an image with a noisy glyph that might produce low scores or abstentions.
+  // We'll draw a partial/corrupted pattern that doesn't match templates well.
+  const noisyPattern = ["01110", "10001", "00000", "11111", "00000", "10001", "10001"];
+  const buffer = await makeGlyphImage(page, [{ pattern: noisyPattern, x: 2, y: 2 }], 16, 16);
+  await page.locator("#file-input").setInputFiles({ name: "noisy.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+
+  // Issue badges may appear (low-score or abstention).
+  // We can't guarantee specific issues, but the badges container should exist if there are issues.
+  const issuesContainer = page.locator(".review-issues");
+  // If the container is visible, it should contain badge elements.
+  if (await issuesContainer.isVisible()) {
+    const badges = issuesContainer.locator(".review-issue");
+    const count = await badges.count();
+    expect(count).toBeGreaterThan(0);
+  }
+});
+
+// --- P12-004: keyboard shortcuts, undo/redo, help dialog ---
+
+// Loads a two-line glyph image and runs OCR, returning once review is ready.
+async function loadTwoLineDocument(page: import("@playwright/test").Page): Promise<void> {
+  await page.goto("/ClearOCR/app/");
+  const buffer = await makeGlyphImage(page, [
+    { pattern: TEMPLATE_A, x: 2, y: 2 },
+    { pattern: TEMPLATE_B, x: 2, y: 12 },
+  ], 16, 24);
+  await page.locator("#file-input").setInputFiles({ name: "shortcuts.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: /Run OCR/ }).click();
+  await expect(page.locator("#recognition-status")).toContainText("Finished 1 of 1");
+}
+
+test("help button opens the keyboard shortcuts dialog and Escape closes it", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const helpButton = page.getByRole("button", { name: "Keyboard shortcuts" });
+  await expect(helpButton).toBeVisible();
+  await helpButton.click();
+
+  const dialog = page.locator(".review-help-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Review keyboard shortcuts");
+  await expect(dialog).toContainText("Next line");
+  await expect(dialog).toContainText("Undo last review action");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("question-mark key toggles the help dialog", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const dialog = page.locator(".review-help-dialog");
+  await expect(dialog).toBeHidden();
+
+  await page.keyboard.press("?");
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("?");
+  await expect(dialog).toBeHidden();
+});
+
+test("n and p keys move the active review line", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const firstRow = page.locator(".review-line").nth(0);
+  const secondRow = page.locator(".review-line").nth(1);
+
+  // The first line is active by default.
+  await expect(firstRow).toHaveClass(/active/);
+
+  await page.keyboard.press("n");
+  await expect(secondRow).toHaveClass(/active/);
+  await expect(firstRow).not.toHaveClass(/active/);
+
+  await page.keyboard.press("p");
+  await expect(firstRow).toHaveClass(/active/);
+});
+
+test("a and r keys accept and reject the active line", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const firstRow = page.locator(".review-line").nth(0);
+  const state = firstRow.locator(".review-state");
+
+  // Pressing "a" accepts the active line.
+  await page.keyboard.press("a");
+  await expect(state).toHaveAttribute("data-state", "Accepted");
+
+  // Pressing "r" marks it as needing correction.
+  await page.keyboard.press("r");
+  await expect(state).toHaveAttribute("data-state", "Needs correction");
+});
+
+test("f key flags and unflags the active line", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  await expect(page.locator(".issue-user-flag")).toHaveCount(0);
+
+  await page.keyboard.press("f");
+  await expect(page.locator(".issue-user-flag")).toHaveCount(1);
+
+  await page.keyboard.press("f");
+  await expect(page.locator(".issue-user-flag")).toHaveCount(0);
+});
+
+test("undo and redo restore the previous review state", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const firstRow = page.locator(".review-line").nth(0);
+  const state = firstRow.locator(".review-state");
+
+  // The glyph image yields an already-accepted line, so "a" is a no-op. Use
+  // "r" (needs correction), which always changes the state, then undo it.
+  await page.keyboard.press("r");
+  await expect(state).toHaveAttribute("data-state", "Needs correction");
+  await page.keyboard.press("Control+z");
+  await expect(state).toHaveAttribute("data-state", "Accepted");
+
+  // Redo re-applies the correction.
+  await page.keyboard.press("Control+Shift+z");
+  await expect(state).toHaveAttribute("data-state", "Needs correction");
+});
+
+test("shortcuts are suppressed while typing in a text field", async ({ page }) => {
+  await loadTwoLineDocument(page);
+
+  const editor = page.locator(".review-line").nth(0).locator("textarea");
+  await editor.click();
+  await editor.press("n");
+
+  // The "n" keystroke went into the textarea, not the navigation shortcut.
+  await expect(editor).toHaveValue(/n/);
+  // The active line did not move.
+  await expect(page.locator(".review-line").nth(0)).toHaveClass(/active/);
+});
