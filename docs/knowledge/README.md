@@ -15,6 +15,7 @@ This directory contains source-backed technical research. Each document should s
 - [PDF.js/PDFium support research](PDF_SUPPORT_RESEARCH.md)
 - [Hugging Face PP-OCRv6 artifact inventory](HUGGINGFACE_PP_OCRV6.md)
 - [Classical OCR methods](CLASSICAL_OCR.md)
+- [OCR Without Neural Nets (arXiv 2612.47867) — external reference](OCR_WITHOUT_NEURAL_NETS.md)
 - [OCR engine candidate review](OCR_ENGINE_CANDIDATES.md)
 - [Reference projects and practices](REFERENCE_PROJECTS.md)
 - [OCR productivity and document parsing research](PRODUCTIVITY_RESEARCH.md) — ABBYY, NAPS2, Stirling PDF, Paperless-ngx, MinerU, Docling and OpenCodifier
