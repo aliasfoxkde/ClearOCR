@@ -7,10 +7,14 @@ cargo run -p clearocr-cli -- image.png --json
 cargo run -p clearocr-cli -- image.png --min-score 0.72
 cargo run -p clearocr-cli -- profile validate profile.json --json
 cargo run -p clearocr-cli -- workflow --profile profile.json scan.png receipt.jpg --json
+cargo run -p clearocr-cli -- watch --root /path/to/images --output /path/to/output
+cargo run -p clearocr-cli -- watch --root /path/to/images --output /path/to/output --recursive --max-files 100
 ```
 `--min-score` is a finite template similarity threshold in [0, 1], default 0.66. It is not a probability. JSON output includes recognized text, threshold, aggregate acceptance, and per-glyph details.
 
 `profile validate` parses a `clearocr.workflow` v1 profile through the shared application service and exits 0 when valid, 2 when invalid. `workflow` executes a profile over input files and emits the run report; recognition runs through the shared service, while normalize/export steps are reported as adapter-executed.
+
+`watch` scans configured root directories for images, deduplicates by SHA-256 content hash across runs (persistent state file), processes through a bounded queue (`--max-files`), writes output atomically, and quarantines failed files with a reason. Designed for OS-scheduler invocation (cron, systemd timer) rather than a permanent daemon. Options: `--root` (repeatable), `--output`, `--quarantine`, `--state-file`, `--max-files`, `--recursive`, `--json`.
 
 ## HTTP
 Start with `cargo run -p clearocr-server`. Default bind: `127.0.0.1:8787`; override using `CLEAROCR_LISTEN`.

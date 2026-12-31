@@ -2,8 +2,8 @@
 
 ## Crate boundaries
 - `clearocr-classical`: experimental segmentation and deterministic template recognition.
-- `clearocr-core`: domain contracts, decoding, and input validation.
-- `clearocr-app`: shared OCR service, provider registry, selective region router and pure job lifecycle reducer.
+- `clearocr-core`: domain contracts, decoding, input validation, and the ClearOCR document IR (Text/Heading/List/Table/Figure/Equation/Code/Header/Footer) with source-linked structured extraction.
+- `clearocr-app`: shared OCR service, provider registry, selective region router, pure job lifecycle reducer, workflow profile execution, and folder watch/batch scan (SHA-256 dedupe, bounded queue, atomic output, quarantine).
 - `clearocr-model`: optional PP-OCRv6 Small ONNX inference and explicit checksum-verified model acquisition; integrated behind the `inference` feature, with real-world quality gates still open.
 - `clearocr-cli`, `clearocr-server`, `clearocr-mcp`, `clearocr-wasm`: thin adapters over the shared application service.
 
