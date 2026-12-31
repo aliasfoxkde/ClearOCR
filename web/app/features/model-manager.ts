@@ -268,7 +268,10 @@ async function refreshModelView(): Promise<void> {
   downloadButton.disabled = complete || isDownloading();
   downloadButton.textContent = complete ? "Installed" : "Use";
   removeButton.hidden = installed.size === 0;
-  if (!statusLine.dataset.busy) {
+  // Never overwrite an in-flight fetch or a fetch result (error/cancelled):
+  // the click handler sets `data-busy` before awaiting and writes the result
+  // after, and a refresh that started before the click can resolve after it.
+  if (!statusLine.dataset.busy && !statusLine.classList.contains("error")) {
     statusLine.textContent = complete
       ? "All artifacts verified and cached. The neural engine reuses them on every later session."
       : installed.size
@@ -355,6 +358,9 @@ export function initializeModelManager(): void {
     const cancelButton = byId<HTMLButtonElement>("model-cancel");
     downloadButton.disabled = true;
     cancelButton.hidden = false;
+    // Clear any previous fetch result so the refresh guard only protects the
+    // current result window.
+    byId<HTMLElement>("model-status").classList.remove("error");
     setBusy("Fetching and verifying artifacts…");
     const result = await ensureModelsCached(manifest, setProgress);
     cancelButton.hidden = true;
