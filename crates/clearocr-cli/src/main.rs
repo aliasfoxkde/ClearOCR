@@ -90,6 +90,41 @@ enum Command {
         #[command(subcommand)]
         action: ProfileAction,
     },
+    /// Scan folders for images and recognize them (P13-011).
+    ///
+    /// Designed for OS-scheduler invocation (cron, systemd timer) rather than
+    /// a permanent daemon. Scans configured roots, deduplicates by content
+    /// hash, processes through a bounded queue, and writes output atomically.
+    /// Failed files are quarantined with a reason.
+    #[command(after_help = "\
+Examples:
+  clearocr watch --root /path/to/images --output /path/to/output
+  clearocr watch --root /path/to/images --output /path/to/output --recursive
+  clearocr watch --root /path/to/images --output /path/to/output --max-files 100
+  clearocr watch --root /path/to/images --output /path/to/output --json")]
+    Watch {
+        /// Root directories to scan (can be specified multiple times).
+        #[arg(long = "root", required = true)]
+        roots: Vec<PathBuf>,
+        /// Output directory for recognized text files.
+        #[arg(long, default_value = "output")]
+        output: PathBuf,
+        /// Quarantine directory for failed files.
+        #[arg(long, default_value = "quarantine")]
+        quarantine: PathBuf,
+        /// State file path for hash dedupe tracking.
+        #[arg(long, default_value = ".clearocr-watch-state.json")]
+        state_file: PathBuf,
+        /// Maximum files to process per run (0 = unlimited).
+        #[arg(long, default_value_t = 0)]
+        max_files: usize,
+        /// Scan directories recursively.
+        #[arg(long)]
+        recursive: bool,
+        /// Emit the run report as JSON.
+        #[arg(long)]
+        json: bool,
+    },
     /// Execute a workflow profile over input files.
     ///
     /// The profile is a versioned `clearocr.workflow` v1 JSON document with
@@ -216,6 +251,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     match args.command {
         Some(Command::Model { action }) => run_model(action),
         Some(Command::Profile { action }) => run_profile(action),
+        Some(Command::Watch {
+            roots,
+            output,
+            quarantine,
+            state_file,
+            max_files,
+            recursive,
+            json,
+        }) => run_watch(
+            roots, output, quarantine, state_file, max_files, recursive, json,
+        ),
         Some(Command::Workflow {
             profile,
             inputs,
@@ -674,5 +720,54 @@ fn run_model(action: ModelAction) -> Result<(), Box<dyn std::error::Error>> {
             println!("  Notice:    {}", license.notice);
         }
     }
+    Ok(())
+}
+
+#[allow(clippy::print_stdout, clippy::print_stderr)]
+fn run_watch(
+    roots: Vec<PathBuf>,
+    output: PathBuf,
+    quarantine: PathBuf,
+    state_file: PathBuf,
+    max_files: usize,
+    recursive: bool,
+    json: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use clearocr_app::watch::{run_watch as watch_run, WatchConfig};
+
+    let config = WatchConfig {
+        roots,
+        output_dir: output,
+        quarantine_dir: quarantine,
+        state_file,
+        max_files,
+        recursive,
+    };
+
+    let service = OcrService::new(OcrOptions::default());
+    let cancel = clearocr_app::workflow::CancellationToken::new();
+
+    let report = watch_run(&config, &service, &cancel).map_err(|e| format!("watch failed: {e}"))?;
+
+    if json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        println!("Watch run complete:");
+        println!("  Files found:   {}", report.files_found);
+        println!("  Processed:     {}", report.processed);
+        println!("  Skipped:       {}", report.skipped);
+        println!("  Failed:        {}", report.failed);
+        println!("  Duration:      {}ms", report.duration_ms);
+
+        if report.has_failures() {
+            eprintln!("\nFailed files:");
+            for outcome in &report.outcomes {
+                if let Some(error) = &outcome.error {
+                    eprintln!("  {}: {}", outcome.source.display(), error);
+                }
+            }
+        }
+    }
+
     Ok(())
 }

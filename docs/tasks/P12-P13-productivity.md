@@ -196,6 +196,7 @@
 - Watch only configured roots; debounce/partial-write detection; hash dedupe; bounded queue; retry/quarantine; atomic output.
 - Prefer OS scheduler rather than a permanent ClearOCR daemon.
 - Acceptance: tests for incomplete files, duplicates, permissions, symlinks, output collisions, cancellation and restart.
+- **2026-12-31:** Implemented `clearocr-app::watch` module and `clearocr watch` CLI subcommand. Scan configured roots (non-recursive default, recursive with symlink protection), SHA-256 content-hash dedupe with persistent JSON state, bounded queue via `--max-files`, atomic output (temp + rename), quarantine with reason files, cooperative `CancellationToken`. OS-scheduler invocation (cron/systemd timer) per spec preference — no permanent daemon. 15 acceptance tests: incomplete files (size limit), duplicates, permissions, symlinks, output collisions, cancellation, restart/state persistence. Clippy `-D warnings` clean.
 
 ### P13-012 — Optional document parser adapters
 - Priority: P2 · Size: XL · Dependencies: P13-003/004.

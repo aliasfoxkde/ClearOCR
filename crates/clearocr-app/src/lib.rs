@@ -4,6 +4,7 @@ pub mod engine;
 #[cfg(feature = "inference")]
 pub mod neural;
 pub mod router;
+pub mod watch;
 pub mod workflow;
 
 pub use engine::{
