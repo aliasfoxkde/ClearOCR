@@ -148,6 +148,12 @@ References:
 - https://github.com/aliasfoxkde/OpenCodifier/blob/main/crates/opencodifier-core/src/trace.rs
 - https://github.com/aliasfoxkde/OpenCodifier/blob/main/recipes/README.md
 
+### P13-013 spike result (2026-12-31)
+
+Tested the OpenCodifier MCP server (`codify_decide`, `codify_gate`, `codify_explain`) against four contrasting ClearOCR document-routing states (simple letter, complex form, scanned invoice, handwritten note). Finding: the MCP server's decision cache returns **stale results across distinct states** — identical confidence (0.571), margin (0.143), entropy (0.985) and outcome (`verify`) for all four states despite different cache keys. The `codify_gate` tool shows the same non-discrimination. The underlying `decide` engine computes correct per-state cache keys, but the cached *value* is reused incorrectly across requests.
+
+**Verdict:** No integration. The cache bug makes the decision runtime unreliable for route/template selection or review-policy gating. Revisit after an upstream cache fix. ClearOCR's existing deterministic routing (confidence thresholds, engine registry) remains the correct approach.
+
 ## 6. Recurring productivity needs and hypotheses
 
 These are qualitative product signals, not statistically representative demand measurements. Validate with usability tests and issues before treating them as market-wide facts.

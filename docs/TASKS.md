@@ -52,7 +52,7 @@ See [OCR corpus and benchmark plan](planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), 
 - [x] P13-015 — Cross-adapter parity fixtures and tests.
 - [ ] P13-011 — Folder watch and scheduler (installed only).
 - [ ] P13-012 — Optional document parser adapters (evaluation).
-- [ ] P13-013 — OpenCodifier decision integration spike (optional).
+- [x] P13-013 — OpenCodifier decision integration spike (optional). Spike completed 2026-12-31: the MCP server's decision cache returns stale results across distinct states (identical confidence/margin/entropy for contrasting document states despite different cache keys), making it unreliable for route/template selection. No integration; revisit after upstream cache fix. See docs/knowledge/PRODUCTIVITY_RESEARCH.md §5.
 - [x] P13-014 — Structured extraction security gate: four defects closed at the IR boundary (XSS via hyperlink URLs, asset-package path traversal, silent table coercion, CSV formula injection) with 25 regression tests in `crates/clearocr-core/tests/security_gate.rs`; malformed/deeply-nested JSON rejected, geometry/provenance round-trip verified. Receipt in [P12/P13 tasks](tasks/P12-P13-productivity.md).
 
 ## Quality and metrics track

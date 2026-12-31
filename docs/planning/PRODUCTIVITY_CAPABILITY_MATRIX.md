@@ -89,7 +89,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | MCP document/profile tools | Not directly in static browser | Implemented (P13-010): workflow tools; history/field tools open | P13 |
 | Folder automation | No | Optional | P13 |
 | MinerU/Docling external parser adapter | Not default; likely unsuitable runtime | Optional subprocess/service only after review | P13 spike; no mandatory dependency |
-| OpenCodifier decision policy | No mandatory dependency | Optional future integration | P13 optional spike |
+| OpenCodifier decision policy | No mandatory dependency | Spike completed 2026-12-31: MCP server cache bug (stale results across distinct states) blocks reliable integration; revisit after upstream fix | P13-013 spike done; no integration |
 
 ## Feature status ownership
 
