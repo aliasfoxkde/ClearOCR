@@ -24,7 +24,7 @@
 - [x] APP-012/013/014 — opt-in local Studio library with revision history; PWA offline shell with conservative activation and no document caching; explicit model manager with SHA-256 verification, atomic install, quota and removal.
 - [x] APP-015/016/017/018 — APP-015 accessibility/mobile QA done; APP-016 Tauri 2 selected (ADR-0007), clean-VM validation complete on Debian 13; APP-017 Linux CLI .deb ships; APP-018 **DONE** — v0.6.0 published 2026-12-29 (21 assets, checksum-verified), Pages live, wiki repo restored to curated pages and synced.
 
-See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/session/APP-DEVELOPMENT-HANDOFF.md).
+See [P11 tasks](tasks/P11-ocr-application.md) and [agent handoff](session/APP-DEVELOPMENT-HANDOFF.md).
 
 ### PDF-first release preparation
 
@@ -38,13 +38,26 @@ See [P11 tasks](docs/tasks/P11-ocr-application.md) and [agent handoff](docs/sess
 - [x] APP-026 — calibrated region-level confidence and selective fallback router. Router implementation and Tier-C measurements exist; the Tier-C manifest now carries family-isolated development (12 fixtures, Boas)/validation (5, Nixon)/held-out (12, Tiger) splits, and held-out benchmark results are recorded. Full-corpus router measurement completed (276 lines, 14.9% accepted, 85.1% abstained, 14.1% false fast-path). Validation-only threshold calibration measured on the expanded corpus (2026-12-28): default 0.66 gives 0.0% risk on validation and held-out; coverage is geometry-limited on real scans, so no threshold meets a low-risk acceptance target on the 5×7 path. Per-split reports in `experiments/paddleocr/corpus/tier_c/router_calibration_*.json`.
 - [x] APP-027 — licensed OCR corpus and reproducible benchmark harness. Tier-A/Tier-B harness and a rights-reviewed Tier-C corpus (50 fixtures/3775 lines, five public-domain families) exist with frozen family-isolated splits (development 26/validation 19/held-out 5). Both the ≥5 family and ≥50 document targets are met.
 - [x] APP-028 — public website/docs hub and production app launch refresh. Build and copy work implemented; Pages deployment verified; wiki synced and versioned-release artifacts published as v0.6.0.
-- [x] Complete remaining P11 tasks per [release preparation plan](docs/planning/RELEASE_PREPARATION_PLAN.md). All APP-001–028 DONE; v0.6.0 released.
+- [x] Complete remaining P11 tasks per [release preparation plan](planning/RELEASE_PREPARATION_PLAN.md). All APP-001–028 DONE; v0.6.0 released.
 
-See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), [OCR engine candidates](docs/knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](docs/planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](docs/knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](docs/planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](docs/decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](docs/session/RELEASE-PREPARATION-HANDOFF.md).
+See [OCR corpus and benchmark plan](planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), [OCR engine candidates](knowledge/OCR_ENGINE_CANDIDATES.md), [OCR routing](planning/OCR_PIPELINE_AND_ROUTING.md), [PDF research](knowledge/PDF_SUPPORT_RESEARCH.md), [PDF architecture](planning/PDF_SUPPORT_ARCHITECTURE.md), [ADR-0006](decisions/ADR-0006-pdf-support-architecture.md) and [release handoff](session/RELEASE-PREPARATION-HANDOFF.md).
+
+## Productivity phase — P12/P13
+
+- [x] P12-001–012 — Review Mode, magnifier, keyboard/bulk review, normalization, page manager, blank/duplicate suggestions, export profiles, history search, workflow execution baseline, accessibility/performance, usability validation. Web-slice evidence in `web/app/`; details in [P12/P13 tasks](tasks/P12-P13-productivity.md).
+- [x] P13-001–007 — Schema v2 audit, IR ADR (ADR-0008), v3 structured IR, export projections, table provider contract, extraction templates, structured review/export in `clearocr-core`.
+- [~] P13-008 — CLI `profile validate` done; `inspect`/`profile list`/`export` out of scope (no shared-service use case).
+- [x] P13-009 — HTTP workflow/job API (validate/run, job status/result/cancel, bounded job store).
+- [x] P13-010 — MCP `workflow_validate`/`workflow_run` tools.
+- [x] P13-015 — Cross-adapter parity fixtures and tests.
+- [ ] P13-011 — Folder watch and scheduler (installed only).
+- [ ] P13-012 — Optional document parser adapters (evaluation).
+- [ ] P13-013 — OpenCodifier decision integration spike (optional).
+- [ ] P13-014 — Structured extraction security, QA and release gate (P0).
 
 ## Other tracks
 
-- [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](docs/tasks/P9-image-understanding.md) and [design plan](docs/planning/IMAGE_UNDERSTANDING.md).
+- [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](tasks/P9-image-understanding.md) and [design plan](planning/IMAGE_UNDERSTANDING.md).
   - [x] Deterministic image metadata, quality diagnostics, and attribute tags (VIS-001, VIS-002).
   - [x] Taxonomy, corpus manifest schema, and feasibility study (VIS-003).
   - [x] Benchmark harness and deterministic baseline (VIS-004).
@@ -58,7 +71,7 @@ See [OCR corpus and benchmark plan](docs/planning/OCR_CORPUS_AND_BENCHMARK_PLAN.
 
 ## Proposed research and integration track
 
-- [x] P10 — PaddleOCR integration feasibility: **research phase complete** 2026-12-23; **model acquisition transport implemented** 2026-12-24. PP-OCRv6 Small recommended (100% exact-line accuracy, 0% CER/WER on synthetic corpus, 31.1 MB footprint). Native Rust ONNX Runtime pipeline implemented; browser PaddleOCR.js integration validated. The MOD-005 explicit download transport (SHA-256 verify, atomic install, disk quota, bounded retry, safe recovery) is implemented and tested, exposed via CLI `model fetch|status|clear|license`, and validated end-to-end against real Hugging Face artifacts. See [benchmark report](experiments/paddleocr/BENCHMARK_REPORT.md), [detailed benchmarks](experiments/paddleocr/docs/BENCHMARKS.md), and [ADR-0005](docs/decisions/ADR-0005-paddleocr-integration.md). Remaining: wire the neural path into the shared engine registry and validate on real-world corpora with licensed test images before production integration. See [P10 task specification](docs/tasks/P10-paddleocr-integration-spike.md) and [PP-OCRv6 knowledge](docs/knowledge/PP_OCRV6.md).
+- [x] P10 — PaddleOCR integration feasibility: **research phase complete** 2026-12-23; **model acquisition transport implemented** 2026-12-24. PP-OCRv6 Small recommended (100% exact-line accuracy, 0% CER/WER on synthetic corpus, 31.1 MB footprint). Native Rust ONNX Runtime pipeline implemented; browser PaddleOCR.js integration validated. The MOD-005 explicit download transport (SHA-256 verify, atomic install, disk quota, bounded retry, safe recovery) is implemented and tested, exposed via CLI `model fetch|status|clear|license`, and validated end-to-end against real Hugging Face artifacts. See [benchmark report](../experiments/paddleocr/BENCHMARK_REPORT.md), [detailed benchmarks](../experiments/paddleocr/docs/BENCHMARKS.md), and [ADR-0005](decisions/ADR-0005-paddleocr-integration.md). Remaining: wire the neural path into the shared engine registry and validate on real-world corpora with licensed test images before production integration. See [P10 task specification](tasks/P10-paddleocr-integration-spike.md) and [PP-OCRv6 knowledge](knowledge/PP_OCRV6.md).
 
 ## Consolidation and publication audit
 

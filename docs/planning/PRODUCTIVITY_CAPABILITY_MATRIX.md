@@ -18,8 +18,8 @@
 |---|---|---|
 | Rust domain/application | Shared Rust workspace, schema-v2 document/page contract, engine registry, optional PP-OCRv6 provider and selective router. | No full semantic document IR, typed table cells or business-field extraction; neural quality and router calibration gates remain. |
 | CLI | Local raster OCR, engine selection and optional model acquisition; Linux CLI `.deb` packaging is implemented. | No portable profile runner or folder automation; native PDFium runtime and broader package acceptance remain open. |
-| HTTP | Loopback `/health` and `/v1/ocr` with engine selection. | No profile/job/history API. |
-| MCP | Stdio OCR tool with engine selection. | No profile, history or structured-field tools. |
+| HTTP | Loopback `/health`, `/v1/ocr` with engine selection, and the workflow/job API (P13-009): validate/run, job status/result/cancel. | In-memory bounded job store; no history API. |
+| MCP | Stdio OCR tool with engine selection plus `workflow_validate`/`workflow_run` tools (P13-010). | No history or structured-field tools. |
 | WASM | Shared browser binding runs the experimental deterministic recognizer through the application service. | Not representative-quality general OCR; neural inference is not a Web/WASM capability. |
 | Web UI | Bounded raster/PDF intake, worker OCR, source-linked review, split/merge/order, text and searchable-PDF export, opt-in Studio storage, model manager and offline app shell. | Recognition remains experimental; durable OCR job/result history and broad mobile/browser acceptance remain open. |
 | PDF | PDF.js page rendering, embedded-text extraction, per-page OCR policy and searchable-PDF output are implemented in Web. | Native PDFium runtime packaging and platform acceptance remain open. |
@@ -43,6 +43,20 @@
 | History search benchmark: in-memory inverted index vs SQLite FTS5 (1500 docs / 2962 entries); index beats FTS5 on query latency, FTS5 wins build time; recorded for the native storage decision | `experiments/history-search-benchmark/` (P12-009) | 2026-12-30 |
 
 These are Web-surface evidence only; Installed Local parity is not claimed.
+
+## Implemented P13 evidence (core/CLI/HTTP/MCP)
+
+| Capability | Evidence | Date |
+|---|---|---|
+| Structured document IR (v3) | `crates/clearocr-core/src/ir.rs`; ADR-0008; migration + round-trip tests (P13-002/003) | 2026-12-30 |
+| Export projections (text/Markdown/HTML/JSON/asset manifest) | `crates/clearocr-core/src/export.rs`, 25 tests (P13-004) | 2026-12-30 |
+| Table provider contract | `crates/clearocr-core/src/table_provider.rs` (P13-005) | 2026-12-30 |
+| Extraction templates + deterministic fields | `crates/clearocr-core/src/extraction.rs`, `extraction_engine.rs` (P13-006) | 2026-12-30 |
+| Structured review/export (JSON/CSV) | `crates/clearocr-core/src/extraction_review.rs` (P13-007) | 2026-12-30 |
+| CLI profile validate + workflow run | `clearocr profile validate`, `clearocr workflow` (P13-008 partial, P12-010) | 2026-12-30 |
+| HTTP workflow/job API | `clearocr-server` workflow endpoints, bounded job store (P13-009) | 2026-12-31 |
+| MCP workflow tools | `clearocr-mcp` `workflow_validate`/`workflow_run` (P13-010) | 2026-12-31 |
+| Cross-adapter parity fixtures | `fixtures/parity/`, `fixtures/profiles/`, parity tests (P13-015) | 2026-12-30 |
 
 ## Proposed capability by deployment surface
 
@@ -69,9 +83,9 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | Field templates and deterministic validation | Yes for supported result structure | Yes | P13 |
 | Source-linked structured data review | Yes | Yes | P13 |
 | CSV/JSON table/field export | Download | File output | P13 |
-| CLI profile execution | No | Yes | P13; extends existing CLI |
-| Local job/profile HTTP API | No hosted API; no automatic localhost probing | Optional loopback service | P13; additive API |
-| MCP document/profile tools | Not directly in static browser | Optional stdio tools | P13; extends existing MCP |
+| CLI profile execution | No | Implemented (P13-008 partial): `profile validate` + `workflow` run; inspect/list/export out of scope | P13 |
+| Local job/profile HTTP API | No hosted API; no automatic localhost probing | Implemented (P13-009): loopback workflow/job endpoints | P13 |
+| MCP document/profile tools | Not directly in static browser | Implemented (P13-010): workflow tools; history/field tools open | P13 |
 | Folder automation | No | Optional | P13 |
 | MinerU/Docling external parser adapter | Not default; likely unsuitable runtime | Optional subprocess/service only after review | P13 spike; no mandatory dependency |
 | OpenCodifier decision policy | No mandatory dependency | Optional future integration | P13 optional spike |
