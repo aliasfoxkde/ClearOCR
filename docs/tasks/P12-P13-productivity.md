@@ -148,11 +148,12 @@
 - Acceptance: output projection tests; escaping/security tests; no structural data silently lost from canonical JSON.
 - **2026-12-30:** Implemented export projections in `crates/clearocr-core/src/export.rs`: plain text (concatenates block text in reading order), Markdown (maps block kinds to Markdown syntax with safe escaping), safe HTML (maps block kinds to HTML elements with full escaping and URL sanitization rejecting javascript:/data: schemes), structured JSON (lossless interchange preserving geometry, provenance, raw text, reading order), and asset package manifest (describes ZIP contents with deterministic paths). All projections deterministic for fixed input. Tests: 25 export projection tests (`crates/clearocr-core/tests/export_projections.rs`) covering correctness, escaping/security, structural data preservation, and determinism. All 137 clearocr-core tests pass.
 
-### P13-005 — Table structure provider contract
+### P13-005 — Table structure provider contract — DONE
 - Priority: P1 · Size: XL · Dependencies: P13-003, provider registry.
 - Define rows, columns, cells, spans, header roles, geometry, provenance and confidence semantics.
 - Integrate provider only after measured dataset and runtime/licence gates.
 - Acceptance: round-trip, merged-cell fixtures, cell-to-source mapping, native/WASM capability declaration.
+- **2026-12-30:** Defined the table structure provider contract in `crates/clearocr-core/src/table_provider.rs`: `TableProviderDescriptor` (provider ID/version, supported formats, capabilities — structure/headers/merged-cells/geometry/text/confidence, target runtime — native CPU/WASM/GPU/external process, required assets with license/hash, coordinate system, availability), `TableExtractionResult` adapter DTO (rows/cells with grid position, row/col spans, text, bounds, confidence, warnings, partial flag), `normalize_table_result` mapping DTO→IR `TableRow`/`TableCell` with `NativeParser` provenance and raster bounds, and `provider_supports`/`provider_supports_format` capability checks. Providers can be absent; provider-specific objects never enter clearocr-core. Tests: 14 (`crates/clearocr-core/tests/table_provider.rs`) covering descriptor validation, capability/format checks, normalization structure/geometry/confidence/provenance, merged-cell round-trip, cell-to-source mapping, partial results, runtime/asset declaration. Actual provider integration (e.g. PP-StructureV3) remains gated on measured dataset and runtime/licence gates per the task. All 151 clearocr-core tests pass; clippy `--all-targets` clean.
 
 ### P13-006 — Extraction templates and deterministic fields
 - Priority: P1 · Size: XL · Dependencies: P13-003.
