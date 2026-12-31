@@ -260,13 +260,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             recursive,
             json,
         }) => run_watch(
-            roots,
-            output,
-            quarantine,
-            state_file,
-            max_files,
-            recursive,
-            json,
+            roots, output, quarantine, state_file, max_files, recursive, json,
         ),
         Some(Command::Workflow {
             profile,
@@ -753,8 +747,7 @@ fn run_watch(
     let service = OcrService::new(OcrOptions::default());
     let cancel = clearocr_app::workflow::CancellationToken::new();
 
-    let report = watch_run(&config, &service, &cancel)
-        .map_err(|e| format!("watch failed: {e}"))?;
+    let report = watch_run(&config, &service, &cancel).map_err(|e| format!("watch failed: {e}"))?;
 
     if json {
         println!("{}", serde_json::to_string_pretty(&report)?);

@@ -192,7 +192,8 @@ fn scan_root(root: &Path, recursive: bool) -> Result<Vec<PathBuf>, WatchError> {
     if recursive {
         walk_dir(root, &mut files)?;
     } else {
-        let entries = fs::read_dir(root).map_err(|e| WatchError::RootNotAccessible(e.to_string()))?;
+        let entries =
+            fs::read_dir(root).map_err(|e| WatchError::RootNotAccessible(e.to_string()))?;
         for entry in entries.flatten() {
             let path = entry.path();
             if path.is_file() && is_image_file(&path) {
@@ -211,7 +212,11 @@ fn walk_dir(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), WatchError> {
         let path = entry.path();
         if path.is_dir() {
             // Skip symlinks to directories to avoid infinite loops.
-            if !path.symlink_metadata().map(|m| m.is_symlink()).unwrap_or(false) {
+            if !path
+                .symlink_metadata()
+                .map(|m| m.is_symlink())
+                .unwrap_or(false)
+            {
                 walk_dir(&path, files)?;
             }
         } else if path.is_file() && is_image_file(&path) {
@@ -232,8 +237,8 @@ fn load_state(path: &Path) -> Result<WatchState, WatchError> {
 
 /// Save watch state to file atomically.
 fn save_state(path: &Path, state: &WatchState) -> Result<(), WatchError> {
-    let content = serde_json::to_string_pretty(state)
-        .map_err(|e| WatchError::StateFile(e.to_string()))?;
+    let content =
+        serde_json::to_string_pretty(state).map_err(|e| WatchError::StateFile(e.to_string()))?;
     let temp_path = path.with_extension("tmp");
     fs::write(&temp_path, content).map_err(|e| WatchError::StateFile(e.to_string()))?;
     fs::rename(&temp_path, path).map_err(|e| WatchError::StateFile(e.to_string()))?;
@@ -252,22 +257,32 @@ fn write_output_atomic(output_path: &Path, content: &str) -> Result<(), WatchErr
 }
 
 /// Quarantine a failed file.
-fn quarantine_file(source: &Path, quarantine_dir: &Path, reason: &str) -> Result<PathBuf, WatchError> {
+fn quarantine_file(
+    source: &Path,
+    quarantine_dir: &Path,
+    reason: &str,
+) -> Result<PathBuf, WatchError> {
     fs::create_dir_all(quarantine_dir).map_err(|e| WatchError::OutputDirectory(e.to_string()))?;
-    let file_name = source
-        .file_name()
-        .ok_or_else(|| WatchError::Processing {
-            path: source.display().to_string(),
-            reason: "no filename".to_string(),
-        })?;
+    let file_name = source.file_name().ok_or_else(|| WatchError::Processing {
+        path: source.display().to_string(),
+        reason: "no filename".to_string(),
+    })?;
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let quarantine_path = quarantine_dir.join(format!("{}_{}.quarantine", timestamp, file_name.to_string_lossy()));
+    let quarantine_path = quarantine_dir.join(format!(
+        "{}_{}.quarantine",
+        timestamp,
+        file_name.to_string_lossy()
+    ));
 
     // Write a reason file alongside.
-    let reason_path = quarantine_dir.join(format!("{}_{}.reason", timestamp, file_name.to_string_lossy()));
+    let reason_path = quarantine_dir.join(format!(
+        "{}_{}.reason",
+        timestamp,
+        file_name.to_string_lossy()
+    ));
     fs::write(&reason_path, reason).map_err(|e| WatchError::OutputDirectory(e.to_string()))?;
 
     // Move the file (copy + delete, since we may not have move permissions).
@@ -337,7 +352,10 @@ pub fn run_watch(
                 skipped: false,
                 skip_reason: None,
                 error: Some(reason),
-                duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                duration_ms: file_start
+                    .elapsed()
+                    .map(|d| d.as_millis() as u64)
+                    .unwrap_or(0),
             });
             continue;
         }
@@ -356,7 +374,10 @@ pub fn run_watch(
                     skipped: false,
                     skip_reason: None,
                     error: Some(reason),
-                    duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                    duration_ms: file_start
+                        .elapsed()
+                        .map(|d| d.as_millis() as u64)
+                        .unwrap_or(0),
                 });
                 continue;
             }
@@ -369,9 +390,16 @@ pub fn run_watch(
                 output: None,
                 quarantine: None,
                 skipped: true,
-                skip_reason: Some(format!("duplicate of {} (hash {})", entry.source_path, &hash[..16])),
+                skip_reason: Some(format!(
+                    "duplicate of {} (hash {})",
+                    entry.source_path,
+                    &hash[..16]
+                )),
                 error: None,
-                duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                duration_ms: file_start
+                    .elapsed()
+                    .map(|d| d.as_millis() as u64)
+                    .unwrap_or(0),
             });
             continue;
         }
@@ -390,7 +418,10 @@ pub fn run_watch(
                     skipped: false,
                     skip_reason: None,
                     error: Some(reason),
-                    duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                    duration_ms: file_start
+                        .elapsed()
+                        .map(|d| d.as_millis() as u64)
+                        .unwrap_or(0),
                 });
                 continue;
             }
@@ -404,7 +435,9 @@ pub fn run_watch(
         match service.recognize_document(&bytes, &document_id) {
             Ok(doc) => {
                 let output_path = config.output_dir.join(format!("{}.txt", document_id));
-                let text = doc.pages.iter()
+                let text = doc
+                    .pages
+                    .iter()
                     .flat_map(|p| p.lines.iter())
                     .map(|line| line.text.as_str())
                     .collect::<Vec<_>>()
@@ -417,11 +450,14 @@ pub fn run_watch(
                             .duration_since(UNIX_EPOCH)
                             .map(|d| d.as_secs())
                             .unwrap_or(0);
-                        state.processed.insert(hash, ProcessedEntry {
-                            first_seen: timestamp,
-                            source_path: source.display().to_string(),
-                            output_path: output_path.display().to_string(),
-                        });
+                        state.processed.insert(
+                            hash,
+                            ProcessedEntry {
+                                first_seen: timestamp,
+                                source_path: source.display().to_string(),
+                                output_path: output_path.display().to_string(),
+                            },
+                        );
                         outcomes.push(FileOutcome {
                             source,
                             output: Some(output_path),
@@ -429,7 +465,10 @@ pub fn run_watch(
                             skipped: false,
                             skip_reason: None,
                             error: None,
-                            duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                            duration_ms: file_start
+                                .elapsed()
+                                .map(|d| d.as_millis() as u64)
+                                .unwrap_or(0),
                         });
                     }
                     Err(e) => {
@@ -443,7 +482,10 @@ pub fn run_watch(
                             skipped: false,
                             skip_reason: None,
                             error: Some(reason),
-                            duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                            duration_ms: file_start
+                                .elapsed()
+                                .map(|d| d.as_millis() as u64)
+                                .unwrap_or(0),
                         });
                     }
                 }
@@ -459,7 +501,10 @@ pub fn run_watch(
                     skipped: false,
                     skip_reason: None,
                     error: Some(reason),
-                    duration_ms: file_start.elapsed().map(|d| d.as_millis() as u64).unwrap_or(0),
+                    duration_ms: file_start
+                        .elapsed()
+                        .map(|d| d.as_millis() as u64)
+                        .unwrap_or(0),
                 });
             }
         }
@@ -610,7 +655,8 @@ mod tests {
         let large_file = root.join("large.png");
         let mut file = fs::File::create(&large_file).unwrap();
         // Write just enough to exceed the limit (we don't need actual 100 MiB).
-        file.write_all(&vec![0u8; MAX_FILE_SIZE as usize + 1]).unwrap();
+        file.write_all(&vec![0u8; MAX_FILE_SIZE as usize + 1])
+            .unwrap();
 
         let config = WatchConfig {
             roots: vec![root],
@@ -628,7 +674,11 @@ mod tests {
         assert_eq!(report.files_found, 1);
         assert_eq!(report.failed, 1);
         assert!(report.outcomes[0].quarantine.is_some());
-        assert!(report.outcomes[0].error.as_ref().unwrap().contains("too large"));
+        assert!(report.outcomes[0]
+            .error
+            .as_ref()
+            .unwrap()
+            .contains("too large"));
     }
 
     /// Test: duplicate files are skipped.
@@ -808,7 +858,10 @@ mod tests {
         // Second run (should skip the file as duplicate).
         let report2 = run_watch(&config, &service, &cancel).unwrap();
         if report1.processed > 0 {
-            assert!(report2.skipped > 0, "Expected file to be skipped on second run");
+            assert!(
+                report2.skipped > 0,
+                "Expected file to be skipped on second run"
+            );
         }
     }
 
@@ -844,7 +897,7 @@ mod tests {
 
         let service = OcrService::new(OcrOptions::default());
         let cancel = crate::workflow::CancellationToken::new();
-        
+
         // The run may fail with OutputDirectory error if quarantine cannot be created.
         // This is acceptable behavior - the error is propagated rather than panicking.
         match run_watch(&config, &service, &cancel) {
