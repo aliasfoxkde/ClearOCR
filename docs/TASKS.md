@@ -53,7 +53,7 @@ See [OCR corpus and benchmark plan](planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), 
 - [ ] P13-011 — Folder watch and scheduler (installed only).
 - [ ] P13-012 — Optional document parser adapters (evaluation).
 - [ ] P13-013 — OpenCodifier decision integration spike (optional).
-- [ ] P13-014 — Structured extraction security, QA and release gate (P0).
+- [x] P13-014 — Structured extraction security gate: four defects closed at the IR boundary (XSS via hyperlink URLs, asset-package path traversal, silent table coercion, CSV formula injection) with 25 regression tests in `crates/clearocr-core/tests/security_gate.rs`; malformed/deeply-nested JSON rejected, geometry/provenance round-trip verified. Receipt in [P12/P13 tasks](tasks/P12-P13-productivity.md).
 
 ## Quality and metrics track
 
