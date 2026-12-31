@@ -1,6 +1,7 @@
 //! Shared application workflow used by all `ClearOCR` adapters.
 
 pub mod engine;
+pub mod watch;
 #[cfg(feature = "inference")]
 pub mod neural;
 pub mod router;
