@@ -150,7 +150,7 @@ fn unavailable_provider_rejects_capabilities() {
 #[test]
 fn normalization_preserves_structure() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     assert_eq!(rows.len(), 2);
     assert!(rows[0].header);
@@ -173,7 +173,7 @@ fn normalization_preserves_structure() {
 #[test]
 fn normalization_preserves_geometry() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     let bounds = rows[0].cells[0].bounds.unwrap();
     assert_eq!(bounds.x, 10);
@@ -185,7 +185,7 @@ fn normalization_preserves_geometry() {
 #[test]
 fn normalization_preserves_confidence() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     // Confidence is preserved in the span.
     match &rows[0].cells[0].spans[0] {
@@ -199,7 +199,7 @@ fn normalization_preserves_confidence() {
 #[test]
 fn normalization_sets_provenance() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     assert_eq!(
         rows[0].cells[0].origin,
@@ -212,7 +212,7 @@ fn normalization_sets_provenance() {
 #[test]
 fn merged_cell_fixture_round_trips() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     // Serialize and re-parse.
     let json = serde_json::to_string(&rows).unwrap();
@@ -225,7 +225,7 @@ fn merged_cell_fixture_round_trips() {
 #[test]
 fn cell_to_source_mapping() {
     let result = sample_result();
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
 
     // Cell bounds are mapped from provider coordinates to IR raster coordinates.
     let cell_bounds = rows[0].cells[0].bounds.unwrap();
@@ -253,7 +253,7 @@ fn empty_cell_text_produces_empty_spans() {
     let mut result = sample_result();
     result.rows[0].cells[0].text = String::new();
 
-    let rows = normalize_table_result(&result);
+    let rows = normalize_table_result(&result).unwrap();
     assert_eq!(rows[0].cells[0].spans, Vec::new());
 }
 

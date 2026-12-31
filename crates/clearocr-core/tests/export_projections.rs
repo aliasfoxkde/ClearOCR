@@ -258,10 +258,11 @@ fn html_hyperlink_sanitizes_url() {
         text: Some("Click me".to_owned()),
     };
     let html = to_html(&doc);
-    // The URL should be escaped, not executed.
-    assert!(html.contains("javascript:"));
-    // But it should be in an href attribute, not executable.
-    assert!(html.contains("href=\"javascript:"));
+    // A javascript: URL must never reach an href attribute.
+    assert!(!html.contains("href=\"javascript:"));
+    assert!(!html.contains("<a href"));
+    // The label is rendered as plain text instead.
+    assert!(html.contains("Click me"));
 }
 
 #[test]
@@ -423,10 +424,11 @@ fn html_rejects_dangerous_url_schemes() {
         text: Some("Click".to_owned()),
     };
     let html = to_html(&doc);
-    // The URL should be escaped in the href attribute.
-    assert!(html.contains("href=\"data:"));
-    // But the script tag should be escaped.
-    assert!(html.contains("&lt;script&gt;"));
+    // A data: URL must never reach an href attribute.
+    assert!(!html.contains("href=\"data:"));
+    assert!(!html.contains("<a href"));
+    // The label is rendered as plain text; any markup in it stays escaped.
+    assert!(html.contains("Click"));
 }
 
 #[test]

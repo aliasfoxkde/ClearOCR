@@ -15,6 +15,7 @@
 //! - Providers can be absent; the document model compiles without them.
 
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 use utoipa::ToSchema;
 
 use crate::ir::{TableCell, TableRow};
@@ -171,49 +172,130 @@ fn default_one() -> u32 {
     1
 }
 
+/// Errors that can occur while normalizing a table provider result.
+#[derive(Debug, Clone, PartialEq, Error)]
+pub enum TableNormalizationError {
+    /// The result declares an unsupported schema version.
+    #[error("unsupported table result schema version {0}, expected {expected}", expected = TABLE_PROVIDER_SCHEMA_VERSION)]
+    WrongSchemaVersion(u32),
+    /// A cell declares a zero row or column span.
+    #[error("cell at row {row}, column {column} declares invalid span {row_span}x{col_span}; spans must be at least 1")]
+    InvalidSpan {
+        /// Zero-based row index.
+        row: u32,
+        /// Zero-based column index.
+        column: u32,
+        /// Declared row span.
+        row_span: u32,
+        /// Declared column span.
+        col_span: u32,
+    },
+    /// A cell bound is non-finite, negative, or exceeds the coordinate range.
+    #[error("cell at row {row}, column {column} declares invalid bounds ({x}, {y}, {width}, {height})")]
+    InvalidBounds {
+        /// Zero-based row index.
+        row: u32,
+        /// Zero-based column index.
+        column: u32,
+        /// X coordinate.
+        x: f64,
+        /// Y coordinate.
+        y: f64,
+        /// Width.
+        width: f64,
+        /// Height.
+        height: f64,
+    },
+}
+
+/// Checks whether a bound coordinate is representable as a raster coordinate.
+fn valid_coordinate(value: f64) -> bool {
+    value.is_finite() && value >= 0.0 && value <= f64::from(u32::MAX)
+}
+
 /// Normalizes a [`TableExtractionResult`] into IR table rows.
 ///
 /// Converts the provider DTO into [`TableRow`] and [`TableCell`] types,
-/// mapping bounds and confidence into the IR representation.
-pub fn normalize_table_result(result: &TableExtractionResult) -> Vec<TableRow> {
-    result
-        .rows
-        .iter()
-        .map(|row| TableRow {
-            cells: row
-                .cells
-                .iter()
-                .map(|cell| TableCell {
+/// mapping bounds and confidence into the IR representation. Malformed
+/// input is rejected with typed errors instead of being silently coerced:
+/// an unsupported schema version, a zero span, or a non-finite/negative/
+/// out-of-range bound fails the whole result.
+///
+/// # Errors
+///
+/// Returns [`TableNormalizationError`] when the result declares an
+/// unsupported schema version or any cell declares an invalid span or
+/// bound.
+pub fn normalize_table_result(
+    result: &TableExtractionResult,
+) -> Result<Vec<TableRow>, TableNormalizationError> {
+    if result.schema_version != TABLE_PROVIDER_SCHEMA_VERSION {
+        return Err(TableNormalizationError::WrongSchemaVersion(
+            result.schema_version,
+        ));
+    }
+    let mut rows = Vec::with_capacity(result.rows.len());
+    for row in &result.rows {
+        let mut cells = Vec::with_capacity(row.cells.len());
+        for cell in &row.cells {
+            if cell.row_span == 0 || cell.col_span == 0 {
+                return Err(TableNormalizationError::InvalidSpan {
                     row: cell.row,
                     column: cell.column,
                     row_span: cell.row_span,
                     col_span: cell.col_span,
-                    spans: if cell.text.is_empty() {
-                        vec![]
-                    } else {
-                        vec![crate::ir::Span::Text {
-                            text: cell.text.clone(),
-                            style: crate::ir::SpanStyle::default(),
-                            confidence: cell.confidence,
-                            acceptance: None,
-                            bounds: None,
-                            abstention_reason: None,
-                        }]
-                    },
-                    bounds: cell.bounds.map(|b| crate::contract::BoundingBox {
-                        x: b.x as u32,
-                        y: b.y as u32,
-                        width: b.width as u32,
-                        height: b.height as u32,
-                    }),
-                    origin: crate::ir::ContentOrigin::NativeParser {
-                        provider: format!("{}:{}", result.provider_id, result.provider_version),
-                    },
-                })
-                .collect(),
+                });
+            }
+            if let Some(bounds) = cell.bounds {
+                if !valid_coordinate(bounds.x)
+                    || !valid_coordinate(bounds.y)
+                    || !valid_coordinate(bounds.width)
+                    || !valid_coordinate(bounds.height)
+                {
+                    return Err(TableNormalizationError::InvalidBounds {
+                        row: cell.row,
+                        column: cell.column,
+                        x: bounds.x,
+                        y: bounds.y,
+                        width: bounds.width,
+                        height: bounds.height,
+                    });
+                }
+            }
+            cells.push(TableCell {
+                row: cell.row,
+                column: cell.column,
+                row_span: cell.row_span,
+                col_span: cell.col_span,
+                spans: if cell.text.is_empty() {
+                    vec![]
+                } else {
+                    vec![crate::ir::Span::Text {
+                        text: cell.text.clone(),
+                        style: crate::ir::SpanStyle::default(),
+                        confidence: cell.confidence,
+                        acceptance: None,
+                        bounds: None,
+                        abstention_reason: None,
+                    }]
+                },
+                bounds: cell.bounds.map(|b| crate::contract::BoundingBox {
+                    x: b.x as u32,
+                    y: b.y as u32,
+                    width: b.width as u32,
+                    height: b.height as u32,
+                }),
+                origin: crate::ir::ContentOrigin::NativeParser {
+                    provider: format!("{}:{}", result.provider_id, result.provider_version),
+                },
+            });
+        }
+        rows.push(TableRow {
+            cells,
             header: row.header,
-        })
-        .collect()
+        });
+    }
+    Ok(rows)
 }
 
 /// Checks whether a provider descriptor supports a given capability.
