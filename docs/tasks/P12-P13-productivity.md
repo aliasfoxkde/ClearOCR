@@ -134,11 +134,12 @@
 - Acceptance: fixtures and migration tests drafted before schema bump; CLI/HTTP/MCP/WASM parity retained.
 - **2026-12-30:** Produced [ADR-0008](../decisions/ADR-0008-structured-document-ir.md) settling the structured IR decision: distinct `Document` type (not additive to `OcrDocument`), schema v3 through the new type, explicit ordered reading-order reference list, source-space geometry authoritative, stable asset IDs with bytes out of domain contract, five-way provenance origin (EmbeddedText/Ocr/NativeParser/Derived/User), raw recognition preserved separately from edits, explicit tested v2→v3 migration, and extraction contract separate from OCR. Added frozen v1/v2 JSON fixtures (`crates/clearocr-core/tests/fixtures/`: raster, PDF, embedded-text, routing) and a 10-test migration integration suite (`crates/clearocr-core/tests/schema_migration.rs`) pinning the current serialized shape and verifying the v1→v2 migration path. Schema v2 unchanged; no implementation change before P13-003.
 
-### P13-003 — Typed block, span and provenance model
+### P13-003 — Typed block, span and provenance model — DONE
 - Priority: P1 · Size: XL · Dependencies: P13-002.
 - Implement only validated first set: text, heading, list, table, figure/image, formula, code, header/footer and field candidate as provider availability allows.
 - Keep asset bytes out of domain contract; use stable asset references.
 - Acceptance: schema round-trip and source-linked fixture coverage.
+- **2026-12-30:** Implemented v3 structured IR in `crates/clearocr-core/src/ir.rs`: Document/Page/Block/Span hierarchy with semantic block kinds (text, heading, list, table, figure, equation, code, header, footer), five-way content provenance, explicit reading-order block IDs, source geometry via page transforms, asset references (bytes external), and lossless v2→v3 migration. Added extraction contract types in `extraction.rs` (template/run schema separate from OCR). Tests: 8 IR migration tests covering geometry preservation, source bounds computation, embedded text handling, routing preservation, round-trip serialization, and reading-order sorting. All 112 clearocr-core tests pass.
 
 ### P13-004 — Export projections from canonical IR
 - Priority: P1 · Size: L · Dependencies: P13-003.
