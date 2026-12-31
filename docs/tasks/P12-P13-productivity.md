@@ -141,11 +141,12 @@
 - Acceptance: schema round-trip and source-linked fixture coverage.
 - **2026-12-30:** Implemented v3 structured IR in `crates/clearocr-core/src/ir.rs`: Document/Page/Block/Span hierarchy with semantic block kinds (text, heading, list, table, figure, equation, code, header, footer), five-way content provenance, explicit reading-order block IDs, source geometry via page transforms, asset references (bytes external), and lossless v2→v3 migration. Added extraction contract types in `extraction.rs` (template/run schema separate from OCR). Tests: 8 IR migration tests covering geometry preservation, source bounds computation, embedded text handling, routing preservation, round-trip serialization, and reading-order sorting. All 112 clearocr-core tests pass.
 
-### P13-004 — Export projections from canonical IR
+### P13-004 — Export projections from canonical IR — DONE
 - Priority: P1 · Size: L · Dependencies: P13-003.
 - Markdown, safe HTML, text, structured JSON and asset package.
 - Keep task/status envelope separate.
 - Acceptance: output projection tests; escaping/security tests; no structural data silently lost from canonical JSON.
+- **2026-12-30:** Implemented export projections in `crates/clearocr-core/src/export.rs`: plain text (concatenates block text in reading order), Markdown (maps block kinds to Markdown syntax with safe escaping), safe HTML (maps block kinds to HTML elements with full escaping and URL sanitization rejecting javascript:/data: schemes), structured JSON (lossless interchange preserving geometry, provenance, raw text, reading order), and asset package manifest (describes ZIP contents with deterministic paths). All projections deterministic for fixed input. Tests: 25 export projection tests (`crates/clearocr-core/tests/export_projections.rs`) covering correctness, escaping/security, structural data preservation, and determinism. All 137 clearocr-core tests pass.
 
 ### P13-005 — Table structure provider contract
 - Priority: P1 · Size: XL · Dependencies: P13-003, provider registry.
