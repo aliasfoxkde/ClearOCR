@@ -56,6 +56,24 @@ emits a machine-readable report. Exits 0 when valid, 2 when invalid.
 Executes a workflow profile over input files through the shared service.
 `--json` emits the complete run report. Per-file 12 MiB limit applies.
 
+### `clearocr watch --root <ROOTS>` — folder scan and batch recognition
+
+Scans configured root directories for images, deduplicates by SHA-256
+content hash, processes through a bounded queue, and writes recognized
+text atomically. Failed files are quarantined with a reason. Designed for
+OS-scheduler invocation (cron, systemd timer) rather than a permanent
+daemon.
+
+| Flag | Default | Meaning |
+|------|---------|---------|
+| `--root <ROOTS>` | — | Root directories to scan (repeatable). |
+| `--output <dir>` | `output` | Output directory for recognized text files. |
+| `--quarantine <dir>` | `quarantine` | Quarantine directory for failed files. |
+| `--state-file <path>` | `.clearocr-watch-state.json` | State file for hash dedupe tracking. |
+| `--max-files <n>` | `0` | Maximum files per run (`0` = unlimited). |
+| `--recursive` | off | Scan directories recursively. |
+| `--json` | off | Emit the run report as JSON. |
+
 ## Exit codes
 
 | Code | Meaning |
@@ -80,6 +98,9 @@ clearocr model fetch --dry-run
 
 # Validate a profile in CI
 clearocr profile validate profile.json --json
+
+# Batch-scan a folder via cron/systemd timer
+clearocr watch --root /path/to/scans --output /path/to/text --recursive
 ```
 
 ## Resource limits

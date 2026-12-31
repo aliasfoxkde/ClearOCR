@@ -85,6 +85,7 @@ See [OCR corpus and benchmark plan](planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), 
 - [x] Inspect local-only branches/worktrees before cleanup; preserve P9 work and keep it post-v1. (2026-12-24: all local branches audited; `release/pdf-application-prep` unique PDFium/web work restored to remote; superseded branches confirmed merged. 2026-12-25: `release/pdf-application-prep` fully merged via PRs #33–#38 and deleted; stale local branches and the merged model-transport worktree removed; `feat/image-understanding` and `feat/productivity-workbench-plan` worktrees retained.)
 - [ ] Refresh `site/index.html`, docs hub and `site/app/` only after functional features pass. (2026-12-25: stale "OCR not connected" claims removed from site/wiki/README; `site/app/` is rebuilt by the Pages workflow from `web/app`.)
 - [x] Add web build/test/browser CI (lint + typecheck + Vite build + Playwright E2E via `npm run verify`, run on every push/PR); verify Pages deploy; sync separate GitHub Wiki. Remaining: publish versioned release assets for the next release. (`v0.1.0-beta.1` developer preview published 2026-12-24.)
+- [x] Publish v0.7.0 stable release (2026-12-31): P12 productivity workbench + P13 structured extraction complete. Release notes in [docs/releases/v0.7.0.md](releases/v0.7.0.md). Validation: 433 Rust workspace tests, 121 Playwright browser tests, clippy `-D warnings` clean, rustfmt clean. No breaking changes; schema v3 migrates losslessly from v2.
 
 ## Outstanding validation
 
