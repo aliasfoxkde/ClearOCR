@@ -181,6 +181,7 @@
 - Extend the existing clearocr-server and /v1 contract only for concrete consumers; retain /v1/ocr compatibility.
 - Loopback/auth/origin/size controls mandatory.
 - Acceptance: security tests, local-only default and CLI/API parity.
+- **2026-12-31:** Implemented workflow endpoints: `POST /v1/workflow/validate`, `POST /v1/workflow/run`, `GET /v1/jobs/{id}`, `GET /v1/jobs/{id}/result`, `POST /v1/jobs/{id}/cancel`. Job store with bounded capacity (MAX_JOBS=64), eviction of oldest terminal job, cancellation tokens, and `include_text` control for bounded reports. 12 new server tests (validate accept/reject, run accept/reject invalid profile/empty files/invalid base64/duplicate id/oversized file, job status/result/cancel, include_text true/false, eviction). Server suite 32/32 green, clippy `-D warnings` clean, fmt clean.
 
 ### P13-010 — MCP productivity tools
 - Priority: P2 · Size: M · Dependencies: P13-008.
@@ -188,6 +189,7 @@
 - Inspect, run profile, retrieve job status/result and search history when enabled.
 - Page/block locators and bounded responses; stdio local execution.
 - Acceptance: MCP tools call shared service; no huge full-document result unless requested.
+- **2026-12-31:** Implemented `workflow_validate` and `workflow_run` tools. Both call the shared `clearocr_app::workflow` service (parse_profile, WorkflowRunner, report_to_json). `workflow_run` accepts `include_text` to bound report size. 9 new MCP tests (tool list, validate accept/reject, run complete/reject empty/duplicate/invalid base64, include_text false, unknown tool). MCP suite 34/34 unit + 5/5 stdio green, clippy `-D warnings` clean, fmt clean.
 
 ### P13-011 — Folder watch and scheduler (installed only)
 - Priority: P2 · Size: XL · Dependencies: P13-008.
