@@ -19,6 +19,8 @@ The root README is the public overview; this file identifies detailed material a
 | Decisions | Trade-offs and ADRs | [decisions/README.md](decisions/README.md) |
 | Audits | Dated evidence-based technical/repository audits | [audits/README.md](audits/README.md) |
 | Standards | Engineering, API, testing, security and docs | [standards/README.md](standards/README.md) |
+| CLI reference | Commands, flags, exit codes, examples, stdin | [CLI.md](CLI.md) |
+| Success metrics | Scored quality rubric and hill-climb log | [standards/SUCCESS_METRICS.md](standards/SUCCESS_METRICS.md) |
 | History | Durable dated records and superseded plans | [history/README.md](history/README.md) |
 | Sessions | Execution context and handoffs | [session/README.md](session/README.md) |
 | User guide | Public usage/integration | [../wiki/Home.md](../wiki/Home.md) |

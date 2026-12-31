@@ -260,6 +260,20 @@ fn csv_escape(value: &str) -> String {
     }
 }
 
+/// Prefixes spreadsheet formula triggers with a single quote.
+///
+/// A CSV value beginning with `=`, `+`, `-`, `@` or a tab can be
+/// interpreted as a formula by spreadsheet applications (CSV injection).
+/// A leading `'` forces text interpretation and is not displayed by
+/// spreadsheet apps. Applied to document-derived values only; the
+/// trade-off is that legitimate negative numbers become text.
+fn guard_formula(value: &str) -> String {
+    match value.chars().next() {
+        Some('=' | '+' | '-' | '@' | '\t') => format!("'{value}"),
+        _ => value.to_owned(),
+    }
+}
+
 fn source_locator_text(locator: &crate::extraction::SourceLocator) -> String {
     // A cell reference is the most specific locator; it subsumes the block.
     if let Some(cell) = &locator.cell {
@@ -309,10 +323,12 @@ pub fn export_csv(run: &ExtractionRun, fields: &[FieldDefinition]) -> String {
         let row = [
             candidate.field_id.clone(),
             definition.map_or_else(|| candidate.field_id.clone(), |f| f.label.clone()),
-            candidate
-                .normalized_value
-                .clone()
-                .unwrap_or_else(|| candidate.raw_value.clone()),
+            guard_formula(
+                candidate
+                    .normalized_value
+                    .as_deref()
+                    .unwrap_or(candidate.raw_value.as_str()),
+            ),
             review_state_name(candidate.review_state).to_owned(),
             method_name(candidate.method).to_owned(),
             validation,

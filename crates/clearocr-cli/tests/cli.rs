@@ -205,7 +205,7 @@ fn cli_model_status_flags_checksum_mismatch_for_corrupt_files() {
 
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert_eq!(stdout.matches("CHECKSUM MISMATCH").count(), 3);
+    assert_eq!(stdout.matches("checksum_mismatch").count(), 3);
 }
 
 #[test]
@@ -608,4 +608,196 @@ fn cli_neural_engine_without_models_reports_unavailable() {
         stderr.contains("neural engine unavailable") || stderr.contains("neural"),
         "stderr: {stderr}"
     );
+}
+
+// ---------------------------------------------------------------------------
+// Success-metric regressions (docs/standards/SUCCESS_METRICS.md)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn cli_reads_image_from_stdin() {
+    let path = write_fixture();
+    let bytes = std::fs::read(&path).unwrap();
+    let _ = std::fs::remove_file(path);
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("-")
+        .arg("--json")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        child.stdin.as_mut().unwrap().write_all(&bytes).unwrap();
+    }
+    let output = child.wait_with_output().unwrap();
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["schema_version"], clearocr_core::SCHEMA_VERSION);
+}
+
+#[test]
+fn cli_stdin_oversized_is_rejected() {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("-")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write;
+        let oversized = vec![0u8; 12 * 1024 * 1024 + 1];
+        child.stdin.as_mut().unwrap().write_all(&oversized).unwrap();
+    }
+    let output = child.wait_with_output().unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("12 MiB"));
+}
+
+#[test]
+fn cli_missing_file_error_is_actionable() {
+    let missing = std::env::temp_dir().join("clearocr-definitely-missing-fixture.png");
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg(&missing)
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    // The error must name the offending path and show a correct invocation.
+    assert!(
+        stderr.contains("clearocr-definitely-missing-fixture.png"),
+        "stderr: {stderr}"
+    );
+    assert!(stderr.contains("example: clearocr"), "stderr: {stderr}");
+}
+
+#[test]
+fn cli_missing_input_error_shows_example() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("example: clearocr scan.png"),
+        "stderr: {stderr}"
+    );
+}
+
+#[test]
+fn cli_help_includes_examples_and_exit_codes() {
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let help = String::from_utf8_lossy(&output.stdout);
+    assert!(help.contains("Examples:"), "help: {help}");
+    assert!(help.contains("clearocr scan.png"), "help: {help}");
+    assert!(help.contains("Exit codes:"), "help: {help}");
+}
+
+#[test]
+fn cli_subcommand_help_includes_examples() {
+    for args in [
+        vec!["model", "fetch", "--help"],
+        vec!["model", "status", "--help"],
+        vec!["model", "clear", "--help"],
+        vec!["profile", "validate", "--help"],
+        vec!["workflow", "--help"],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "failed: {args:?}");
+        let help = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            help.contains("Examples:"),
+            "missing examples in help for {args:?}: {help}"
+        );
+    }
+}
+
+#[test]
+fn cli_model_fetch_dry_run_makes_no_writes() {
+    let dir = std::env::temp_dir().join(format!(
+        "clearocr-dryrun-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "fetch", "--dry-run", "--dir"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // Empty dir: every artifact must be reported as a planned download.
+    assert!(
+        stdout.contains("would download det.onnx"),
+        "stdout: {stdout}"
+    );
+    assert!(stdout.contains("dry run"), "stdout: {stdout}");
+    // Nothing may be written: the directory must not have been created.
+    assert!(!dir.exists(), "dry run created {}", dir.display());
+}
+
+#[test]
+fn cli_model_status_json_is_machine_readable() {
+    let dir = std::env::temp_dir().join(format!(
+        "clearocr-status-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_clearocr"))
+        .args(["model", "status", "--json", "--dir"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(json["available"].is_boolean());
+    assert!(json["backend"].is_string());
+    let files = json["files"].as_array().unwrap();
+    assert_eq!(files.len(), 3);
+    for file in files {
+        assert!(file["filename"].is_string());
+        assert_eq!(file["state"], "missing");
+        assert!(file["sha256"].is_string());
+    }
 }

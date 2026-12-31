@@ -14,6 +14,7 @@
 
 use crate::ir::{Block, BlockKind, Document, Span, SpanStyle};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use utoipa::ToSchema;
 
@@ -417,11 +418,16 @@ fn span_to_html(span: &Span) -> String {
         ),
         Span::Hyperlink { text, url, .. } => {
             let label = text.as_deref().unwrap_or(url);
-            format!(
-                "<a href=\"{}\">{}</a>",
-                sanitize_url(url),
+            if is_safe_url(url) {
+                format!(
+                    "<a href=\"{}\">{}</a>",
+                    escape_html(url),
+                    escape_html(label)
+                )
+            } else {
+                // Rejected scheme: render the label as plain text, never a link.
                 escape_html(label)
-            )
+            }
         }
     }
 }
@@ -453,19 +459,20 @@ fn escape_html(text: &str) -> String {
     result
 }
 
-/// Sanitizes a URL for safe HTML embedding.
+/// Checks whether a URL scheme is safe for HTML embedding.
 ///
-/// Allows only http, https, and mailto schemes. Rejects javascript:, data:,
-/// and other potentially dangerous schemes.
-fn sanitize_url(url: &str) -> String {
-    let lower = url.to_lowercase();
-    if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("mailto:")
-    {
-        escape_html(url)
-    } else {
-        // Reject dangerous schemes by escaping the entire URL.
-        escape_html(url)
-    }
+/// Allows only `http:`, `https:` and `mailto:`. Browsers ignore leading
+/// whitespace and control characters before scheme detection, so those are
+/// trimmed before the check, and case is folded. Everything else
+/// (`javascript:`, `data:`, `vbscript:`, ...) is rejected and must never
+/// reach an `href` attribute.
+fn is_safe_url(url: &str) -> bool {
+    let trimmed = url
+        .trim_start_matches(|c: char| c.is_whitespace() || c.is_control())
+        .to_lowercase();
+    trimmed.starts_with("http://")
+        || trimmed.starts_with("https://")
+        || trimmed.starts_with("mailto:")
 }
 
 /// An asset package manifest for ZIP export.
@@ -504,20 +511,61 @@ pub struct AssetPackageEntry {
     pub sha256: Option<String>,
 }
 
+/// Maximum length of a sanitized package path component.
+const PACKAGE_COMPONENT_MAX_LEN: usize = 64;
+
+/// Sanitizes an asset ID for use as a single package path component.
+///
+/// Keeps only `[A-Za-z0-9._-]` (capped at [`PACKAGE_COMPONENT_MAX_LEN`]
+/// characters); everything else becomes `_`. Dot-only segments (`.` and
+/// `..`) are replaced so no traversal or hidden-file segment can survive,
+/// and leading dots are stripped. An empty result falls back to `asset`.
+fn safe_package_component(asset_id: &str) -> String {
+    let sanitized: String = asset_id
+        .chars()
+        .take(PACKAGE_COMPONENT_MAX_LEN)
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() || ch == '.' || ch == '-' || ch == '_' {
+                ch
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    // Replace dot-only segments so `..` cannot survive as traversal.
+    let replaced = sanitized.replace("..", "_").replace('.', "_");
+    let trimmed = replaced.trim_start_matches('_');
+    if trimmed.is_empty() {
+        "asset".to_owned()
+    } else {
+        trimmed.to_owned()
+    }
+}
+
 /// Generates an asset package manifest for a document.
 ///
 /// Collects all [`AssetRef`](crate::ir::AssetRef) references from figure
-/// blocks and assigns package paths. The manifest describes what should be
-/// included in a ZIP package; actual ZIP creation is adapter-executed.
+/// blocks and assigns package paths. Asset IDs are sanitized so a hostile
+/// ID cannot escape the `assets/` directory; sanitized collisions receive a
+/// deterministic `-2`, `-3`, ... suffix. The manifest describes what should
+/// be included in a ZIP package; actual ZIP creation is adapter-executed.
 pub fn asset_package_manifest(document: &Document) -> AssetPackageManifest {
     let mut assets = Vec::new();
+    let mut used_paths = HashSet::new();
     for page in &document.pages {
         for block in &page.blocks {
             if let BlockKind::Figure { asset, .. } = &block.kind {
                 let ext = media_type_extension(&asset.media_type);
+                let base = safe_package_component(&asset.asset_id);
+                let mut package_path = format!("assets/{base}.{ext}");
+                let mut suffix = 2u32;
+                while !used_paths.insert(package_path.clone()) {
+                    package_path = format!("assets/{base}-{suffix}.{ext}");
+                    suffix += 1;
+                }
                 assets.push(AssetPackageEntry {
                     asset_id: asset.asset_id.clone(),
-                    package_path: format!("assets/{}.{}", asset.asset_id, ext),
+                    package_path,
                     media_type: asset.media_type.clone(),
                     byte_size: asset.byte_size,
                     sha256: asset.sha256.clone(),
