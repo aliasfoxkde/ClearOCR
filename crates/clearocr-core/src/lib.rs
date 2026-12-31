@@ -1,6 +1,8 @@
 //! Shared image decoding and OCR API used by all `ClearOCR` front ends.
 
 pub mod contract;
+pub mod extraction;
+pub mod ir;
 
 use std::io::Cursor;
 
