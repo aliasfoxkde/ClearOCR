@@ -57,6 +57,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | HTTP workflow/job API | `clearocr-server` workflow endpoints, bounded job store (P13-009) | 2026-12-31 |
 | MCP workflow tools | `clearocr-mcp` `workflow_validate`/`workflow_run` (P13-010) | 2026-12-31 |
 | Cross-adapter parity fixtures | `fixtures/parity/`, `fixtures/profiles/`, parity tests (P13-015) | 2026-12-30 |
+| Structured-IR security gate | `crates/clearocr-core/tests/security_gate.rs` (25 tests); URL scheme allowlist, asset-path sanitization, typed table errors, CSV formula guard (P13-014) | 2026-12-31 |
 
 ## Proposed capability by deployment surface
 
