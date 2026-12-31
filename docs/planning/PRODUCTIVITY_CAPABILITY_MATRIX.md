@@ -49,7 +49,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | Capability | Evidence | Date |
 |---|---|---|
 | Structured document IR (v3) | `crates/clearocr-core/src/ir.rs`; ADR-0008; migration + round-trip tests (P13-002/003) | 2026-12-30 |
-| Export projections (text/Markdown/HTML/JSON/asset manifest) | `crates/clearocr-core/src/export.rs`, 25 tests (P13-004) | 2026-12-30 |
+| Export projections (text/Markdown/HTML/JSON/asset manifest) | `crates/clearocr-core/src/export.rs` + `tests/export_projections.rs`, 25 tests (P13-004) | 2026-12-30 |
 | Table provider contract | `crates/clearocr-core/src/table_provider.rs` (P13-005) | 2026-12-30 |
 | Extraction templates + deterministic fields | `crates/clearocr-core/src/extraction.rs`, `extraction_engine.rs` (P13-006) | 2026-12-30 |
 | Structured review/export (JSON/CSV) | `crates/clearocr-core/src/extraction_review.rs` (P13-007) | 2026-12-30 |
@@ -57,7 +57,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | HTTP workflow/job API | `clearocr-server` workflow endpoints, bounded job store (P13-009) | 2026-12-31 |
 | MCP workflow tools | `clearocr-mcp` `workflow_validate`/`workflow_run` (P13-010) | 2026-12-31 |
 | Cross-adapter parity fixtures | `fixtures/parity/`, `fixtures/profiles/`, parity tests (P13-015) | 2026-12-30 |
-| Structured-IR security gate | `crates/clearocr-core/tests/security_gate.rs` (25 tests); URL scheme allowlist, asset-path sanitization, typed table errors, CSV formula guard (P13-014) | 2026-12-31 |
+| Structured-IR security gate | `crates/clearocr-core/tests/security_gate.rs` (29 tests); URL scheme allowlist, asset-path sanitization, typed table errors, CSV formula guard (P13-014) | 2026-12-31 |
 
 ## Proposed capability by deployment surface
 
