@@ -219,6 +219,7 @@
 - Run identical versioned fixtures/profiles through supported Web/WASM and native CLI paths.
 - Add byte-locked request/result fixtures for JSON/profile contracts; document runtime-specific provider differences.
 - Acceptance: shared semantics and deterministic error mapping are demonstrated; no native-only dependency leaks into the WASM build.
+- **2026-12-30:** Implemented. Shared fixtures under `fixtures/parity/` (deterministic synthetic PNG + byte-locked compact `OcrDocument` JSON) and `fixtures/profiles/` (versioned valid/invalid `clearocr.workflow` v1 profiles). Recognition parity: `crates/clearocr-wasm/tests/parity.rs` byte-locks the WASM native path against the canonical document and locks exact deterministic error messages; `crates/clearocr-cli/tests/parity.rs` structurally locks the CLI against the same canonical document (normalizing the adapter-specific `document_id`) and locks the typed exit-code/error contract. Both passing demonstrates shared recognition semantics across adapters. Profile contract: `crates/clearocr-app/tests/profile_contract.rs` locks valid/invalid profile parsing and exact validation messages through the shared service (`clearocr_app::workflow::parse_profile`), which both the CLI (`profile validate`) and Web (`workflow-runner.ts`) parse through. Runtime differences documented in `docs/standards/ADAPTER_PARITY.md`. WASM build dependency audit: no native-only dependencies (CI wasm job green).
 
 ## Phase exit gates
 

@@ -1,0 +1,7 @@
+{
+  "profile_schema": "clearocr.workflow",
+  "profile_version": 1,
+  "name": "Zero limits",
+  "steps": [{ "kind": "recognize" }],
+  "limits": { "max_files": 0, "max_pages_per_file": 64 }
+}

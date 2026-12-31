@@ -1,0 +1,7 @@
+{
+  "profile_schema": "clearocr.workflow",
+  "profile_version": 1,
+  "name": "Unknown step",
+  "steps": [{ "kind": "teleport" }],
+  "limits": { "max_files": 20, "max_pages_per_file": 64 }
+}

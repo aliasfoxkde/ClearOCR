@@ -1,0 +1,7 @@
+{
+  "profile_schema": "clearocr.workflow",
+  "profile_version": 1,
+  "name": "Bad export",
+  "steps": [{ "kind": "export", "target": "pdf", "scope": "all", "filename_template": "out", "collision": "rename" }],
+  "limits": { "max_files": 20, "max_pages_per_file": 64 }
+}

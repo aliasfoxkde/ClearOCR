@@ -1,0 +1,9 @@
+{
+  "profile_schema": "clearocr.workflow",
+  "profile_version": 1,
+  "name": "Minimal recognize",
+  "steps": [
+    { "kind": "recognize" }
+  ],
+  "limits": { "max_files": 20, "max_pages_per_file": 64 }
+}

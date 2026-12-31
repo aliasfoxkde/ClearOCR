@@ -1,0 +1,7 @@
+{
+  "profile_schema": "clearocr.workflow-v0",
+  "profile_version": 1,
+  "name": "Bad schema",
+  "steps": [{ "kind": "recognize" }],
+  "limits": { "max_files": 20, "max_pages_per_file": 64 }
+}
