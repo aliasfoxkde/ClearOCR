@@ -87,7 +87,7 @@ These are Web-surface evidence only; Installed Local parity is not claimed.
 | CLI profile execution | No | Implemented (P13-008 partial): `profile validate` + `workflow` run; inspect/list/export out of scope | P13 |
 | Local job/profile HTTP API | No hosted API; no automatic localhost probing | Implemented (P13-009): loopback workflow/job endpoints | P13 |
 | MCP document/profile tools | Not directly in static browser | Implemented (P13-010): workflow tools; history/field tools open | P13 |
-| Folder automation | No | Optional | P13 |
+| Folder automation | No | Implemented (P13-011): `clearocr watch` batch scan for OS schedulers; hash dedupe, quarantine, atomic output | P13 |
 | MinerU/Docling external parser adapter | Not default; likely unsuitable runtime | Evaluation completed 2026-12-31: no demonstrated format/quality gap — ClearOCR IR covers Text/Heading/List/Table/Figure/Equation/Code/Header/Footer; product scope is images+PDF; no Office formats needed | P13-012 done; no adapter |
 | OpenCodifier decision policy | No mandatory dependency | Spike completed 2026-12-31: MCP server cache bug (stale results across distinct states) blocks reliable integration; revisit after upstream fix | P13-013 spike done; no integration |
 
