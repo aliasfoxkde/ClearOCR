@@ -26,6 +26,8 @@
     cargo run -p clearocr-cli -- path/to/image.png --json
     cargo run -p clearocr-server
 
+Full CLI reference (flags, exit codes, examples, stdin): [docs/CLI.md](docs/CLI.md).
+
 The HTTP server binds to 127.0.0.1:8787 by default. POST JSON to /v1/ocr with an image_base64 field. Open /docs for interactive API documentation and /api-docs/openapi.json for the generated OpenAPI document.
 
 Run the MCP adapter with cargo run -p clearocr-mcp. It communicates over stdio using JSON-RPC and exposes the ocr_image tool.

@@ -55,6 +55,10 @@ See [OCR corpus and benchmark plan](planning/OCR_CORPUS_AND_BENCHMARK_PLAN.md), 
 - [ ] P13-013 — OpenCodifier decision integration spike (optional).
 - [ ] P13-014 — Structured extraction security, QA and release gate (P0).
 
+## Quality and metrics track
+
+- [x] Success-metrics framework and CLI hill climb — 2026-12-31. Rubric and scorecards in [standards/SUCCESS_METRICS.md](standards/SUCCESS_METRICS.md); CLI reference in [CLI.md](CLI.md). Climb landed: help examples + exit codes, actionable errors, stdin input (`clearocr -`), `model fetch --dry-run`, `model status --json`, recorded CLI latency in [BENCHMARKS.md](BENCHMARKS.md). All ten CLI metrics ≥ 8 with regression tests (37 CLI integration tests, clippy clean).
+
 ## Other tracks
 
 - [ ] P9 — Image understanding: deterministic image diagnostics, optional multi-label classification, user-managed labels, and later layout/region analysis. This is a separate optional capability track and must not block the OCR MVP. See [P9 task specification](tasks/P9-image-understanding.md) and [design plan](planning/IMAGE_UNDERSTANDING.md).

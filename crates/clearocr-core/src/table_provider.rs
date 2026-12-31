@@ -191,7 +191,9 @@ pub enum TableNormalizationError {
         col_span: u32,
     },
     /// A cell bound is non-finite, negative, or exceeds the coordinate range.
-    #[error("cell at row {row}, column {column} declares invalid bounds ({x}, {y}, {width}, {height})")]
+    #[error(
+        "cell at row {row}, column {column} declares invalid bounds ({x}, {y}, {width}, {height})"
+    )]
     InvalidBounds {
         /// Zero-based row index.
         row: u32,

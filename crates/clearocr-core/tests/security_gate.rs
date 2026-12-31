@@ -23,8 +23,8 @@ use clearocr_core::ir::{
     SpanStyle, TableCell, TableRow, IR_SCHEMA_VERSION,
 };
 use clearocr_core::table_provider::{
-    normalize_table_result, TableCellBounds, TableCellDto, TableExtractionResult, TableRowDto,
-    TableNormalizationError, TABLE_PROVIDER_SCHEMA_VERSION,
+    normalize_table_result, TableCellBounds, TableCellDto, TableExtractionResult,
+    TableNormalizationError, TableRowDto, TABLE_PROVIDER_SCHEMA_VERSION,
 };
 
 // ---------------------------------------------------------------------------
@@ -255,7 +255,8 @@ fn deep_nesting_is_rejected_not_panicked() {
     // serde_json has a default recursion limit of 128; deeply nested input
     // must fail with an error rather than overflow the stack.
     let depth = 200;
-    let mut json = String::from(r#"{"schema_version":3,"document_id":"d","pages":[],"provenance":{},"x":"#);
+    let mut json =
+        String::from(r#"{"schema_version":3,"document_id":"d","pages":[],"provenance":{},"x":"#);
     for _ in 0..depth {
         json.push('[');
     }
@@ -299,7 +300,9 @@ fn javascript_scheme_with_leading_whitespace_rejected() {
 
 #[test]
 fn data_and_vbscript_schemes_rejected() {
-    let html = to_html(&doc_with_hyperlink("data:text/html,<script>alert(1)</script>"));
+    let html = to_html(&doc_with_hyperlink(
+        "data:text/html,<script>alert(1)</script>",
+    ));
     assert!(!html.contains("<a href"));
     let html = to_html(&doc_with_hyperlink("vbscript:msgbox(1)"));
     assert!(!html.contains("<a href"));
@@ -323,7 +326,9 @@ fn safe_schemes_produce_links() {
 
 #[test]
 fn url_with_quotes_is_escaped_in_href() {
-    let html = to_html(&doc_with_hyperlink("http://x.com/\" onmouseover=\"alert(1)"));
+    let html = to_html(&doc_with_hyperlink(
+        "http://x.com/\" onmouseover=\"alert(1)",
+    ));
     // The quote must be escaped so it cannot break out of the attribute.
     assert!(html.contains("&quot;"));
     assert!(!html.contains("\" onmouseover=\""));
@@ -393,7 +398,10 @@ fn sanitized_collisions_get_distinct_paths() {
     doc.pages[0].reading_order.push("block-2".to_owned());
     let manifest = asset_package_manifest(&doc);
     assert_eq!(manifest.assets.len(), 2);
-    assert_ne!(manifest.assets[0].package_path, manifest.assets[1].package_path);
+    assert_ne!(
+        manifest.assets[0].package_path,
+        manifest.assets[1].package_path
+    );
     for entry in &manifest.assets {
         assert!(entry.package_path.starts_with("assets/"));
         assert!(!entry.package_path.contains(".."));
@@ -499,7 +507,10 @@ fn table_valid_result_normalizes() {
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].cells.len(), 1);
     let bounds = rows[0].cells[0].bounds.unwrap();
-    assert_eq!((bounds.x, bounds.y, bounds.width, bounds.height), (1, 2, 3, 4));
+    assert_eq!(
+        (bounds.x, bounds.y, bounds.width, bounds.height),
+        (1, 2, 3, 4)
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -508,13 +519,7 @@ fn table_valid_result_normalizes() {
 
 #[test]
 fn csv_formula_triggers_are_guarded() {
-    for value in [
-        "=cmd|'/C calc'!A0",
-        "+1+2",
-        "-2+3",
-        "@SUM(A1)",
-        "\t=evil",
-    ] {
+    for value in ["=cmd|'/C calc'!A0", "+1+2", "-2+3", "@SUM(A1)", "\t=evil"] {
         let csv = export_csv(&sample_run(value), &sample_fields());
         // The value column must be guarded with a leading quote.
         assert!(
@@ -603,10 +608,21 @@ fn document_round_trip_preserves_geometry_and_provenance() {
 
     assert_eq!(decoded, doc);
     // Geometry specifically.
-    assert_eq!(decoded.pages[0].blocks[0].bounds, doc.pages[0].blocks[0].bounds);
+    assert_eq!(
+        decoded.pages[0].blocks[0].bounds,
+        doc.pages[0].blocks[0].bounds
+    );
     let table_block = &decoded.pages[0].blocks[1];
     if let BlockKind::Table { rows } = &table_block.kind {
-        assert_eq!(rows[0].cells[0].bounds, Some(BoundingBox { x: 5, y: 6, width: 7, height: 8 }));
+        assert_eq!(
+            rows[0].cells[0].bounds,
+            Some(BoundingBox {
+                x: 5,
+                y: 6,
+                width: 7,
+                height: 8
+            })
+        );
     } else {
         panic!("expected table block");
     }

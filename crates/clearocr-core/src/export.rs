@@ -419,7 +419,11 @@ fn span_to_html(span: &Span) -> String {
         Span::Hyperlink { text, url, .. } => {
             let label = text.as_deref().unwrap_or(url);
             if is_safe_url(url) {
-                format!("<a href=\"{}\">{}</a>", escape_html(url), escape_html(label))
+                format!(
+                    "<a href=\"{}\">{}</a>",
+                    escape_html(url),
+                    escape_html(label)
+                )
             } else {
                 // Rejected scheme: render the label as plain text, never a link.
                 escape_html(label)

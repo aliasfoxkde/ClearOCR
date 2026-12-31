@@ -13,6 +13,8 @@
 use clap::{Parser, Subcommand};
 use clearocr_app::OcrService;
 use clearocr_core::OcrOptions;
+use std::io::Read as _;
+use std::path::Path;
 use std::path::PathBuf;
 
 /// Engine id for the deterministic classical template baseline.
@@ -24,12 +26,25 @@ const NEURAL_ENGINE_ID: &str = "ppocrv6-small-neural";
 #[command(
     name = "clearocr",
     version,
-    about = "Local deterministic OCR for clean printed Latin text"
+    about = "Local deterministic OCR for clean printed Latin text",
+    after_help = "\
+Examples:
+  clearocr scan.png                          Recognize text in an image
+  clearocr scan.png --json                   Emit the full structured document as JSON
+  cat scan.png | clearocr -                  Recognize an image piped from stdin
+  clearocr scan.png --engine ppocrv6-small-neural
+                                            Use the optional neural engine (assets required)
+  clearocr model fetch                       Download and verify neural model assets
+  clearocr model status                      Show model availability and integrity
+
+Exit codes:
+  0  success
+  2  error (usage, missing or invalid input, validation failure)"
 )]
 struct Args {
     #[command(subcommand)]
     command: Option<Command>,
-    /// Input image (PNG, JPEG, BMP, TIFF, or WebP).
+    /// Input image (PNG, JPEG, BMP, TIFF, or WebP), or '-' to read from stdin.
     input: Option<PathBuf>,
     /// Minimum template similarity in [0, 1]; not a calibrated probability.
     #[arg(long, default_value_t = 0.66)]
@@ -82,6 +97,10 @@ enum Command {
     /// runs through the shared service; normalize and export steps are reported
     /// as adapter-executed (the shared service performs no text pipeline or
     /// filesystem I/O).
+    #[command(after_help = "\
+Examples:
+  clearocr workflow --profile profile.json scan.png
+  clearocr workflow --profile profile.json --json a.png b.png")]
     Workflow {
         /// Path to the workflow profile JSON file.
         #[arg(long)]
@@ -109,6 +128,10 @@ enum ProfileAction {
     /// Parses the profile through the shared application service
     /// (`clearocr_app::workflow::parse_profile`) and reports schema, version,
     /// step and limit validation. Exits 0 when valid, 2 when invalid.
+    #[command(after_help = "\
+Examples:
+  clearocr profile validate profile.json
+  clearocr profile validate profile.json --json")]
     Validate {
         /// Path to the workflow profile JSON file.
         path: PathBuf,
@@ -126,6 +149,12 @@ enum ModelAction {
     /// automatically. Each artifact is verified against its pinned SHA-256 and
     /// written atomically; an interrupted or corrupt download is safely
     /// recoverable.
+    #[command(after_help = "\
+Examples:
+  clearocr model fetch
+  clearocr model fetch --dir /opt/clearocr/models
+  clearocr model fetch --dry-run
+                                            Show the download plan without fetching")]
     Fetch {
         /// Directory to store model files.
         #[arg(long, default_value = "models")]
@@ -139,20 +168,37 @@ enum ModelAction {
         /// Maximum total bytes allowed in the target directory (0 = unlimited).
         #[arg(long, default_value_t = 536_870_912)]
         max_bytes: u64,
+        /// Preview the download plan without fetching or writing anything.
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Show the availability and integrity status of configured models.
+    #[command(after_help = "\
+Examples:
+  clearocr model status
+  clearocr model status --dir /opt/clearocr/models --json")]
     Status {
         /// Directory to inspect.
         #[arg(long, default_value = "models")]
         dir: PathBuf,
+        /// Emit the status report as JSON.
+        #[arg(long)]
+        json: bool,
     },
     /// Remove downloaded model files from the target directory.
+    #[command(after_help = "\
+Examples:
+  clearocr model clear
+  clearocr model clear --dir /opt/clearocr/models")]
     Clear {
         /// Directory to clear.
         #[arg(long, default_value = "models")]
         dir: PathBuf,
     },
     /// Show the license and provenance of the configured models.
+    #[command(after_help = "\
+Examples:
+  clearocr model license")]
     License,
 }
 
@@ -212,18 +258,30 @@ fn run_ocr(
     #[cfg(feature = "neural")] ort_lib: &std::path::Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let Some(input) = input else {
-        return Err("an input image is required (or use `clearocr model <action>`)".into());
+        return Err(
+            "an input image is required.\n  example: clearocr scan.png\n  (or use `clearocr model <action>`)"
+                .into(),
+        );
     };
     if !min_score.is_finite() || !(0.0..=1.0).contains(&min_score) {
         return Err("--min-score must be a finite number between 0 and 1".into());
     }
 
-    let metadata = std::fs::metadata(&input)?;
-    if metadata.len() > 12 * 1024 * 1024 {
-        return Err("input file exceeds the 12 MiB limit".into());
-    }
-
-    let bytes = std::fs::read(&input)?;
+    let bytes = if input == Path::new("-") {
+        read_stdin_limited()?
+    } else {
+        let metadata = std::fs::metadata(&input).map_err(|e| match e.kind() {
+            std::io::ErrorKind::NotFound => format!(
+                "input file {} not found; check the path.\n  example: clearocr scan.png",
+                input.display()
+            ),
+            _ => format!("cannot stat input {}: {e}", input.display()),
+        })?;
+        if metadata.len() > MAX_INPUT_BYTES {
+            return Err(format!("input file {} exceeds the 12 MiB limit", input.display()).into());
+        }
+        std::fs::read(&input).map_err(|e| format!("cannot read input {}: {e}", input.display()))?
+    };
     let options = OcrOptions {
         min_glyph_score: min_score,
         ..Default::default()
@@ -279,6 +337,19 @@ fn run_ocr(
     Ok(())
 }
 
+/// Maximum accepted input size in bytes (12 MiB), shared by file and stdin paths.
+const MAX_INPUT_BYTES: u64 = 12 * 1024 * 1024;
+
+/// Reads stdin up to [`MAX_INPUT_BYTES`], rejecting oversized input.
+fn read_stdin_limited() -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let mut buf = Vec::new();
+    std::io::stdin().read_to_end(&mut buf)?;
+    if buf.len() as u64 > MAX_INPUT_BYTES {
+        return Err("stdin input exceeds the 12 MiB limit".into());
+    }
+    Ok(buf)
+}
+
 #[allow(clippy::print_stdout, clippy::print_stderr)]
 fn run_workflow(
     profile_path: &std::path::Path,
@@ -302,7 +373,7 @@ fn run_workflow(
     for path in inputs {
         let metadata = std::fs::metadata(path)
             .map_err(|e| format!("failed to stat {}: {e}", path.display()))?;
-        if metadata.len() > 12 * 1024 * 1024 {
+        if metadata.len() > MAX_INPUT_BYTES {
             return Err(format!("input file {} exceeds the 12 MiB limit", path.display()).into());
         }
         let bytes =
@@ -437,6 +508,122 @@ fn run_profile_validate(
     }
 }
 
+/// Per-file state of a manifest entry on disk.
+fn manifest_file_state(entry: &clearocr_model::acquisition::ModelFile, dir: &Path) -> String {
+    let path = dir.join(&entry.filename);
+    if !path.exists() {
+        return "missing".to_owned();
+    }
+    match clearocr_model::acquisition::verify_manifest_entry(entry, &path) {
+        Ok(true) => "verified".to_owned(),
+        Ok(false) => "checksum_mismatch".to_owned(),
+        Err(e) => format!("error: {e}"),
+    }
+}
+
+#[allow(clippy::print_stdout)]
+fn print_fetch_dry_run(dir: &Path) {
+    let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+    println!(
+        "Download plan for {} (dry run, nothing fetched):",
+        dir.display()
+    );
+    for entry in &manifest {
+        match manifest_file_state(entry, dir).as_str() {
+            "missing" => println!(
+                "  would download {} ({} bytes)",
+                entry.filename, entry.size_bytes
+            ),
+            "verified" => println!("  present and verified {}", entry.filename),
+            "checksum_mismatch" => {
+                println!(
+                    "  present but CORRUPT (checksum mismatch) {}",
+                    entry.filename
+                );
+            }
+            state => println!("  present but unreadable {}: {state}", entry.filename),
+        }
+    }
+}
+
+#[allow(clippy::print_stdout)]
+fn fetch_models(
+    dir: &Path,
+    retries: u32,
+    timeout_secs: u64,
+    max_bytes: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+    let options = clearocr_model::transport::FetchOptions {
+        target_dir: dir.to_path_buf(),
+        max_retries: retries,
+        timeout: std::time::Duration::from_secs(timeout_secs),
+        retry_delay: std::time::Duration::from_millis(500),
+        max_total_bytes: max_bytes,
+    };
+    let fetcher = clearocr_model::transport::UreqFetcher {
+        timeout: options.timeout,
+    };
+    let report = clearocr_model::transport::fetch_models(&fetcher, &manifest, &options)?;
+    println!(
+        "PP-OCRv6 Small models verified in {} ({} downloaded, {} already present).",
+        dir.display(),
+        report.downloaded.len(),
+        report.skipped.len()
+    );
+    for name in &report.downloaded {
+        println!("  downloaded {name}");
+    }
+    for name in &report.skipped {
+        println!("  already present {name}");
+    }
+    Ok(())
+}
+
+#[allow(clippy::print_stdout)]
+fn print_model_status(dir: &Path, json: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let status = clearocr_model::status_with_models(dir);
+    let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
+    let mut files = Vec::with_capacity(manifest.len());
+    for entry in &manifest {
+        files.push(serde_json::json!({
+            "filename": entry.filename,
+            "state": manifest_file_state(entry, dir),
+            "sha256": entry.sha256,
+            "size_bytes": entry.size_bytes,
+        }));
+    }
+    if json {
+        let report = serde_json::json!({
+            "available": status.available,
+            "backend": status.backend,
+            "reason": status.reason,
+            "dir": dir.display().to_string(),
+            "files": files,
+        });
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        println!(
+            "neural backend: {} ({})",
+            if status.available {
+                "available"
+            } else {
+                "unavailable"
+            },
+            status.backend
+        );
+        println!("  {}", status.reason);
+        for file in &files {
+            println!(
+                "  {} {}",
+                file["filename"].as_str().unwrap_or("?"),
+                file["state"].as_str().unwrap_or("?")
+            );
+        }
+    }
+    Ok(())
+}
+
 #[allow(clippy::print_stdout, clippy::print_stderr)]
 fn run_model(action: ModelAction) -> Result<(), Box<dyn std::error::Error>> {
     match action {
@@ -445,57 +632,16 @@ fn run_model(action: ModelAction) -> Result<(), Box<dyn std::error::Error>> {
             retries,
             timeout_secs,
             max_bytes,
+            dry_run,
         } => {
-            let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
-            let options = clearocr_model::transport::FetchOptions {
-                target_dir: dir.clone(),
-                max_retries: retries,
-                timeout: std::time::Duration::from_secs(timeout_secs),
-                retry_delay: std::time::Duration::from_millis(500),
-                max_total_bytes: max_bytes,
-            };
-            let fetcher = clearocr_model::transport::UreqFetcher {
-                timeout: options.timeout,
-            };
-            let report = clearocr_model::transport::fetch_models(&fetcher, &manifest, &options)?;
-            println!(
-                "PP-OCRv6 Small models verified in {} ({} downloaded, {} already present).",
-                dir.display(),
-                report.downloaded.len(),
-                report.skipped.len()
-            );
-            for name in &report.downloaded {
-                println!("  downloaded {name}");
-            }
-            for name in &report.skipped {
-                println!("  already present {name}");
+            if dry_run {
+                print_fetch_dry_run(&dir);
+            } else {
+                fetch_models(&dir, retries, timeout_secs, max_bytes)?;
             }
         }
-        ModelAction::Status { dir } => {
-            let status = clearocr_model::status_with_models(&dir);
-            println!(
-                "neural backend: {} ({})",
-                if status.available {
-                    "available"
-                } else {
-                    "unavailable"
-                },
-                status.backend
-            );
-            println!("  {}", status.reason);
-            let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
-            for entry in &manifest {
-                let path = dir.join(&entry.filename);
-                if !path.exists() {
-                    println!("  {} missing", entry.filename);
-                    continue;
-                }
-                match clearocr_model::acquisition::verify_manifest_entry(entry, &path) {
-                    Ok(true) => println!("  {} verified", entry.filename),
-                    Ok(false) => println!("  {} CHECKSUM MISMATCH", entry.filename),
-                    Err(e) => println!("  {} error: {e}", entry.filename),
-                }
-            }
+        ModelAction::Status { dir, json } => {
+            print_model_status(&dir, json)?;
         }
         ModelAction::Clear { dir } => {
             let manifest = clearocr_model::acquisition::ppocrv6_small_manifest();
