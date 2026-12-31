@@ -10,6 +10,7 @@ description = "Stable public API for the ClearOCR engine"
 [dependencies]
 clearocr-classical.workspace = true
 image.workspace = true
+regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11"
