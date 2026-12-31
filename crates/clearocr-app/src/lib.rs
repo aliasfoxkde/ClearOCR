@@ -13,9 +13,9 @@ pub use engine::{
 #[cfg(feature = "inference")]
 pub use neural::{registry_with_neural, PpOcrV6Engine, NEURAL_ENGINE_ID};
 pub use workflow::{
-    CancellationToken, FileOutcome, FileStatus, StepOutcome, WorkflowError, WorkflowInput,
-    WorkflowLimits, WorkflowProfile, WorkflowRunReport, WorkflowRunner, WorkflowStep,
-    WorkflowStepKind,
+    profile_needs_neural, report_to_json, CancellationToken, FileOutcome, FileStatus, StepOutcome,
+    WorkflowError, WorkflowInput, WorkflowLimits, WorkflowProfile, WorkflowRunReport,
+    WorkflowRunner, WorkflowStep, WorkflowStepKind,
 };
 
 use clearocr_core::{

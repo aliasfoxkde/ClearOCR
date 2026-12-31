@@ -84,32 +84,88 @@ fn handle(message: &Value) -> Option<Value> {
         "tools/list" => Some(response(
             &request_id,
             json!({
-                "tools": [{
-                    "name": "ocr_image",
-                    "description": "Run local deterministic OCR on a base64 image. Scope is clean high-contrast Latin letters (upper and lower case) and digits; ambiguous glyphs are marked rejected.",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "image_base64": {
-                                "type": "string",
-                                "description": "Base64 PNG, JPEG, BMP, TIFF, or WebP"
+                "tools": [
+                    {
+                        "name": "ocr_image",
+                        "description": "Run local deterministic OCR on a base64 image. Scope is clean high-contrast Latin letters (upper and lower case) and digits; ambiguous glyphs are marked rejected.",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "image_base64": {
+                                    "type": "string",
+                                    "description": "Base64 PNG, JPEG, BMP, TIFF, or WebP"
+                                },
+                                "min_score": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1,
+                                    "default": 0.66
+                                },
+                                "engine": {
+                                    "type": "string",
+                                    "description": engine_description(),
+                                    "enum": engine_ids()
+                                }
                             },
-                            "min_score": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "default": 0.66
+                            "required": ["image_base64"],
+                            "additionalProperties": false
+                        }
+                    },
+                    {
+                        "name": "workflow_validate",
+                        "description": "Validate a clearocr.workflow v1 profile JSON object without running it. Returns the parsed profile summary or the validation error.",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "profile": {
+                                    "type": "object",
+                                    "description": "A clearocr.workflow v1 profile as a JSON object"
+                                }
                             },
-                            "engine": {
-                                "type": "string",
-                                "description": engine_description(),
-                                "enum": engine_ids()
-                            }
-                        },
-                        "required": ["image_base64"],
-                        "additionalProperties": false
+                            "required": ["profile"],
+                            "additionalProperties": false
+                        }
+                    },
+                    {
+                        "name": "workflow_run",
+                        "description": "Run a clearocr.workflow v1 profile over a batch of base64 images. Returns a per-file report with recognized text, status, and errors.",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "profile": {
+                                    "type": "object",
+                                    "description": "A clearocr.workflow v1 profile as a JSON object"
+                                },
+                                "files": {
+                                    "type": "array",
+                                    "description": "Input files to run the profile over",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "document_id": {
+                                                "type": "string",
+                                                "description": "Stable document identifier"
+                                            },
+                                            "image_base64": {
+                                                "type": "string",
+                                                "description": "Base64 PNG, JPEG, BMP, TIFF, or WebP"
+                                            }
+                                        },
+                                        "required": ["document_id", "image_base64"],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "include_text": {
+                                    "type": "boolean",
+                                    "description": "Whether the report retains full recognized-document text. Defaults to true.",
+                                    "default": true
+                                }
+                            },
+                            "required": ["profile", "files"],
+                            "additionalProperties": false
+                        }
                     }
-                }]
+                ]
             }),
         )),
         "resources/list" => Some(response(
@@ -154,8 +210,16 @@ fn handle(message: &Value) -> Option<Value> {
         }
         "tools/call" => {
             let params = message.get("params").cloned().unwrap_or(Value::Null);
-            if params.get("name").and_then(Value::as_str) != Some("ocr_image") {
-                return Some(error(&request_id, -32602, "Unknown tool"));
+            let tool_name = params.get("name").and_then(Value::as_str).unwrap_or("");
+            match tool_name {
+                "workflow_validate" => {
+                    return Some(handle_workflow_validate(&request_id, &params));
+                }
+                "workflow_run" => {
+                    return Some(handle_workflow_run(&request_id, &params));
+                }
+                "ocr_image" => {}
+                _ => return Some(error(&request_id, -32602, "Unknown tool")),
             }
 
             let args = params.get("arguments").cloned().unwrap_or(Value::Null);
@@ -250,6 +314,210 @@ fn handle(message: &Value) -> Option<Value> {
             }
         }
         _ => Some(error(&request_id, -32601, "Method not found")),
+    }
+}
+
+/// Maximum decoded bytes accepted per workflow input file (12 MiB).
+const MAX_WORKFLOW_FILE_BYTES: usize = 12 * 1024 * 1024;
+
+/// Build the OCR service a workflow profile requires.
+///
+/// Mirrors the server's `build_workflow_service`: neural-only profiles need
+/// the `neural` feature and model assets; everything else uses the default
+/// deterministic registry.
+fn build_workflow_service(profile: &clearocr_app::WorkflowProfile) -> Result<OcrService, String> {
+    if clearocr_app::workflow::profile_needs_neural(profile) {
+        #[cfg(feature = "neural")]
+        {
+            let model_dir =
+                std::env::var("CLEAROCR_MODEL_DIR").unwrap_or_else(|_| "models".to_owned());
+            let ort_lib = std::env::var("CLEAROCR_ORT_LIB")
+                .unwrap_or_else(|_| "libonnxruntime.so".to_owned());
+            let registry = clearocr_app::registry_with_neural(
+                std::path::Path::new(&model_dir),
+                std::path::Path::new(&ort_lib),
+            )
+            .map_err(|e| format!("neural engine unavailable: {e}"))?;
+            return Ok(OcrService::with_engine(
+                OcrOptions::default(),
+                registry,
+                clearocr_app::NEURAL_ENGINE_ID,
+            ));
+        }
+        #[cfg(not(feature = "neural"))]
+        {
+            return Err(format!(
+                "workflow names engine '{}' which requires the `neural` feature; rebuild with --features neural",
+                clearocr_app::NEURAL_ENGINE_ID
+            ));
+        }
+    }
+    Ok(OcrService::new(OcrOptions::default()))
+}
+
+/// Handle the `workflow_validate` tool: parse and validate a profile without
+/// running it.
+fn handle_workflow_validate(request_id: &Value, params: &Value) -> Value {
+    let args = params.get("arguments").cloned().unwrap_or(Value::Null);
+    let Some(profile_value) = args.get("profile") else {
+        return error(request_id, -32602, "profile is required");
+    };
+    let profile_text = profile_value.to_string();
+    match clearocr_app::workflow::parse_profile(&profile_text) {
+        Ok(profile) => {
+            if let Err(e) = profile.validate() {
+                return response(
+                    request_id,
+                    json!({
+                        "content": [{"type": "text", "text": format!("invalid profile: {e}")}],
+                        "structuredContent": {"valid": false, "error": e.to_string()},
+                        "isError": true
+                    }),
+                );
+            }
+            response(
+                request_id,
+                json!({
+                    "content": [{"type": "text", "text": format!("profile '{}' is valid", profile.name)}],
+                    "structuredContent": {
+                        "valid": true,
+                        "name": profile.name,
+                        "schema": profile.profile_schema,
+                        "version": profile.profile_version,
+                        "steps": profile.steps.len()
+                    },
+                    "isError": false
+                }),
+            )
+        }
+        Err(e) => response(
+            request_id,
+            json!({
+                "content": [{"type": "text", "text": format!("invalid profile: {e}")}],
+                "structuredContent": {"valid": false, "error": e.to_string()},
+                "isError": true
+            }),
+        ),
+    }
+}
+
+/// Handle the `workflow_run` tool: run a profile over a batch of base64
+/// images and return the per-file report.
+#[allow(clippy::too_many_lines)]
+fn handle_workflow_run(request_id: &Value, params: &Value) -> Value {
+    let args = params.get("arguments").cloned().unwrap_or(Value::Null);
+    let Some(profile_value) = args.get("profile") else {
+        return error(request_id, -32602, "profile is required");
+    };
+    let Some(files_value) = args.get("files").and_then(Value::as_array) else {
+        return error(request_id, -32602, "files is required");
+    };
+    if files_value.is_empty() {
+        return error(request_id, -32602, "at least one input file is required");
+    }
+    let include_text = args
+        .get("include_text")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+
+    let profile_text = profile_value.to_string();
+    let profile = match clearocr_app::workflow::parse_profile(&profile_text) {
+        Ok(profile) => profile,
+        Err(e) => {
+            return response(
+                request_id,
+                json!({
+                    "content": [{"type": "text", "text": format!("invalid profile: {e}")}],
+                    "structuredContent": {"valid": false, "error": e.to_string()},
+                    "isError": true
+                }),
+            );
+        }
+    };
+
+    // Decode and bound-check each file; reject duplicate document ids.
+    let mut inputs = Vec::with_capacity(files_value.len());
+    let mut seen = std::collections::HashSet::new();
+    for file in files_value {
+        let Some(document_id) = file.get("document_id").and_then(Value::as_str) else {
+            return error(request_id, -32602, "each file requires a document_id");
+        };
+        if !seen.insert(document_id) {
+            return error(
+                request_id,
+                -32602,
+                &format!("duplicate document_id: {document_id}"),
+            );
+        }
+        let Some(encoded) = file.get("image_base64").and_then(Value::as_str) else {
+            return error(
+                request_id,
+                -32602,
+                &format!("file '{document_id}' requires image_base64"),
+            );
+        };
+        let Ok(bytes) = STANDARD.decode(encoded) else {
+            return error(
+                request_id,
+                -32602,
+                &format!("file '{document_id}' has invalid base64"),
+            );
+        };
+        if bytes.len() > MAX_WORKFLOW_FILE_BYTES {
+            return error(
+                request_id,
+                -32602,
+                &format!(
+                    "file '{document_id}' exceeds the 12 MiB decoded limit ({} bytes)",
+                    bytes.len()
+                ),
+            );
+        }
+        inputs.push(clearocr_app::WorkflowInput {
+            document_id: document_id.to_owned(),
+            bytes,
+        });
+    }
+
+    let service = match build_workflow_service(&profile) {
+        Ok(service) => service,
+        Err(message) => {
+            return response(
+                request_id,
+                json!({
+                    "content": [{"type": "text", "text": message}],
+                    "isError": true
+                }),
+            );
+        }
+    };
+
+    let cancel = clearocr_app::CancellationToken::new();
+    let runner = clearocr_app::WorkflowRunner::new();
+    match runner.run(&profile, &service, &inputs, &cancel) {
+        Ok(report) => {
+            let report_json = clearocr_app::report_to_json(&report, include_text);
+            response(
+                request_id,
+                json!({
+                    "content": [{"type": "text", "text": format!(
+                        "run complete: {} succeeded, {} failed, {} cancelled",
+                        report.succeeded(),
+                        report.failed(),
+                        report.cancelled_count()
+                    )}],
+                    "structuredContent": report_json,
+                    "isError": false
+                }),
+            )
+        }
+        Err(e) => response(
+            request_id,
+            json!({
+                "content": [{"type": "text", "text": e.to_string()}],
+                "isError": true
+            }),
+        ),
     }
 }
 
@@ -625,5 +893,199 @@ mod tests {
         let mut cursor = std::io::Cursor::new(b"\n\n");
         let first = read_bounded_line(&mut cursor).unwrap().unwrap();
         assert_eq!(first.trim(), "");
+    }
+
+    // ---- Workflow tools (P13-010) ----
+
+    /// A minimal valid `clearocr.workflow` v1 profile as a JSON value.
+    fn valid_profile_json() -> Value {
+        json!({
+            "profile_schema": "clearocr.workflow",
+            "profile_version": 1,
+            "name": "Test Workflow",
+            "steps": [{"kind": "recognize"}],
+            "limits": {"max_files": 20, "max_pages_per_file": 64}
+        })
+    }
+
+    /// A tiny valid PNG (8x8, single color) as base64.
+    fn tiny_png_base64() -> String {
+        use image::{ImageBuffer, Rgba};
+        let img: ImageBuffer<Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_fn(8, 8, |_, _| Rgba([255, 255, 255, 255]));
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        img.write_to(&mut bytes, image::ImageFormat::Png).unwrap();
+        STANDARD.encode(bytes.into_inner())
+    }
+
+    #[test]
+    fn tool_list_exposes_workflow_tools() {
+        let reply = handle(&json!({"jsonrpc":"2.0","id":10,"method":"tools/list"})).unwrap();
+        let tools = reply["result"]["tools"].as_array().unwrap();
+        let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
+        assert!(names.contains(&"ocr_image"));
+        assert!(names.contains(&"workflow_validate"));
+        assert!(names.contains(&"workflow_run"));
+    }
+
+    #[test]
+    fn workflow_validate_accepts_valid_profile() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":11,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_validate",
+                "arguments":{"profile": valid_profile_json()}
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        assert_eq!(reply["result"]["structuredContent"]["valid"], true);
+        assert_eq!(
+            reply["result"]["structuredContent"]["name"],
+            "Test Workflow"
+        );
+    }
+
+    #[test]
+    fn workflow_validate_rejects_invalid_profile() {
+        let mut profile = valid_profile_json();
+        profile["profile_schema"] = json!("wrong");
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":12,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_validate",
+                "arguments":{"profile": profile}
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], true);
+        assert_eq!(reply["result"]["structuredContent"]["valid"], false);
+    }
+
+    #[test]
+    fn workflow_run_completes_with_report() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":13,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_run",
+                "arguments":{
+                    "profile": valid_profile_json(),
+                    "files": [{"document_id": "doc-1", "image_base64": tiny_png_base64()}]
+                }
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        let report = &reply["result"]["structuredContent"];
+        assert_eq!(report["profile_name"], "Test Workflow");
+        assert_eq!(report["files"].as_array().map(Vec::len), Some(1));
+        assert_eq!(report["files"][0]["document_id"], "doc-1");
+        assert_eq!(report["files"][0]["status"], "recognized");
+    }
+
+    #[test]
+    fn workflow_run_rejects_empty_files() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":14,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_run",
+                "arguments":{
+                    "profile": valid_profile_json(),
+                    "files": []
+                }
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn workflow_run_rejects_duplicate_document_id() {
+        let encoded = tiny_png_base64();
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":15,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_run",
+                "arguments":{
+                    "profile": valid_profile_json(),
+                    "files": [
+                        {"document_id": "dup", "image_base64": encoded.clone()},
+                        {"document_id": "dup", "image_base64": encoded}
+                    ]
+                }
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+        assert!(reply["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("duplicate"));
+    }
+
+    #[test]
+    fn workflow_run_rejects_invalid_base64() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":16,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_run",
+                "arguments":{
+                    "profile": valid_profile_json(),
+                    "files": [{"document_id": "doc-1", "image_base64": "not base64"}]
+                }
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+        assert!(reply["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("base64"));
+    }
+
+    #[test]
+    fn workflow_run_include_text_false_bounds_report() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":17,
+            "method":"tools/call",
+            "params":{
+                "name":"workflow_run",
+                "arguments":{
+                    "profile": valid_profile_json(),
+                    "files": [{"document_id": "doc-1", "image_base64": tiny_png_base64()}],
+                    "include_text": false
+                }
+            }
+        }))
+        .unwrap();
+        assert_eq!(reply["result"]["isError"], false);
+        let file = &reply["result"]["structuredContent"]["files"][0];
+        assert!(file.get("document").is_none());
+        assert!(file["document_summary"]["pages"].is_number());
+    }
+
+    #[test]
+    fn unknown_tool_returns_error() {
+        let reply = handle(&json!({
+            "jsonrpc":"2.0",
+            "id":18,
+            "method":"tools/call",
+            "params":{"name":"nonexistent_tool","arguments":{}}
+        }))
+        .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
     }
 }

@@ -46,6 +46,210 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorBody"
+  /v1/workflow/validate:
+    post:
+      summary: Validate a clearocr.workflow v1 profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profile]
+              properties:
+                profile:
+                  type: object
+                  description: A clearocr.workflow v1 profile as a JSON object
+      responses:
+        "200":
+          description: Profile parsed and validated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  name:
+                    type: string
+                  schema:
+                    type: string
+                  version:
+                    type: integer
+                  steps:
+                    type: integer
+        "400":
+          description: Invalid profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+  /v1/workflow/run:
+    post:
+      summary: Run a clearocr.workflow v1 profile over a batch of images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [profile, files]
+              properties:
+                profile:
+                  type: object
+                  description: A clearocr.workflow v1 profile as a JSON object
+                files:
+                  type: array
+                  items:
+                    type: object
+                    required: [document_id, image_base64]
+                    properties:
+                      document_id:
+                        type: string
+                      image_base64:
+                        type: string
+                        contentEncoding: base64
+                include_text:
+                  type: boolean
+                  default: true
+                  description: Whether the report retains full recognized-document text
+      responses:
+        "202":
+          description: Job accepted; poll /v1/jobs/{id} for status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: integer
+                  status:
+                    type: string
+                    enum: [running]
+        "400":
+          description: Invalid profile, base64, duplicate id, or file count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "413":
+          description: A decoded file exceeds the 12 MiB limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "503":
+          description: Neural engine required but unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+  /v1/jobs/{id}:
+    get:
+      summary: Get job status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: integer
+                  status:
+                    type: string
+                    enum: [running, completed, failed, cancelled]
+                  profile_name:
+                    type: string
+                  error:
+                    type: string
+        "404":
+          description: Unknown job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+  /v1/jobs/{id}/result:
+    get:
+      summary: Get job result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job result; the report is present once the job is terminal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: integer
+                  status:
+                    type: string
+                  report:
+                    type: object
+                  error:
+                    type: string
+        "404":
+          description: Unknown job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "409":
+          description: Job is still running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+  /v1/jobs/{id}/cancel:
+    post:
+      summary: Cancel a running job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancellation signalled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: integer
+                  status:
+                    type: string
+                  profile_name:
+                    type: string
+                  error:
+                    type: string
+        "404":
+          description: Unknown job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "409":
+          description: Job is already terminal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
 components:
   schemas:
     OcrRequest:

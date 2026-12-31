@@ -146,6 +146,24 @@ pub enum WorkflowError {
     Cancelled,
 }
 
+/// Engine id of the optional neural recognizer (PP-OCRv6 Small).
+///
+/// Mirrors [`crate::NEURAL_ENGINE_ID`], which is only compiled with the
+/// `inference` feature; defined here so workflow tooling can classify
+/// profiles in lean builds too. A gated test below asserts the two stay in
+/// sync.
+pub const NEURAL_ENGINE_ID: &str = "ppocrv6-small-neural";
+
+/// Whether any recognize step in the profile names the neural engine.
+///
+/// Adapters use this to decide whether to build the neural registry before
+/// running a workflow, instead of each re-deriving the engine-id match.
+pub fn profile_needs_neural(profile: &WorkflowProfile) -> bool {
+    profile.steps.iter().any(|step| {
+        matches!(step, WorkflowStep::Recognize { engine: Some(id) } if id == NEURAL_ENGINE_ID)
+    })
+}
+
 /// Parse and validate a workflow profile from JSON.
 ///
 /// # Errors
@@ -390,6 +408,45 @@ impl WorkflowRunReport {
             .filter(|f| f.status == FileStatus::Cancelled)
             .count()
     }
+}
+
+/// Serialize a run report, optionally stripping recognized-document text.
+///
+/// When `include_text` is `false`, each file's `document` is replaced with a
+/// bounded summary (page count and text length) so the report stays small.
+/// Adapters use this to bound response size without losing per-file status.
+pub fn report_to_json(report: &WorkflowRunReport, include_text: bool) -> serde_json::Value {
+    let mut value = serde_json::to_value(report).unwrap_or_else(|_| serde_json::json!({}));
+    if !include_text {
+        if let Some(files) = value
+            .get_mut("files")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            for file in files {
+                let document = file.as_object_mut().and_then(|obj| obj.remove("document"));
+                if let Some(document) = document {
+                    let pages = document
+                        .get("pages")
+                        .and_then(serde_json::Value::as_array)
+                        .map_or(0, Vec::len);
+                    let text_len = document
+                        .get("text")
+                        .and_then(serde_json::Value::as_str)
+                        .map_or(0, str::len);
+                    let document_id = file.get("document_id").cloned();
+                    let status = file.get("status").cloned();
+                    let error = file.get("error").cloned();
+                    *file = serde_json::json!({
+                        "document_id": document_id,
+                        "status": status,
+                        "error": error,
+                        "document_summary": { "pages": pages, "text_length": text_len },
+                    });
+                }
+            }
+        }
+    }
+    value
 }
 
 /// Executes a validated [`WorkflowProfile`] against the shared service.
@@ -667,6 +724,35 @@ mod tests {
     fn valid_profile_parses() {
         let profile = valid_profile();
         assert!(profile.validate().is_ok());
+    }
+
+    #[test]
+    fn profile_needs_neural_detects_neural_step() {
+        let mut profile = valid_profile();
+        profile.steps = vec![
+            WorkflowStep::Recognize { engine: None },
+            WorkflowStep::Recognize {
+                engine: Some(NEURAL_ENGINE_ID.to_owned()),
+            },
+        ];
+        assert!(profile_needs_neural(&profile));
+    }
+
+    #[test]
+    fn profile_needs_neural_false_for_classical() {
+        let profile = valid_profile();
+        assert!(!profile_needs_neural(&profile));
+        let mut classical = valid_profile();
+        classical.steps = vec![WorkflowStep::Recognize {
+            engine: Some("classical-template-baseline".to_owned()),
+        }];
+        assert!(!profile_needs_neural(&classical));
+    }
+
+    #[cfg(feature = "inference")]
+    #[test]
+    fn neural_engine_id_matches_neural_module() {
+        assert_eq!(NEURAL_ENGINE_ID, crate::NEURAL_ENGINE_ID);
     }
 
     #[test]
