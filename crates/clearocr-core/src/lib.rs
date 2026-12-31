@@ -3,6 +3,7 @@
 pub mod contract;
 pub mod export;
 pub mod extraction;
+pub mod extraction_engine;
 pub mod ir;
 pub mod table_provider;
 
