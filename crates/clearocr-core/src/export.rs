@@ -214,7 +214,11 @@ fn block_to_markdown(block: &Block) -> String {
             output
         }
         BlockKind::Figure { asset, caption } => {
-            let mut output = format!("![{}](asset:{})", caption.as_deref().unwrap_or(""), asset.asset_id);
+            let mut output = format!(
+                "![{}](asset:{})",
+                caption.as_deref().unwrap_or(""),
+                asset.asset_id
+            );
             if let Some(cap) = caption {
                 output.push('\n');
                 output.push_str(cap);
@@ -334,8 +338,7 @@ fn block_to_html(block: &Block) -> String {
                 "<img src=\"asset:{}\" alt=\"{}\">",
                 escape_html(&asset.asset_id),
                 escape_html(caption.as_deref().unwrap_or(""))
-            )
-            ;
+            );
             if let Some(cap) = caption {
                 let _ = writeln!(output, "<figcaption>{}</figcaption>", escape_html(cap));
             }
@@ -347,8 +350,7 @@ fn block_to_html(block: &Block) -> String {
                 "<span class=\"equation\" data-latex=\"{}\">{}</span>",
                 escape_html(latex),
                 escape_html(latex)
-            )
-            ;
+            );
         }
         BlockKind::Code { text, language } => {
             let _ = writeln!(
@@ -358,13 +360,16 @@ fn block_to_html(block: &Block) -> String {
                     .as_ref()
                     .map(|l| format!(" class=\"language-{}\"", escape_html(l)))
                     .unwrap_or_default()
-            )
-            ;
+            );
             output.push_str(&escape_html(text));
             output.push_str("</code></pre>\n");
         }
         BlockKind::Header | BlockKind::Footer => {
-            let tag = if matches!(block.kind, BlockKind::Header) { "header" } else { "footer" };
+            let tag = if matches!(block.kind, BlockKind::Header) {
+                "header"
+            } else {
+                "footer"
+            };
             let _ = writeln!(output, "<{tag}>");
             output.push_str(&spans_to_html(&block.spans));
             let _ = writeln!(output, "</{tag}>");
@@ -454,9 +459,7 @@ fn escape_html(text: &str) -> String {
 /// and other potentially dangerous schemes.
 fn sanitize_url(url: &str) -> String {
     let lower = url.to_lowercase();
-    if lower.starts_with("http://")
-        || lower.starts_with("https://")
-        || lower.starts_with("mailto:")
+    if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("mailto:")
     {
         escape_html(url)
     } else {

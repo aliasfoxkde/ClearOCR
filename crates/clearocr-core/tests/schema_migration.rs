@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::panic)]
 //! Frozen-fixture migration and round-trip tests for the shared OCR contract.
 //!
 //! These tests pin the serialized shape of schema v1 and v2 documents and
@@ -40,7 +41,10 @@ fn v1_fixture_migrates_to_v2_with_identity_transform() {
     assert_eq!(page.lines[0].bounds.y, 4);
     assert_eq!(page.lines[0].glyphs.len(), 2);
     assert_eq!(page.lines[0].glyphs[0].character, "A");
-    assert_eq!(page.lines[0].glyphs[1].acceptance, AcceptanceState::Uncertain);
+    assert_eq!(
+        page.lines[0].glyphs[1].acceptance,
+        AcceptanceState::Uncertain
+    );
 }
 
 #[test]
@@ -74,7 +78,7 @@ fn v2_pdf_fixture_validates_transform_and_geometry() {
             assert_eq!(*rotation_degrees, 90);
             assert_eq!(*render_dpi, 144);
         }
-        other => panic!("expected PDF source, got {other:?}"),
+        other @ PageSource::Raster { .. } => panic!("expected PDF source, got {other:?}"),
     }
 }
 
@@ -89,10 +93,10 @@ fn v2_embedded_text_fixture_has_no_ocr_glyphs() {
         TextOrigin::EmbeddedText { extractor } => {
             assert_eq!(extractor, "pdfjs 6");
         }
-        other => panic!("expected embedded_text origin, got {other:?}"),
+        other @ TextOrigin::Ocr => panic!("expected embedded_text origin, got {other:?}"),
     }
     // Embedded text must not carry OCR glyph scores.
-    assert!(line.glyphs.is_empty());
+    assert_eq!(line.glyphs, Vec::new());
     // The document validates the embedded-text/no-OCR-glyph invariant.
     doc.validate().unwrap();
 }
@@ -108,7 +112,10 @@ fn v2_routing_fixture_preserves_attempts_and_reason() {
     let decision = &routing[0];
     assert_eq!(decision.line_id, "line-1");
     assert_eq!(decision.attempts.len(), 2);
-    assert_eq!(decision.attempts[0].engine_id, "classical-template-baseline");
+    assert_eq!(
+        decision.attempts[0].engine_id,
+        "classical-template-baseline"
+    );
     assert!(!decision.attempts[0].accepted);
     assert_eq!(decision.attempts[1].engine_id, "fallback-engine");
     assert!(decision.attempts[1].accepted);
@@ -119,7 +126,10 @@ fn v2_routing_fixture_preserves_attempts_and_reason() {
 fn unsupported_version_is_rejected() {
     let json = r#"{"schema_version": 99, "document_id": "x", "pages": [], "provenance": {"engine": {"id": "t", "version": "1", "scripts": [], "abstention": true, "calibrated": false}, "schema_version": 99, "transforms": []}, "warnings": []}"#;
     let error = read_document_json(json).unwrap_err();
-    assert!(matches!(error, ContractMigrationError::UnsupportedVersion(99)));
+    assert!(matches!(
+        error,
+        ContractMigrationError::UnsupportedVersion(99)
+    ));
 }
 
 #[test]

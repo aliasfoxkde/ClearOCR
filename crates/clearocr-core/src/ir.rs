@@ -406,9 +406,7 @@ fn map_bounds_to_source(bounds: &BoundingBox, source: &PageSource) -> Option<Sou
         PageSource::Raster {
             raster_to_source, ..
         } => raster_to_source,
-        PageSource::Pdf {
-            raster_to_pdf, ..
-        } => raster_to_pdf,
+        PageSource::Pdf { raster_to_pdf, .. } => raster_to_pdf,
     };
     let corners = [
         Coordinate {
@@ -471,7 +469,9 @@ fn map_bounds_to_source(bounds: &BoundingBox, source: &PageSource) -> Option<Sou
 ///
 /// Returns [`MigrationError::WrongSchemaVersion`] when the document is not
 /// schema v2.
-pub fn migrate_v2_to_v3(document: &crate::contract::OcrDocument) -> Result<Document, MigrationError> {
+pub fn migrate_v2_to_v3(
+    document: &crate::contract::OcrDocument,
+) -> Result<Document, MigrationError> {
     if document.schema_version != crate::contract::SCHEMA_VERSION {
         return Err(MigrationError::WrongSchemaVersion(document.schema_version));
     }

@@ -5,15 +5,11 @@
 //! formats (text, Markdown, HTML, JSON) are correct, deterministic, and
 //! escape text safely.
 
-use clearocr_core::export::{
-    asset_package_manifest, to_html, to_json, to_markdown, to_text, AssetPackageManifest,
-};
+use clearocr_core::contract::{AcceptanceState, BoundingBox, PageSource, Provenance};
+use clearocr_core::export::{asset_package_manifest, to_html, to_json, to_markdown, to_text};
 use clearocr_core::ir::{
-    AssetRef, Block, BlockKind, Document, DocumentMetadata, Page, Span, SpanStyle, SourceIdentity,
+    AssetRef, Block, BlockKind, Document, DocumentMetadata, Page, Span, SpanStyle,
     IR_SCHEMA_VERSION,
-};
-use clearocr_core::contract::{
-    AcceptanceState, BoundingBox, PageSource, Provenance,
 };
 
 fn sample_document() -> Document {
@@ -490,7 +486,10 @@ fn json_projection_preserves_all_structural_data() {
     let decoded: Document = serde_json::from_str(&json).unwrap();
 
     // All structural data must be preserved.
-    assert_eq!(decoded.pages[0].blocks[0].bounds, doc.pages[0].blocks[0].bounds);
+    assert_eq!(
+        decoded.pages[0].blocks[0].bounds,
+        doc.pages[0].blocks[0].bounds
+    );
     assert_eq!(
         decoded.pages[0].blocks[0].source_bounds,
         doc.pages[0].blocks[0].source_bounds

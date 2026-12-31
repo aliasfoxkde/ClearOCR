@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::panic)]
 //! v2→v3 IR migration and round-trip tests.
 //!
 //! These tests verify the explicit migration path from schema v2 OCR
@@ -7,7 +8,7 @@
 
 use clearocr_core::contract::{read_document_json, OcrDocument};
 use clearocr_core::ir::{
-    migrate_v2_to_v3, read_document_ir_json, ContentOrigin, IR_SCHEMA_VERSION, Span,
+    migrate_v2_to_v3, read_document_ir_json, ContentOrigin, Span, IR_SCHEMA_VERSION,
 };
 
 const V2_RASTER: &str = include_str!("fixtures/v2_raster_document.json");
@@ -58,7 +59,10 @@ fn v2_raster_migrates_to_v3_with_geometry_preserved() {
         } => {
             assert_eq!(text, "A");
             assert_eq!(confidence.unwrap(), 0.9);
-            assert_eq!(acceptance.unwrap(), clearocr_core::contract::AcceptanceState::Accepted);
+            assert_eq!(
+                acceptance.unwrap(),
+                clearocr_core::contract::AcceptanceState::Accepted
+            );
             assert_eq!(bounds.unwrap().x, 3);
             assert_eq!(abstention_reason.as_deref(), None);
         }
@@ -74,7 +78,10 @@ fn v2_raster_migrates_to_v3_with_geometry_preserved() {
         } => {
             assert_eq!(text, "B");
             assert_eq!(confidence.unwrap(), 0.4);
-            assert_eq!(acceptance.unwrap(), clearocr_core::contract::AcceptanceState::Uncertain);
+            assert_eq!(
+                acceptance.unwrap(),
+                clearocr_core::contract::AcceptanceState::Uncertain
+            );
             assert_eq!(abstention_reason.as_deref(), Some("low similarity"));
         }
         _ => panic!("expected Text span"),
@@ -118,7 +125,10 @@ fn v2_embedded_text_migrates_without_ocr_scores() {
             extractor: "pdfjs 6".to_owned()
         }
     );
-    assert_eq!(block.raw_text.as_deref(), Some("Embedded text from PDF layer"));
+    assert_eq!(
+        block.raw_text.as_deref(),
+        Some("Embedded text from PDF layer")
+    );
 
     // Embedded text becomes one span with the full line text, no confidence.
     assert_eq!(block.spans.len(), 1);
@@ -152,7 +162,10 @@ fn v2_routing_migrates_with_decisions_preserved() {
     assert_eq!(routing.len(), 1);
     assert_eq!(routing[0].line_id, "line-1");
     assert_eq!(routing[0].attempts.len(), 2);
-    assert_eq!(routing[0].final_state, clearocr_core::contract::AcceptanceState::Accepted);
+    assert_eq!(
+        routing[0].final_state,
+        clearocr_core::contract::AcceptanceState::Accepted
+    );
 }
 
 #[test]
@@ -184,7 +197,10 @@ fn migration_rejects_wrong_schema_version() {
     v2.schema_version = 99;
     let result = migrate_v2_to_v3(&v2);
     assert!(result.is_err());
-    assert!(result.unwrap_err().to_string().contains("expected schema version 2"));
+    assert!(result
+        .unwrap_err()
+        .to_string()
+        .contains("expected schema version 2"));
 }
 
 #[test]

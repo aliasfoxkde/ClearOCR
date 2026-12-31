@@ -4,6 +4,7 @@ pub mod contract;
 pub mod export;
 pub mod extraction;
 pub mod ir;
+pub mod table_provider;
 
 use std::io::Cursor;
 
