@@ -4,7 +4,8 @@
 # allow-list records the license expressions accepted across the dependency
 # graph. Every entry is OSI-approved or a widely accepted permissive license;
 # copyleft (GPL/AGPL/LGPL) and unknown/proprietary licenses are deliberately
-# excluded. Run `cargo deny check licenses` to validate.
+# excluded. The supply-chain CI job runs `cargo deny check licenses bans
+# sources advisories` on every push and pull request.
 #
 # NOTE: expressions are matched against the *resolved* license of each crate.
 # A crate offering "MIT OR Apache-2.0 OR LGPL-2.1-or-later" is acceptable
@@ -44,6 +45,12 @@ confidence-threshold = 0.8
 [licenses.private]
 ignore = true
 registries = []
+
+[advisories]
+version = 2
+# Known vulnerabilities are denied with no standing exceptions. Any future
+# ignore must name the advisory ID and carry a written justification here.
+ignore = []
 
 [bans]
 multiple-versions = "warn"
