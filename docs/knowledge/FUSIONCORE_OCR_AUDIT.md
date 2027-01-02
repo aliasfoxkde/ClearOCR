@@ -81,7 +81,7 @@ Headline relevance: FusionCore independently converges on the same routing philo
 
 Gated by APP-024 (fast-path upgrades require corpus-matched evidence). Ordered by value/cost:
 
-1. **Sauvola binarization** — fixes the uneven-lighting failure class. Deterministic, <10 ms, dependency-free. Highest value.
+1. **Sauvola binarization** — fixes the uneven-lighting failure class. Deterministic, <10 ms, dependency-free. Highest value. **Implemented 2027-01-01** as an opt-in `--binarization sauvola` CLI flag (`BinarizationMode` in `clearocr-classical`; Otsu remains the default). Tier-C evidence (`experiments/paddleocr/corpus/tier_c/classical_{otsu,sauvola}_<split>.json`, harness `measure_classical.py`): line recall improves on the held-out split (0.120 → 0.220) and on the low-contrast Nixon fixture (1/10 → 7/10 matched lines), but regresses slightly on development (0.097 → 0.095) and validation (0.056 → 0.048) recall. Exact-line accuracy is 0% under both modes because the 5x7 template alphabet cannot read real fonts; recall is the meaningful signal. Decision: keep Otsu as the default, retain Sauvola as an opt-in for uneven-lighting/low-contrast inputs; revisit if a real-font corpus or template upgrade changes the picture.
 2. **Coarse-to-fine deskew** — ClearOCR has zero rotation tolerance. Deterministic, testable.
 3. **Line-level doubtful signal** (`is_suspicious` / `explained_confidence`) — stronger routing/abstention trigger than per-glyph acceptance alone.
 4. **Pixel-level style classifier** (`LineStyleClassifier`) — the "dynamic rung" routing concept; cheap, no extra model.
@@ -99,3 +99,4 @@ Gated by APP-024 (fast-path upgrades require corpus-matched evidence). Ordered b
 ## Change log
 
 - 2027-01-01: Initial audit of `fusioncore-ocr-src` for deterministic-path and routing techniques; verified file/symbol references; recorded sort-safety audit result.
+- 2027-01-01: Sauvola binarization implemented as opt-in (`--binarization sauvola`); Tier-C Otsu-vs-Sauvola measurement recorded above.

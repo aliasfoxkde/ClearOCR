@@ -10,6 +10,25 @@ const W: usize = 5;
 const H: usize = 7;
 const CELLS: usize = W * H;
 
+/// Binarization strategy used before segmentation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BinarizationMode {
+    /// Single global threshold from Otsu's method.
+    #[default]
+    Otsu,
+    /// Local adaptive threshold (Sauvola), robust to uneven lighting.
+    Sauvola,
+}
+
+/// Sauvola local binarization parameters.
+///
+/// `SAUVOLA_WINDOW` is the side length (in pixels) of the local neighborhood
+/// used for mean/stddev estimation; `SAUVOLA_K` scales the stddev term. The
+/// values follow the classical Sauvola formulation tuned for printed text at
+/// typical scan resolutions.
+const SAUVOLA_WINDOW: usize = 25;
+const SAUVOLA_K: f32 = 0.2;
+
 /// Configuration options for the classical OCR recognizer.
 #[derive(Debug, Clone)]
 pub struct OcrOptions {
@@ -17,6 +36,8 @@ pub struct OcrOptions {
     pub min_glyph_score: f32,
     /// Minimum connected-component area in pixels to consider as a glyph.
     pub min_component_area: u32,
+    /// Binarization strategy; defaults to the global Otsu threshold.
+    pub binarization: BinarizationMode,
 }
 
 impl Default for OcrOptions {
@@ -24,6 +45,7 @@ impl Default for OcrOptions {
         Self {
             min_glyph_score: 0.66,
             min_component_area: 3,
+            binarization: BinarizationMode::default(),
         }
     }
 }
@@ -56,7 +78,8 @@ pub struct GlyphResult {
 pub struct OcrResult {
     /// Recognized text with lines separated by newlines.
     pub text: String,
-    /// Otsu threshold used for binarization.
+    /// Global Otsu threshold of the image (diagnostic; the active
+    /// binarization may be local Sauvola, which has no single threshold).
     pub threshold: u8,
     /// Whether all glyphs met the acceptance threshold.
     pub accepted: bool,
@@ -110,10 +133,10 @@ struct LineItem {
 
 /// Recognize printed Latin text in the given image using classical OCR.
 ///
-/// Binarizes with Otsu thresholding, segments connected components, groups
-/// them into lines, and matches each component against a 5x7 template
-/// alphabet. Glyphs below the acceptance threshold are replaced with the
-/// Unicode replacement character.
+/// Binarizes with the configured strategy (global Otsu by default, or local
+/// Sauvola), segments connected components, groups them into lines, and
+/// matches each component against a 5x7 template alphabet. Glyphs below the
+/// acceptance threshold are replaced with the Unicode replacement character.
 ///
 /// # Errors
 ///
@@ -132,7 +155,10 @@ pub fn recognize(image: &DynamicImage, options: &OcrOptions) -> Result<OcrResult
     }
 
     let threshold = otsu_threshold(&gray);
-    let binary: Vec<bool> = gray.pixels().map(|pixel| pixel[0] <= threshold).collect();
+    let binary = match options.binarization {
+        BinarizationMode::Otsu => gray.pixels().map(|pixel| pixel[0] <= threshold).collect(),
+        BinarizationMode::Sauvola => sauvola_binary(&gray, SAUVOLA_WINDOW, SAUVOLA_K),
+    };
     let mut components = connected_components(&binary, width, height);
     components = merge_vertical_marks(components);
     components.retain(|component| {
@@ -414,6 +440,62 @@ fn otsu_threshold(gray: &GrayImage) -> u8 {
         }
     }
     threshold
+}
+
+/// Binarizes with Sauvola local adaptive thresholding.
+///
+/// For each pixel the threshold is `mean * (1 + k * (stddev / 128 - 1))`
+/// over a `window x window` neighborhood (clamped at borders). This keeps
+/// ink separable from paper under uneven lighting or shadows, where a single
+/// global threshold merges dark paper into the ink class.
+///
+/// Summed-area tables make the whole image O(width * height).
+fn sauvola_binary(gray: &GrayImage, window: usize, k: f32) -> Vec<bool> {
+    let width = gray.width() as usize;
+    let height = gray.height() as usize;
+    let stride = width + 1;
+    // Summed-area tables of intensity and squared intensity.
+    let mut sum = vec![0u64; stride * (height + 1)];
+    let mut sum_sq = vec![0u64; stride * (height + 1)];
+    for y in 0..height {
+        let mut row_sum = 0u64;
+        let mut row_sq = 0u64;
+        for x in 0..width {
+            let value = gray.get_pixel(x as u32, y as u32)[0] as u64;
+            row_sum += value;
+            row_sq += value * value;
+            sum[(y + 1) * stride + x + 1] = sum[y * stride + x + 1] + row_sum;
+            sum_sq[(y + 1) * stride + x + 1] = sum_sq[y * stride + x + 1] + row_sq;
+        }
+    }
+    let radius = window / 2;
+    let mut binary = vec![false; width * height];
+    for y in 0..height {
+        let y0 = y.saturating_sub(radius);
+        let y1 = (y + radius + 1).min(height);
+        for x in 0..width {
+            let x0 = x.saturating_sub(radius);
+            let x1 = (x + radius + 1).min(width);
+            let count = ((x1 - x0) * (y1 - y0)) as f64;
+            // Inclusion-exclusion in i64: the intermediate difference can be
+            // negative (bright rows above the window), so u64 saturating
+            // arithmetic would silently corrupt the window sums.
+            let total = sum[y1 * stride + x1] as i64
+                - sum[y0 * stride + x1] as i64
+                - sum[y1 * stride + x0] as i64
+                + sum[y0 * stride + x0] as i64;
+            let total_sq = sum_sq[y1 * stride + x1] as i64
+                - sum_sq[y0 * stride + x1] as i64
+                - sum_sq[y1 * stride + x0] as i64
+                + sum_sq[y0 * stride + x0] as i64;
+            let mean = total as f64 / count;
+            let variance = (total_sq as f64 / count - mean * mean).max(0.0);
+            let stddev = variance.sqrt();
+            let threshold = mean * (1.0 + k as f64 * (stddev / 128.0 - 1.0));
+            binary[y * width + x] = gray.get_pixel(x as u32, y as u32)[0] as f64 <= threshold;
+        }
+    }
+    binary
 }
 
 fn connected_components(binary: &[bool], width: u32, height: u32) -> Vec<Component> {
@@ -1404,5 +1486,49 @@ mod tests {
         };
         let parts = split_wide_component(&binary, width, component, 5.0);
         assert_eq!(parts.len(), 1);
+    }
+
+    #[test]
+    fn default_binarization_is_otsu() {
+        assert_eq!(OcrOptions::default().binarization, BinarizationMode::Otsu);
+    }
+
+    #[test]
+    fn sauvola_separates_ink_under_uneven_lighting() {
+        // Left half bright paper (220), right half shadowed paper (80),
+        // ink bars (20) spanning both halves. A global threshold cannot
+        // separate ink from the shadowed paper; Sauvola adapts locally.
+        let width = 120u32;
+        let height = 40u32;
+        let image = GrayImage::from_fn(width, height, |x, y| {
+            let ink = (x % 20) < 3 && y > 5 && y < 35;
+            let paper = if x < width / 2 { 220 } else { 80 };
+            image::Luma([if ink { 20 } else { paper }])
+        });
+        let otsu = otsu_threshold(&image);
+        let otsu_binary: Vec<bool> = image.pixels().map(|p| p[0] <= otsu).collect();
+        // Otsu merges the shadowed paper (80) into the ink class.
+        assert!(otsu_binary[100usize]);
+        let sauvola = sauvola_binary(&image, SAUVOLA_WINDOW, SAUVOLA_K);
+        // Sauvola keeps both paper regions white and the ink bars black.
+        assert!(!sauvola[100usize]);
+        assert!(!sauvola[50usize]);
+        assert!(sauvola[20 * width as usize + 1]);
+    }
+
+    #[test]
+    fn sauvola_mode_is_deterministic_and_recognizes_glyphs() {
+        let image = GrayImage::from_fn(60, 40, |x, y| {
+            let ink = (10..15).contains(&x) && (10..17).contains(&y);
+            image::Luma([if ink { 0 } else { 255 }])
+        });
+        let options = OcrOptions {
+            binarization: BinarizationMode::Sauvola,
+            ..Default::default()
+        };
+        let first = recognize(&DynamicImage::ImageLuma8(image.clone()), &options).unwrap();
+        let second = recognize(&DynamicImage::ImageLuma8(image), &options).unwrap();
+        assert_eq!(first.text, second.text);
+        assert!(!first.glyphs.is_empty());
     }
 }
