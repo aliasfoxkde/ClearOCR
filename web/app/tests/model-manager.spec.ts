@@ -63,8 +63,9 @@ test("shows the pinned manifest and fetches on first use without confirmation", 
   await expect(page.locator("#model-license")).toHaveText("Apache-2.0 · PaddlePaddle");
   await expect(page.locator("#model-size")).toHaveText("29.7 MB");
   await expect(page.locator("#model-state-badge")).toHaveText("Not installed");
-  await expect(page.locator("#model-artifact-list li")).toHaveCount(3);
+  await expect(page.locator("#model-artifact-list li")).toHaveCount(4);
   await expect(page.locator("#model-artifact-list")).toContainText("det.onnx");
+  await expect(page.locator("#model-artifact-list")).toContainText("det.yml");
   await expect(page.locator("#model-artifact-list")).toContainText("rec.onnx");
   await expect(page.locator("#model-artifact-list")).toContainText("rec.yml");
   // First use fetches automatically: no confirmation dialog, a request is made.
