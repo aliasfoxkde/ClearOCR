@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: Create a GitHub pre-release for a v* tag after package validation
+        description: Create a GitHub release for a v* tag after package validation
         type: boolean
         default: false
       release_tag:
@@ -225,6 +225,7 @@ jobs:
           printf '{"name":"ClearOCR web preview","version":"%s","source_commit":"%s","browser_ocr_connected":true,"pwa":true}\n' "$VERSION" "$COMMIT" > dist/release-manifest.json
           cp dist/release-manifest.json site/release-manifest.json
           cp docs/RELEASE_ARTIFACTS.md site/RELEASE_CAPABILITIES.md
+          cp LICENSE site/LICENSE
           cd site && zip -qr "../dist/clearocr-web-preview-${VERSION}.zip" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

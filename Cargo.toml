@@ -55,7 +55,7 @@ axum = "0.8"
 wasm-bindgen = "0.2"
 utoipa = { version = "6", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "10", features = ["axum"] }
-clearocr-app = { path = "crates/clearocr-app" }
-clearocr-classical = { path = "crates/clearocr-classical" }
-clearocr-core = { path = "crates/clearocr-core" }
-clearocr-model = { path = "crates/clearocr-model" }
+clearocr-app = { version = "0.1.0", path = "crates/clearocr-app" }
+clearocr-classical = { version = "0.1.0", path = "crates/clearocr-classical" }
+clearocr-core = { version = "0.1.0", path = "crates/clearocr-core" }
+clearocr-model = { version = "0.1.0", path = "crates/clearocr-model" }
