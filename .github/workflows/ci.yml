@@ -48,8 +48,8 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       - name: Install cargo-deny
         run: cargo install cargo-deny --version 0.20.2 --locked
-      - name: Check licenses, bans and sources
-        run: cargo deny check licenses bans sources
+      - name: Check licenses, bans, sources and advisories
+        run: cargo deny check licenses bans sources advisories
   corpus-harness:
     name: OCR corpus harness tests
     runs-on: ubuntu-latest
