@@ -69,3 +69,26 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Typecheck and verify production app paths
         run: npm run verify
+  pdfium-integration:
+    name: PDFium integration (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - name: Download and verify pinned PDFium 8179 (Windows x64)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-win-x64.tgz"
+          $expected = "836a77c9053f624839c66010cddea7b675628a36b8831d2330178bb169d241b6"
+          Invoke-WebRequest -Uri $url -OutFile pdfium-win-x64.tgz
+          $actual = (Get-FileHash -Algorithm SHA256 pdfium-win-x64.tgz).Hash.ToLower()
+          if ($actual -ne $expected) { throw "PDFium archive SHA-256 mismatch: expected $expected, got $actual" }
+          New-Item -ItemType Directory -Force pdfium-runtime | Out-Null
+          tar -xzf pdfium-win-x64.tgz -C pdfium-runtime
+          if (-not (Test-Path pdfium-runtime/bin/pdfium.dll)) { throw "pdfium-runtime/bin/pdfium.dll missing after extraction" }
+      - name: Run gated PDFium integration test
+        shell: pwsh
+        env:
+          CLEAROCR_PDFIUM_PATH: ${{ github.workspace }}\pdfium-runtime\bin\pdfium.dll
+        run: cargo test -p clearocr-pdf --test pdfium_runtime -- --ignored
