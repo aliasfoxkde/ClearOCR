@@ -63,6 +63,8 @@ The native PDF path (APP-021) is a contract/render prototype gated on a **separa
 
    After both fixes the gated test passes (`1 passed`), `cargo clippy -p clearocr-pdf --all-targets` is clean, and the full `clearocr-pdf` suite is green. The runtime is still **not** packaged or claimed as a release feature; the notice/security/compatibility review and per-target runs remain open.
 
+   **Windows x64 validation (2027-01-02):** the Windows PDFium 8179 archive (`pdfium-win-x64.tgz`, release tag `chromium/8179`, distributor `bblanchon/pdfium-binaries`) was downloaded and its SHA-256 recorded as `836a77c9053f624839c66010cddea7b675628a36b8831d2330178bb169d241b6` (4,046,589 bytes). A dedicated CI job (`pdfium-integration` in `.github/workflows/ci.yml`, `windows-latest`) downloads the pinned archive, verifies the SHA-256, extracts it into `pdfium-runtime/` and runs the gated integration test (`cargo test -p clearocr-pdf --test pdfium_runtime -- --ignored`) with `CLEAROCR_PDFIUM_PATH` pointed at `pdfium-runtime/bin/pdfium.dll`. This closes the Windows load-validation gap for APP-021 as a repeatable CI gate; the download is test-only and explicit, never an application runtime download. Packaging, notice closure and the release-feature claim remain open.
+
 **Release gate:** native PDF support may only be claimed once the packaged runtime passes the notice/security/compatibility review and the gated test on each target. Until then, `docs/RELEASE_ARTIFACTS.md` correctly states the preview release does not claim native PDF support.
 
 ### lopdf — useful but not the primary renderer
