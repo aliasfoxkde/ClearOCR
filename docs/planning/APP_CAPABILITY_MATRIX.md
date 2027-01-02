@@ -54,7 +54,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 |---|---|---|
 | Uppercase Latin (A–Z) | Experimental | Fixed 5×7 template set. |
 | Digits (0–9) | Experimental | Fixed 5×7 template set. |
-| Lowercase Latin | Unsupported | No template distinction; not claimed. |
+| Lowercase Latin | Experimental | Fixed 5×7 template set; 26 distinct lowercase templates round-trip tested. Real-world font variation and confusable glyphs (l/I/1, O/0) unvalidated. |
 | Broad punctuation | Unsupported | Not handled reliably. |
 | Handwriting / cursive | Unsupported | Out of scope. |
 | Multilingual / non-Latin | Unsupported | Out of scope. |
@@ -101,7 +101,7 @@ policy. Desktop and mobile-class memory measurement is pending.
 ## Non-goals for v1
 
 - General-purpose or arbitrary-font OCR.
-- Handwriting, cursive, lowercase distinctions, or multilingual text.
+- Handwriting, cursive, or multilingual text.
 - Table structure, layout regions, or semantic document extraction.
 - Cloud OCR, accounts, telemetry, or silent model downloads.
 - Calibrated probability claims without a measured calibration step.

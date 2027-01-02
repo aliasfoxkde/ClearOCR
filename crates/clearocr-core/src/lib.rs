@@ -10,7 +10,7 @@ pub mod table_provider;
 
 use std::io::Cursor;
 
-pub use clearocr_classical::{GlyphResult, OcrError, OcrOptions, OcrResult};
+pub use clearocr_classical::{BinarizationMode, GlyphResult, OcrError, OcrOptions, OcrResult};
 pub use contract::{
     from_classical_result, read_document_json, AcceptanceState, AffineTransform, BoundingBox,
     ContractError, ContractMigrationError, Coordinate, EngineAttempt, EngineDescriptor,

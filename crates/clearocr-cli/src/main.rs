@@ -12,7 +12,7 @@
 
 use clap::{Parser, Subcommand};
 use clearocr_app::OcrService;
-use clearocr_core::OcrOptions;
+use clearocr_core::{BinarizationMode, OcrOptions};
 use std::io::Read as _;
 use std::path::Path;
 use std::path::PathBuf;
@@ -49,6 +49,13 @@ struct Args {
     /// Minimum template similarity in [0, 1]; not a calibrated probability.
     #[arg(long, default_value_t = 0.66)]
     min_score: f32,
+    /// Binarization strategy for the classical engine.
+    ///
+    /// `otsu` (default) uses a single global threshold; `sauvola` uses local
+    /// adaptive thresholding, which is more robust to uneven lighting and
+    /// shadows at the cost of extra computation.
+    #[arg(long, default_value = "otsu", value_parser = ["otsu", "sauvola"])]
+    binarization: String,
     /// Emit complete structured output as JSON.
     #[arg(long)]
     json: bool,
@@ -279,24 +286,38 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             #[cfg(feature = "neural")]
             &ort_lib,
         ),
-        None => run_ocr(
-            args.input,
-            args.min_score,
-            args.json,
-            &args.engine,
-            args.router_fallback.as_deref(),
-            #[cfg(feature = "neural")]
-            &args.model_dir,
-            #[cfg(feature = "neural")]
-            &args.ort_lib,
-        ),
+        None => {
+            if !args.min_score.is_finite() || !(0.0..=1.0).contains(&args.min_score) {
+                return Err("--min-score must be a finite number between 0 and 1".into());
+            }
+            let options = OcrOptions {
+                min_glyph_score: args.min_score,
+                binarization: if args.binarization == "sauvola" {
+                    BinarizationMode::Sauvola
+                } else {
+                    BinarizationMode::Otsu
+                },
+                ..Default::default()
+            };
+            run_ocr(
+                args.input,
+                options,
+                args.json,
+                &args.engine,
+                args.router_fallback.as_deref(),
+                #[cfg(feature = "neural")]
+                &args.model_dir,
+                #[cfg(feature = "neural")]
+                &args.ort_lib,
+            )
+        }
     }
 }
 
 #[allow(clippy::print_stdout, clippy::print_stderr)]
 fn run_ocr(
     input: Option<PathBuf>,
-    min_score: f32,
+    options: OcrOptions,
     json: bool,
     engine: &str,
     router_fallback: Option<&str>,
@@ -309,9 +330,6 @@ fn run_ocr(
                 .into(),
         );
     };
-    if !min_score.is_finite() || !(0.0..=1.0).contains(&min_score) {
-        return Err("--min-score must be a finite number between 0 and 1".into());
-    }
 
     let bytes = if input == Path::new("-") {
         read_stdin_limited()?
@@ -328,11 +346,7 @@ fn run_ocr(
         }
         std::fs::read(&input).map_err(|e| format!("cannot read input {}: {e}", input.display()))?
     };
-    let options = OcrOptions {
-        min_glyph_score: min_score,
-        ..Default::default()
-    };
-
+    let accept_threshold = options.min_glyph_score;
     let service = if engine == NEURAL_ENGINE_ID {
         #[cfg(feature = "neural")]
         {
@@ -341,7 +355,7 @@ fn run_ocr(
             let service = OcrService::with_engine(options, registry, NEURAL_ENGINE_ID);
             if let Some(fallback) = router_fallback {
                 service.with_router(clearocr_app::router::RouterConfig {
-                    accept_threshold: min_score,
+                    accept_threshold,
                     fallback_engine: Some(fallback.to_owned()),
                 })
             } else {
@@ -359,7 +373,7 @@ fn run_ocr(
         let service = OcrService::with_engine(options, clearocr_app::default_registry(), engine);
         if let Some(fallback) = router_fallback {
             service.with_router(clearocr_app::router::RouterConfig {
-                accept_threshold: min_score,
+                accept_threshold,
                 fallback_engine: Some(fallback.to_owned()),
             })
         } else {

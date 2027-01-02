@@ -26,6 +26,8 @@
   },
   "dependencies": {
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "onnxruntime-web": "1.31.1"
   }
 }

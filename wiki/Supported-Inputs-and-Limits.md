@@ -9,7 +9,7 @@ The current deterministic recognizer is an experimental fixed 5×7 template base
 
 ## Not supported or not validated
 - Native PDFium PDF-to-OCR on Windows (Linux validated); representative real-world PDF acceptance testing.
-- Handwriting, cursive, lowercase distinctions, broad punctuation, detached marks, or touching glyphs.
+- Handwriting, cursive, confusable glyph shapes in arbitrary fonts (e.g. l/I/1, O/0), broad punctuation, detached marks, or touching glyphs.
 - Arbitrary fonts, stylized text, multilingual scripts, or general documents.
 - Tables, columns, forms, reading-order inference, or document structure.
 - Skewed, blurred, noisy, low-resolution, or photographed documents.

@@ -60,6 +60,16 @@ export const PP_OCRV6_SMALL: ModelManifest = {
       sizeBytes: 9_880_512,
     },
     {
+      // Browser-only artifact: the PaddleOCR.js custom-model contract requires
+      // an inference.yml beside every inference.onnx inside the model tar.
+      // The native Rust path loads the ONNX graph directly and does not need
+      // it, so the Rust manifest (clearocr-model acquisition) omits it.
+      filename: "det.yml",
+      url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx/resolve/28fe5895c24fd108c19eb3e8479f4ab385fbfc62/inference.yml",
+      sha256: "193f435274bf9f0b5f71a929bbfbcf148282df7e633b34e7c373e8f44741b516",
+      sizeBytes: 885,
+    },
+    {
       filename: "rec.onnx",
       url: "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/inference.onnx",
       sha256: "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
@@ -112,6 +122,26 @@ export async function installedArtifacts(manifest: ModelManifest): Promise<Set<s
 
 export async function removeModels(): Promise<void> {
   await caches.delete(MODEL_CACHE_NAME);
+}
+
+/**
+ * Read every verified artifact of `manifest` from the model cache. Throws
+ * when an artifact is missing or fails re-verification, so callers never
+ * hand unverified bytes to an engine.
+ */
+export async function loadModelArtifacts(manifest: ModelManifest): Promise<Record<string, ArrayBuffer>> {
+  const cache = await openModelCache();
+  const artifacts: Record<string, ArrayBuffer> = {};
+  for (const artifact of manifest.artifacts) {
+    const response = await cache.match(artifact.filename);
+    if (!response) throw new Error(`Model artifact ${artifact.filename} is not cached.`);
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength !== artifact.sizeBytes || (await sha256Hex(buffer)) !== artifact.sha256) {
+      throw new Error(`Model artifact ${artifact.filename} failed verification; remove and re-fetch the models.`);
+    }
+    artifacts[artifact.filename] = buffer;
+  }
+  return artifacts;
 }
 
 export interface DownloadProgress {

@@ -7,6 +7,12 @@ import {
   type RotationDegrees,
   type TransformMapping,
 } from "./image-preparation";
+import {
+  createNeuralEngine,
+  imageDimensions,
+  mapNeuralDocument,
+  type NeuralEngine,
+} from "./neural-engine";
 import { buildSearchablePdf } from "./searchable-pdf";
 import {
   DEFAULT_PROFILE,
@@ -128,6 +134,12 @@ const resultEmpty = element<HTMLDivElement>("result-empty");
 const resultContent = element<HTMLDivElement>("result-content");
 const recognitionStatus = element<HTMLElement>("recognition-status");
 const thresholdInput = element<HTMLInputElement>("threshold");
+const engineSelect = element<HTMLSelectElement>("engine-select");
+const statusEngine = element<HTMLElement>("status-engine");
+// Keep the status-bar engine label in sync with the selected engine.
+engineSelect.addEventListener("change", () => {
+  statusEngine.textContent = engineSelect.value === "neural" ? "PP-OCRv6 Small neural" : "Deterministic baseline";
+});
 const exportControls = element<HTMLDivElement>("recognition-export");
 const exportScopeSelect = element<HTMLSelectElement>("export-scope");
 // Page manager (P12-006): thumbnails, reorder, delete, duplicate over the working set.
@@ -2058,8 +2070,32 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
   }
   cancelled = false;
   const startedAt = performance.now();
-  const worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
-  activeWorker = worker;
+  const useNeural = engineSelect.value === "neural";
+  // The neural engine runs inside the PaddleOCR.js worker (its own thread);
+  // the classical engine runs in the dedicated OCR worker. Only one is
+  // active at a time, so `activeWorker` guards both paths.
+  let worker: Worker | undefined;
+  let neuralEngine: NeuralEngine | undefined;
+  if (useNeural) {
+    recognitionStatus.textContent = "Preparing the neural engine (fetching and verifying model artifacts on first use)…";
+    try {
+      neuralEngine = await createNeuralEngine((progress) => {
+        recognitionStatus.textContent = progress
+          ? `Fetching model artifact ${progress.filename} (${formatBytes(progress.receivedBytes)} of ${formatBytes(progress.totalBytes)})…`
+          : "Preparing the neural engine…";
+      });
+    } catch (error) {
+      recognitionStatus.textContent = `Neural engine unavailable: ${error instanceof Error ? error.message : "unknown error"}. The deterministic baseline is still available.`;
+      return "cancelled";
+    }
+    if (cancelled) {
+      await neuralEngine?.dispose();
+      return "cancelled";
+    }
+  } else {
+    worker = new Worker(new URL("./ocr-worker.ts", import.meta.url), { type: "module" });
+    activeWorker = worker;
+  }
   if (mode === "replace-all") clearResults();
   else removeResultsNamed(names);
   resultContent.hidden = false;
@@ -2087,7 +2123,15 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
         }
 
         if (cancelled) break;
-        const result = await waitForRecognition(worker, bytes, minimumScore);
+        let result: OcrDocument;
+        if (neuralEngine) {
+          const blob = new Blob([bytes], { type: "image/png" });
+          const lines = await neuralEngine.predict(blob);
+          const { width, height } = await imageDimensions(bytes);
+          result = mapNeuralDocument(lines, width, height, `neural-${file.name}`);
+        } else {
+          result = await waitForRecognition(worker!, bytes, minimumScore);
+        }
 
         // Map results back to source coordinates if preparation was applied
         if (mapping) {
@@ -2113,14 +2157,16 @@ async function runRecognition(files: readonly File[], mode: RecognitionMode, pdf
       completed += 1;
     }
     const elapsed = ((performance.now() - startedAt) / 1000).toFixed(1);
+    const engineLabel = useNeural ? "PP-OCRv6 Small neural engine" : "deterministic template engine";
     recognitionStatus.textContent = cancelled
       ? `Recognition cancelled after ${completed} of ${files.length} file(s) in ${elapsed}s.`
-      : `Finished ${completed} of ${files.length} file(s) in ${elapsed}s. The deterministic template engine is experimental.`;
+      : `Finished ${completed} of ${files.length} file(s) in ${elapsed}s. The ${engineLabel} is experimental.`;
     if (!cancelled) void runPageDiagnostics();
     return cancelled ? "cancelled" : "completed";
   } finally {
-    activeWorker?.terminate();
+    worker?.terminate();
     activeWorker = undefined;
+    await neuralEngine?.dispose();
     cancelButton.hidden = true;
     clearButton.disabled = queue.length === 0;
     runButton.disabled = queue.length === 0;

@@ -26,6 +26,19 @@ function isPrecacheCandidate(path: string): boolean {
   if (path.endsWith(".map")) return false;
   if (path === "sw.js") return false;
   if (path.startsWith("assets/pdfjs/")) return false;
+  // The ONNX Runtime wasm binary is large and only needed by the optional
+  // neural engine; the service worker's cache-first handler serves it on
+  // demand instead of precaching it with the app shell.
+  if (path.startsWith("assets/ort/")) return false;
+  // The PaddleOCR.js neural stack is ~51 MB (SDK worker, SDK dist chunk,
+  // ONNX Runtime JS bundle and its hashed wasm) and is pulled in only by the
+  // dynamic import() in neural-engine.ts. Precaching it would force every
+  // visitor to download the optional neural engine with the app shell; the
+  // cache-first fetch handler caches these chunks on first neural use instead.
+  if (path.startsWith("assets/worker-entry-")) return false;
+  if (path.startsWith("assets/dist-")) return false;
+  if (path.startsWith("assets/ort.bundle.min-")) return false;
+  if (path.startsWith("assets/ort-wasm-simd-threaded.jsep-")) return false;
   return true;
 }
 
@@ -49,6 +62,28 @@ function clearocrPwa() {
         .replace("__CLEAROCR_BUILD_ID__", buildId)
         .replace("const PRECACHE = __CLEAROCR_PRECACHE__;", `const PRECACHE = ${JSON.stringify(precache)};`);
       writeFileSync(swPath, rendered);
+    },
+  };
+}
+
+// The neural engine runs ONNX Runtime Web inside the PaddleOCR.js worker.
+// The SDK's inlined runtime is the JSPI ("jsep") build: its Emscripten glue
+// imports ort-wasm-simd-threaded.jsep.mjs and instantiates
+// ort-wasm-simd-threaded.jsep.wasm, resolved against the wasmPaths the app
+// sets (assets/ort/). Copy both so the worker resolves them same-origin and
+// no CDN is ever contacted (local-only). The non-jsep binary is never
+// requested by the SDK worker and has incompatible exports, so it is not
+// copied.
+function copyOrtAssets() {
+  return {
+    name: "clearocr-copy-ort-assets",
+    writeBundle() {
+      const packageRoot = resolve(import.meta.dirname, "node_modules/onnxruntime-web/dist");
+      const outputRoot = resolve(import.meta.dirname, "site/app/assets/ort");
+      mkdirSync(outputRoot, { recursive: true });
+      for (const file of ["ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]) {
+        copyFileSync(resolve(packageRoot, file), resolve(outputRoot, file));
+      }
     },
   };
 }
@@ -92,5 +127,5 @@ export default defineConfig({
     sourcemap: true,
     target: "es2022",
   },
-  plugins: [copyPdfjsAssets(), clearocrPwa()],
+  plugins: [copyPdfjsAssets(), copyOrtAssets(), clearocrPwa()],
 });
