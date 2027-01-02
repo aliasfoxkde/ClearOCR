@@ -1,6 +1,6 @@
 # Third-Party Notices and License Register
 
-The MIT license in [LICENSE](LICENSE) applies to ClearOCR-authored project code unless a file or component states otherwise. It does **not** relicense third-party dependencies, model weights, datasets, fonts, sample documents, or copied reference material.
+The MIT license in [LICENSE](../LICENSE) applies to ClearOCR-authored project code unless a file or component states otherwise. It does **not** relicense third-party dependencies, model weights, datasets, fonts, sample documents, or copied reference material.
 
 ## Rules
 
@@ -46,7 +46,7 @@ Before shipping any model weights, create a model manifest containing:
 - Whether weights may be downloaded, cached, redistributed, modified, or used commercially.
 - Known restrictions and any separate model card / acceptable-use requirements.
 
-The OCRia-nano license is not assumed to be equivalent to MIT or Apache-2.0. Do not bundle or mirror its weights until every component's terms are verified. See [model licensing notes](docs/THIRD_PARTY_AND_MODEL_LICENSES.md).
+The OCRia-nano license is not assumed to be equivalent to MIT or Apache-2.0. Do not bundle or mirror its weights until every component's terms are verified. See [model licensing notes](THIRD_PARTY_AND_MODEL_LICENSES.md).
 
 ## Release checklist
 

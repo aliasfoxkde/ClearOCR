@@ -4,7 +4,7 @@ ClearOCR welcomes focused contributions that improve correctness, reproducibilit
 
 ## Before starting
 
-1. Read the [project overview](README.md), [architecture](docs/ARCHITECTURE.md), and relevant [task specification](TASKS.md).
+1. Read the [project overview](../README.md), [architecture](../docs/ARCHITECTURE.md), and relevant [task specification](../docs/TASKS.md).
 2. Search existing issues and pull requests before proposing duplicate work.
 3. For a substantial change, open an issue or discussion first and agree on scope.
 4. Check the active branch and task status. Do not assume a task is still unclaimed.
@@ -70,7 +70,7 @@ Use Conventional Commit-style prefixes: `feat:`, `fix:`, `docs:`, `test:`, `perf
 
 ## Security and responsible disclosure
 
-Do not file exploitable vulnerabilities in public issues. Follow [SECURITY.md](.github/SECURITY.md).
+Do not file exploitable vulnerabilities in public issues. Follow [SECURITY.md](SECURITY.md).
 
 ## Conduct
 
