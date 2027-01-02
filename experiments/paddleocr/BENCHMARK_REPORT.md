@@ -179,7 +179,7 @@ The scored synthetic set reports 100% exact-line accuracy and zero CER/WER acros
 
 **Confidence caveat:** the raw prediction artifact currently records the same small line `score` value (`0.0001`) across returned lines. Audit score semantics and the scoring/export path before using it for confidence routing. Do not treat it as a recognition probability or feed it to calibration without validation.
 
-Dynamic INT8 Small is not production-usable because detector Resize inputs cause shape mismatches; no quantized accuracy result exists. Medium INT8 static quantization remains future research, not the selected model.
+The earlier "Dynamic INT8 Small detector Resize shape mismatch" was a benchmark-script preprocessing bug (missing det_resize to multiples of 32), resolved 2026-12-23: dynamic INT8 Small measures ~96% exact-line with degradation on complex slices — still not production-usable versus FP16. **Medium INT8 was measured 2027-01-02 and rejected:** static is broken (exact-line 0.000–0.289, CER ~0.30), dynamic is degraded (0.667–0.867, worse than Small INT8 dynamic), latency is 4–7x worse than FP32 and peak RSS 4x baseline. Small FP16 (15.6 MB, lossless) remains the production target. Full matrix: `docs/QUANTIZATION_MATRIX_RESULTS.md` §Medium INT8 Evaluation.
 
 ## Tier-B expanded controlled corpus — 2026-12-27
 

@@ -178,9 +178,17 @@ future investigation would use static quantization with calibration data.
 - FP8 static: blocked by ORT 1.32 bug
 - Q4F16/Q4F8 (mixed 4-bit/FP16/FP8): not supported by ORT for CNNs
 
-Medium INT8 plan revised: FP16 is the immediate win for Small. Medium INT8
-still planned but requires solving ORT FP8/INT4 bugs or waiting for ORT updates.
+**Medium INT8 evaluated and rejected (2027-01-02):** both INT8 schemes were
+converted and run through the full pipeline on the synthetic corpus (first
+working Medium INT8 artifacts; no shape errors). Medium INT8 static is broken
+(exact-line 0.000–0.289, CER ~0.30); Medium INT8 dynamic is degraded
+(exact-line 0.667–0.867, worse than Small INT8 dynamic's 0.958–0.974).
+Latency is 4–7x worse than Medium FP32 and peak RSS 4x baseline (2239 MB).
+The 35.3 MB size is dominated by Small FP16 (15.6 MB, lossless). Medium INT8
+fails the accuracy, latency and memory gates; the plan to replace the Small
+FP32 baseline is superseded — Small FP16 remains the production target.
 Full results: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`
+§Medium INT8 Evaluation; ADR-0005 §Medium INT8 research proposal.
 
 **Cross-tier validation (2026-12-24):** After NAS reconnect, re-verified all
 model checksums (30/30 OK) and re-ran FP32/FP16 pipelines for all three tiers.
@@ -321,7 +329,7 @@ The remote branch `docs/medium-int8-followup` added a re-run of the FP32 PP-OCRv
 
 The re-run reports 100% exact-line and 0 CER/WER across 11 synthetic slices, with peak process RSS of 341.0 MB. This is reproducibility evidence only; it does not replace licensed real-world validation. Keep recall/IoU, timing and memory limitations visible.
 
-Dynamic INT8 Small currently causes a detector Resize shape mismatch, so quantized accuracy is unknown. Medium INT8 static quantization remains exploratory until a working model passes identical-corpus quality, latency, memory and shape-compatibility gates.
+The earlier Dynamic INT8 Small "detector Resize shape mismatch" was a benchmark-script preprocessing bug (missing det_resize to multiples of 32), resolved 2026-12-23; dynamic INT8 Small measures ~96% exact-line. Medium INT8 was measured 2027-01-02 and rejected: static is broken (exact-line 0.000–0.289), dynamic is degraded (0.667–0.867), both fail the quality, latency and memory gates. See §Optional research note above.
 
 The project now has manifest/hash primitives **and** an explicit model download
 transport (`crates/clearocr-model/src/transport.rs`) with atomic install, disk

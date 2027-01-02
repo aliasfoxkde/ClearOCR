@@ -138,6 +138,69 @@ isolated with controlled repeated timing.
 .venv/bin/python corpus/score.py --pred results/quant_<tier>_<scheme>.json --corpus corpus
 ```
 
+## Medium INT8 Evaluation (2027-01-02)
+
+The ADR-0005 follow-up plan ("replace the Small FP32 baseline with PP-OCRv6
+Medium INT8 static quantization") was measured on 2027-01-02 with the full
+pipeline (det + rec + CTC) on the 14-image synthetic corpus, scored with
+`corpus/score.py` (split-aware scorer: development / held-out / validation).
+Both INT8 schemes converted and ran without errors — the first working Medium
+INT8 artifacts.
+
+### Measured results
+
+| Scheme | Size (MB) | Reduction | Exact-line (dev/holdout/val) | CER (dev/holdout/val) | det ms | rec ms | Peak RSS (MB) | Verdict |
+|--------|-----------|-----------|------------------------------|------------------------|--------|--------|---------------|---------|
+| Medium FP32 (ref) | 138.6 | — | 1.000 / 0.917 / 1.000 | 0.000 / 0.026 / 0.000 | 241 | 1028 | 581 | Baseline |
+| Medium INT8 static | 35.3 | 75% | 0.000 / 0.205 / 0.289 | 0.315 / 0.297 / 0.223 | 1469 | 7471 | 2239 | ❌ Broken |
+| Medium INT8 dynamic | 35.3 | 75% | 0.667 / 0.838 / 0.867 | 0.013 / 0.022 / 0.005 | 1466 | 4036 | 2239 | ⚠️ Degraded |
+| Small FP32 (ref) | 31.0 | — | 1.000 / 1.000 / 1.000 | 0.000 / 0.000 / 0.000 | 134 | 377 | — | Production reference |
+| Small INT8 dynamic (ref) | 8.2 | 74% | 0.958 / 0.974 / 0.963 | 0.001 / 0.004 / 0.008 | 252 | 541 | — | Degraded |
+
+### Findings
+
+1. **Medium INT8 static is broken.** Exact-line collapses to 0.000–0.289 with
+   CER ~0.30 — worse than the Small INT8 static result (~60% exact). The
+   MinMax-calibrated static scheme destroys the Medium recognizer the same
+   way it destroyed the Small one, and the larger model does not recover.
+2. **Medium INT8 dynamic is degraded, not viable.** Exact-line 0.667–0.867
+   versus 1.000 for Small FP32. Notably it is *worse* than Small INT8
+   dynamic (0.958–0.974): the larger recognizer degrades more under dynamic
+   INT8, consistent with the space-character dropout failure mode recorded
+   for Small.
+3. **Latency is 4–7x worse than FP32** (det ~1466 ms vs 241 ms; rec
+   4036–7471 ms vs 1028 ms) — the same QDQ-overhead pattern measured on
+   Small. No CPU speedup hypothesis for quantized Medium holds.
+4. **Memory is 4x baseline** (2239 MB vs 581 MB peak RSS), matching the
+   Small INT8 static overhead.
+5. **Size (35.3 MB) is not a win:** Small FP16 is 15.6 MB and lossless;
+   Small FP32 is 31.0 MB and perfect on this corpus.
+
+### Decision
+
+**Medium INT8 is closed as evaluated-and-rejected.** It fails the ADR-0005
+accuracy gate on every split, the latency gate, and the memory gate; its only
+passing metric (size) is dominated by Small FP16. The follow-up plan to
+replace the Small FP32 baseline with Medium INT8 is superseded: **Small
+FP16 (15.6 MB, lossless) remains the production target**, with Small FP32 as
+the fallback reference. No further Medium quantization work is planned;
+revisit only if a real-world licensed corpus shows a Medium-specific accuracy
+advantage that survives quantization.
+
+### Reproduction
+
+```bash
+.venv/bin/python quant_matrix.py --tier medium --schemes int8_static,int8_dynamic
+.venv/bin/python corpus/score.py --corpus corpus --pred results/quant_medium_int8_static.json \
+  --out results/quant_medium_int8_static.scored.json
+.venv/bin/python corpus/score.py --corpus corpus --pred results/quant_medium_int8_dynamic.json \
+  --out results/quant_medium_int8_dynamic.scored.json
+```
+
+Results: `experiments/paddleocr/results/quant_matrix_medium.json`,
+`quant_medium_int8_{static,dynamic}.json` (+ `.scored.json`).
+Environment: ONNX Runtime 1.32.0 (venv), CPU EP, Python 3.13.
+
 ## Hybrid Combinations: Mixed det/rec Schemes (2026-12-24)
 
 Question: can recognition size be reduced below FP16 (10.6 MB)? Tested mixed

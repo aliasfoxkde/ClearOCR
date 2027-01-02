@@ -181,19 +181,39 @@ with `corpus/score.py`:
 This confirms the benchmark numbers recorded in ADR-0005 and the benchmark
 reports.
 
-## Medium INT8 research proposal (2026-12-23)
+## Medium INT8 research proposal (2026-12-23) — evaluated and rejected 2027-01-02
 
-Medium INT8 is a research direction only. It is not the selected target,
+Medium INT8 was a research direction only; it was never the selected target,
 release dependency, or production engine. PP-OCRv6 Small FP32 remains the
 comparison reference. The synthetic Small re-run is reproducibility evidence,
 not real-world quality validation.
 
-Dynamic INT8 Small currently fails on variable detector Resize shapes, so its
-quantized accuracy is unknown. No working Medium INT8 artifact or measured
-quality, latency, or memory result exists. A future evaluation would need
-working static quantization and representative calibration data, then identical
-corpus quality and resource gates. No result should be inferred from estimated
-quantized model size or synthetic FP32 metrics.
+**Measured 2027-01-02** (full pipeline, 14-image synthetic corpus,
+split-aware scorer; first working Medium INT8 artifacts — both schemes
+converted and ran without errors):
+
+| Scheme | Size | Exact-line (dev/holdout/val) | CER (dev/holdout/val) | det/rec ms | Peak RSS |
+|--------|------|------------------------------|------------------------|------------|----------|
+| Medium FP32 (ref) | 138.6 MB | 1.000 / 0.917 / 1.000 | 0.000 / 0.026 / 0.000 | 241 / 1028 | 581 MB |
+| Medium INT8 static | 35.3 MB | 0.000 / 0.205 / 0.289 | 0.315 / 0.297 / 0.223 | 1469 / 7471 | 2239 MB |
+| Medium INT8 dynamic | 35.3 MB | 0.667 / 0.838 / 0.867 | 0.013 / 0.022 / 0.005 | 1466 / 4036 | 2239 MB |
+| Small FP32 (ref) | 31.0 MB | 1.000 / 1.000 / 1.000 | 0.000 / 0.000 / 0.000 | 134 / 377 | — |
+
+Medium INT8 static is broken (exact-line collapses, CER ~0.30 — worse than
+Small INT8 static). Medium INT8 dynamic is degraded (0.667–0.867 exact) and
+*worse* than Small INT8 dynamic (0.958–0.974): the larger recognizer degrades
+more under INT8. Latency is 4–7x worse than FP32 and memory 4x baseline. The
+only passing metric (35.3 MB size) is dominated by Small FP16 (15.6 MB,
+lossless).
+
+**Decision:** Medium INT8 is closed as evaluated-and-rejected. It fails the
+accuracy, latency and memory gates; the follow-up plan to replace the Small
+FP32 baseline with Medium INT8 is superseded. Small FP16 (15.6 MB, lossless)
+remains the production target with Small FP32 as fallback. Revisit only if a
+real-world licensed corpus shows a Medium-specific accuracy advantage that
+survives quantization. Full results:
+`experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md` §Medium INT8
+Evaluation.
 
 See the current limitations and evidence in the [P10 task](../tasks/P10-paddleocr-integration-spike.md)
 and [benchmark report](../../experiments/paddleocr/BENCHMARK_REPORT.md).
@@ -217,13 +237,13 @@ Before production deployment:
 - [Hugging Face Models](https://huggingface.co/PaddlePaddle)
 - [PaddleOCR.js](https://github.com/PaddlePaddle/PaddleOCR.js)
 
-## Independent FP32 Small re-run and quantization status — 2026-12-23
+## Independent FP32 Small re-run and quantization status — 2026-12-23 (updated 2027-01-02)
 
 The one-commit remote branch `docs/medium-int8-followup` added a re-run of the FP32 Small synthetic baseline and raw/scored JSON outputs. These are retained on the release branch for reproducibility. The scored synthetic set reports 100% exact-line and 0 CER/WER, but it remains a small synthetic corpus; it does not establish production OCR accuracy. Detection recall remains below 1.0 on dense receipt/table slices.
 
-Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB total, but the detector fails on variable Resize shapes. Quantized accuracy could not be measured. Medium INT8 static quantization is only a proposal: no working model or quality/latency result exists.
+Dynamic INT8 quantization reduced the Small model files to approximately 8.2 MB total; the earlier "detector fails on variable Resize shapes" report was a preprocessing bug in the benchmark script (missing det_resize to multiples of 32), resolved 2026-12-23 — dynamic INT8 Small measures ~96% exact-line with degradation on complex slices. Medium INT8 was measured 2027-01-02 (see the research proposal section above): static is broken, dynamic is degraded, both fail every gate.
 
-**Decision unchanged:** FP32 Small remains the model comparison reference. Do not select Medium INT8 for production until static quantization loads with dynamic shapes and passes identical-corpus quality, latency, memory and size gates.
+**Decision unchanged:** FP32 Small remains the model comparison reference; Small FP16 is the production target. Medium INT8 is evaluated-and-rejected — no further quantization work on Medium is planned.
 
 ## Model acquisition transport — implemented 2026-12-24
 

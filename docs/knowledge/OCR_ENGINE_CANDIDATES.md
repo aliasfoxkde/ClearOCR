@@ -96,8 +96,8 @@ Until then, retain the deterministic fast path (narrow specialist) and PP-OCRv6 
 
 - The `docs/medium-int8-followup` branch contains a re-run of the FP32 PP-OCRv6 Small synthetic benchmark and machine-readable raw/scored outputs. Carry these artifacts forward as reproducibility evidence.
 - That re-run still uses the project's small synthetic corpus. It is not real-world validation and does not establish a general accuracy claim.
-- Dynamic INT8 quantization reduced the Small artifact footprint in the experiment but the detector fails on variable Resize shapes. Its accuracy impact was therefore not measured.
-- Medium INT8 is only a proposed static-quantization experiment. There is no working Medium INT8 pipeline or measured quality/latency result. It does not replace the Small FP32 reference or block the release.
+- Dynamic INT8 quantization reduced the Small artifact footprint (~8.2 MB) and measures ~96% exact-line with degradation on complex slices (the earlier "detector fails on variable Resize shapes" report was a benchmark-script preprocessing bug, resolved 2026-12-23). FP16 (15.6 MB, lossless) is the production target.
+- Medium INT8 was measured 2027-01-02 and rejected: static is broken (exact-line 0.000–0.289, CER ~0.30), dynamic is degraded (0.667–0.867, worse than Small INT8 dynamic), latency 4–7x worse than FP32, peak RSS 4x baseline. It does not replace the Small FP32/FP16 reference or block the release. Full matrix: `experiments/paddleocr/docs/QUANTIZATION_MATRIX_RESULTS.md`.
 
 ## Sources
 
