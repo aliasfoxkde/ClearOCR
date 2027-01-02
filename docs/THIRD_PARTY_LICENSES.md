@@ -50,9 +50,11 @@ The OCRia-nano license is not assumed to be equivalent to MIT or Apache-2.0. Do 
 
 ## Release checklist
 
-- [ ] Dependency license report generated from the release lockfiles.
-- [ ] All notices included in source and binary distributions as required.
-- [ ] Model manifest and hashes verified.
-- [ ] Dataset and font provenance recorded.
-- [ ] No unknown-license or prohibited artifact is bundled.
-- [ ] SBOM archived with release artifacts.
+Release-time verification list; re-verify every item for each release. Status verified against the v0.7.0 release (2026-12-31) and the supply-chain CI gate (2027-01-02).
+
+- [x] Dependency license report generated from the release lockfiles. — `cargo deny check licenses` validates the resolved lockfile graph against the allow-list in `deny.toml` (enforced by the supply-chain CI job); CycloneDX SBOMs are generated from the lockfiles at release time.
+- [x] All notices included in source and binary distributions as required. — LICENSE ships in every package (tarball, `.deb`, WASM, Windows ZIP, web preview ZIP) and as a top-level release asset; the source tree carries this register and `THIRD_PARTY_AND_MODEL_LICENSES.md`.
+- [x] Model manifest and hashes verified. — `clearocr-model` records a SHA-256 checksum per artifact and verifies bytes on acquisition (`Manifest::verify_checksum`); PP-OCRv6 artifacts are pinned by repository revision and checksum.
+- [x] Dataset and font provenance recorded. — The corpus manifest records fixture provenance and the open-licensed font families used for synthetic renders; the model artifact manifest records repository revision and license tag.
+- [x] No unknown-license or prohibited artifact is bundled. — `cargo deny check licenses bans sources` runs on every push and pull request; copyleft and unknown licenses are excluded by the allow-list.
+- [x] SBOM archived with release artifacts. — The v0.7.0 release assets include per-target CLI/MCP CycloneDX SBOMs, the WASM SBOM and the web SBOM.
