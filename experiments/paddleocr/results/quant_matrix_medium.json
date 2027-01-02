@@ -1,12 +1,22 @@
 {
-  "fp32": {
+  "int8_static": {
     "status": "ok",
-    "det_mb": 62.032837,
-    "rec_mb": 76.554979,
-    "avg_det_ms": 241.43571428571434,
-    "avg_rec_ms": 1028.0,
-    "peak_rss_mb": 581.29296875,
+    "det_mb": 15.833328,
+    "rec_mb": 19.436662,
+    "avg_det_ms": 1468.5214285714283,
+    "avg_rec_ms": 7471.15,
+    "peak_rss_mb": 2238.7578125,
     "errors": 0,
-    "results_file": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/results/quant_medium_fp32.json"
+    "results_file": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/results/quant_medium_int8_static.json"
+  },
+  "int8_dynamic": {
+    "status": "ok",
+    "det_mb": 15.834882,
+    "rec_mb": 19.430264,
+    "avg_det_ms": 1465.5857142857144,
+    "avg_rec_ms": 4036.1714285714284,
+    "peak_rss_mb": 2238.7578125,
+    "errors": 0,
+    "results_file": "/nas/Temp/repos/ClearOCR/experiments/paddleocr/results/quant_medium_int8_dynamic.json"
   }
 }
