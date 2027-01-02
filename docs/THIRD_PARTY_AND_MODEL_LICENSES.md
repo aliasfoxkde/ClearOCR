@@ -25,6 +25,36 @@ This is an engineering checklist, not legal advice. The ClearOCR-authored applic
 - Pin the wrapper version and each PDFium archive revision/hash per OS/architecture. Bundle libraries only after notice closure, compatibility and security review; never fetch the native runtime from an application session.
 - Sources: https://docs.rs/pdfium-render/latest/pdfium_render/, https://github.com/chromium/pdfium/blob/main/LICENSE and https://github.com/bblanchon/pdfium-binaries.
 
+**Pinned runtime archives (build 8179, distributor `bblanchon/pdfium-binaries`, release tag `chromium/8179`):**
+
+| Target | Archive | SHA-256 | Status |
+|--------|---------|---------|--------|
+| Linux x64 | `pdfium-linux-x64.tgz` | `b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b` | Verified 2026-12-27; gated test passes |
+| Windows x64 | `pdfium-win-x64.tgz` | `836a77c9053f624839c66010cddea7b675628a36b8831d2330178bb169d241b6` | Verified 2027-01-02; CI load gate passes (PR #84) |
+
+**Bundled-component notice inventory (2027-01-02):** both archives ship an identical `licenses/` directory with 18 notice files. Every component is permissive; no copyleft (GPL/LGPL/AGPL) component is present, so redistribution alongside MIT-licensed ClearOCR code requires only notice preservation.
+
+| Component | License |
+|-----------|---------|
+| PDFium | BSD-3-Clause (Chromium PDFium) |
+| Abseil | Apache-2.0 |
+| agg23 | Boost-style permissive (copy/use/modify/sell/distribute with notice) |
+| dragonbox | Apache-2.0 with LLVM exception / Boost Software License 1.0 (dual) |
+| fast_float | MIT |
+| FreeType | FreeType License (BSD-style) |
+| HarfBuzz | Old MIT |
+| Highway | Apache-2.0 |
+| ICU | Unicode License V3 (MIT-style) |
+| Little CMS (lcms) | MIT-style |
+| libjpeg-turbo | IJG License + Modified BSD (3-clause) |
+| OpenJPEG | 2-clause BSD |
+| libpng | PNG Reference Library License v2 |
+| llvm-libc | Apache-2.0 with LLVM exception |
+| simdutf | MIT |
+| zlib | zlib License |
+
+Notice closure for the pinned 8179 build is complete: the inventory above is the authoritative component list for any future packaging. The remaining release gates are the security review and per-target compatibility runs recorded in [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md); bundling stays out of release assets (`pdfium_included: false` in `scripts/package-release.py`) until those close.
+
 See [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md) and [ADR-0006](decisions/ADR-0006-pdf-support-architecture.md).
 
 ## Model artifacts
