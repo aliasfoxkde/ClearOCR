@@ -1,0 +1,9 @@
+{
+  "tested_commit": "a75d692",
+  "ci": {
+    "ubuntu-latest": "success",
+    "windows-latest": "success"
+  },
+  "ci_run": "https://github.com/aliasfoxkde/ClearOCR/actions/runs/53259307609",
+  "note": "CI ran on branch feat/cli-scorecard-harness at commit a75d692. The scorecard's M9 check compares the CLI source tree between this commit and HEAD; after squash-merge to main, the trees are identical."
+}
