@@ -1,0 +1,46 @@
+{
+  "corpus": "tier_b",
+  "split": "validation",
+  "binarization": "sauvola",
+  "engine_commit": "2c1b456ede82fb166e019ecd141514fe81bd0040",
+  "measured_at": "2027-01-02T07:55:25+00:00",
+  "fixtures": 5,
+  "gt_lines": 24,
+  "matched_lines": 16,
+  "recall": 0.6666666666666666,
+  "exact_line_accuracy": 0.0,
+  "cer": 0.7663280116110305,
+  "wer": 1.0,
+  "per_fixture": [
+    {
+      "id": "font_letter",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "font_letter_serif",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "dpi_downscaled",
+      "gt_lines": 4,
+      "matched": 4,
+      "exact": 0
+    },
+    {
+      "id": "multicolumn",
+      "gt_lines": 8,
+      "matched": 0,
+      "exact": 0
+    },
+    {
+      "id": "sparse",
+      "gt_lines": 2,
+      "matched": 2,
+      "exact": 0
+    }
+  ]
+}

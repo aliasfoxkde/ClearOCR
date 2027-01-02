@@ -1,0 +1,40 @@
+{
+  "corpus": "tier_b",
+  "split": "held-out",
+  "binarization": "otsu",
+  "engine_commit": "2c1b456ede82fb166e019ecd141514fe81bd0040",
+  "measured_at": "2027-01-02T07:55:23+00:00",
+  "fixtures": 4,
+  "gt_lines": 39,
+  "matched_lines": 12,
+  "recall": 0.3076923076923077,
+  "exact_line_accuracy": 0.0,
+  "cer": 0.6525198938992043,
+  "wer": 1.0,
+  "per_fixture": [
+    {
+      "id": "font_letter_bold",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "font_form_bold",
+      "gt_lines": 6,
+      "matched": 6,
+      "exact": 0
+    },
+    {
+      "id": "receipt",
+      "gt_lines": 10,
+      "matched": 1,
+      "exact": 0
+    },
+    {
+      "id": "invoice_table",
+      "gt_lines": 18,
+      "matched": 0,
+      "exact": 0
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "corpus": "tier_b",
+  "split": "development",
+  "binarization": "sauvola",
+  "engine_commit": "2c1b456ede82fb166e019ecd141514fe81bd0040",
+  "measured_at": "2027-01-02T07:55:24+00:00",
+  "fixtures": 17,
+  "gt_lines": 87,
+  "matched_lines": 77,
+  "recall": 0.8850574712643678,
+  "exact_line_accuracy": 0.0,
+  "cer": 0.6082024432809773,
+  "wer": 1.0,
+  "per_fixture": [
+    {
+      "id": "font_form_mono",
+      "gt_lines": 6,
+      "matched": 6,
+      "exact": 0
+    },
+    {
+      "id": "font_letter_large",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "small_text",
+      "gt_lines": 4,
+      "matched": 4,
+      "exact": 0
+    },
+    {
+      "id": "dense",
+      "gt_lines": 7,
+      "matched": 7,
+      "exact": 0
+    },
+    {
+      "id": "geo_rotate",
+      "gt_lines": 5,
+      "matched": 0,
+      "exact": 0
+    },
+    {
+      "id": "geo_skew",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "geo_perspective",
+      "gt_lines": 5,
+      "matched": 0,
+      "exact": 0
+    },
+    {
+      "id": "photo_blur",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_noise",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_low_contrast",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_faint_text",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_uneven_illumination",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_jpeg",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_colored_bg",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "photo_shadow",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "combo_rotate_noise",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    },
+    {
+      "id": "combo_skew_noise",
+      "gt_lines": 5,
+      "matched": 5,
+      "exact": 0
+    }
+  ]
+}
