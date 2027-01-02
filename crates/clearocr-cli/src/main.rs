@@ -88,11 +88,22 @@ struct Args {
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Manage optional neural model artifacts (explicit, checksum-verified).
+    #[command(after_help = "\
+Examples:
+  clearocr model fetch                       Download and verify neural model assets
+  clearocr model status                      Show model availability and integrity
+  clearocr model clear                       Remove downloaded model files
+  clearocr model license                     Show the model license and provenance")]
     Model {
         #[command(subcommand)]
         action: ModelAction,
     },
     /// Manage workflow profiles.
+    #[command(after_help = "\
+Examples:
+  clearocr profile validate profile.json     Validate a workflow profile
+  clearocr profile validate profile.json --json
+                                            Emit the validation report as JSON")]
     Profile {
         #[command(subcommand)]
         action: ProfileAction,
