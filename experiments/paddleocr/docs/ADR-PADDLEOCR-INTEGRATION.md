@@ -163,8 +163,8 @@ The PaddleOCR ecosystem offers:
 
 ## References
 
-- [PP-OCRv6 Model Evaluation](../knowledge/PP_OCRV6.md)
-- [PaddleOCR Ecosystem](../knowledge/PADDLEOCR_ECOSYSTEM.md)
+- [PP-OCRv6 Model Evaluation](../../../docs/knowledge/PP_OCRV6.md)
+- [PaddleOCR Ecosystem](../../../docs/knowledge/PADDLEOCR_ECOSYSTEM.md)
 - [Hugging Face PP-OCRv6 Models](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx)
 - [PaddleOCR.js SDK](https://www.npmjs.com/package/@paddleocr/paddleocr-js)
 - [ONNX Runtime](https://onnxruntime.ai/)
