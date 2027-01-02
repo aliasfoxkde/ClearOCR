@@ -25,11 +25,14 @@ clearocr model status                 # check availability and integrity
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--min-score <0..1>` | `0.66` | Minimum template similarity; not a calibrated probability. |
+| `--binarization <otsu\|sauvola>` | `otsu` | Binarization strategy for the classical engine. |
 | `--json` | off | Emit the complete structured document as JSON. |
 | `--engine <id>` | `classical-template-baseline` | Engine id to dispatch recognition to. |
 | `--router-fallback <id>` | off | Route uncertain lines to the named fallback engine. |
 | `--model-dir <dir>` | `models` | Neural model asset directory (neural builds). |
 | `--ort-lib <path>` | `libonnxruntime.so` | ONNX Runtime shared library (neural builds). |
+| `--help`, `-h` | — | Print help (layered: root, subcommand, and per-action). |
+| `--version`, `-V` | — | Print version. |
 
 `INPUT` may be `-` to read the image from stdin (binary-safe, same 12 MiB
 budget). Plain output prints recognized text on stdout and writes a review
