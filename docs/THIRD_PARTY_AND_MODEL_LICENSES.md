@@ -53,7 +53,7 @@ This is an engineering checklist, not legal advice. The ClearOCR-authored applic
 | simdutf | MIT |
 | zlib | zlib License |
 
-Notice closure for the pinned 8179 build is complete: the inventory above is the authoritative component list for any future packaging. The remaining release gates are the security review and per-target compatibility runs recorded in [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md); bundling stays out of release assets (`pdfium_included: false` in `scripts/package-release.py`) until those close.
+Notice closure for the pinned 8179 build is complete: the inventory above is the authoritative component list for any future packaging. The security review is complete for the pinned 8179 build (2027-01-02, all disclosed PDFium CVEs fixed) and the per-target compatibility runs are complete for all shipping targets, as recorded in [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md); bundling stays out of release assets (`pdfium_included: false` in `scripts/package-release.py`) until native PDF is actually packaged and claimed.
 
 See [PDF support research](knowledge/PDF_SUPPORT_RESEARCH.md) and [ADR-0006](decisions/ADR-0006-pdf-support-architecture.md).
 
